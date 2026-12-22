@@ -1,10 +1,15 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
+import io.github.michaeljbigelow.electricitypower.registry.ModBlockTags;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
 /** Groups of blocks, for example "mineable with a pickaxe". */
@@ -25,5 +30,14 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.OUTLET.unwrapKey().orElseThrow(),
                 ModBlocks.LAMP.unwrapKey().orElseThrow(),
                 ModBlocks.CREATIVE_POWER_SOURCE.unwrapKey().orElseThrow());
+
+        for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
+            for (WiredBlocks.Copy<?> copy : copies.all()) {
+                tag(ModBlockTags.WIRED_BLOCKS).add(copy.block().unwrapKey().orElseThrow());
+                for (Identifier miningTag : copies.entry().miningTags()) {
+                    tag(TagKey.create(Registries.BLOCK, miningTag)).add(copy.block().unwrapKey().orElseThrow());
+                }
+            }
+        }
     }
 }

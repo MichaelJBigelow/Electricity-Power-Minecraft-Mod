@@ -1,12 +1,16 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
 import com.google.common.collect.Iterables;
+import com.mojang.math.Quadrant;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlockEntry;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -16,19 +20,26 @@ import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.ConditionBuilder;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
+import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.client.model.generators.template.ElementBuilder;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
 
-/** Looks of the wiring blocks: a cable from the centre to every connected side, with a round marker at the end. */
+/**
+ * Looks of the wiring blocks. A thin wire is a cable from the centre to every connected side, with a round marker at the
+ * end. A copy of a vanilla block is the model of that block with a round marker on every connected side.
+ */
 final class WiringModels {
     /**
      * The marker scheme. The outline tells the direction: power goes in where it is black and out where it is white.
@@ -86,6 +97,73 @@ final class WiringModels {
             NodeDescriptor node = block.describeNode(block.defaultBlockState());
             cable(node.inputs(), node.outputs(), true)
                     .create(block, textures(Marker.ofOutputs(block)), blockModels.modelOutput);
+        }
+    }
+
+    /**
+     * Makes the looks of the wired copies of vanilla blocks. All of them share the same few models with markers. The rest
+     * comes from the game, so no copy needs a model of its own.
+     */
+    static void createWiredCopies(BlockModelGenerators blockModels, List<WiredBlocks.Copies> allCopies) {
+        ModelTemplate oneMarker = markers(0, Faces.mask(Direction.NORTH));
+        Map<Marker, MultiVariant> sides = new EnumMap<>(Marker.class);
+        for (Marker marker : Marker.values()) {
+            sides.put(marker, BlockModelGenerators.plainVariant(oneMarker.create(
+                    ElectricityPower.id("block/wired_block_part_" + marker.name().toLowerCase(Locale.ROOT)),
+                    textures(marker), blockModels.modelOutput)));
+        }
+        // All copies of one shape have the same default state, so their items have the markers on the same sides.
+        Map<Class<?>, Identifier> itemMarkers = new HashMap<>();
+        for (WiredBlocks.Copies copies : allCopies) {
+            for (WiredBlocks.Copy<?> copy : copies.all()) {
+                WiringBlock block = copy.block().get();
+                MultiPartGenerator parts = MultiPartGenerator.multiPart(block).with(baseModel(copies.entry()));
+                addSides(parts, block, sides.get(Marker.INPUT), sides.get(Marker.ofOutputs(block)));
+                blockModels.blockStateOutput.accept(parts);
+
+                Identifier markers = itemMarkers.computeIfAbsent(block.getClass(), shape -> {
+                    NodeDescriptor node = block.describeNode(block.defaultBlockState());
+                    String name = shape.getSimpleName().replace("WiringBlock", "").toLowerCase(Locale.ROOT);
+                    return markers(node.inputs(), node.outputs()).create(ElectricityPower.id("item/wired_block_markers_" + name),
+                            textures(Marker.ofOutputs(block)), blockModels.modelOutput);
+                });
+                blockModels.itemModelOutput.accept(copy.item().get(), ItemModelUtils.composite(
+                        ItemModelUtils.plainModel(itemBaseModel(copies.entry())), ItemModelUtils.plainModel(markers)));
+            }
+        }
+    }
+
+    private static MultiVariant baseModel(WiredBlockEntry entry) {
+        return new MultiVariant(WeightedList.of(entry.baseModel().stream()
+                .map(model -> new Weighted<>(new Variant(model.model(), new Variant.SimpleModelState(
+                        model.x(), model.y(), model.z(), model.uvLock())), model.weight()))
+                .toList()));
+    }
+
+    /** Items cannot pick a model at random, and rotated ones would need more than the id. So take the first plain one. */
+    private static Identifier itemBaseModel(WiredBlockEntry entry) {
+        return entry.baseModel().stream()
+                .filter(model -> model.x() == Quadrant.R0 && model.y() == Quadrant.R0 && model.z() == Quadrant.R0).findFirst()
+                .orElseThrow(() -> new IllegalStateException("No model without rotation: " + entry.source())).model();
+    }
+
+    /** Only the markers of a full block, flat on its sides. */
+    private static ModelTemplate markers(int inputs, int outputs) {
+        ExtendedModelTemplateBuilder model = ExtendedModelTemplateBuilder.builder()
+                .parent(Identifier.withDefaultNamespace("block/block"))
+                .requiredTextureSlot(TextureSlot.PARTICLE);
+        addFlatMarkers(model, inputs, INPUT);
+        addFlatMarkers(model, outputs, OUTPUT);
+        return model.build();
+    }
+
+    private static void addFlatMarkers(ExtendedModelTemplateBuilder model, int sides, TextureSlot marker) {
+        if (sides != 0) {
+            model.requiredTextureSlot(marker);
+        }
+        for (Direction side : Faces.directions(sides)) {
+            model.element(face -> box(face, side, 0, 0, 0, 16, 0, 16)
+                    .face(side, builder -> builder.texture(marker).cullface(side)));
         }
     }
 

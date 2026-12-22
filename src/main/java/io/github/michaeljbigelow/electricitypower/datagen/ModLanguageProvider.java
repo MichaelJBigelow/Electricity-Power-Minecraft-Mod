@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
@@ -46,6 +47,12 @@ public class ModLanguageProvider extends LanguageProvider {
         add(OutletBlock.OVERLOADED_KEY, "Overloaded! Supply: %s W, load: %s W");
         addBlock(ModBlocks.LAMP, "Lamp");
         addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
+
+        // %s is the name of the vanilla block.
+        add(ModCreativeTabs.WIRED_BLOCKS_TITLE_KEY, "Electricity Power: Wired Blocks");
+        add(WiredBlocks.STRAIGHT_NAME_KEY, "Wired %s");
+        add(WiredBlocks.CORNER_NAME_KEY, "Wired %s (Corner)");
+        add(WiredBlocks.JUNCTION_NAME_KEY, "Wired %s (Junction)");
     }
 
     /** The name of a setting from {@code ServerConfig} and the text that explains it on the settings screen. */

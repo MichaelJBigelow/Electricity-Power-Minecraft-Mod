@@ -11,6 +11,9 @@ public final class ModItemTags {
     public static final TagKey<Item> COAL_GENERATOR_FUELS =
             TagKey.create(Registries.ITEM, ElectricityPower.id("coal_generator_fuels"));
 
+    /** All copies of vanilla blocks with a wire inside. */
+    public static final TagKey<Item> WIRED_BLOCKS = TagKey.create(Registries.ITEM, ElectricityPower.id("wired_blocks"));
+
     private ModItemTags() {
     }
 }

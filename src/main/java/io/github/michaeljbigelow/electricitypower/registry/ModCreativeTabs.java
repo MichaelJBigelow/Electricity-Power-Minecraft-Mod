@@ -22,6 +22,17 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get())))
                     .build());
 
+    public static final String WIRED_BLOCKS_TITLE_KEY = "itemGroup.electricitypower.wired_blocks";
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> WIRED_BLOCKS = CREATIVE_MODE_TABS.register("wired_blocks",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable(WIRED_BLOCKS_TITLE_KEY))
+                    .withTabsBefore(MAIN.unwrapKey().orElseThrow())
+                    .icon(() -> new ItemStack(WiredBlocks.ALL.getFirst().straight().item().get()))
+                    .displayItems((parameters, output) ->
+                            WiredBlocks.ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+                    .build());
+
     private ModCreativeTabs() {
     }
 }

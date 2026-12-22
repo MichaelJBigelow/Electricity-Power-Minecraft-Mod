@@ -1,0 +1,15 @@
+package io.github.michaeljbigelow.electricitypower.registry;
+
+import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+
+/** Groups of blocks that data packs can change. */
+public final class ModBlockTags {
+    /** All copies of vanilla blocks with a wire inside. */
+    public static final TagKey<Block> WIRED_BLOCKS = TagKey.create(Registries.BLOCK, ElectricityPower.id("wired_blocks"));
+
+    private ModBlockTags() {
+    }
+}

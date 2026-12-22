@@ -119,6 +119,13 @@ public final class ModGameTests {
         add(tests, "limit_outlet_tells_the_player", PowerLimitTests::outletTellsThePlayer);
         add(tests, "limit_outlet_corrects_a_wrong_state", PowerLimitTests::correctsAWrongState);
         add(tests, "limit_gate_without_supply_is_no_overload", PowerLimitTests::gateWithoutSupplyIsNoOverload);
+        add(tests, "wired_block_catalog_is_registered", WiredBlockTests::catalogIsRegistered);
+        add(tests, "wired_block_names_contain_the_original", WiredBlockTests::namesContainTheOriginal);
+        add(tests, "wired_block_properties_are_the_same", WiredBlockTests::propertiesAreTheSame);
+        add(tests, "wired_block_tags_loot_and_recipes", WiredBlockTests::tagsLootAndRecipes);
+        add(tests, "wired_block_looks_are_shared", WiredBlockTests::looksAreShared);
+        add(tests, "wired_block_stone_carries_power", WiredBlockTests::stoneCarriesPower);
+        add(tests, "wired_block_input_faces_the_player", WiredBlockTests::inputFacesThePlayer);
         return tests;
     }
 

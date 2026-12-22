@@ -1,0 +1,248 @@
+package io.github.michaeljbigelow.electricitypower.gametest;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.WireBend;
+import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
+import io.github.michaeljbigelow.electricitypower.power.Faces;
+import io.github.michaeljbigelow.electricitypower.registry.ModBlockTags;
+import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
+import io.github.michaeljbigelow.electricitypower.registry.ModItemTags;
+import io.github.michaeljbigelow.electricitypower.registry.ModItems;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Tests of the copies of vanilla blocks with a wire inside. Most of them check every block of the catalog. */
+final class WiredBlockTests {
+    private static final BlockPos POS = new BlockPos(7, 2, 7);
+
+    private WiredBlockTests() {
+    }
+
+    private static Block original(WiredBlocks.Copies copies) {
+        return BuiltInRegistries.BLOCK.getValue(copies.entry().source());
+    }
+
+    private static WiredBlocks.Copies copiesOf(String vanillaBlock) {
+        return WiredBlocks.ALL.stream().filter(copies -> copies.entry().source().equals(Identifier.withDefaultNamespace(vanillaBlock)))
+                .findFirst().orElseThrow();
+    }
+
+    static void catalogIsRegistered(GameTestHelper helper) {
+        Set<Identifier> sources = new HashSet<>();
+        for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
+            Identifier source = copies.entry().source();
+            helper.assertValueEqual(source.getNamespace(), "minecraft", "namespace of " + source);
+            helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(source), "unknown block " + source);
+            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(source), "no item for " + source);
+            helper.assertTrue(sources.add(source), source + " is in the catalog twice");
+            Map<String, WiredBlocks.Copy<?>> expected = Map.of(
+                    "", copies.straight(), "_corner", copies.corner(), "_junction", copies.junction());
+            expected.forEach((suffix, copy) -> {
+                Identifier id = ElectricityPower.id("wired_" + source.getPath() + suffix);
+                helper.assertValueEqual(BuiltInRegistries.BLOCK.getValue(id), copy.block().get(), "block " + id);
+                helper.assertValueEqual(BuiltInRegistries.ITEM.getValue(id), copy.item().get(), "item " + id);
+                helper.assertFalse(copy.block().get().defaultBlockState().hasBlockEntity(), id + " has a block entity");
+                helper.assertValueEqual(copy.block().get().getStateDefinition().getProperties().size(), 1, "properties of " + id);
+            });
+        }
+        helper.succeed();
+    }
+
+    static void namesContainTheOriginal(GameTestHelper helper) {
+        WiredBlocks.Copies stone = copiesOf("stone");
+        helper.assertValueEqual(stone.straight().item().toStack().getHoverName().getString(), "Wired Stone", "name");
+        helper.assertValueEqual(stone.corner().item().toStack().getHoverName().getString(), "Wired Stone (Corner)", "name");
+        helper.assertValueEqual(stone.junction().item().toStack().getHoverName().getString(), "Wired Stone (Junction)", "name");
+        helper.assertValueEqual(stone.junction().block().get().getName().getString(), "Wired Stone (Junction)", "name");
+        helper.succeed();
+    }
+
+    /** Compares everything that a player or a creature notices about a block with the original. */
+    static void propertiesAreTheSame(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(POS);
+        List<ItemStack> tools = List.of(ItemStack.EMPTY, new ItemStack(Items.WOODEN_PICKAXE), new ItemStack(Items.STONE_PICKAXE),
+                new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.IRON_AXE),
+                new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.IRON_HOE), new ItemStack(Items.SHEARS));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
+            BlockState original = original(copies).defaultBlockState();
+            for (WiredBlocks.Copy<?> wired : copies.all()) {
+                String name = wired.block().getId().getPath();
+                BlockState copy = wired.block().get().defaultBlockState();
+                helper.assertValueEqual(copy.getSounds(level, pos, null), original.getSounds(level, pos, null), "sound of " + name);
+                helper.assertValueEqual(copy.getMapColor(level, pos), original.getMapColor(level, pos), "map colour of " + name);
+                helper.assertValueEqual(copy.getLightEmission(), original.getLightEmission(), "light of " + name);
+                helper.assertValueEqual(copy.getLightDampening(), original.getLightDampening(), "light dampening of " + name);
+                helper.assertValueEqual(copy.canOcclude(), original.canOcclude(), "occlusion of " + name);
+                helper.assertValueEqual(copy.isRedstoneConductor(level, pos), original.isRedstoneConductor(level, pos), "conductor " + name);
+                helper.assertValueEqual(copy.isSuffocating(level, pos), original.isSuffocating(level, pos), "suffocating " + name);
+                helper.assertValueEqual(copy.getBlock().getExplosionResistance(), original.getBlock().getExplosionResistance(),
+                        "explosion resistance of " + name);
+                helper.assertValueEqual(copy.requiresCorrectToolForDrops(), original.requiresCorrectToolForDrops(), "tool for " + name);
+                helper.assertValueEqual(copy.getDestroySpeed(level, pos), original.getDestroySpeed(level, pos), "hardness of " + name);
+                for (ItemStack tool : tools) {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+                    helper.assertValueEqual(copy.getDestroyProgress(player, level, pos), original.getDestroyProgress(player, level, pos),
+                            "mining speed of " + name + " with " + tool);
+                    helper.assertValueEqual(player.hasCorrectToolForDrops(copy), player.hasCorrectToolForDrops(original),
+                            "correct tool for " + name + ": " + tool);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Checks the generated tags, loot tables and recipes the way the game uses them. */
+    static void tagsLootAndRecipes(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
+            Item source = original(copies).asItem();
+            Map<WiredBlocks.Copy<?>, Item> wires = Map.of(copies.straight(), ModItems.WIRE.get(),
+                    copies.corner(), ModItems.WIRE_CORNER.get(), copies.junction(), ModItems.WIRE_JUNCTION.get());
+            wires.forEach((copy, wire) -> {
+                String name = copy.block().getId().getPath();
+                BlockState state = copy.block().get().defaultBlockState();
+                helper.assertTrue(state.is(ModBlockTags.WIRED_BLOCKS), name + " is not in the block tag");
+                helper.assertTrue(copy.item().toStack().is(ModItemTags.WIRED_BLOCKS), name + " is not in the item tag");
+                // A netherite pickaxe is enough for everything that needs one.
+                List<ItemStack> drops = Block.getDrops(state, level, helper.absolutePos(POS), null, null, new ItemStack(Items.NETHERITE_PICKAXE));
+                helper.assertTrue(drops.size() == 1 && drops.getFirst().is(copy.item().get()) && drops.getFirst().getCount() == 1,
+                        name + " drops " + drops);
+                CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack(source), new ItemStack(wire)));
+                ItemStack result = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level)
+                        .map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+                helper.assertTrue(result.is(copy.item().get()) && result.getCount() == 1,
+                        source + " and " + wire + " make " + result + " instead of " + name);
+            });
+        }
+        helper.succeed();
+    }
+
+    /** The looks come from vanilla models and a few shared ones: checks the files, because a server does not load them. */
+    static void looksAreShared(GameTestHelper helper) {
+        for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
+            Set<String> baseModels = copies.entry().baseModel().stream().map(model -> model.model().toString()).collect(Collectors.toSet());
+            for (WiredBlocks.Copy<?> copy : copies.all()) {
+                String name = copy.block().getId().getPath();
+                JsonArray parts = readAsset("blockstates/" + name + ".json").getAsJsonArray("multipart");
+                JsonObject base = parts.get(0).getAsJsonObject();
+                helper.assertFalse(base.has("when"), "the base of " + name + " has a condition");
+                helper.assertValueEqual(models(base.get("apply")), baseModels, "base of " + name);
+                Set<String> markers = new HashSet<>();
+                for (JsonElement part : parts.asList().subList(1, parts.size())) {
+                    helper.assertTrue(part.getAsJsonObject().has("when"), "a marker of " + name + " has no condition");
+                    markers.addAll(models(part.getAsJsonObject().get("apply")));
+                }
+                String output = copy == copies.junction() ? "junction_output" : "output";
+                helper.assertValueEqual(markers, Set.of("electricitypower:block/wired_block_part_input",
+                        "electricitypower:block/wired_block_part_" + output), "markers of " + name);
+                helper.assertTrue(asset("items/" + name + ".json") != null, "no item definition for " + name);
+                helper.assertTrue(asset("models/block/" + name + ".json") == null, name + " has a model of its own");
+                helper.assertTrue(asset("models/item/" + name + ".json") == null, name + " has a model of its own");
+            }
+        }
+        helper.succeed();
+    }
+
+    private static Set<String> models(JsonElement apply) {
+        List<JsonElement> variants = apply.isJsonArray() ? apply.getAsJsonArray().asList() : List.of(apply);
+        return variants.stream().map(variant -> variant.getAsJsonObject().get("model").getAsString()).collect(Collectors.toSet());
+    }
+
+    private static InputStream asset(String path) {
+        return ElectricityPower.class.getResourceAsStream("/assets/electricitypower/" + path);
+    }
+
+    private static JsonObject readAsset(String path) {
+        try (InputStream file = asset(path)) {
+            return JsonParser.parseReader(new InputStreamReader(file, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Source, three straight blocks, a corner and a junction, all inside of stone. */
+    static void stoneCarriesPower(GameTestHelper helper) {
+        WiredBlocks.Copies stone = copiesOf("stone");
+        BlockPos start = new BlockPos(2, 4, 4);
+        helper.setBlock(start, ModBlocks.CREATIVE_POWER_SOURCE.get());
+        BlockState straight = stone.straight().block().get().defaultBlockState().setValue(StraightWiringBlock.FACING, Direction.EAST);
+        for (int i = 1; i <= 3; i++) {
+            helper.setBlock(start.east(i), straight);
+        }
+        BlockPos corner = start.east(4);
+        BlockPos junction = corner.south();
+        helper.setBlock(corner, stone.corner().block().get().defaultBlockState()
+                .setValue(CornerWiringBlock.BEND, WireBend.of(Direction.WEST, Direction.SOUTH)));
+        helper.setBlock(junction, stone.junction().block().get().defaultBlockState()
+                .setValue(JunctionWiringBlock.FACING, Direction.NORTH));
+        for (Direction side : Direction.values()) {
+            if (side != Direction.NORTH) {
+                NetworkTests.wire(helper, junction.relative(side), side);
+            }
+        }
+        // This one touches the corner at a side without an output.
+        NetworkTests.wire(helper, corner.east(), Direction.EAST);
+        helper.startSequence().thenExecuteAfter(NetworkTests.SETTLE, () -> {
+            for (int i = 1; i <= 3; i++) {
+                NetworkTests.assertEnergized(helper, start.east(i), true);
+            }
+            NetworkTests.assertEnergized(helper, junction, true);
+            for (Direction side : Direction.values()) {
+                if (side != Direction.NORTH) {
+                    NetworkTests.assertEnergized(helper, junction.relative(side), true);
+                }
+            }
+            NetworkTests.assertEnergized(helper, corner.east(), false);
+            helper.setBlock(start.east(2), Blocks.STONE);
+        }).thenExecuteAfter(NetworkTests.SETTLE, () -> NetworkTests.assertEnergized(helper, junction, false)).thenSucceed();
+    }
+
+    /** They are placed the same way as the thin wires. */
+    static void inputFacesThePlayer(GameTestHelper helper) {
+        for (WiredBlocks.Copy<? extends WiringBlock> copy : copiesOf("stone").all()) {
+            for (Direction look : Direction.values()) {
+                WireTests.placeLooking(helper, copy.item().toStack(), POS, look);
+                BlockState state = helper.getBlockState(POS);
+                helper.assertValueEqual(state.getBlock(), copy.block().get(), "placed block");
+                helper.assertTrue(Faces.directions(copy.block().get().describeNode(state).inputs()).equals(Set.of(look.getOpposite())), "input when looking " + look);
+                helper.setBlock(POS, Blocks.AIR);
+            }
+        }
+        helper.succeed();
+    }
+}
