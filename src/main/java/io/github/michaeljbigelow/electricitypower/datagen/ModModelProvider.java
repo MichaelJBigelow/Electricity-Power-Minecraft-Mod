@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
@@ -53,6 +54,16 @@ public class ModModelProvider extends ModelProvider {
         createLogicGate(blockModels, ModBlocks.AND_GATE.get());
         createLogicGate(blockModels, ModBlocks.OR_GATE.get());
         WiringModels.createRedstoneConverter(blockModels, ModBlocks.REDSTONE_CONVERTER.get());
+        Block relay = ModBlocks.REDSTONE_RELAY.get();
+        TextureMapping relayOff = TextureMapping.commandBlock(relay);
+        TextureMapping relayOn = relayOff.copyAndUpdate(TextureSlot.SIDE, TextureMapping.getBlockTexture(relay, "_side_on"));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(relay)
+                .with(BlockModelGenerators.createBooleanModelDispatch(RedstoneRelayBlock.POWERED,
+                        BlockModelGenerators.plainVariant(
+                                ModelTemplates.COMMAND_BLOCK.createWithSuffix(relay, "_on", relayOn, blockModels.modelOutput)),
+                        BlockModelGenerators.plainVariant(
+                                ModelTemplates.COMMAND_BLOCK.create(relay, relayOff, blockModels.modelOutput))))
+                .with(BlockModelGenerators.ROTATION_FACING));
 
         Block outlet = ModBlocks.OUTLET.get();
         MultiVariant outletOff = withFront(blockModels, outlet, "");

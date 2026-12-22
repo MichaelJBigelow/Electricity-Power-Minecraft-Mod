@@ -48,12 +48,12 @@ So the easiest way to build a line is to start the generator first and add one w
 
 ### Turning them with the Wrench
 
-Use a **Wrench** if a wire points in the wrong direction. It works on all wires, on the Booster and on the [wired copies](wired-blocks.md) of vanilla blocks. On a [Redstone Converter](#redstone-converter), it opens a dialog instead.
+Use a **Wrench** if a wire points in the wrong direction. It works on all wires, on the Booster, on the [Redstone Relay](#redstone-relay) and on the [wired copies](wired-blocks.md) of vanilla blocks. On a [Redstone Converter](#redstone-converter), it opens a dialog instead.
 
 | Click | What it does |
 |---|---|
 | Right-click | Turns the wire by 90 degrees, clockwise around the side that you click |
-| Right-click the input or the opposite side of a Wire, a Booster or a Junction | Lets the power flow the other way, because turning it would change nothing |
+| Right-click the input or the opposite side of a Wire, a Booster, a Redstone Relay or a Junction | Lets the power flow the other way, because turning it would change nothing |
 | Sneak and right-click | Lets the power flow the other way: input and output change places. The input of a Junction moves to the opposite side |
 
 It is made of three iron ingots and a copper ingot, and it never breaks:
@@ -76,7 +76,7 @@ properties -> new CornerWiringBlock(WiringBlock.Form.copyOf(stone), properties) 
 
 ## Switch
 
-Right-click it to connect or cut a line. It is off when you place it, and its front faces you.
+Right-click it to connect or cut a line. It is off when you place it, and its front faces you. To do the same with redstone, use a [Redstone Relay](#redstone-relay).
 
 - While it is **on**, power that arrives on any side except the front leaves through all the other sides except the front. It works like a junction in every direction.
 - While it is **off**, no power gets through.
@@ -95,7 +95,7 @@ Power crosses 64 wires at most. A **Booster** in the line lets it travel the ful
 - It is placed like a Wire, and the Wrench turns it like one. Both ends are copper. A black outline is the input, a white one the output.
 - It needs no fuel and no supply of its own.
 - It works anywhere within the range, also directly behind the 64th wire.
-- Every block that power passes through counts as one wire: corners, junctions and switches too.
+- Every block that power passes through counts as one wire: corners, junctions, switches and Redstone Relays too.
 - Generators, logic gates and Redstone Converters start a new line, so the count begins there as well.
 
 If a line goes dead for no obvious reason, `/electricitypower probe <position>` shows how far the power has travelled there. The maximum range is a setting, see [the rule about the range](power-network.md#7-range).
@@ -128,7 +128,9 @@ W C R        # = iron ingot, W = Wire, C = copper ingot, R = redstone dust
 
 The electricity that comes out of a converter is only a **signal**. It adds 0 W, because a lever would be an endless source of power otherwise. An outlet that gets nothing else is overloaded as soon as a lamp is next to it.
 
-Use the signal to switch a [logic gate](#logic-gates) that has a generator as its supply. `C` is a converter from redstone to electricity, `G` a generator, `L` the outlet with the lamp:
+The easiest way is a [Redstone Relay](#redstone-relay) in the line from the generator to the lamp, without a converter.
+
+To combine redstone with other signals, use the converter to switch a [logic gate](#logic-gates) that has a generator as its supply. `C` is a converter from redstone to electricity, `G` a generator, `L` the outlet with the lamp:
 
 ```text
                     L
@@ -136,6 +138,24 @@ Use the signal to switch a [logic gate](#logic-gates) that has a generator as it
 [lever] C > > > >  OR
                     ^
                     G
+```
+
+## Redstone Relay
+
+It is a switch for redstone. Power goes straight through it, but only while there is a **redstone signal**.
+
+- It is placed like a Wire, and the Wrench turns it like one. Both ends are copper. A black outline is the input, a white one the output.
+- The four sides with a red circle are for the redstone signal. A signal of any strength at any one of them is enough. Redstone at the two ends does nothing.
+- While there is a signal, the red circles are bright and the copper bar behind them is closed.
+- The signal only switches the relay. The watts come from the generators of the line, so a lever and a relay can turn lamps on and off.
+- Without a signal, the line ends there, as at a Switch that is off.
+
+It is made of six iron ingots, two wires and redstone dust:
+
+```text
+# # #
+W R W        # = iron ingot, W = Wire, R = redstone dust
+# # #
 ```
 
 ## Coal Generator, Outlet and Lamp
@@ -194,7 +214,7 @@ It also cooks **Rotten Flesh**, which a furnace cannot, and makes **Zombie Jerky
 
 It is as high as a slab and charges one tool at a time. The bar in the dialog shows the charge. An empty Flashlight is full after a minute.
 
-The block below has to be a Wire, a Corner Wire, a Wire Junction, a Booster or a [wired copy](wired-blocks.md) of a vanilla block, and one of its outputs has to point up. A generator, a switch or an outlet directly below the station does not work.
+The block below has to be a Wire, a Corner Wire, a Wire Junction, a Booster, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block, and one of its outputs has to point up. A generator, a switch or an outlet directly below the station does not work.
 
 Every item with the component `battery` can be charged. For now, that is only the Flashlight.
 

@@ -28,6 +28,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.AND_GATE.unwrapKey().orElseThrow(),
                 ModBlocks.OR_GATE.unwrapKey().orElseThrow(),
                 ModBlocks.REDSTONE_CONVERTER.unwrapKey().orElseThrow(),
+                ModBlocks.REDSTONE_RELAY.unwrapKey().orElseThrow(),
                 ModBlocks.OUTLET.unwrapKey().orElseThrow(),
                 ModBlocks.LAMP.unwrapKey().orElseThrow(),
                 ModBlocks.SMALL_WIND_TURBINE.unwrapKey().orElseThrow(),

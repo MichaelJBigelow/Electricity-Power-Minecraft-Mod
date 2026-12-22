@@ -17,6 +17,7 @@
   "block.electricitypower.outlet.overloaded": "Overloaded! Supply: %s W, load: %s W",
   "block.electricitypower.outlet.unlimited": "Supply: unlimited, load: %s W",
   "block.electricitypower.redstone_converter": "Redstone Converter",
+  "block.electricitypower.redstone_relay": "Redstone Relay",
   "block.electricitypower.small_wind_turbine": "Small Wind Turbine",
   "block.electricitypower.switch": "Switch",
   "block.electricitypower.washing_machine": "Washing Machine",

@@ -9,6 +9,7 @@
     "electricitypower:and_gate",
     "electricitypower:or_gate",
     "electricitypower:redstone_converter",
+    "electricitypower:redstone_relay",
     "electricitypower:coal_generator",
     "electricitypower:outlet",
     "electricitypower:lamp",

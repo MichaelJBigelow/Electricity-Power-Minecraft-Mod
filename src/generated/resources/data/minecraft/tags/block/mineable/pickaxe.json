@@ -7,6 +7,7 @@
     "electricitypower:and_gate",
     "electricitypower:or_gate",
     "electricitypower:redstone_converter",
+    "electricitypower:redstone_relay",
     "electricitypower:outlet",
     "electricitypower:lamp",
     "electricitypower:small_wind_turbine",

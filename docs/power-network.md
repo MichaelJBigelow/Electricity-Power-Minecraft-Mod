@@ -91,7 +91,7 @@ Power has an amount, measured in **watts**. A **circuit** is everything with pow
 - The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, and a Small Wind Turbine 20 W, or 40 W during a thunderstorm. A Creative Power Source is unlimited. A [Redstone Converter](blocks.md#redstone-converter) that turns redstone into electricity supplies 0 W, so its power can switch a gate but not run a lamp.
 - The **load** is what the appliances next to its outlets use together. A Lamp uses 10 W. It counts whether it shines or not, and only once per circuit, even if it is next to several outlets of it. A lamp between outlets of two circuits counts in both.
 - A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station has no outlet and counts in the circuit of the wire below it. It pauses during an overload, like everything at the outlets.
-- Wires, junctions, switches, boosters, logic gates and Redstone Converters use nothing.
+- Wires, junctions, switches, boosters, logic gates, Redstone Converters and Redstone Relays use nothing.
 
 If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light. The wires keep their power, and the generators keep burning.
 

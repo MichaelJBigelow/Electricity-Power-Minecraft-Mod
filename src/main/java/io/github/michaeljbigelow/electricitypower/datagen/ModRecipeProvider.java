@@ -75,6 +75,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("###")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.REDSTONE_RELAY)
+                .define('#', Items.IRON_INGOT)
+                .define('W', ModItems.WIRE)
+                .define('R', Items.REDSTONE)
+                .pattern("###")
+                .pattern("WRW")
+                .pattern("###")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.COAL_GENERATOR)
                 .define('#', Items.IRON_INGOT)
                 .define('C', Items.COPPER_INGOT)

@@ -13,6 +13,7 @@ import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneConverterBlock;
+import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
@@ -55,6 +56,12 @@ public final class ModBlocks {
             "redstone_converter", RedstoneConverterBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE).strength(3.5F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
                     // Like an observer. Otherwise redstone at any side would get through to all others.
+                    .isRedstoneConductor((state, level, pos) -> false));
+
+    public static final DeferredBlock<RedstoneRelayBlock> REDSTONE_RELAY = BLOCKS.registerBlock(
+            "redstone_relay", RedstoneRelayBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).strength(3.5F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
+                    // The signal that switches the relay does not get through to the blocks behind it.
                     .isRedstoneConductor((state, level, pos) -> false));
 
     public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR = BLOCKS.registerBlock(

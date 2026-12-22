@@ -114,6 +114,15 @@ public final class ModGameTests {
         add(tests, "converter_output_follows_the_dialog", RedstoneConverterTests::outputFollowsTheDialog);
         add(tests, "converter_wrench_opens_the_dialog", RedstoneConverterTests::wrenchOpensTheDialog);
         add(tests, "converter_has_recipe", RedstoneConverterTests::hasRecipe);
+        add(tests, "relay_needs_a_signal_at_a_control_side", 500, RedstoneRelayTests::needsASignalAtAControlSide);
+        add(tests, "relay_switches_a_lamp", RedstoneRelayTests::switchesALamp);
+        add(tests, "relay_does_not_flow_backwards", RedstoneRelayTests::doesNotFlowBackwards);
+        add(tests, "relay_connects_to_redstone_dust", RedstoneRelayTests::connectsToRedstoneDust);
+        add(tests, "relay_signal_does_not_get_through", RedstoneRelayTests::signalDoesNotGetThrough);
+        add(tests, "relay_wrench_moves_the_control_sides", RedstoneRelayTests::wrenchMovesTheControlSides);
+        add(tests, "relay_notices_the_signal_when_placed", RedstoneRelayTests::noticesTheSignalWhenPlaced);
+        add(tests, "relay_can_be_pushed_by_a_piston", RedstoneRelayTests::canBePushedByAPiston);
+        add(tests, "relay_has_recipe", RedstoneRelayTests::hasRecipe);
         addAlone(tests, "range_line_ends_at_the_range", DEFAULT_MAX_TICKS, RangeTests::lineEndsAtTheRange);
         addAlone(tests, "range_booster_restores_the_range", DEFAULT_MAX_TICKS, RangeTests::boosterRestoresTheRange);
         addAlone(tests, "range_no_limit", DEFAULT_MAX_TICKS, RangeTests::noLimit);

@@ -64,6 +64,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(RedstoneConverterScreen.Side.BOTTOM.key(), "Bottom");
         add(RedstoneConverterScreen.SWAP_KEY, "Swap input and output");
         add(RedstoneConverterScreen.HINT_KEY, "Front: the side facing you");
+        addBlock(ModBlocks.REDSTONE_RELAY, "Redstone Relay");
         addBlock(ModBlocks.COAL_GENERATOR, "Coal Generator");
         add(CoalGeneratorBlockEntity.STATUS_KEY, "Stored fuel: %s. The current piece burns for %s seconds");
         addBlock(ModBlocks.OUTLET, "Outlet");

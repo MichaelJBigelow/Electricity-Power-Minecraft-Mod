@@ -266,6 +266,18 @@ def redstone_converter():
     return image
 
 
+def redstone_relay_side(on):
+    """A copper bar from the input at the bottom to the output at the top. It is broken while the relay is off."""
+    image = plate(STEEL, seed=46)
+    rivets(image, STEEL["dark"], inset=1)
+    fill(image, 6, 0, 9, SIZE - 1, (44, 46, 51))
+    for y0, y1 in ((0, 3), (12, 15)) if on else ((0, 1), (14, 15)):
+        fill(image, 7, y0, 7, y1, COPPER["light"])
+        fill(image, 8, y0, 8, y1, COPPER["base"][1])
+    image.alpha_composite(marker(REDSTONE_ON if on else REDSTONE, BLACK))
+    return image
+
+
 def booster_side():
     """A coil of copper around a dark core."""
     image = plate(STEEL, seed=41)
@@ -567,6 +579,10 @@ BLOCK_TEXTURES = {
     "marker_redstone_white": lambda: marker(REDSTONE, WHITE),
     "marker_redstone_white_on": lambda: marker(REDSTONE_ON, WHITE),
     "redstone_converter": redstone_converter,
+    "redstone_relay_front": lambda: gate_side(outline=WHITE),
+    "redstone_relay_back": lambda: gate_side(outline=BLACK),
+    "redstone_relay_side": lambda: redstone_relay_side(on=False),
+    "redstone_relay_side_on": lambda: redstone_relay_side(on=True),
     "creative_power_source": creative_power_source,
     "coal_generator_side": generator_side,
     "coal_generator_top": generator_top,
