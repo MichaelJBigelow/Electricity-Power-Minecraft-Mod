@@ -25,6 +25,13 @@ PLASTIC = {"base": [(226, 223, 213), (230, 227, 218), (222, 219, 208)],
 BLACK = (20, 20, 22)
 WHITE = (240, 240, 240)
 
+LETTERS = {"A": [".#.", "#.#", "###", "#.#", "#.#"],
+           "D": ["##.", "#.#", "#.#", "#.#", "##."],
+           "N": ["#..#", "##.#", "#.##", "#..#", "#..#"],
+           "O": ["###", "#.#", "#.#", "#.#", "###"],
+           "R": ["##.", "#.#", "##.", "#.#", "#.#"],
+           "T": ["###", ".#.", ".#.", ".#.", ".#."]}
+
 BOLT = ["....####",
         "...####.",
         "..####..",
@@ -200,6 +207,36 @@ def switch_front(on):
     return image
 
 
+def gate_side(outline):
+    image = plate(STEEL, seed=31)
+    if outline:
+        image.alpha_composite(marker(COPPER, outline))
+    return image
+
+
+def gate_top(name, on):
+    """Seen from above with the output at the top: an arrow there, the name, the supply (+) and the two signals."""
+    image = plate(STEEL, seed=32)
+    fill(image, 1, 5, 14, 11, (44, 46, 52))
+    light = (255, 214, 92) if on else (92, 70, 40)
+    fill(image, 7, 1, 8, 1, light)
+    fill(image, 6, 2, 9, 2, light)
+    fill(image, 5, 3, 10, 3, light)
+    fill(image, 0, 7, 0, 9, COPPER["base"][3])
+    fill(image, SIZE - 1, 7, SIZE - 1, 9, COPPER["base"][3])
+    fill(image, 7, 12, 8, 15, COPPER["dark"])
+    fill(image, 6, 13, 9, 14, COPPER["dark"])
+    fill(image, 7, 13, 8, 14, COPPER["light"])
+    x = (SIZE + 1 - sum(len(LETTERS[letter][0]) + 1 for letter in name)) // 2
+    for letter in name:
+        for dy, row in enumerate(LETTERS[letter]):
+            for dx, pixel in enumerate(row):
+                if pixel == "#":
+                    put(image, x + dx, 6 + dy, (236, 236, 240))
+        x += len(LETTERS[letter][0]) + 1
+    return image
+
+
 TEXTURES = {
     "marker_copper_black": lambda: marker(COPPER, BLACK),
     "marker_copper_white": lambda: marker(COPPER, WHITE),
@@ -209,6 +246,15 @@ TEXTURES = {
     "coal_generator_top": generator_top,
     "coal_generator_front": lambda: generator_front(burning=False),
     "coal_generator_front_on": lambda: generator_front(burning=True),
+    "gate_front": lambda: gate_side(outline=WHITE),
+    "gate_side": lambda: gate_side(outline=BLACK),
+    "gate_bottom": lambda: gate_side(outline=None),
+    "not_gate_top": lambda: gate_top("NOT", on=False),
+    "not_gate_top_on": lambda: gate_top("NOT", on=True),
+    "and_gate_top": lambda: gate_top("AND", on=False),
+    "and_gate_top_on": lambda: gate_top("AND", on=True),
+    "or_gate_top": lambda: gate_top("OR", on=False),
+    "or_gate_top_on": lambda: gate_top("OR", on=True),
     "switch_side": switch_side,
     "switch_front": lambda: switch_front(on=False),
     "switch_front_on": lambda: switch_front(on=True),

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "electricitypower:block/gate_bottom",
+    "front": "electricitypower:block/gate_front",
+    "side": "electricitypower:block/gate_side",
+    "top": "electricitypower:block/not_gate_top_on"
+  }
+}

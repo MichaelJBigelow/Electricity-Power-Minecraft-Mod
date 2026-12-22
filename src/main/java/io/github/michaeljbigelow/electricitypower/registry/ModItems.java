@@ -13,6 +13,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> WIRE_CORNER = ITEMS.registerSimpleBlockItem(ModBlocks.WIRE_CORNER);
     public static final DeferredItem<BlockItem> WIRE_JUNCTION = ITEMS.registerSimpleBlockItem(ModBlocks.WIRE_JUNCTION);
     public static final DeferredItem<BlockItem> SWITCH = ITEMS.registerSimpleBlockItem(ModBlocks.SWITCH);
+    public static final DeferredItem<BlockItem> NOT_GATE = ITEMS.registerSimpleBlockItem(ModBlocks.NOT_GATE);
+    public static final DeferredItem<BlockItem> AND_GATE = ITEMS.registerSimpleBlockItem(ModBlocks.AND_GATE);
+    public static final DeferredItem<BlockItem> OR_GATE = ITEMS.registerSimpleBlockItem(ModBlocks.OR_GATE);
     public static final DeferredItem<BlockItem> COAL_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_GENERATOR);
     public static final DeferredItem<BlockItem> OUTLET = ITEMS.registerSimpleBlockItem(ModBlocks.OUTLET);
     public static final DeferredItem<BlockItem> LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.LAMP);

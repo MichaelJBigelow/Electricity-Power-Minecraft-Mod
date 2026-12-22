@@ -79,6 +79,11 @@ public final class PowerNetwork {
         listenersToTell.add(pos.asLong());
     }
 
+    /** Whether a listener has been told about its powered inputs since it was loaded or placed. */
+    public boolean wasTold(BlockPos pos) {
+        return toldInputs.containsKey(pos.asLong());
+    }
+
     void track(PowerNodeBlockEntity blockEntity) {
         long pos = blockEntity.getBlockPos().asLong();
         tracked.put(pos, blockEntity);

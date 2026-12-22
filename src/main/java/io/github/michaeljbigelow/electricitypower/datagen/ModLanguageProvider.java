@@ -20,6 +20,9 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.WIRE_CORNER, "Corner Wire");
         addBlock(ModBlocks.WIRE_JUNCTION, "Wire Junction");
         addBlock(ModBlocks.SWITCH, "Switch");
+        addBlock(ModBlocks.NOT_GATE, "NOT Gate");
+        addBlock(ModBlocks.AND_GATE, "AND Gate");
+        addBlock(ModBlocks.OR_GATE, "OR Gate");
         addBlock(ModBlocks.COAL_GENERATOR, "Coal Generator");
         add(CoalGeneratorBlockEntity.STATUS_KEY, "Stored fuel: %s. The current piece burns for %s seconds");
         addBlock(ModBlocks.OUTLET, "Outlet");

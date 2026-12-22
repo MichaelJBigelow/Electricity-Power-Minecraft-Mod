@@ -1,6 +1,8 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
+import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
+import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
@@ -31,6 +33,9 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createTrivialCube(ModBlocks.CREATIVE_POWER_SOURCE.get());
 
         createWithFront(blockModels, ModBlocks.SWITCH.get(), SwitchBlock.ON);
+        createLogicGate(blockModels, ModBlocks.NOT_GATE.get());
+        createLogicGate(blockModels, ModBlocks.AND_GATE.get());
+        createLogicGate(blockModels, ModBlocks.OR_GATE.get());
         createWithFront(blockModels, ModBlocks.OUTLET.get(), OutletBlock.POWERED);
 
         Block lamp = ModBlocks.LAMP.get();
@@ -40,6 +45,24 @@ public class ModModelProvider extends ModelProvider {
                                 TextureMapping.cube(TextureMapping.getBlockTexture(lamp, "_on")), blockModels.modelOutput)),
                         BlockModelGenerators.plainVariant(
                                 ModelTemplates.CUBE_ALL.create(lamp, TextureMapping.cube(lamp), blockModels.modelOutput)))));
+    }
+
+    /** All gates look the same from the sides. The top shows which one it is, and whether it has an output. */
+    private static void createLogicGate(BlockModelGenerators blockModels, Block gate) {
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(gate)
+                .with(BlockModelGenerators.createBooleanModelDispatch(LogicGateBlock.OUTPUT,
+                        logicGate(blockModels, gate, "_on"), logicGate(blockModels, gate, "")))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+    }
+
+    private static MultiVariant logicGate(BlockModelGenerators blockModels, Block gate, String suffix) {
+        TextureMapping textures = new TextureMapping()
+                .put(TextureSlot.TOP, TextureMapping.getBlockTexture(gate, "_top" + suffix))
+                .put(TextureSlot.FRONT, new Material(ElectricityPower.id("block/gate_front")))
+                .put(TextureSlot.SIDE, new Material(ElectricityPower.id("block/gate_side")))
+                .put(TextureSlot.BOTTOM, new Material(ElectricityPower.id("block/gate_bottom")));
+        return BlockModelGenerators.plainVariant(
+                ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM.createWithSuffix(gate, suffix, textures, blockModels.modelOutput));
     }
 
     /** A block that faces in any direction and whose front looks different while the property is true. */
