@@ -12,6 +12,7 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Rotation;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -33,7 +34,7 @@ public final class ModGameTests {
 
     private static final Map<String, Test> TESTS = collect();
 
-    private record Test(int maxTicks, boolean alone, Consumer<GameTestHelper> function) {
+    private record Test(int maxTicks, boolean alone, Rotation rotation, Consumer<GameTestHelper> function) {
     }
 
     private ModGameTests() {
@@ -55,7 +56,16 @@ public final class ModGameTests {
         addAlone(tests, "network_idle_ticks_cost_nothing", DEFAULT_MAX_TICKS, NetworkTests::idleTicksCostNothing);
         addAlone(tests, "network_source_chunk_unloads", 600, helper -> NetworkTests.sourceChunkUnloads(helper, 0));
         addAlone(tests, "network_source_chunk_unloads_for_long", 600, helper -> NetworkTests.sourceChunkUnloads(helper, 200));
-        add(tests, "wire_points_where_the_player_looks", WireTests::pointsWhereThePlayerLooks);
+        add(tests, "wire_input_faces_the_player", WireTests::inputFacesThePlayer);
+        add(tests, "wire_corner_output_follows_the_second_direction", WireTests::cornerOutputFollowsTheSecondDirection);
+        add(tests, "wire_corner_leads_around_the_bend", 200, WireTests::cornerLeadsAroundTheBend);
+        add(tests, "wire_junction_leads_to_all_sides", WireTests::junctionLeadsToAllSides);
+        add(tests, "wire_junction_ignores_power_at_its_outputs", 200, WireTests::junctionIgnoresPowerAtItsOutputs);
+        add(tests, "wire_rotation_and_mirroring_move_the_sides", WireTests::rotationAndMirroringMoveTheSides);
+        for (Rotation rotation : Rotation.values()) {
+            add(tests, "wire_line_rotated_" + rotation.getSerializedName(),
+                    new Test(DEFAULT_MAX_TICKS, false, rotation, WireTests::rotatedLineWorks));
+        }
         add(tests, "wire_has_no_block_entity", WireTests::hasNoBlockEntity);
         add(tests, "generator_powers_all_sides_but_the_front", CoalGeneratorTests::powersAllSidesButTheFront);
         add(tests, "generator_burns_as_long_as_in_a_furnace", CoalGeneratorTests::burnsAsLongAsInAFurnace);
@@ -79,12 +89,12 @@ public final class ModGameTests {
     }
 
     private static void add(Map<String, Test> tests, String name, int maxTicks, Consumer<GameTestHelper> function) {
-        add(tests, name, new Test(maxTicks, false, function));
+        add(tests, name, new Test(maxTicks, false, Rotation.NONE, function));
     }
 
     /** Adds a test that does not run at the same time as others, because it looks at something all of them share. */
     private static void addAlone(Map<String, Test> tests, String name, int maxTicks, Consumer<GameTestHelper> function) {
-        add(tests, name, new Test(maxTicks, true, function));
+        add(tests, name, new Test(maxTicks, true, Rotation.NONE, function));
     }
 
     private static void add(Map<String, Test> tests, String name, Test test) {
@@ -95,8 +105,9 @@ public final class ModGameTests {
 
     @SubscribeEvent
     static void registerFunctions(RegisterEvent event) {
+        // Every entry needs an object of its own, also if several tests share a method.
         event.register(Registries.TEST_FUNCTION, helper ->
-                TESTS.forEach((name, test) -> helper.register(ElectricityPower.id(name), test.function())));
+                TESTS.forEach((name, test) -> helper.register(ElectricityPower.id(name), test.function()::accept)));
     }
 
     @SubscribeEvent
@@ -108,7 +119,7 @@ public final class ModGameTests {
                     test.alone() ? event.registerEnvironment(ElectricityPower.id(name)) : together;
             event.registerTest(ElectricityPower.id(name), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, ElectricityPower.id(name)),
-                    new TestData<>(environment, EMPTY_STRUCTURE, test.maxTicks(), 0, true)));
+                    new TestData<>(environment, EMPTY_STRUCTURE, test.maxTicks(), 0, true, test.rotation())));
         });
     }
 }
