@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
+import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
 import net.minecraft.data.PackOutput;
@@ -16,6 +17,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModCreativeTabs.MAIN_TITLE_KEY, "Electricity Power");
 
         addBlock(ModBlocks.WIRE, "Wire");
+        addBlock(ModBlocks.COAL_GENERATOR, "Coal Generator");
+        add(CoalGeneratorBlockEntity.STATUS_KEY, "Stored fuel: %s. The current piece burns for %s seconds");
         addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
     }
 }
