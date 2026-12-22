@@ -31,6 +31,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LAMP.unwrapKey().orElseThrow(),
                 ModBlocks.CREATIVE_POWER_SOURCE.unwrapKey().orElseThrow());
 
+        // The game finds out from this tag whether a block is solid. Without it, rain falls through a roof, for example.
+        ModBlocks.BLOCKS.getEntries().forEach(block -> tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).add(block.unwrapKey().orElseThrow()));
+        tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).addTag(ModBlockTags.WIRED_BLOCKS);
+
         for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             for (WiredBlocks.Copy<?> copy : copies.all()) {
                 tag(ModBlockTags.WIRED_BLOCKS).add(copy.block().unwrapKey().orElseThrow());

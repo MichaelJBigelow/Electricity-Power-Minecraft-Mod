@@ -1,0 +1,17 @@
+{
+  "values": [
+    "electricitypower:wire",
+    "electricitypower:wire_corner",
+    "electricitypower:wire_junction",
+    "electricitypower:switch",
+    "electricitypower:booster",
+    "electricitypower:not_gate",
+    "electricitypower:and_gate",
+    "electricitypower:or_gate",
+    "electricitypower:coal_generator",
+    "electricitypower:outlet",
+    "electricitypower:lamp",
+    "electricitypower:creative_power_source",
+    "#electricitypower:wired_blocks"
+  ]
+}

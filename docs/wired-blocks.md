@@ -15,7 +15,7 @@ Every original has three copies: a straight one, a corner and a junction. They w
 Things to know:
 
 - A copy is as hard as the original, needs the same tool and makes the same sounds. It always drops itself, also where the original drops something else, such as cobblestone from stone.
-- A copy is only a building block. It does nothing else that the original does, and it is not in the item and block tags of the original, except for the ones about tools. So it cannot be used in the recipes of the original.
+- A copy is only a building block. It does nothing else that the original does, and it is not in the item and block tags of the original, except for the ones about tools and about being solid. So it cannot be used in the recipes of the original.
 - It looks like the original in its default state. A log, for example, always stands upright, no matter where the wire goes.
 - A white outline is hard to see on white blocks, and a black one on black blocks. The colour of the circle helps: gray is always an output. On a junction, the one circle that looks different is the input.
 

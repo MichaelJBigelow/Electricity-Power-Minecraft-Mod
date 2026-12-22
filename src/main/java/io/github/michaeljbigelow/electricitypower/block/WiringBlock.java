@@ -6,8 +6,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -124,6 +126,15 @@ public abstract class WiringBlock extends PowerNodeBlock {
         return original == null
                 ? super.hidesNeighborFace(level, pos, state, neighborState, dir)
                 : neighborState.skipRendering(original, dir.getOpposite());
+    }
+
+    /** Whether water behind this block looks still, as it does behind glass. */
+    @Override
+    public boolean shouldDisplayFluidOverlay(BlockState state, BlockAndLightGetter level, BlockPos pos, FluidState fluidState) {
+        BlockState original = form.original();
+        return original == null
+                ? super.shouldDisplayFluidOverlay(state, level, pos, fluidState)
+                : original.shouldDisplayFluidOverlay(level, pos, fluidState);
     }
 
     private static BlockState originalOf(BlockState state) {

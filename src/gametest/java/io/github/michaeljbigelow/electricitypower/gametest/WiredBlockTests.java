@@ -26,12 +26,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -43,6 +45,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.Fluids;
 
 /** Tests of the copies of vanilla blocks with a wire inside. Most of them check every block of the catalog. */
 final class WiredBlockTests {
@@ -110,6 +114,12 @@ final class WiredBlockTests {
                 helper.assertValueEqual(copy.canOcclude(), original.canOcclude(), "occlusion of " + name);
                 helper.assertValueEqual(copy.isRedstoneConductor(level, pos), original.isRedstoneConductor(level, pos), "conductor " + name);
                 helper.assertValueEqual(copy.isSuffocating(level, pos), original.isSuffocating(level, pos), "suffocating " + name);
+                helper.assertValueEqual(copy.is(BlockTags.BLOCKS_MOTION), original.is(BlockTags.BLOCKS_MOTION), "solid " + name);
+                helper.assertValueEqual(copy.is(BlockTags.BLOCKS_MOTION_NO_LEAVES), original.is(BlockTags.BLOCKS_MOTION_NO_LEAVES),
+                        "solid " + name);
+                helper.assertValueEqual(
+                        copy.shouldDisplayFluidOverlay(level, pos, Fluids.WATER.defaultFluidState()),
+                        original.shouldDisplayFluidOverlay(level, pos, Fluids.WATER.defaultFluidState()), "water behind " + name);
                 helper.assertValueEqual(copy.getBlock().getExplosionResistance(), original.getBlock().getExplosionResistance(),
                         "explosion resistance of " + name);
                 helper.assertValueEqual(copy.requiresCorrectToolForDrops(), original.requiresCorrectToolForDrops(), "tool for " + name);
@@ -243,6 +253,21 @@ final class WiredBlockTests {
                 helper.setBlock(POS, Blocks.AIR);
             }
         }
+        helper.succeed();
+    }
+
+    /** Rain and snow stop at the highest block that the game thinks is solid. */
+    static void blocksKeepTheRainOut(GameTestHelper helper) {
+        // Every test has a ceiling of barriers, which would stop the rain as well.
+        BlockPos pos = helper.absolutePos(POS).atY(helper.absolutePos(new BlockPos(0, ModGameTests.HEIGHT + 4, 0)).getY());
+        List<Block> blocks = Stream.concat(ModBlocks.BLOCKS.getEntries().stream(), WiredBlocks.BLOCKS.getEntries().stream())
+                .<Block>map(holder -> holder.get()).toList();
+        for (Block block : blocks) {
+            helper.getLevel().setBlockAndUpdate(pos, block.defaultBlockState());
+            helper.assertValueEqual(helper.getLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()), pos.getY() + 1,
+                    "height with " + block);
+        }
+        helper.getLevel().removeBlock(pos, false);
         helper.succeed();
     }
 }
