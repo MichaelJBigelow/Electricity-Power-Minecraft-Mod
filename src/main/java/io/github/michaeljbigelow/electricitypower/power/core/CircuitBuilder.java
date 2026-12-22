@@ -22,6 +22,7 @@ final class CircuitBuilder {
     private static final class Totals {
         long supply;
         long load;
+        boolean hasSource;
         /** Appliances that were counted, because one can be next to several receivers of the circuit. */
         final LongOpenHashSet appliances = new LongOpenHashSet();
     }
@@ -54,8 +55,10 @@ final class CircuitBuilder {
 
     // Call the methods below only after everything is connected.
 
-    void addSupply(int number, long supply) {
+    /** Adds what an emitting node supplies. {@code isSource} is false if it takes the power from its own circuit. */
+    void addSupply(int number, long supply, boolean isSource) {
         Totals circuit = totalsOf(number);
+        circuit.hasSource |= isSource;
         circuit.supply = supply > Circuit.UNLIMITED - circuit.supply ? Circuit.UNLIMITED : circuit.supply + supply;
     }
 
@@ -81,7 +84,8 @@ final class CircuitBuilder {
             int number = representative(i);
             if (circuits[number] == null) {
                 Totals circuit = totals.get(number);
-                circuits[number] = circuit == null ? new Circuit(0, 0) : new Circuit(circuit.supply, circuit.load);
+                circuits[number] = circuit == null
+                        ? new Circuit(0, 0, false) : new Circuit(circuit.supply, circuit.load, circuit.hasSource);
             }
             result.put(positions.getLong(i), circuits[number]);
         }

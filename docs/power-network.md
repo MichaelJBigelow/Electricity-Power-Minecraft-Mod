@@ -109,7 +109,7 @@ There are three ways out:
 - Connect a second generator to the same circuit. The supply is 200 W then. An outlet takes power on several sides, so the second line can end at an outlet that already has one.
 - Split the circuit: give some of the outlets a line and a generator of their own.
 
-A logic gate with an output joins the circuit at its back, where its supply comes from, with the circuit at its front. It adds no supply of its own. The circuits that its two signals come from stay separate. While the gate has no output, nothing is joined.
+A logic gate with an output joins the circuit at its back, where its supply comes from, with the circuit at its front. It adds no supply of its own. The circuits that its two signals come from stay separate. While the gate has no output, nothing is joined. A gate keeps its output for a moment after its supply is gone; the outlets behind it turn off right away then, and do not show an overload.
 
 A lamp in a chunk that is not loaded does not count.
 
@@ -151,7 +151,7 @@ These classes are in the package `power`, next to `power.core`:
 | `Appliance` | Interface for blocks that use power from an outlet, such as the lamp. `load(settings)` returns the watts |
 | `PowerSettings` | The settings that a network is worked out with |
 | `PowerNodeBlockEntity` | Tells the network where a block is that emits or listens. Wires do not have one |
-| `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)`, `hops(pos)`, `circuit(pos)` and `isOverloaded(pos)`, and `markDirty()` |
+| `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)`, `hops(pos)`, `circuit(pos)`, `canSupplyAppliances(pos)` and `isOverloaded(pos)`, and `markDirty()` |
 | `Faces` | Converts between `Direction` and `Face` |
 
 At the end of a tick, a `PowerNetwork` that was marked dirty is worked out again from the loaded emitters. Then every listener whose powered inputs are different from last time is told once, and so is every listener whose circuit has become overloaded or is no longer. If it changes its block, that is worked out in the next tick. Nothing is saved: after loading a world, everything is worked out again from the blocks.

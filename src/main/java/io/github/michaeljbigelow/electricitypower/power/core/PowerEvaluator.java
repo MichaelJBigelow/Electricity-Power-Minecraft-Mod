@@ -96,7 +96,10 @@ public final class PowerEvaluator {
         if (circuits == null) {
             return new Evaluation(hops, poweredInputs, unloadedFrontier, new Long2ObjectOpenHashMap<>());
         }
-        emitting.forEach(pos -> circuits.addSupply(nodeAt(pos).number, loads.supply(pos)));
+        emitting.forEach(pos -> {
+            Node node = nodeAt(pos);
+            circuits.addSupply(node.number, loads.supply(pos), node.descriptor().circuitInputs() == 0);
+        });
         poweredInputs.keySet().forEach(pos -> {
             Node node = nodeAt(pos);
             if (node.descriptor().outputs() == 0 && node.number != Node.NO_NUMBER) {

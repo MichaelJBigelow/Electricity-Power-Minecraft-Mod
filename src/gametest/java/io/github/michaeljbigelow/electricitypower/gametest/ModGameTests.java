@@ -118,6 +118,7 @@ public final class ModGameTests {
         add(tests, "limit_gate_adds_no_supply", PowerLimitTests::gateAddsNoSupply);
         add(tests, "limit_outlet_tells_the_player", PowerLimitTests::outletTellsThePlayer);
         add(tests, "limit_outlet_corrects_a_wrong_state", PowerLimitTests::correctsAWrongState);
+        add(tests, "limit_gate_without_supply_is_no_overload", PowerLimitTests::gateWithoutSupplyIsNoOverload);
         return tests;
     }
 

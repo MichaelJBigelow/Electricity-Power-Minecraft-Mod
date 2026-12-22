@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 /** Supply and load. */
 class CircuitTest {
     private static void assertCircuit(Evaluation result, long pos, long supply, long load) {
-        assertEquals(new Circuit(supply, load), result.circuit(pos));
+        assertEquals(new Circuit(supply, load, true), result.circuit(pos));
     }
 
     /** A source at {@code x}, three wires and an outlet, along the x axis. */
@@ -136,6 +136,18 @@ class CircuitTest {
         assertCircuit(result, at(2), 100, 110);
         assertCircuit(result, at(4), 100, 110);
         assertCircuit(result, at(2, 0, 1), 70, 0);
+    }
+
+    /** Relays react late, so one can still have an output after its supply is gone. */
+    @Test
+    void relayWithoutSupplyIsNotAnOverload() {
+        TestNetwork network = new TestNetwork()
+                .put(at(2), NodeDescriptor.relay(Face.WEST.bit(), Face.WEST.bit(), Face.EAST.bit())).supply(at(2), 0)
+                .wire(at(3), Face.EAST).outlet(at(4), 10);
+        Circuit circuit = network.evaluateWithLoads().circuit(at(4));
+        assertEquals(new Circuit(0, 10, false), circuit);
+        assertFalse(circuit.isOverloaded());
+        assertFalse(circuit.isSufficient());
     }
 
     @Test

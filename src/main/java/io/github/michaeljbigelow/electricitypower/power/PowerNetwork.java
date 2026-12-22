@@ -212,10 +212,11 @@ public final class PowerNetwork {
         }
     }
 
-    /** Everything that a listener has to know about, as one number: its powered inputs and whether it is overloaded. */
+    /** Everything that a listener has to know about, as one number: its powered inputs and how its circuit is doing. */
     private int whatToTell(long pos) {
         Circuit circuit = evaluation.circuit(pos);
-        return evaluation.poweredInputs(pos) | (circuit != null && circuit.isOverloaded() ? 1 << Face.COUNT : 0);
+        int circuitState = circuit == null || circuit.isSufficient() ? 0 : circuit.isOverloaded() ? 1 : 2;
+        return evaluation.poweredInputs(pos) | circuitState << Face.COUNT;
     }
 
     private @Nullable LevelChunk loadedChunk(long chunkPos) {
@@ -261,6 +262,12 @@ public final class PowerNetwork {
      */
     public @Nullable Circuit circuit(BlockPos pos) {
         return evaluation.circuit(pos.asLong());
+    }
+
+    /** Whether power arrives at the block, and its circuit has enough of it for all appliances. */
+    public boolean canSupplyAppliances(BlockPos pos) {
+        Circuit circuit = circuit(pos);
+        return evaluation.poweredInputs(pos.asLong()) != 0 && (circuit == null || circuit.isSufficient());
     }
 
     /** Whether the appliances in the circuit of this block use more than its generators supply. */

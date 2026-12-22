@@ -72,7 +72,7 @@ final class PowerLimitTests {
     }
 
     private static void assertCircuit(GameTestHelper helper, BlockPos pos, long supply, long load) {
-        helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(pos)), new Circuit(supply, load), "circuit");
+        helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(pos)), new Circuit(supply, load, true), "circuit");
     }
 
     static void eleventhLampIsTooMuch(GameTestHelper helper) {
@@ -188,6 +188,29 @@ final class PowerLimitTests {
                     helper.setBlock(lamps.getLast(), Blocks.AIR);
                 })
                 .thenExecuteAfter(SETTLE, () -> assertLamps(helper, lamps.subList(0, 10), true))
+                .thenSucceed();
+    }
+
+    /** The gate keeps its output for some ticks after its supply is gone. That is no overload. */
+    static void gateWithoutSupplyIsNoOverload(GameTestHelper helper) {
+        BlockPos gate = CENTER.north(1);
+        BlockPos generator = CENTER.north(2);
+        BlockPos outlet = outlet(CENTER, Direction.EAST);
+        burningGenerator(helper, generator);
+        helper.setBlock(gate, ModBlocks.NOT_GATE.get().defaultBlockState().setValue(LogicGateBlock.FACING, Direction.SOUTH));
+        helper.setBlock(CENTER, ModBlocks.WIRE_JUNCTION.get().defaultBlockState()
+                .setValue(JunctionWiringBlock.FACING, Direction.NORTH));
+        List<BlockPos> lamps = outletsWithLamps(helper, CENTER, 5);
+        helper.startSequence()
+                .thenExecuteAfter(3 * SETTLE, () -> {
+                    assertLamps(helper, lamps, true);
+                    helper.setBlock(generator, Blocks.AIR);
+                })
+                .thenExecuteFor(3 * SETTLE, () -> helper.assertBlockProperty(outlet, OutletBlock.OVERLOADED, false))
+                .thenExecute(() -> {
+                    helper.assertBlockProperty(outlet, OutletBlock.POWERED, false);
+                    assertLamps(helper, lamps, false);
+                })
                 .thenSucceed();
     }
 

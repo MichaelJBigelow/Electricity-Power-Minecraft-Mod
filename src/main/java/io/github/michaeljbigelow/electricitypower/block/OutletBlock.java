@@ -81,9 +81,7 @@ public class OutletBlock extends PowerNodeBlock implements PowerListener, Entity
     }
 
     private static BlockState correctState(PowerNetwork network, BlockPos pos, BlockState state) {
-        boolean powerArrives = !network.poweredInputs(pos).isEmpty();
-        boolean overloaded = network.isOverloaded(pos);
-        return state.setValue(POWERED, powerArrives && !overloaded).setValue(OVERLOADED, powerArrives && overloaded);
+        return state.setValue(POWERED, network.canSupplyAppliances(pos)).setValue(OVERLOADED, network.isOverloaded(pos));
     }
 
     /** Corrects the state if something other than the network has changed it, such as a command. */
@@ -126,6 +124,9 @@ public class OutletBlock extends PowerNodeBlock implements PowerListener, Entity
         Circuit circuit = network.circuit(pos);
         if (circuit == null) {
             return Component.translatable(network.poweredInputs(pos).isEmpty() ? NO_POWER_KEY : NO_LIMITS_KEY);
+        }
+        if (!circuit.hasSource()) {
+            return Component.translatable(NO_POWER_KEY);
         }
         if (circuit.isUnlimited()) {
             return Component.translatable(UNLIMITED_KEY, circuit.load());
