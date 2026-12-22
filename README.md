@@ -18,6 +18,17 @@ The mod adds blocks that treat electricity in a more realistic way: wiring, swit
 
 If the run configurations are missing, open the **Gradle** window on the right and press the reload button.
 
+## Start the game with a double-click
+
+You need a Java 25 JDK for this, but not IntelliJ. The first start takes several minutes, because it downloads Minecraft.
+
+| System | Double-click |
+|---|---|
+| Mac | `Electricity Power.app` |
+| Windows | `Electricity Power.cmd` |
+
+Both do the same as `./gradlew runClient` and have to stay in this folder. To start the game from somewhere else, drag the app to the Dock on a Mac, or make a shortcut to the `.cmd` file on Windows. If the game does not start, they offer to open the log, which is `run/launcher.log`.
+
 ## Commands
 
 Run these in a terminal in this folder. On Windows, use `gradlew.bat` instead of `./gradlew`.
