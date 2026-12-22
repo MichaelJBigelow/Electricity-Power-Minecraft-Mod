@@ -3,3 +3,7 @@
 # are changed when only line endings change.
 src/generated/**/.cache/* text eol=lf
 src/generated/**/*.json text eol=lf
+
+# Windows reads batch files reliably only with CRLF line endings, also in a ZIP file downloaded from GitHub
+*.bat text eol=crlf
+*.cmd text eol=crlf
