@@ -17,7 +17,6 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -160,7 +159,7 @@ public final class PowerNetwork {
             // Listeners usually change their block, which updates the blocks around it. At the edge of the loaded area
             // that would load the next chunk, so such a listener waits until its neighbours are there.
             LevelChunk chunk = loadedChunk(chunkOf(pos));
-            if (chunk == null || !chunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
+            if (chunk == null || !level.getChunkSource().isPositionTicking(chunkOf(pos))) {
                 continue;
             }
             listenersToTell.remove(pos);
@@ -191,6 +190,11 @@ public final class PowerNetwork {
     /** The input faces of the block that power arrives at. */
     public Set<Direction> poweredInputs(BlockPos pos) {
         return Faces.directions(evaluation.poweredInputs(pos.asLong()));
+    }
+
+    /** Whether power arrives at one input face of the block. */
+    public boolean isInputPowered(BlockPos pos, Direction input) {
+        return (evaluation.poweredInputs(pos.asLong()) & Faces.mask(input)) != 0;
     }
 
     /** How many nodes the power has crossed since the last emitter or booster, or -1 without power. */

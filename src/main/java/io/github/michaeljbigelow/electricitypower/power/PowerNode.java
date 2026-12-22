@@ -10,8 +10,8 @@ import net.neoforged.neoforge.common.extensions.IBlockExtension;
 /**
  * Implemented by every block that takes part in the power network. See {@code docs/power-network.md}.
  *
- * <p>Placing the block or changing its state updates the network automatically. Removing it does too if the block
- * extends {@link io.github.michaeljbigelow.electricitypower.block.ConductorBlock} or has a {@link PowerNodeBlockEntity}.
+ * <p>Placing the block or changing its state updates the network automatically. Extend {@link
+ * io.github.michaeljbigelow.electricitypower.block.PowerNodeBlock} so that removing it does too.
  */
 public interface PowerNode extends IBlockExtension {
     /**

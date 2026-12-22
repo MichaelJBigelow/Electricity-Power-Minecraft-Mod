@@ -135,12 +135,12 @@ Wires do not show whether they have power. As an operator you can use:
    | passes power on and restarts the range | `NodeDescriptor.booster(inputs, outputs)` |
    | only uses power | `NodeDescriptor.receiver(inputs)` |
 
-2. Implement `PowerNode` and return the descriptor from `describeNode(state)`. It may only depend on the block state. Create the descriptors once, for example in a map with one entry for each `facing`, because this method is called often. `Faces.mask(...)` and `Faces.allExcept(...)` build the sets of faces.
+2. Extend `PowerNodeBlock`, which implements `PowerNode`, and return the descriptor from `describeNode(state)`. It may only depend on the block state. Create the descriptors once, for example in a map with one entry for each `facing`, because this method is called often. `Faces.mask(...)` and `Faces.allExcept(...)` build the sets of faces.
 
-3. If the block only passes power on, extend `ConductorBlock` and you are done. `WireBlock` is an example.
+3. If the block only passes power on, you are done. `WireBlock` is an example.
 
 4. If the block emits power or reacts to it, it needs a block entity. Implement `EntityBlock`, return a `PowerNodeBlockEntity` (or your own class that extends it), and add the block to `ModBlocks.withPowerNodeBlockEntity()`. `CreativePowerSourceBlock` is an example.
 
-5. If the block reacts to power, implement `PowerListener` instead of `PowerNode`. `onPowerChanged` gets the faces that power arrives at. It is called when they change, and once after the block was placed or loaded, so set the state of your block from what you are given and do not count calls. `TestListenerBlock` in the game tests is an example.
+5. If the block reacts to power, implement `PowerListener` too. `onPowerChanged` gets the faces that power arrives at. It is called when they change, and once after the block was placed or loaded, so set the state of your block from what you are given and do not count calls. `TestListenerBlock` in the game tests is an example.
 
-You do not have to tell the network about changes: it notices when one of these blocks is placed, removed or changes its state. Commands with `strict` are the exception, because they skip all reactions to a change.
+You do not have to tell the network about changes: it notices when one of these blocks is placed, removed or changes its state. Commands and structure blocks in `strict` mode are the exception, because they skip all reactions to a change.

@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
 
@@ -183,6 +184,35 @@ final class NetworkTests {
                     assertRow(helper, middle, Direction.WEST, 4, 5, false);
                     assertRow(helper, middle, Direction.SOUTH, 1, 5, true);
                 })
+                .thenSucceed();
+    }
+
+    /** Structure blocks replace blocks without the usual notifications. */
+    static void quietRemoval(GameTestHelper helper) {
+        BlockPos listener = START.east(5);
+        BlockPos replaced = START.east(3);
+        source(helper, START);
+        row(helper, START, Direction.EAST, 4);
+        helper.setBlock(listener, TestListenerBlock.get());
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertBlockProperty(listener, TestListenerBlock.POWERED, true);
+                    helper.getLevel().setBlock(helper.absolutePos(replaced), Blocks.STONE.defaultBlockState(),
+                            Block.UPDATE_CLIENTS);
+                })
+                .thenExecuteAfter(5, () -> {
+                    assertRow(helper, START, Direction.EAST, 1, 2, true);
+                    assertRow(helper, START, Direction.EAST, 3, 4, false);
+                    helper.assertBlockProperty(listener, TestListenerBlock.POWERED, false);
+                    wire(helper, replaced, Direction.EAST);
+                })
+                .thenExecuteAfter(5, () -> {
+                    helper.assertBlockProperty(listener, TestListenerBlock.POWERED, true);
+                    // The last wire, which only the listener is behind.
+                    helper.getLevel().setBlock(helper.absolutePos(listener.west()), Blocks.AIR.defaultBlockState(),
+                            Block.UPDATE_CLIENTS);
+                })
+                .thenExecuteAfter(5, () -> helper.assertBlockProperty(listener, TestListenerBlock.POWERED, false))
                 .thenSucceed();
     }
 

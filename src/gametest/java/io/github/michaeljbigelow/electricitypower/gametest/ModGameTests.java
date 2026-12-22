@@ -49,6 +49,7 @@ public final class ModGameTests {
         add(tests, "network_two_sources", NetworkTests::twoSources);
         add(tests, "network_vertical_wires", NetworkTests::verticalWires);
         add(tests, "network_commands_and_explosions", NetworkTests::commandsAndExplosions);
+        add(tests, "network_quiet_removal", NetworkTests::quietRemoval);
         add(tests, "network_listener_is_told_once_per_change", NetworkTests::listenerIsToldOncePerChange);
         add(tests, "network_listener_changes_its_block", NetworkTests::listenerChangesItsBlock);
         addAlone(tests, "network_idle_ticks_cost_nothing", DEFAULT_MAX_TICKS, NetworkTests::idleTicksCostNothing);

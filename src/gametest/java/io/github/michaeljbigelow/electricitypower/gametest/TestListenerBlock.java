@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.PowerNodeBlock;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * it, and emits power to the east while it has any.
  */
 @EventBusSubscriber(modid = ElectricityPower.MOD_ID)
-public class TestListenerBlock extends Block implements PowerListener, EntityBlock {
+public class TestListenerBlock extends PowerNodeBlock implements PowerListener, EntityBlock {
     static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     /** Not the namespace of the mod, so that the mod's data generation does not ask for a model and a loot table. */
     private static final Identifier ID = Identifier.fromNamespaceAndPath("electricitypower_test", "listener");

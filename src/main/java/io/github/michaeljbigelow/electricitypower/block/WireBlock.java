@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A thin wire that carries power straight through the block, from the side opposite to {@link #FACING} to that side. */
-public class WireBlock extends ConductorBlock {
+public class WireBlock extends PowerNodeBlock {
     /** The side that power leaves through. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
