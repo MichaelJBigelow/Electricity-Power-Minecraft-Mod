@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:block/mangrove_log"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "electricitypower:item/wired_block_markers_straight"
+      }
+    ]
+  }
+}

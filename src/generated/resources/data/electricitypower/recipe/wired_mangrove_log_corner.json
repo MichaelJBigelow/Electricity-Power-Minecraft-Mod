@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_blocks_with_wire_corner",
+  "ingredients": [
+    "minecraft:mangrove_log",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_mangrove_log_corner"
+  }
+}

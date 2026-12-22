@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_blocks_with_wire_junction",
+  "ingredients": [
+    "minecraft:polished_sulfur",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_polished_sulfur_junction"
+  }
+}

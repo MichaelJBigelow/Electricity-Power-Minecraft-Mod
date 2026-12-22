@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "minecraft:block/cyan_wool"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "x": 90
+      },
+      "when": {
+        "bend": "down_to_east|down_to_north|down_to_south|down_to_west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output",
+        "x": 90
+      },
+      "when": {
+        "bend": "east_to_down|north_to_down|south_to_down|west_to_down"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "x": 270
+      },
+      "when": {
+        "bend": "up_to_east|up_to_north|up_to_south|up_to_west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output",
+        "x": 270
+      },
+      "when": {
+        "bend": "east_to_up|north_to_up|south_to_up|west_to_up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input"
+      },
+      "when": {
+        "bend": "north_to_down|north_to_east|north_to_up|north_to_west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output"
+      },
+      "when": {
+        "bend": "down_to_north|east_to_north|up_to_north|west_to_north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "y": 180
+      },
+      "when": {
+        "bend": "south_to_down|south_to_east|south_to_up|south_to_west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output",
+        "y": 180
+      },
+      "when": {
+        "bend": "down_to_south|east_to_south|up_to_south|west_to_south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "y": 270
+      },
+      "when": {
+        "bend": "west_to_down|west_to_north|west_to_south|west_to_up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output",
+        "y": 270
+      },
+      "when": {
+        "bend": "down_to_west|north_to_west|south_to_west|up_to_west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "y": 90
+      },
+      "when": {
+        "bend": "east_to_down|east_to_north|east_to_south|east_to_up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output",
+        "y": 90
+      },
+      "when": {
+        "bend": "down_to_east|north_to_east|south_to_east|up_to_east"
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "minecraft:block/magenta_stained_glass"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "x": 90
+      },
+      "when": {
+        "facing": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output_translucent",
+        "x": 90
+      },
+      "when": {
+        "facing": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "x": 270
+      },
+      "when": {
+        "facing": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output_translucent",
+        "x": 270
+      },
+      "when": {
+        "facing": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input_translucent"
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output_translucent"
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "y": 180
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output_translucent",
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "y": 270
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output_translucent",
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "y": 90
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_output_translucent",
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    }
+  ]
+}

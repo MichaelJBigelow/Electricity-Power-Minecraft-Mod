@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_blocks_with_wire_corner",
+  "ingredients": [
+    "minecraft:deepslate_redstone_ore",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_deepslate_redstone_ore_corner"
+  }
+}

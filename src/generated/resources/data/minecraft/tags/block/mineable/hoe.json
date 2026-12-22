@@ -1,0 +1,25 @@
+{
+  "values": [
+    "electricitypower:wired_dried_kelp_block",
+    "electricitypower:wired_dried_kelp_block_corner",
+    "electricitypower:wired_dried_kelp_block_junction",
+    "electricitypower:wired_hay_block",
+    "electricitypower:wired_hay_block_corner",
+    "electricitypower:wired_hay_block_junction",
+    "electricitypower:wired_moss_block",
+    "electricitypower:wired_moss_block_corner",
+    "electricitypower:wired_moss_block_junction",
+    "electricitypower:wired_nether_wart_block",
+    "electricitypower:wired_nether_wart_block_corner",
+    "electricitypower:wired_nether_wart_block_junction",
+    "electricitypower:wired_pale_moss_block",
+    "electricitypower:wired_pale_moss_block_corner",
+    "electricitypower:wired_pale_moss_block_junction",
+    "electricitypower:wired_shroomlight",
+    "electricitypower:wired_shroomlight_corner",
+    "electricitypower:wired_shroomlight_junction",
+    "electricitypower:wired_warped_wart_block",
+    "electricitypower:wired_warped_wart_block_corner",
+    "electricitypower:wired_warped_wart_block_junction"
+  ]
+}

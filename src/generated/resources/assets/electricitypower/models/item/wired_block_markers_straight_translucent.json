@@ -1,0 +1,55 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "south": {
+          "cullface": "south",
+          "texture": "#input"
+        }
+      },
+      "from": [
+        0,
+        0,
+        16
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "cullface": "north",
+          "texture": "#output"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ]
+    }
+  ],
+  "textures": {
+    "input": {
+      "force_translucent": true,
+      "sprite": "electricitypower:block/marker_copper_black"
+    },
+    "output": {
+      "force_translucent": true,
+      "sprite": "electricitypower:block/marker_gray_white"
+    },
+    "particle": {
+      "force_translucent": true,
+      "sprite": "minecraft:block/gray_concrete"
+    }
+  }
+}

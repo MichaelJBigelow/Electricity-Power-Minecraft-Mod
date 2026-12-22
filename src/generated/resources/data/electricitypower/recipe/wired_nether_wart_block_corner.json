@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_blocks_with_wire_corner",
+  "ingredients": [
+    "minecraft:nether_wart_block",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_nether_wart_block_corner"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_blocks_with_wire",
+  "ingredients": [
+    "minecraft:sand",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_sand"
+  }
+}

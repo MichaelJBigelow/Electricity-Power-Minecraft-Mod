@@ -10,6 +10,7 @@ import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.WireBend;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
+import io.github.michaeljbigelow.electricitypower.catalog.CatalogRules;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockTags;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
@@ -35,6 +36,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -44,6 +47,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluids;
@@ -72,6 +76,8 @@ final class WiredBlockTests {
             helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(source), "unknown block " + source);
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(source), "no item for " + source);
             helper.assertTrue(sources.add(source), source + " is in the catalog twice");
+            CatalogRules.Decision decision = CatalogRules.decide(original(copies));
+            helper.assertTrue(decision.included(), source + " should not be in the catalog: " + decision.reason());
             Map<String, WiredBlocks.Copy<?>> expected = Map.of(
                     "", copies.straight(), "_corner", copies.corner(), "_junction", copies.junction());
             expected.forEach((suffix, copy) -> {
@@ -81,6 +87,12 @@ final class WiredBlockTests {
                 helper.assertFalse(copy.block().get().defaultBlockState().hasBlockEntity(), id + " has a block entity");
                 helper.assertValueEqual(copy.block().get().getStateDefinition().getProperties().size(), 1, "properties of " + id);
             });
+        }
+        List<Identifier> inOrder = WiredBlocks.ALL.stream().map(copies -> copies.entry().source()).toList();
+        helper.assertValueEqual(inOrder, inOrder.stream().sorted().toList(), "order of the catalog");
+        for (Identifier excluded : CatalogRules.OVERRIDES.forceExclude().keySet()) {
+            helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(excluded), "unknown block " + excluded + " in the overrides");
+            helper.assertFalse(sources.contains(excluded), excluded + " is in the catalog");
         }
         helper.succeed();
     }
@@ -100,7 +112,7 @@ final class WiredBlockTests {
         BlockPos pos = helper.absolutePos(POS);
         List<ItemStack> tools = List.of(ItemStack.EMPTY, new ItemStack(Items.WOODEN_PICKAXE), new ItemStack(Items.STONE_PICKAXE),
                 new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.IRON_AXE),
-                new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.IRON_HOE), new ItemStack(Items.SHEARS));
+                new ItemStack(Items.IRON_SHOVEL), new ItemStack(Items.IRON_HOE), new ItemStack(Items.SHEARS), new ItemStack(Items.IRON_SWORD));
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             BlockState original = original(copies).defaultBlockState();
@@ -178,8 +190,9 @@ final class WiredBlockTests {
                     markers.addAll(models(part.getAsJsonObject().get("apply")));
                 }
                 String output = copy == copies.junction() ? "junction_output" : "output";
-                helper.assertValueEqual(markers, Set.of("electricitypower:block/wired_block_part_input",
-                        "electricitypower:block/wired_block_part_" + output), "markers of " + name);
+                String suffix = original(copies) instanceof HalfTransparentBlock ? "_translucent" : "";
+                helper.assertValueEqual(markers, Set.of("electricitypower:block/wired_block_part_input" + suffix,
+                        "electricitypower:block/wired_block_part_" + output + suffix), "markers of " + name);
                 helper.assertTrue(asset("items/" + name + ".json") != null, "no item definition for " + name);
                 helper.assertTrue(asset("models/block/" + name + ".json") == null, name + " has a model of its own");
                 helper.assertTrue(asset("models/item/" + name + ".json") == null, name + " has a model of its own");
@@ -269,5 +282,33 @@ final class WiredBlockTests {
         }
         helper.getLevel().removeBlock(pos, false);
         helper.succeed();
+    }
+
+    /** Places all straight copies in the world, a part of them at a time, breaks them and looks at what is on the ground. */
+    static void allCanBePlacedAndBroken(GameTestHelper helper) {
+        List<BlockPos> positions = BlockPos.betweenClosedStream(1, 2, 1, 14, 2, 14).map(BlockPos::immutable).toList();
+        var sequence = helper.startSequence();
+        for (int start = 0; start < WiredBlocks.ALL.size(); start += positions.size()) {
+            List<WiredBlocks.Copies> batch =
+                    WiredBlocks.ALL.subList(start, Math.min(start + positions.size(), WiredBlocks.ALL.size()));
+            sequence.thenExecute(() -> {
+                for (int i = 0; i < batch.size(); i++) {
+                    helper.setBlock(positions.get(i), batch.get(i).straight().block().get());
+                }
+            }).thenExecuteAfter(NetworkTests.SETTLE, () -> {
+                for (int i = 0; i < batch.size(); i++) {
+                    helper.assertBlockPresent(batch.get(i).straight().block().get(), positions.get(i));
+                    helper.getLevel().destroyBlock(helper.absolutePos(positions.get(i)), true);
+                    helper.assertBlockPresent(Blocks.AIR, positions.get(i));
+                }
+                Map<Item, Integer> dropped = helper.getEntities(EntityTypes.ITEM).stream()
+                        .collect(Collectors.toMap(item -> item.getItem().getItem(), item -> item.getItem().getCount(), Integer::sum));
+                Map<Item, Integer> expected = batch.stream()
+                        .collect(Collectors.toMap(copies -> copies.straight().item().get(), copies -> 1));
+                helper.assertValueEqual(dropped, expected, "dropped items");
+                helper.getEntities(EntityTypes.ITEM).forEach(ItemEntity::discard);
+            });
+        }
+        sequence.thenSucceed();
     }
 }

@@ -27,6 +27,7 @@ Run these in a terminal in this folder. On Windows, use `gradlew.bat` instead of
 | `./gradlew runClient` | Starts Minecraft with the mod |
 | `./gradlew runServer` | Starts a dedicated server with the mod |
 | `./gradlew runData` | Regenerates block states, models, loot tables, recipes, tags and names in `src/generated/resources` |
+| `./gradlew runWiredBlockCatalog` | Updates the list of vanilla blocks that have [wired copies](docs/wired-blocks.md), for example after a Minecraft update |
 | `./gradlew test` | Runs the unit tests (plain Java, no Minecraft) |
 | `./gradlew runGameTestServer` | Runs the game tests in a real Minecraft world, without a window |
 | `./gradlew build` | Compiles everything, runs the unit tests and builds the mod |

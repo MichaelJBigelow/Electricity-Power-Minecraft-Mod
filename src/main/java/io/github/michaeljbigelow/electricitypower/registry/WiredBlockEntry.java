@@ -25,7 +25,7 @@ import net.minecraft.util.ExtraCodecs;
 public record WiredBlockEntry(Identifier source, List<BaseModel> baseModel, List<Identifier> miningTags) {
     /** A block model, its rotation in degrees, and how often it is picked compared to the others. */
     public record BaseModel(Identifier model, Quadrant x, Quadrant y, Quadrant z, boolean uvLock, int weight) {
-        private static final Codec<BaseModel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        public static final Codec<BaseModel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.fieldOf("model").forGetter(BaseModel::model),
                 Quadrant.CODEC.optionalFieldOf("x", Quadrant.R0).forGetter(BaseModel::x),
                 Quadrant.CODEC.optionalFieldOf("y", Quadrant.R0).forGetter(BaseModel::y),

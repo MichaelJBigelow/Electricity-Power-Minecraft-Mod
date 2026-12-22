@@ -32,6 +32,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.client.model.generators.template.ElementBuilder;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
@@ -106,26 +107,33 @@ final class WiringModels {
      */
     static void createWiredCopies(BlockModelGenerators blockModels, List<WiredBlocks.Copies> allCopies) {
         ModelTemplate oneMarker = markers(0, Faces.mask(Direction.NORTH));
-        Map<Marker, MultiVariant> sides = new EnumMap<>(Marker.class);
+        Map<Marker, MultiVariant> normalSides = new EnumMap<>(Marker.class);
+        Map<Marker, MultiVariant> translucentSides = new EnumMap<>(Marker.class);
         for (Marker marker : Marker.values()) {
-            sides.put(marker, BlockModelGenerators.plainVariant(oneMarker.create(
-                    ElectricityPower.id("block/wired_block_part_" + marker.name().toLowerCase(Locale.ROOT)),
-                    textures(marker), blockModels.modelOutput)));
+            Identifier id = ElectricityPower.id("block/wired_block_part_" + marker.name().toLowerCase(Locale.ROOT));
+            normalSides.put(marker, BlockModelGenerators.plainVariant(
+                    oneMarker.create(id, textures(marker), blockModels.modelOutput)));
+            translucentSides.put(marker, BlockModelGenerators.plainVariant(oneMarker.create(
+                    id.withSuffix("_translucent"), textures(marker).forceAllTranslucent(), blockModels.modelOutput)));
         }
         // All copies of one shape have the same default state, so their items have the markers on the same sides.
-        Map<Class<?>, Identifier> itemMarkers = new HashMap<>();
+        Map<String, Identifier> itemMarkers = new HashMap<>();
         for (WiredBlocks.Copies copies : allCopies) {
             for (WiredBlocks.Copy<?> copy : copies.all()) {
                 WiringBlock block = copy.block().get();
+                // The game draws translucent faces last, so ice would cover a normal marker.
+                boolean isTranslucent = block.form().original().getBlock() instanceof HalfTransparentBlock;
+                Map<Marker, MultiVariant> sides = isTranslucent ? translucentSides : normalSides;
                 MultiPartGenerator parts = MultiPartGenerator.multiPart(block).with(baseModel(copies.entry()));
                 addSides(parts, block, sides.get(Marker.INPUT), sides.get(Marker.ofOutputs(block)));
                 blockModels.blockStateOutput.accept(parts);
 
-                Identifier markers = itemMarkers.computeIfAbsent(block.getClass(), shape -> {
+                String shape = block.getClass().getSimpleName().replace("WiringBlock", "").toLowerCase(Locale.ROOT);
+                Identifier markers = itemMarkers.computeIfAbsent(shape + (isTranslucent ? "_translucent" : ""), name -> {
                     NodeDescriptor node = block.describeNode(block.defaultBlockState());
-                    String name = shape.getSimpleName().replace("WiringBlock", "").toLowerCase(Locale.ROOT);
+                    TextureMapping textures = textures(Marker.ofOutputs(block));
                     return markers(node.inputs(), node.outputs()).create(ElectricityPower.id("item/wired_block_markers_" + name),
-                            textures(Marker.ofOutputs(block)), blockModels.modelOutput);
+                            isTranslucent ? textures.forceAllTranslucent() : textures, blockModels.modelOutput);
                 });
                 blockModels.itemModelOutput.accept(copy.item().get(), ItemModelUtils.composite(
                         ItemModelUtils.plainModel(itemBaseModel(copies.entry())), ItemModelUtils.plainModel(markers)));
@@ -140,11 +148,14 @@ final class WiringModels {
                 .toList()));
     }
 
-    /** Items cannot pick a model at random, and rotated ones would need more than the id. So take the first plain one. */
+    /**
+     * Items cannot pick a model at random, so take the first one without a rotation. If there is none, as for glazed
+     * terracotta, the item is not rotated like the block. The items of vanilla do the same.
+     */
     private static Identifier itemBaseModel(WiredBlockEntry entry) {
         return entry.baseModel().stream()
                 .filter(model -> model.x() == Quadrant.R0 && model.y() == Quadrant.R0 && model.z() == Quadrant.R0).findFirst()
-                .orElseThrow(() -> new IllegalStateException("No model without rotation: " + entry.source())).model();
+                .orElse(entry.baseModel().getFirst()).model();
     }
 
     /** Only the markers of a full block, flat on its sides. */

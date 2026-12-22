@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_blocks_with_wire",
+  "ingredients": [
+    "minecraft:warped_wart_block",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_warped_wart_block"
+  }
+}

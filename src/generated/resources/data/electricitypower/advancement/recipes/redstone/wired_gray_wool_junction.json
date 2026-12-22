@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "electricitypower:wired_gray_wool_junction"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_wire_junction": {
+      "conditions": {
+        "items": [
+          {
+            "items": "electricitypower:wire_junction"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_wire_junction"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "electricitypower:wired_gray_wool_junction"
+    ]
+  }
+}

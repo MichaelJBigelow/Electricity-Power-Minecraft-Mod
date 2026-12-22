@@ -8,7 +8,7 @@
       },
       {
         "type": "minecraft:model",
-        "model": "electricitypower:item/wired_block_markers_corner"
+        "model": "electricitypower:item/wired_block_markers_corner_translucent"
       }
     ]
   }

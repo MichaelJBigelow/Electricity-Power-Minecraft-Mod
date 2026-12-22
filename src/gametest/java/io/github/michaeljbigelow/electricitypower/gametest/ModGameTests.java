@@ -127,6 +127,7 @@ public final class ModGameTests {
         add(tests, "wired_block_stone_carries_power", WiredBlockTests::stoneCarriesPower);
         add(tests, "wired_block_input_faces_the_player", WiredBlockTests::inputFacesThePlayer);
         add(tests, "wired_block_keeps_the_rain_out", WiredBlockTests::blocksKeepTheRainOut);
+        add(tests, "wired_block_all_can_be_placed_and_broken", WiredBlockTests::allCanBePlacedAndBroken);
         return tests;
     }
 
