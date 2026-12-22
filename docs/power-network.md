@@ -130,7 +130,7 @@ Wires do not show whether they have power. As an operator you can use:
 
    | The block... | Descriptor |
    |---|---|
-   | makes power | `NodeDescriptor.emitter(outputs)` |
+   | makes power | `NodeDescriptor.emitter(outputs)`, and `idleEmitter(outputs)` while it is off |
    | passes power on | `NodeDescriptor.conductor(inputs, outputs)` |
    | passes power on and restarts the range | `NodeDescriptor.booster(inputs, outputs)` |
    | only uses power | `NodeDescriptor.receiver(inputs)` |
@@ -139,7 +139,10 @@ Wires do not show whether they have power. As an operator you can use:
 
 3. If the block only passes power on, you are done. `WireBlock` is an example.
 
-4. If the block emits power or reacts to it, it needs a block entity. Implement `EntityBlock`, return a `PowerNodeBlockEntity` (or your own class that extends it), and add the block to `ModBlocks.withPowerNodeBlockEntity()`. `CreativePowerSourceBlock` is an example.
+4. If the block emits power or reacts to it, it needs a block entity, so implement `EntityBlock`:
+
+   - If there is nothing else to store, return a `PowerNodeBlockEntity` and add the block to `ModBlocks.withPowerNodeBlockEntity()`. `CreativePowerSourceBlock` is an example.
+   - Otherwise extend `PowerNodeBlockEntity` and register a block entity type of its own in `ModBlockEntityTypes`. `CoalGeneratorBlock` is an example.
 
 5. If the block reacts to power, implement `PowerListener` too. `onPowerChanged` gets the faces that power arrives at. It is called when they change, and once after the block was placed or loaded, so set the state of your block from what you are given and do not count calls. `TestListenerBlock` in the game tests is an example.
 

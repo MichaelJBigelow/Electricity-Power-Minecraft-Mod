@@ -35,12 +35,13 @@ public class CoalGeneratorBlock extends PowerNodeBlock implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-    private static final NodeDescriptor NOT_BURNING = NodeDescriptor.receiver(0);
     private static final Map<Direction, NodeDescriptor> BURNING = new EnumMap<>(Direction.class);
+    private static final Map<Direction, NodeDescriptor> NOT_BURNING = new EnumMap<>(Direction.class);
 
     static {
         for (Direction front : Direction.Plane.HORIZONTAL) {
             BURNING.put(front, NodeDescriptor.emitter(Faces.allExcept(front)));
+            NOT_BURNING.put(front, NodeDescriptor.idleEmitter(Faces.allExcept(front)));
         }
     }
 
@@ -56,7 +57,7 @@ public class CoalGeneratorBlock extends PowerNodeBlock implements EntityBlock {
 
     @Override
     public NodeDescriptor describeNode(BlockState state) {
-        return state.getValue(LIT) ? BURNING.get(state.getValue(FACING)) : NOT_BURNING;
+        return (state.getValue(LIT) ? BURNING : NOT_BURNING).get(state.getValue(FACING));
     }
 
     @Override

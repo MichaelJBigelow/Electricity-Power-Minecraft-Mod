@@ -2,6 +2,8 @@ package io.github.michaeljbigelow.electricitypower.gametest;
 
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
+import io.github.michaeljbigelow.electricitypower.power.Faces;
+import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -61,6 +63,8 @@ final class CoalGeneratorTests {
         helper.startSequence()
                 .thenExecuteAfter(NetworkTests.SETTLE, () -> {
                     helper.assertBlockProperty(GENERATOR, CoalGeneratorBlock.LIT, false);
+                    helper.assertValueEqual(ModBlocks.COAL_GENERATOR.get().describeNode(helper.getBlockState(GENERATOR)),
+                            NodeDescriptor.idleEmitter(Faces.allExcept(Direction.NORTH)), "node of an unlit generator");
                     for (Direction side : Direction.values()) {
                         NetworkTests.assertEnergized(helper, GENERATOR.relative(side), false);
                     }
