@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_sea_lantern",
+  "ingredients": [
+    "minecraft:sea_lantern",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_sea_lantern"
+  }
+}

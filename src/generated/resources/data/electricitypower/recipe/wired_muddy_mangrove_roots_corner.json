@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_muddy_mangrove_roots",
+  "ingredients": [
+    "minecraft:muddy_mangrove_roots",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_muddy_mangrove_roots_corner"
+  }
+}

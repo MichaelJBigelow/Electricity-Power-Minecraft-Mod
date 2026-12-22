@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_chiseled_resin_bricks",
+  "ingredients": [
+    "minecraft:chiseled_resin_bricks",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_chiseled_resin_bricks_junction"
+  }
+}

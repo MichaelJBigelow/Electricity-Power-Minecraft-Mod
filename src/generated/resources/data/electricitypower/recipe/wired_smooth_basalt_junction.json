@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_smooth_basalt",
+  "ingredients": [
+    "minecraft:smooth_basalt",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_smooth_basalt_junction"
+  }
+}

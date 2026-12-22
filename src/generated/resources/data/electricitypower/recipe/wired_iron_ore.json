@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_iron_ore",
+  "ingredients": [
+    "minecraft:iron_ore",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_iron_ore"
+  }
+}

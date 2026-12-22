@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_granite",
+  "ingredients": [
+    "minecraft:granite",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_granite_junction"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_mossy_cobblestone",
+  "ingredients": [
+    "minecraft:mossy_cobblestone",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_mossy_cobblestone"
+  }
+}

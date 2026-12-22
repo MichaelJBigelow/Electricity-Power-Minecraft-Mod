@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_green_concrete_powder",
+  "ingredients": [
+    "minecraft:green_concrete_powder",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_green_concrete_powder"
+  }
+}

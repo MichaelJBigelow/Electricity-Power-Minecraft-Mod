@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_copper_grate",
+  "ingredients": [
+    "minecraft:copper_grate",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_copper_grate"
+  }
+}

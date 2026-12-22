@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_polished_calcite_bricks",
+  "ingredients": [
+    "minecraft:polished_calcite_bricks",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_polished_calcite_bricks_junction"
+  }
+}

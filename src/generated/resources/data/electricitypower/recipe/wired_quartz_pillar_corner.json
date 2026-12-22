@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_quartz_pillar",
+  "ingredients": [
+    "minecraft:quartz_pillar",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_quartz_pillar_corner"
+  }
+}

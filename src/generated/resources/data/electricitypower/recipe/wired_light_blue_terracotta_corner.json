@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_light_blue_terracotta",
+  "ingredients": [
+    "minecraft:light_blue_terracotta",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_light_blue_terracotta_corner"
+  }
+}

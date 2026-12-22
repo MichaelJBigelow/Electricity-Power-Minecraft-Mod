@@ -1,5 +1,14 @@
 {
   "values": [
+    "electricitypower:wired_ancient_debris",
+    "electricitypower:wired_ancient_debris_corner",
+    "electricitypower:wired_ancient_debris_junction",
+    "electricitypower:wired_crying_obsidian",
+    "electricitypower:wired_crying_obsidian_corner",
+    "electricitypower:wired_crying_obsidian_junction",
+    "electricitypower:wired_netherite_block",
+    "electricitypower:wired_netherite_block_corner",
+    "electricitypower:wired_netherite_block_junction",
     "electricitypower:wired_obsidian",
     "electricitypower:wired_obsidian_corner",
     "electricitypower:wired_obsidian_junction"

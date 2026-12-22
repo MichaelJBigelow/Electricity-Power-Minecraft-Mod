@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_clay",
+  "ingredients": [
+    "minecraft:clay",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_clay"
+  }
+}

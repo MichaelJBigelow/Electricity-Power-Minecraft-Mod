@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_pink_stained_glass",
+  "ingredients": [
+    "minecraft:pink_stained_glass",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_pink_stained_glass_corner"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_gilded_blackstone",
+  "ingredients": [
+    "minecraft:gilded_blackstone",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_gilded_blackstone"
+  }
+}

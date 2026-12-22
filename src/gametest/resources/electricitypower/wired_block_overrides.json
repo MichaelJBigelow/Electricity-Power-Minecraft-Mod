@@ -1,0 +1,10 @@
+{
+  "force_include": {
+  },
+  "force_exclude": {
+    "minecraft:bedrock": "cannot be obtained or broken",
+    "minecraft:fletching_table": "villagers work at it",
+    "minecraft:lodestone": "compasses point to it",
+    "minecraft:reinforced_deepslate": "cannot be obtained"
+  }
+}

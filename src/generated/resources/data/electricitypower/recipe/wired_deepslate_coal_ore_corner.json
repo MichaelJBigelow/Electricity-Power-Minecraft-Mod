@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_deepslate_coal_ore",
+  "ingredients": [
+    "minecraft:deepslate_coal_ore",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_deepslate_coal_ore_corner"
+  }
+}

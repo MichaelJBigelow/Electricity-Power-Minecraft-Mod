@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_spruce_log",
+  "ingredients": [
+    "minecraft:spruce_log",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_spruce_log"
+  }
+}

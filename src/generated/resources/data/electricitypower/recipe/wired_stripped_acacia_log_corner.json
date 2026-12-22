@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_stripped_acacia_log",
+  "ingredients": [
+    "minecraft:stripped_acacia_log",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_stripped_acacia_log_corner"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_nether_quartz_ore",
+  "ingredients": [
+    "minecraft:nether_quartz_ore",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_nether_quartz_ore_junction"
+  }
+}

@@ -1,6 +1,6 @@
 # Wired blocks
 
-A wired block is a copy of a vanilla block with a wire inside. It looks like the original, apart from the round markers where power gets in and out, so that wires can run through walls, floors and ceilings.
+A wired block is a copy of a vanilla block with a wire inside. There are copies of 342 blocks, see the [list](wired-blocks-report.md). It looks like the original, apart from the round markers where power gets in and out, so that wires can run through walls, floors and ceilings.
 
 ![A wall of nine kinds of blocks, half of them wired, and the wired blocks in the creative inventory](images/wired-blocks.png)
 
@@ -27,7 +27,7 @@ There is no code, model or translation for a single block. Everything comes from
 |---|---|
 | Blocks and items | `WiredBlocks` registers three of each per entry, with the properties of the original |
 | Behaviour | the classes of the thin wires, with `WiringBlock.Form.copyOf(original)` |
-| Look | a multipart block state: the vanilla model from the catalog, plus a marker on the sides with a connection. All blocks share the marker models |
+| Look | a multipart block state: the vanilla model from the catalog, plus a marker on the sides with a connection. All blocks share the marker models. Blocks that one can see through use a second set, which is drawn after them |
 | Item | a composite of the vanilla model and the markers |
 | Name | "Wired %s", "Wired %s (Corner)" or "Wired %s (Junction)" with the translated name of the original |
 | Drops, recipes and tags | generated from the catalog |
@@ -52,7 +52,29 @@ The mod reads the file while the game registers its blocks, so it is part of the
   - `x`, `y`, `z`: the rotation, 0, 90, 180 or 270
   - `uvlock`: whether the texture stays in place when the model is rotated
   - `weight`: how often this model is picked, compared to the others
-  - The item uses the first model without a rotation, so there has to be one.
-- `mining_tags`: the block tags of the original that say which tools work on it. These are `minecraft:mineable/*`, `minecraft:needs_*_tool` and `minecraft:shears_*_breaking_speed`.
+  - The item uses the first model without a rotation.
+- `mining_tags`: the block tags of the original that say which tools work on it. These are `minecraft:mineable/*`, `minecraft:needs_*_tool`, `minecraft:shears_*_breaking_speed` and `minecraft:sword_*`.
 
-To add a block, add an entry, run `./gradlew runData` and commit the generated files. The game tests `wired_block_*` check every entry, for example whether the copy takes as long to mine as the original with different tools.
+## Which blocks are in it
+
+The catalog is written by a tool. It goes through all vanilla blocks and takes the ones that are certain to be plain building blocks. The result is in the [report](wired-blocks-report.md), with the reason for every block that was left out. A block is included if
+
+1. it is a vanilla block with an item, a full cube in every state, drawn as a normal model and has no block entity,
+2. its Java class is in the list `PLAIN_CLASSES` in [CatalogRules](../src/gametest/java/io/github/michaeljbigelow/electricitypower/catalog/CatalogRules.java), or the block is in the list `force_include`,
+3. it is not in the list `force_exclude` and does not only differ from another block by its wax,
+4. its model is a cube, and its colour does not depend on the biome.
+
+The two lists are in [wired_block_overrides.json](../src/gametest/resources/electricitypower/wired_block_overrides.json), with a reason for each block. To change the decision for a block, add it there and refresh the catalog. `force_include` skips only the second rule and the one about wax.
+
+### Refreshing the catalog
+
+After a Minecraft update, or after a change to the rules or lists:
+
+1. `./gradlew runWiredBlockCatalog` writes the catalog and the report.
+2. Look at the changes with `git diff`. New blocks are fine. **A line that is gone removes blocks from the worlds of players**, so put it into `force_include` if the block still exists.
+3. `./gradlew runData` writes the block states, items, drops, recipes and tags.
+4. `./gradlew runGameTestServer`: the tests `wired_block_*` check every block of the catalog, for example whether the copy takes as long to mine as the original with different tools.
+
+If Minecraft renames or removes a block, the mod stops at the start with "The catalog of wired blocks contains an unknown block". Remove that line from the catalog by hand and start again.
+
+The tool is part of the game tests, so it is not in the released mod.

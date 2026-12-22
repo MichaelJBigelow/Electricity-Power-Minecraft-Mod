@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_jungle_log",
+  "ingredients": [
+    "minecraft:jungle_log",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_jungle_log"
+  }
+}

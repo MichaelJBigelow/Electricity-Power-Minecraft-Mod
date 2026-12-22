@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_lapis_block",
+  "ingredients": [
+    "minecraft:lapis_block",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_lapis_block"
+  }
+}

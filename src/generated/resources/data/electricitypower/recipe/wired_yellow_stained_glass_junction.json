@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_yellow_stained_glass",
+  "ingredients": [
+    "minecraft:yellow_stained_glass",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_yellow_stained_glass_junction"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_red_mushroom_block",
+  "ingredients": [
+    "minecraft:red_mushroom_block",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_red_mushroom_block"
+  }
+}

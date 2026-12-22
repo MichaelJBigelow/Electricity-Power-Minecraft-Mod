@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_bamboo_mosaic",
+  "ingredients": [
+    "minecraft:bamboo_mosaic",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_bamboo_mosaic"
+  }
+}

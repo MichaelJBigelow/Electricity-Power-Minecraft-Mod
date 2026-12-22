@@ -80,6 +80,12 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Updates the list of vanilla blocks that have wired copies, see docs/wired-blocks.md.
+        wiredBlockCatalog {
+            type = "gameTestServer"
+            systemProperty 'electricitypower.updateWiredBlockCatalog', projectDir.absolutePath
+        }
+
         data {
             clientData()
             // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it

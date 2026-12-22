@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_chiseled_quartz_block",
+  "ingredients": [
+    "minecraft:chiseled_quartz_block",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_chiseled_quartz_block_corner"
+  }
+}

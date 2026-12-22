@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_melon",
+  "ingredients": [
+    "minecraft:melon",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_melon"
+  }
+}

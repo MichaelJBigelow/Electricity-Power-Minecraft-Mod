@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_magenta_concrete",
+  "ingredients": [
+    "minecraft:magenta_concrete",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_magenta_concrete_corner"
+  }
+}

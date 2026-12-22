@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_warped_planks",
+  "ingredients": [
+    "minecraft:warped_planks",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_warped_planks_corner"
+  }
+}

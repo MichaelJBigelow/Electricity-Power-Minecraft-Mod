@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_deepslate_diamond_ore",
+  "ingredients": [
+    "minecraft:deepslate_diamond_ore",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_deepslate_diamond_ore"
+  }
+}

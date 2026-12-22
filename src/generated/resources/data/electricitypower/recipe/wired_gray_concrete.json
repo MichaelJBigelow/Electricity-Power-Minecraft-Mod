@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_gray_concrete",
+  "ingredients": [
+    "minecraft:gray_concrete",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_gray_concrete"
+  }
+}

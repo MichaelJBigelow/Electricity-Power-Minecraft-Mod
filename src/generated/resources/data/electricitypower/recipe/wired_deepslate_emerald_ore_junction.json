@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_deepslate_emerald_ore",
+  "ingredients": [
+    "minecraft:deepslate_emerald_ore",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_deepslate_emerald_ore_junction"
+  }
+}

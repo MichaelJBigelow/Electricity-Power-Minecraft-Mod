@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_gray_concrete_powder",
+  "ingredients": [
+    "minecraft:gray_concrete_powder",
+    "electricitypower:wire_corner"
+  ],
+  "result": {
+    "id": "electricitypower:wired_gray_concrete_powder_corner"
+  }
+}

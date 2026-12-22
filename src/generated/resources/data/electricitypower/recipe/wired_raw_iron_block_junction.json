@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_raw_iron_block",
+  "ingredients": [
+    "minecraft:raw_iron_block",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_raw_iron_block_junction"
+  }
+}

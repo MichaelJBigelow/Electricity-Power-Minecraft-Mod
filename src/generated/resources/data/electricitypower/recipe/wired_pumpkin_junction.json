@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_pumpkin",
+  "ingredients": [
+    "minecraft:pumpkin",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_pumpkin_junction"
+  }
+}

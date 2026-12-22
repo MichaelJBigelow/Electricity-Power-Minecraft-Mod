@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_lime_wool",
+  "ingredients": [
+    "minecraft:lime_wool",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_lime_wool"
+  }
+}

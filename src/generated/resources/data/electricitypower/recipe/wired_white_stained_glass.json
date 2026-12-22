@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_white_stained_glass",
+  "ingredients": [
+    "minecraft:white_stained_glass",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_white_stained_glass"
+  }
+}

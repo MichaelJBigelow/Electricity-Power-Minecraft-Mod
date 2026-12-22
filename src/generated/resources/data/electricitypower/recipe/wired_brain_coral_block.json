@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_brain_coral_block",
+  "ingredients": [
+    "minecraft:brain_coral_block",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_brain_coral_block"
+  }
+}

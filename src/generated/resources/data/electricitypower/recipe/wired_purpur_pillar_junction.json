@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_purpur_pillar",
+  "ingredients": [
+    "minecraft:purpur_pillar",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_purpur_pillar_junction"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_red_sandstone",
+  "ingredients": [
+    "minecraft:red_sandstone",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_red_sandstone_junction"
+  }
+}

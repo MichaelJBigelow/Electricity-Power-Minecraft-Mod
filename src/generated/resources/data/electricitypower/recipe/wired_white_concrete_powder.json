@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_white_concrete_powder",
+  "ingredients": [
+    "minecraft:white_concrete_powder",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_white_concrete_powder"
+  }
+}

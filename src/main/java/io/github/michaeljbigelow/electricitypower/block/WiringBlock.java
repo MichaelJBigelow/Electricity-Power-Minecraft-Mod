@@ -82,6 +82,12 @@ public abstract class WiringBlock extends PowerNodeBlock {
                 ? super.getName() : Component.translatable(getDescriptionId(), original.getBlock().getName());
     }
 
+    /** Some vanilla blocks change at random, for example copper. Copies do not, and the property is only there for that. */
+    @Override
+    protected boolean isRandomlyTicking(BlockState state) {
+        return false;
+    }
+
     // The way that light passes through a block and which of its faces are drawn is not part of the block's properties.
     // Glass, for example, is different here.
 

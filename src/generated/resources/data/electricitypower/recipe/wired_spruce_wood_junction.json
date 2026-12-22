@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_spruce_wood",
+  "ingredients": [
+    "minecraft:spruce_wood",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_spruce_wood_junction"
+  }
+}

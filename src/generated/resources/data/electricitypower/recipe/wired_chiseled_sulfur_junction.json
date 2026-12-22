@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_chiseled_sulfur",
+  "ingredients": [
+    "minecraft:chiseled_sulfur",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_chiseled_sulfur_junction"
+  }
+}

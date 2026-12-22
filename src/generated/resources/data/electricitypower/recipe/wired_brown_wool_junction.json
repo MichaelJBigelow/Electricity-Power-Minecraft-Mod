@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_brown_wool",
+  "ingredients": [
+    "minecraft:brown_wool",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_brown_wool_junction"
+  }
+}

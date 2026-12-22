@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "group": "wired_blocks_with_wire",
+  "group": "wired_iron_block",
   "ingredients": [
     "minecraft:iron_block",
     "electricitypower:wire"

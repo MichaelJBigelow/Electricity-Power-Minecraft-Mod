@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_emerald_ore",
+  "ingredients": [
+    "minecraft:emerald_ore",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_emerald_ore_junction"
+  }
+}

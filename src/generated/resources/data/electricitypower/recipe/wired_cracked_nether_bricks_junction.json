@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_cracked_nether_bricks",
+  "ingredients": [
+    "minecraft:cracked_nether_bricks",
+    "electricitypower:wire_junction"
+  ],
+  "result": {
+    "id": "electricitypower:wired_cracked_nether_bricks_junction"
+  }
+}

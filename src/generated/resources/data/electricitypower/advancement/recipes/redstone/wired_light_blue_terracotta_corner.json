@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "electricitypower:wired_light_blue_terracotta_corner"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_wire_corner": {
+      "conditions": {
+        "items": [
+          {
+            "items": "electricitypower:wire_corner"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_wire_corner"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "electricitypower:wired_light_blue_terracotta_corner"
+    ]
+  }
+}

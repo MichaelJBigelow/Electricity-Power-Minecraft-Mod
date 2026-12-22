@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "minecraft:block/blue_concrete"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "x": 90
+      },
+      "when": {
+        "facing": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_junction_output",
+        "x": 90
+      },
+      "when": {
+        "facing": "east|north|south|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "x": 270
+      },
+      "when": {
+        "facing": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_junction_output",
+        "x": 270
+      },
+      "when": {
+        "facing": "down|east|north|south|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input"
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_junction_output"
+      },
+      "when": {
+        "facing": "down|east|south|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_junction_output",
+        "y": 180
+      },
+      "when": {
+        "facing": "down|east|north|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_junction_output",
+        "y": 270
+      },
+      "when": {
+        "facing": "down|east|north|south|up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_input",
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_junction_output",
+        "y": 90
+      },
+      "when": {
+        "facing": "down|north|south|up|west"
+      }
+    }
+  ]
+}

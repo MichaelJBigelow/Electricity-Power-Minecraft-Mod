@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_chiseled_copper",
+  "ingredients": [
+    "minecraft:chiseled_copper",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_chiseled_copper"
+  }
+}

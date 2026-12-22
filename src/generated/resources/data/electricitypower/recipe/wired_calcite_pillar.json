@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_calcite_pillar",
+  "ingredients": [
+    "minecraft:calcite_pillar",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_calcite_pillar"
+  }
+}

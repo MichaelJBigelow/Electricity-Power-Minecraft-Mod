@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_rooted_dirt",
+  "ingredients": [
+    "minecraft:rooted_dirt",
+    "electricitypower:wire"
+  ],
+  "result": {
+    "id": "electricitypower:wired_rooted_dirt"
+  }
+}
