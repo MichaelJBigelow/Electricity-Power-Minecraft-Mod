@@ -1,7 +1,9 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
@@ -20,6 +22,7 @@ public class ModBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected Iterable<Block> getKnownBlocks() {
-        return ModBlocks.BLOCKS.getEntries().stream().<Block>map(holder -> holder.get()).toList();
+        return Stream.concat(ModBlocks.BLOCKS.getEntries().stream(), WiredBlocks.BLOCKS.getEntries().stream())
+                .<Block>map(holder -> holder.get()).toList();
     }
 }

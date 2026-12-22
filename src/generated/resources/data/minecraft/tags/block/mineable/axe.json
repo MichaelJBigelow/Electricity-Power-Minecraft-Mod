@@ -1,0 +1,10 @@
+{
+  "values": [
+    "electricitypower:wired_oak_log",
+    "electricitypower:wired_oak_log_corner",
+    "electricitypower:wired_oak_log_junction",
+    "electricitypower:wired_oak_planks",
+    "electricitypower:wired_oak_planks_corner",
+    "electricitypower:wired_oak_planks_junction"
+  ]
+}

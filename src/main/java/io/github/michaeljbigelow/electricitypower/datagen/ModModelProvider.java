@@ -6,6 +6,7 @@ import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
@@ -30,6 +31,7 @@ public class ModModelProvider extends ModelProvider {
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
         WiringModels.createWires(blockModels, ModBlocks.WIRE.get(), ModBlocks.WIRE_CORNER.get(), ModBlocks.WIRE_JUNCTION.get());
+        WiringModels.createWiredCopies(blockModels, WiredBlocks.ALL);
         blockModels.createFurnace(ModBlocks.COAL_GENERATOR.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createTrivialCube(ModBlocks.CREATIVE_POWER_SOURCE.get());
 

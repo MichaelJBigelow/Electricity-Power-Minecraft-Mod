@@ -1,0 +1,11 @@
+[
+  {"source": "minecraft:bricks", "base_model": [{"model": "minecraft:block/bricks"}], "mining_tags": ["minecraft:mineable/pickaxe"]},
+  {"source": "minecraft:cobblestone", "base_model": [{"model": "minecraft:block/cobblestone"}], "mining_tags": ["minecraft:mineable/pickaxe"]},
+  {"source": "minecraft:glass", "base_model": [{"model": "minecraft:block/glass"}], "mining_tags": []},
+  {"source": "minecraft:iron_block", "base_model": [{"model": "minecraft:block/iron_block"}], "mining_tags": ["minecraft:mineable/pickaxe", "minecraft:needs_stone_tool"]},
+  {"source": "minecraft:oak_log", "base_model": [{"model": "minecraft:block/oak_log"}], "mining_tags": ["minecraft:mineable/axe"]},
+  {"source": "minecraft:oak_planks", "base_model": [{"model": "minecraft:block/oak_planks"}], "mining_tags": ["minecraft:mineable/axe"]},
+  {"source": "minecraft:obsidian", "base_model": [{"model": "minecraft:block/obsidian"}], "mining_tags": ["minecraft:mineable/pickaxe", "minecraft:needs_diamond_tool"]},
+  {"source": "minecraft:stone", "base_model": [{"model": "minecraft:block/stone"}, {"model": "minecraft:block/stone_mirrored"}, {"model": "minecraft:block/stone", "y": 180}, {"model": "minecraft:block/stone_mirrored", "y": 180}], "mining_tags": ["minecraft:mineable/pickaxe"]},
+  {"source": "minecraft:white_wool", "base_model": [{"model": "minecraft:block/white_wool"}], "mining_tags": ["minecraft:shears_major_breaking_speed"]}
+]

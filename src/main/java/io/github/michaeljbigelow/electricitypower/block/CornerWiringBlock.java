@@ -29,7 +29,8 @@ public class CornerWiringBlock extends WiringBlock {
 
     public CornerWiringBlock(Form form, Properties properties) {
         super(form, properties);
-        registerDefaultState(defaultBlockState().setValue(BEND, WireBend.SOUTH_TO_EAST));
+        // Items show the default state. With these sides, both ends can be seen in the inventory.
+        registerDefaultState(defaultBlockState().setValue(BEND, WireBend.NORTH_TO_EAST));
     }
 
     @Override

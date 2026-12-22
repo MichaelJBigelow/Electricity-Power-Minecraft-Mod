@@ -17,6 +17,9 @@
   "block.electricitypower.wire": "Wire",
   "block.electricitypower.wire_corner": "Corner Wire",
   "block.electricitypower.wire_junction": "Wire Junction",
+  "block.electricitypower.wired_corner": "Wired %s (Corner)",
+  "block.electricitypower.wired_junction": "Wired %s (Junction)",
+  "block.electricitypower.wired_straight": "Wired %s",
   "electricitypower.configuration.coalGeneratorSupply": "Coal Generator supply (watts)",
   "electricitypower.configuration.coalGeneratorSupply.tooltip": "How many watts a burning Coal Generator supplies.",
   "electricitypower.configuration.enablePowerLimits": "Power limits",
@@ -28,5 +31,6 @@
   "electricitypower.configuration.section.electricitypower.synced.toml": "World Settings",
   "electricitypower.configuration.section.electricitypower.synced.toml.title": "World Settings",
   "electricitypower.configuration.title": "Electricity Power Settings",
-  "itemGroup.electricitypower.main": "Electricity Power"
+  "itemGroup.electricitypower.main": "Electricity Power",
+  "itemGroup.electricitypower.wired_blocks": "Electricity Power: Wired Blocks"
 }

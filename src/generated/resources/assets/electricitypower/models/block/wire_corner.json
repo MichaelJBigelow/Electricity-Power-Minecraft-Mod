@@ -51,12 +51,12 @@
       "from": [
         6,
         6,
-        10
+        2
       ],
       "to": [
         10,
         10,
-        14
+        6
       ]
     },
     {
@@ -80,10 +80,10 @@
           ]
         },
         "north": {
+          "cullface": "north",
           "texture": "#input"
         },
         "south": {
-          "cullface": "south",
           "texture": "#input"
         },
         "up": {
@@ -108,12 +108,12 @@
       "from": [
         6,
         4,
-        14
+        0
       ],
       "to": [
         10,
         5,
-        16
+        2
       ]
     },
     {
@@ -137,10 +137,10 @@
           ]
         },
         "north": {
+          "cullface": "north",
           "texture": "#input"
         },
         "south": {
-          "cullface": "south",
           "texture": "#input"
         },
         "up": {
@@ -165,12 +165,12 @@
       "from": [
         5,
         5,
-        14
+        0
       ],
       "to": [
         11,
         6,
-        16
+        2
       ]
     },
     {
@@ -194,10 +194,10 @@
           ]
         },
         "north": {
+          "cullface": "north",
           "texture": "#input"
         },
         "south": {
-          "cullface": "south",
           "texture": "#input"
         },
         "up": {
@@ -222,12 +222,12 @@
       "from": [
         4,
         6,
-        14
+        0
       ],
       "to": [
         12,
         10,
-        16
+        2
       ]
     },
     {
@@ -251,10 +251,10 @@
           ]
         },
         "north": {
+          "cullface": "north",
           "texture": "#input"
         },
         "south": {
-          "cullface": "south",
           "texture": "#input"
         },
         "up": {
@@ -279,12 +279,12 @@
       "from": [
         5,
         10,
-        14
+        0
       ],
       "to": [
         11,
         11,
-        16
+        2
       ]
     },
     {
@@ -308,10 +308,10 @@
           ]
         },
         "north": {
+          "cullface": "north",
           "texture": "#input"
         },
         "south": {
-          "cullface": "south",
           "texture": "#input"
         },
         "up": {
@@ -336,12 +336,12 @@
       "from": [
         6,
         11,
-        14
+        0
       ],
       "to": [
         10,
         12,
-        16
+        2
       ]
     },
     {

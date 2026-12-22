@@ -8,6 +8,21 @@
     "electricitypower:or_gate",
     "electricitypower:outlet",
     "electricitypower:lamp",
-    "electricitypower:creative_power_source"
+    "electricitypower:creative_power_source",
+    "electricitypower:wired_bricks",
+    "electricitypower:wired_bricks_corner",
+    "electricitypower:wired_bricks_junction",
+    "electricitypower:wired_cobblestone",
+    "electricitypower:wired_cobblestone_corner",
+    "electricitypower:wired_cobblestone_junction",
+    "electricitypower:wired_iron_block",
+    "electricitypower:wired_iron_block_corner",
+    "electricitypower:wired_iron_block_junction",
+    "electricitypower:wired_obsidian",
+    "electricitypower:wired_obsidian_corner",
+    "electricitypower:wired_obsidian_junction",
+    "electricitypower:wired_stone",
+    "electricitypower:wired_stone_corner",
+    "electricitypower:wired_stone_junction"
   ]
 }

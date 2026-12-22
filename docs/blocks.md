@@ -38,11 +38,12 @@ The scheme is defined in one place, `WiringModels.Marker` in the `datagen` packa
 
 ### In the code
 
-`StraightWiringBlock`, `CornerWiringBlock` and `JunctionWiringBlock` decide where power gets in and out, how the block is placed and how it is rotated. `WiringBlock.Form` decides whether the block is a thin wire or a full cube. The two are independent of each other:
+`StraightWiringBlock`, `CornerWiringBlock` and `JunctionWiringBlock` decide where power gets in and out, how the block is placed and how it is rotated. `WiringBlock.Form` decides whether the block is a thin wire, a full cube or a [copy of a vanilla block](wired-blocks.md). The two are independent of each other:
 
 ```java
 properties -> new CornerWiringBlock(WiringBlock.Form.WIRE, properties)         // the Corner Wire
 properties -> new CornerWiringBlock(WiringBlock.Form.FULL_BLOCK, properties)   // the same as a full block
+properties -> new CornerWiringBlock(WiringBlock.Form.copyOf(stone), properties)  // the same inside of stone
 ```
 
 ## Switch

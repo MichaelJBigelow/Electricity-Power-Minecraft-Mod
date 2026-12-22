@@ -1,0 +1,31 @@
+{
+  "values": [
+    "electricitypower:wired_bricks",
+    "electricitypower:wired_bricks_corner",
+    "electricitypower:wired_bricks_junction",
+    "electricitypower:wired_cobblestone",
+    "electricitypower:wired_cobblestone_corner",
+    "electricitypower:wired_cobblestone_junction",
+    "electricitypower:wired_glass",
+    "electricitypower:wired_glass_corner",
+    "electricitypower:wired_glass_junction",
+    "electricitypower:wired_iron_block",
+    "electricitypower:wired_iron_block_corner",
+    "electricitypower:wired_iron_block_junction",
+    "electricitypower:wired_oak_log",
+    "electricitypower:wired_oak_log_corner",
+    "electricitypower:wired_oak_log_junction",
+    "electricitypower:wired_oak_planks",
+    "electricitypower:wired_oak_planks_corner",
+    "electricitypower:wired_oak_planks_junction",
+    "electricitypower:wired_obsidian",
+    "electricitypower:wired_obsidian_corner",
+    "electricitypower:wired_obsidian_junction",
+    "electricitypower:wired_stone",
+    "electricitypower:wired_stone_corner",
+    "electricitypower:wired_stone_junction",
+    "electricitypower:wired_white_wool",
+    "electricitypower:wired_white_wool_corner",
+    "electricitypower:wired_white_wool_junction"
+  ]
+}

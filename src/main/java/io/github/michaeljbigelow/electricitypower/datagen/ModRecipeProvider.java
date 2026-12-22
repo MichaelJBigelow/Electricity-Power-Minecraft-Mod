@@ -2,7 +2,9 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -20,6 +22,13 @@ public class ModRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes() {
+        for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
+            Item source = BuiltInRegistries.ITEM.getValue(copies.entry().source());
+            putWireInside(source, ModItems.WIRE, copies.straight());
+            putWireInside(source, ModItems.WIRE_CORNER, copies.corner());
+            putWireInside(source, ModItems.WIRE_JUNCTION, copies.junction());
+        }
+
         shaped(RecipeCategory.REDSTONE, ModItems.WIRE, 6)
                 .define('C', Items.COPPER_INGOT)
                 .pattern("CCC")
@@ -93,6 +102,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("J")
                 .pattern("#")
                 .unlockedBy(getHasName(ModItems.WIRE_JUNCTION), has(ModItems.WIRE_JUNCTION.get()))
+                .save(output);
+    }
+
+    private void putWireInside(Item source, DeferredItem<?> wire, WiredBlocks.Copy<?> copy) {
+        shapeless(RecipeCategory.REDSTONE, copy.item().get())
+                .requires(source)
+                .requires(wire)
+                // The recipe book shows one entry for all recipes with the same wire.
+                .group("wired_blocks_with_" + wire.getId().getPath())
+                .unlockedBy(getHasName(wire), has(wire.get()))
                 .save(output);
     }
 }

@@ -42,7 +42,7 @@ The finished mod is `build/libs/electricitypower-<version>.jar`. To use it, put 
 | `src/generated/resources` | Files made by `runData`. Commit them, but do not edit them by hand: change the code in the `datagen` package and run `runData` again |
 | `src/test/java` | Unit tests |
 | `src/gametest` | Game tests. They are not part of the released jar |
-| `docs` | How the [power network](docs/power-network.md) and the [blocks](docs/blocks.md) work |
+| `docs` | How the [power network](docs/power-network.md) and the [blocks](docs/blocks.md) work, and the [wired copies](docs/wired-blocks.md) of vanilla blocks |
 | `tools` | A Python script that draws the textures. See the comment at the top of it |
 
 ## Add a game test
