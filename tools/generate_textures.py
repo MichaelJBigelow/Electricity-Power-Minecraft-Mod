@@ -118,20 +118,25 @@ def generator_top():
     return image
 
 
-def generator_front(burning):
+def generator_front(turn=None):
+    """The fire box behind its grate. While the generator burns, turn goes from 0 to 1 for one round of the flames."""
     image = plate(STEEL, seed=9)
     rivets(image, STEEL["dark"], inset=1)
     # A copper band above the fire box, with a lamp in it.
     fill(image, 3, 2, 12, 4, COPPER["base"][0])
     fill(image, 3, 2, 12, 2, COPPER["light"])
     fill(image, 3, 4, 12, 4, COPPER["dark"])
-    put(image, 11, 3, (255, 214, 64) if burning else (74, 50, 40))
+    put(image, 11, 3, (74, 50, 40) if turn is None else (255, 214, 64))
     # The fire box
     fill(image, 3, 6, 12, 13, (38, 39, 43))
     fill(image, 4, 7, 11, 12, (20, 20, 23))
-    if burning:
-        heights = [3, 5, 4, 6, 5, 3, 5, 2]
-        for column, height in enumerate(heights):
+    if turn is not None:
+        heights = [3, 4, 4, 5, 4, 3, 4, 2]
+        for column, middle in enumerate(heights):
+            # Two waves of different speed, so that the columns do not all rise and fall together
+            flicker = (math.sin(2 * math.pi * (2 * turn + column * 0.37))
+                       + 0.7 * math.sin(2 * math.pi * (3 * turn + column * 0.61)))
+            height = min(6, max(1, round(middle + flicker)))
             for level in range(height):
                 color = (255, 236, 150) if level < height - 3 else (255, 170, 48) if level < height - 1 else (214, 84, 24)
                 put(image, 4 + column, 12 - level, color)
@@ -586,8 +591,8 @@ BLOCK_TEXTURES = {
     "creative_power_source": creative_power_source,
     "coal_generator_side": generator_side,
     "coal_generator_top": generator_top,
-    "coal_generator_front": lambda: generator_front(burning=False),
-    "coal_generator_front_on": lambda: generator_front(burning=True),
+    "coal_generator_front": generator_front,
+    "coal_generator_front_on": lambda: animation(generator_front, frames=16),
     "booster_side": booster_side,
     "booster_front": lambda: gate_side(outline=WHITE),
     "booster_back": lambda: gate_side(outline=BLACK),
@@ -663,6 +668,7 @@ FOLDERS = {
 
 # Animated block textures, and for how many game ticks every frame is shown.
 FRAME_TIMES = {
+    "coal_generator_front_on": 2,
     "washing_machine_front_on": 2,
     "microwave_front_on": 4,
 }
