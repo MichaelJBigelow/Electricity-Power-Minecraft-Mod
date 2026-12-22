@@ -263,7 +263,7 @@ final class MachineTests {
     }
 
     /** Tries everything that can be below the station while it wants to charge. */
-    static void chargingStationNeedsWiringBelow(GameTestHelper helper) {
+    static void chargingStationNeedsAnOutputBelow(GameTestHelper helper) {
         BlockPos below = MACHINE.below();
         BlockPos source = below.west();
         BlockState wireUp = ModBlocks.WIRE_CORNER.get().defaultBlockState()
@@ -281,12 +281,18 @@ final class MachineTests {
         Map<BlockState, Boolean> blocks = new LinkedHashMap<>();
         blocks.put(wireUp, true);
         // Each of these comes after a block that worked, and the other way round.
-        blocks.put(ModBlocks.CREATIVE_POWER_SOURCE.get().defaultBlockState(), false);
+        blocks.put(ModBlocks.WIRE.get().defaultBlockState().setValue(StraightWiringBlock.FACING, Direction.EAST), false);
         blocks.put(junction, true);
         blocks.put(ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.UP), false);
         blocks.put(wiredStone, true);
-        blocks.put(ModBlocks.SWITCH.get().defaultBlockState().setValue(SwitchBlock.ON, true), false);
-        blocks.put(ModBlocks.WIRE.get().defaultBlockState().setValue(StraightWiringBlock.FACING, Direction.EAST), false);
+        BlockState toggle = ModBlocks.SWITCH.get().defaultBlockState().setValue(SwitchBlock.FACING, Direction.NORTH);
+        blocks.put(toggle.setValue(SwitchBlock.ON, false), false);
+        blocks.put(toggle.setValue(SwitchBlock.ON, true), true);
+        // The front of a switch and of a generator is no output.
+        blocks.put(toggle.setValue(SwitchBlock.FACING, Direction.UP).setValue(SwitchBlock.ON, true), false);
+        blocks.put(ModBlocks.CREATIVE_POWER_SOURCE.get().defaultBlockState(), true);
+        blocks.put(ModBlocks.COAL_GENERATOR.get().defaultBlockState(), false);
+        blocks.put(ModBlocks.SMALL_WIND_TURBINE.get().defaultBlockState(), false);
         blocks.put(Blocks.STONE.defaultBlockState(), false);
         NetworkTests.source(helper, source);
         helper.setBlock(MACHINE, ModBlocks.CHARGING_STATION.get());
@@ -296,11 +302,40 @@ final class MachineTests {
             sequence = sequence.thenExecute(() -> helper.setBlock(below, entry.getKey())).thenExecuteAfter(START_UP, () -> {
                 helper.assertTrue(helper.getBlockState(MACHINE).getValue(MachineBlock.POWERED) == entry.getValue(),
                         "wrong power above " + entry.getKey());
-                Circuit circuit = NetworkTests.network(helper).circuit(helper.absolutePos(source));
+                // Without power, the station must not count in the circuit of the source either.
+                BlockPos inCircuit = entry.getValue() ? MACHINE : source;
+                Circuit circuit = NetworkTests.network(helper).circuit(helper.absolutePos(inCircuit));
                 helper.assertValueEqual(circuit.load(), entry.getValue() ? 10L : 0L, "load above " + entry.getKey());
             });
         }
         sequence.thenSucceed();
+    }
+
+    /** Directly on top of a generator, without a wire. It only gets power while the generator burns. */
+    static void chargingStationRunsOnAGenerator(GameTestHelper helper) {
+        BlockPos generator = MACHINE.below();
+        helper.setBlock(generator, ModBlocks.COAL_GENERATOR.get());
+        helper.setBlock(MACHINE, ModBlocks.CHARGING_STATION.get());
+        ItemStack flashlight = flashlight(0);
+        helper.getBlockEntity(MACHINE, ChargingStationBlockEntity.class).setItem(0, flashlight);
+        helper.startSequence()
+                .thenExecuteAfter(START_UP, () -> {
+                    helper.assertBlockProperty(MACHINE, MachineBlock.POWERED, false);
+                    helper.assertValueEqual(charge(flashlight), 0, "charge above a cold generator");
+                    helper.getBlockEntity(generator, CoalGeneratorBlockEntity.class)
+                            .addFuel(new ItemStack(Items.COAL), helper.makeMockPlayer(GameType.SURVIVAL));
+                })
+                .thenExecuteAfter(START_UP + 20, () -> {
+                    helper.assertBlockProperty(MACHINE, MachineBlock.POWERED, true);
+                    helper.assertTrue(charge(flashlight) >= 8, "does not charge: " + charge(flashlight));
+                    helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(MACHINE)),
+                            new Circuit(100, 10, true), "circuit of the generator");
+                    // Remove the generator first, or the new one would take over its fuel.
+                    helper.setBlock(generator, Blocks.AIR);
+                    helper.setBlock(generator, ModBlocks.COAL_GENERATOR.get());
+                })
+                .thenExecuteAfter(START_UP, () -> helper.assertBlockProperty(MACHINE, MachineBlock.POWERED, false))
+                .thenSucceed();
     }
 
     /** A generator supplies 100 W. The station and nine lamps are just enough. */

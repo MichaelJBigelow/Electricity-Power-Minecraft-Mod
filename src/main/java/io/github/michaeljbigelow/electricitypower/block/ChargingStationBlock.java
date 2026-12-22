@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.block;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
+import io.github.michaeljbigelow.electricitypower.power.PowerNode;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.Set;
@@ -20,11 +21,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Charges a tool with a battery. It is as big as a slab and takes its power directly from a wire or another wiring block
- * below it. Unlike the other machines, it is therefore a part of the power network.
+ * Charges a tool with a battery. It is as big as a slab and takes its power directly from the block below it, such as a
+ * wire or a generator. Unlike the other machines, it is therefore a part of the power network.
  */
 public class ChargingStationBlock extends MachineBlock implements PowerListener {
-    /** Whether there is a wiring block below. Without one, the station neither gets nor uses power. */
+    /** Whether the block below has an output at the top. Without one, the station neither gets nor uses power. */
     public static final BooleanProperty WIRED = BooleanProperty.create("wired");
 
     private static final NodeDescriptor NODE = NodeDescriptor.receiver(Faces.mask(Direction.DOWN));
@@ -51,10 +52,15 @@ public class ChargingStationBlock extends MachineBlock implements PowerListener 
         return state.getValue(ON) && state.getValue(WIRED) ? settings.chargingStationLoad() : 0;
     }
 
-    /** The network tells the station when power arrives. Until then, it only loses power together with the wire. */
+    private static boolean deliversPowerUpwards(BlockState below) {
+        return below.getBlock() instanceof PowerNode node
+                && (node.describeNode(below).outputs() & Faces.mask(Direction.UP)) != 0;
+    }
+
+    /** The network tells the station when power arrives. Until then, it only loses power together with the output below. */
     @Override
     protected BlockState withPower(BlockState state, BlockGetter level, BlockPos pos) {
-        boolean wired = level.getBlockState(pos.below()).getBlock() instanceof WiringBlock;
+        boolean wired = deliversPowerUpwards(level.getBlockState(pos.below()));
         return state.setValue(WIRED, wired).setValue(POWERED, wired && state.getValue(POWERED));
     }
 

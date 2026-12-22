@@ -170,7 +170,7 @@ The light on the front of an **Outlet** shows its state:
 | green | The lamps and machines next to it get power |
 | red, with a red bar at the top | Overloaded |
 
-A click with a wire in your hand places it next to the generator. Any other click that adds no fuel shows how much fuel is left.
+A click with a wire or a Charging Station in your hand places it next to the generator. Any other click that adds no fuel shows how much fuel is left.
 
 Right-click an outlet with empty hands to see the supply and the load of its circuit.
 
@@ -185,7 +185,7 @@ It supplies 20 W all the time, day and night, and needs no fuel. During a thunde
 
 The Washing Machine, the Microwave Oven and the Charging Station have a few things in common:
 
-- The Washing Machine and the Microwave Oven take power from an **outlet** next to them, like a lamp. The Charging Station takes it straight from a **wire** below it, and not from an outlet.
+- The Washing Machine and the Microwave Oven take power from an **outlet** next to them, like a lamp. The Charging Station takes it straight from the **block below** it, and not from an outlet.
 - A right-click opens the dialog. It also says if there is no power.
 - They use power only while they have something to do. If the power goes out, they pause and continue later. A machine that waits for power still counts as load.
 - Hoppers can fill them and take out what is finished.
@@ -194,7 +194,7 @@ The Washing Machine, the Microwave Oven and the Charging Station have a few thin
 |---|---|---|
 | Washing Machine | an outlet behind it | 50 W |
 | Microwave Oven | an outlet on any side except the front | 50 W |
-| Charging Station | a wire or another wiring block below it, with an output at the top | 10 W |
+| Charging Station | any block below it with an output at the top, such as a wire or a generator | 10 W |
 
 ### Washing Machine
 
@@ -214,7 +214,13 @@ It also cooks **Rotten Flesh**, which a furnace cannot, and makes **Zombie Jerky
 
 It is as high as a slab and charges one tool at a time. The bar in the dialog shows the charge. An empty Flashlight is full after a minute.
 
-The block below has to be a Wire, a Corner Wire, a Wire Junction, a Booster, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block, and one of its outputs has to point up. A generator, a switch or an outlet directly below the station does not work.
+Put it on any block that has an **electricity output at the top**:
+
+- a burning Coal Generator or a Creative Power Source, without any wire,
+- a Switch that is on, unless its front points up (sneak to place the station on a switch),
+- a Wire, a Corner Wire, a Wire Junction, a Booster, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block with an output that points up.
+
+An outlet has no output, so it does not work below the station. A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.
 
 Every item with the component `battery` can be charged. For now, that is only the Flashlight.
 
