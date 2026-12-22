@@ -51,6 +51,8 @@ neoForge {
     version = project.neo_version
 
     addModdingDependenciesTo(sourceSets.gametest)
+    // The unit tests do not start Minecraft, but the code they test uses the libraries that come with it.
+    addModdingDependenciesTo(sourceSets.test)
 
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
