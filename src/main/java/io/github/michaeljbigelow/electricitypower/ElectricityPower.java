@@ -1,0 +1,31 @@
+package io.github.michaeljbigelow.electricitypower;
+
+import com.mojang.logging.LogUtils;
+import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
+import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
+import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
+import io.github.michaeljbigelow.electricitypower.registry.ModItems;
+import net.minecraft.resources.Identifier;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import org.slf4j.Logger;
+
+/** Entry point of the mod. NeoForge creates one instance of this class while the game is starting. */
+@Mod(ElectricityPower.MOD_ID)
+public class ElectricityPower {
+    /** Must match {@code mod_id} in gradle.properties. */
+    public static final String MOD_ID = "electricitypower";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public ElectricityPower(IEventBus modEventBus) {
+        ModBlocks.BLOCKS.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
+        ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+    }
+
+    /** Creates an id in this mod's namespace, for example {@code electricitypower:wire}. */
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+}
