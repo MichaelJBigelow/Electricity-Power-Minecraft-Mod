@@ -12,6 +12,8 @@ import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.RedstoneConverterBlock;
+import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
@@ -49,6 +51,18 @@ public final class ModBlocks {
     public static final DeferredBlock<LogicGateBlock> NOT_GATE = logicGate("not_gate", (left, right) -> !left && !right);
     public static final DeferredBlock<LogicGateBlock> AND_GATE = logicGate("and_gate", (left, right) -> left && right);
     public static final DeferredBlock<LogicGateBlock> OR_GATE = logicGate("or_gate", (left, right) -> left || right);
+
+    public static final DeferredBlock<RedstoneConverterBlock> REDSTONE_CONVERTER = BLOCKS.registerBlock(
+            "redstone_converter", RedstoneConverterBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).strength(3.5F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
+                    // Like an observer. Otherwise redstone at any side would get through to all others.
+                    .isRedstoneConductor((state, level, pos) -> false));
+
+    public static final DeferredBlock<RedstoneRelayBlock> REDSTONE_RELAY = BLOCKS.registerBlock(
+            "redstone_relay", RedstoneRelayBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).strength(3.5F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
+                    // The signal that switches the relay does not get through to the blocks behind it.
+                    .isRedstoneConductor((state, level, pos) -> false));
 
     public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR = BLOCKS.registerBlock(
             "coal_generator", CoalGeneratorBlock::new, () -> BlockBehaviour.Properties.of()
@@ -97,7 +111,8 @@ public final class ModBlocks {
      * See {@link PowerNodeBlockEntity}.
      */
     static Set<Block> withPowerNodeBlockEntity() {
-        return Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), OUTLET.get(), CREATIVE_POWER_SOURCE.get());
+        return Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(), OUTLET.get(),
+                CREATIVE_POWER_SOURCE.get());
     }
 
     private static DeferredBlock<LogicGateBlock> logicGate(String name, LogicGateBlock.Rule rule) {

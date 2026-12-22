@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 final class PlacementTests {
     private static final BlockPos CENTER = new BlockPos(7, 4, 7);
     private static final List<WiringBlock> WIRES = List.of(ModBlocks.WIRE.get(), ModBlocks.WIRE_CORNER.get(),
-            ModBlocks.WIRE_JUNCTION.get(), ModBlocks.BOOSTER.get(), WiredBlocks.ALL.getFirst().straight().block().get());
+            ModBlocks.WIRE_JUNCTION.get(), ModBlocks.BOOSTER.get(), ModBlocks.REDSTONE_RELAY.get(), WiredBlocks.ALL.getFirst().straight().block().get());
 
     private PlacementTests() {
     }

@@ -4,6 +4,7 @@ import com.google.common.collect.Iterables;
 import com.mojang.math.Quadrant;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.RedstoneConverterBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
@@ -22,6 +23,7 @@ import net.minecraft.client.data.models.blockstates.ConditionBuilder;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
+import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.renderer.block.dispatch.Variant;
@@ -31,6 +33,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -141,6 +144,60 @@ final class WiringModels {
         }
     }
 
+    /**
+     * The same metal on all sides, with a round marker for electricity and one for redstone. The outlines follow the
+     * scheme of {@link Marker}. The one for redstone shines while there is a signal.
+     */
+    static void createRedstoneConverter(BlockModelGenerators blockModels, Block block) {
+        Identifier metal = ModelTemplates.CUBE_ALL.create(block, TextureMapping.cube(block), blockModels.modelOutput);
+        MultiPartGenerator parts = MultiPartGenerator.multiPart(block).with(BlockModelGenerators.plainVariant(metal));
+        for (boolean electricityInput : List.of(true, false)) {
+            MultiVariant electricity = converterMarker(blockModels, block,
+                    electricityInput ? "electricity_input" : "electricity_output",
+                    electricityInput ? Marker.INPUT.texture : Marker.JUNCTION_OUTPUT.texture);
+            for (Direction side : Direction.values()) {
+                parts.with(BlockModelGenerators.condition().term(RedstoneConverterBlock.ELECTRICITY_INPUT, electricityInput)
+                        .term(RedstoneConverterBlock.ELECTRICITY, side), onSide(electricity, side));
+            }
+            for (boolean powered : List.of(false, true)) {
+                MultiVariant redstone = converterMarker(blockModels, block,
+                        (electricityInput ? "redstone_output" : "redstone_input") + (powered ? "_on" : ""),
+                        redstoneMarker(!electricityInput, powered));
+                for (Direction side : Direction.values()) {
+                    parts.with(BlockModelGenerators.condition().term(RedstoneConverterBlock.ELECTRICITY_INPUT, electricityInput)
+                            .term(RedstoneConverterBlock.POWERED, powered)
+                            .term(RedstoneConverterBlock.REDSTONE, side), onSide(redstone, side));
+                }
+            }
+        }
+        blockModels.blockStateOutput.accept(parts);
+
+        // The icon has the markers on the two sides that can be seen.
+        Identifier markers = markers(Faces.mask(Direction.NORTH), Faces.mask(Direction.EAST)).create(
+                ElectricityPower.id("item/redstone_converter_markers"),
+                new TextureMapping().put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block))
+                        .put(INPUT, Marker.INPUT.texture).put(OUTPUT, redstoneMarker(false, false)), blockModels.modelOutput);
+        blockModels.itemModelOutput.accept(block.asItem(),
+                ItemModelUtils.composite(ItemModelUtils.plainModel(metal), ItemModelUtils.plainModel(markers)));
+    }
+
+    private static Material redstoneMarker(boolean input, boolean powered) {
+        return new Material(ElectricityPower.id("block/marker_redstone_" + (input ? "black" : "white") + (powered ? "_on" : "")));
+    }
+
+    private static MultiVariant converterMarker(BlockModelGenerators blockModels, Block block, String name, Material marker) {
+        TextureMapping textures = new TextureMapping()
+                .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block)).put(OUTPUT, marker);
+        return BlockModelGenerators.plainVariant(markers(0, Faces.mask(Direction.NORTH)).create(
+                ElectricityPower.id("block/redstone_converter_part_" + name), textures, blockModels.modelOutput));
+    }
+
+    /** Turns a model that is made for the north side. */
+    private static MultiVariant onSide(MultiVariant model, Direction side) {
+        VariantMutator rotation = FROM_NORTH.get(side);
+        return rotation == null ? model : model.with(rotation);
+    }
+
     private static MultiVariant baseModel(WiredBlockEntry entry) {
         return new MultiVariant(WeightedList.of(entry.baseModel().stream()
                 .map(model -> new Weighted<>(new Variant(model.model(), new Variant.SimpleModelState(
@@ -197,11 +254,8 @@ final class WiringModels {
         // A wiring block has one property, which says where its inputs and outputs are.
         Property<?> property = Iterables.getOnlyElement(block.getStateDefinition().getProperties());
         for (Direction side : Direction.values()) {
-            VariantMutator rotation = FROM_NORTH.get(side);
-            parts.with(when(block, property, node -> Faces.directions(node.inputs()).contains(side)),
-                    rotation == null ? input : input.with(rotation));
-            parts.with(when(block, property, node -> Faces.directions(node.outputs()).contains(side)),
-                    rotation == null ? output : output.with(rotation));
+            parts.with(when(block, property, node -> Faces.directions(node.inputs()).contains(side)), onSide(input, side));
+            parts.with(when(block, property, node -> Faces.directions(node.outputs()).contains(side)), onSide(output, side));
         }
     }
 

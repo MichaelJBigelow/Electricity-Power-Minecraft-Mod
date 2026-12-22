@@ -65,6 +65,25 @@ public class ModRecipeProvider extends RecipeProvider {
         logicGate(ModItems.NOT_GATE, Items.IRON_INGOT);
         logicGate(ModItems.AND_GATE, Items.GOLD_INGOT);
         logicGate(ModItems.OR_GATE, Items.COPPER_INGOT);
+        shaped(RecipeCategory.REDSTONE, ModItems.REDSTONE_CONVERTER)
+                .define('#', Items.IRON_INGOT)
+                .define('W', ModItems.WIRE)
+                .define('C', Items.COPPER_INGOT)
+                .define('R', Items.REDSTONE)
+                .pattern("###")
+                .pattern("WCR")
+                .pattern("###")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.REDSTONE_RELAY)
+                .define('#', Items.IRON_INGOT)
+                .define('W', ModItems.WIRE)
+                .define('R', Items.REDSTONE)
+                .pattern("###")
+                .pattern("WRW")
+                .pattern("###")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.COAL_GENERATOR)
                 .define('#', Items.IRON_INGOT)
                 .define('C', Items.COPPER_INGOT)

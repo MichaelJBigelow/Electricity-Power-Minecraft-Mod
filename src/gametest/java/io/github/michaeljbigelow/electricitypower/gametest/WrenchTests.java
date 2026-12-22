@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.WireBend;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
@@ -38,14 +39,20 @@ final class WrenchTests {
     private static final WiredBlocks.Copies COPY = WiredBlocks.ALL.getFirst();
     /** One block of each shape, a full block, and copies of a vanilla block. */
     private static final List<WiringBlock> BLOCKS = List.of(ModBlocks.WIRE.get(), ModBlocks.WIRE_CORNER.get(),
-            ModBlocks.WIRE_JUNCTION.get(), ModBlocks.BOOSTER.get(), COPY.straight().block().get(), COPY.corner().block().get(),
+            ModBlocks.WIRE_JUNCTION.get(), ModBlocks.BOOSTER.get(), ModBlocks.REDSTONE_RELAY.get(), COPY.straight().block().get(), COPY.corner().block().get(),
             COPY.junction().block().get());
 
     private WrenchTests() {
     }
 
+    /** One state for each direction. A relay without redstone next to it is always off. */
+    private static List<BlockState> directions(WiringBlock block) {
+        return block.getStateDefinition().getPossibleStates().stream()
+                .filter(state -> !state.getValueOrElse(RedstoneRelayBlock.POWERED, false)).toList();
+    }
+
     /** Right-clicks the given side of a block with a wrench, like a player would. */
-    private static BlockState click(GameTestHelper helper, BlockPos pos, Direction side, boolean sneaking) {
+    static BlockState click(GameTestHelper helper, BlockPos pos, Direction side, boolean sneaking) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.WRENCH.get()));
         player.setShiftKeyDown(sneaking);
@@ -75,7 +82,7 @@ final class WrenchTests {
     static void turnsAroundTheClickedSide(GameTestHelper helper) {
         helper.assertValueEqual(clockwise(Direction.NORTH, Direction.UP), Direction.EAST, "north, seen from above");
         for (WiringBlock block : BLOCKS) {
-            for (BlockState before : block.getStateDefinition().getPossibleStates()) {
+            for (BlockState before : directions(block)) {
                 for (Direction side : Direction.values()) {
                     helper.setBlock(POS, before);
                     BlockState after = click(helper, POS, side, false);
@@ -95,7 +102,7 @@ final class WrenchTests {
 
     static void reversesWhileSneaking(GameTestHelper helper) {
         for (WiringBlock block : BLOCKS) {
-            for (BlockState before : block.getStateDefinition().getPossibleStates()) {
+            for (BlockState before : directions(block)) {
                 helper.setBlock(POS, before);
                 BlockState after = click(helper, POS, Direction.UP, true);
                 if (Integer.bitCount(node(before).outputs()) == 1) {
@@ -126,7 +133,7 @@ final class WrenchTests {
                     }
                 }
             }
-            helper.assertValueEqual(reached.size(), block.getStateDefinition().getPossibleStates().size(), "directions of " + block);
+            helper.assertValueEqual(reached.size(), directions(block).size(), "directions of " + block);
         }
         helper.assertValueEqual(WireBend.values().length, 24, "corners");
         helper.succeed();

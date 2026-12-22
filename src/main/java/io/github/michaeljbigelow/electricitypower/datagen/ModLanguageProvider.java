@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
+import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
 import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
@@ -50,6 +51,20 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.NOT_GATE, "NOT Gate");
         addBlock(ModBlocks.AND_GATE, "AND Gate");
         addBlock(ModBlocks.OR_GATE, "OR Gate");
+        addBlock(ModBlocks.REDSTONE_CONVERTER, "Redstone Converter");
+        add(RedstoneConverterScreen.ELECTRICITY_IN_KEY, "Electricity goes in at the");
+        add(RedstoneConverterScreen.ELECTRICITY_OUT_KEY, "Electricity comes out at the");
+        add(RedstoneConverterScreen.REDSTONE_IN_KEY, "Redstone goes in at the");
+        add(RedstoneConverterScreen.REDSTONE_OUT_KEY, "Redstone comes out at the");
+        add(RedstoneConverterScreen.Side.LEFT.key(), "Left");
+        add(RedstoneConverterScreen.Side.FRONT.key(), "Front");
+        add(RedstoneConverterScreen.Side.RIGHT.key(), "Right");
+        add(RedstoneConverterScreen.Side.TOP.key(), "Top");
+        add(RedstoneConverterScreen.Side.BACK.key(), "Back");
+        add(RedstoneConverterScreen.Side.BOTTOM.key(), "Bottom");
+        add(RedstoneConverterScreen.SWAP_KEY, "Swap input and output");
+        add(RedstoneConverterScreen.HINT_KEY, "Front: the side facing you");
+        addBlock(ModBlocks.REDSTONE_RELAY, "Redstone Relay");
         addBlock(ModBlocks.COAL_GENERATOR, "Coal Generator");
         add(CoalGeneratorBlockEntity.STATUS_KEY, "Stored fuel: %s. The current piece burns for %s seconds");
         addBlock(ModBlocks.OUTLET, "Outlet");

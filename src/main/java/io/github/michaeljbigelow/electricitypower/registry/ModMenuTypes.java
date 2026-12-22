@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.registry;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
+import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
 import io.github.michaeljbigelow.electricitypower.menu.WashingMachineMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
@@ -22,6 +23,8 @@ public final class ModMenuTypes {
             register("microwave", MicrowaveMenu::new);
     public static final DeferredHolder<MenuType<?>, MenuType<ChargingStationMenu>> CHARGING_STATION =
             register("charging_station", ChargingStationMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<RedstoneConverterMenu>> REDSTONE_CONVERTER =
+            register("redstone_converter", RedstoneConverterMenu::new);
 
     private static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>, MenuType<T>> register(
             String name, MenuType.MenuSupplier<T> constructor) {

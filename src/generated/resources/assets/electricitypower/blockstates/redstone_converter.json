@@ -1,0 +1,387 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_input",
+        "x": 90
+      },
+      "when": {
+        "electricity": "down",
+        "electricity_input": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_input",
+        "x": 270
+      },
+      "when": {
+        "electricity": "up",
+        "electricity_input": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_input"
+      },
+      "when": {
+        "electricity": "north",
+        "electricity_input": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_input",
+        "y": 180
+      },
+      "when": {
+        "electricity": "south",
+        "electricity_input": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_input",
+        "y": 270
+      },
+      "when": {
+        "electricity": "west",
+        "electricity_input": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_input",
+        "y": 90
+      },
+      "when": {
+        "electricity": "east",
+        "electricity_input": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output",
+        "x": 90
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "false",
+        "redstone": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output",
+        "x": 270
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "false",
+        "redstone": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output"
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "false",
+        "redstone": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output",
+        "y": 180
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "false",
+        "redstone": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output",
+        "y": 270
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "false",
+        "redstone": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output",
+        "y": 90
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "false",
+        "redstone": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output_on",
+        "x": 90
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "true",
+        "redstone": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output_on",
+        "x": 270
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "true",
+        "redstone": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output_on"
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "true",
+        "redstone": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output_on",
+        "y": 180
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "true",
+        "redstone": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output_on",
+        "y": 270
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "true",
+        "redstone": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_output_on",
+        "y": 90
+      },
+      "when": {
+        "electricity_input": "true",
+        "powered": "true",
+        "redstone": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_output",
+        "x": 90
+      },
+      "when": {
+        "electricity": "down",
+        "electricity_input": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_output",
+        "x": 270
+      },
+      "when": {
+        "electricity": "up",
+        "electricity_input": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_output"
+      },
+      "when": {
+        "electricity": "north",
+        "electricity_input": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_output",
+        "y": 180
+      },
+      "when": {
+        "electricity": "south",
+        "electricity_input": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_output",
+        "y": 270
+      },
+      "when": {
+        "electricity": "west",
+        "electricity_input": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_electricity_output",
+        "y": 90
+      },
+      "when": {
+        "electricity": "east",
+        "electricity_input": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input",
+        "x": 90
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "false",
+        "redstone": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input",
+        "x": 270
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "false",
+        "redstone": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input"
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "false",
+        "redstone": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input",
+        "y": 180
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "false",
+        "redstone": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input",
+        "y": 270
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "false",
+        "redstone": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input",
+        "y": 90
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "false",
+        "redstone": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input_on",
+        "x": 90
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "true",
+        "redstone": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input_on",
+        "x": 270
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "true",
+        "redstone": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input_on"
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "true",
+        "redstone": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input_on",
+        "y": 180
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "true",
+        "redstone": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input_on",
+        "y": 270
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "true",
+        "redstone": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/redstone_converter_part_redstone_input_on",
+        "y": 90
+      },
+      "when": {
+        "electricity_input": "false",
+        "powered": "true",
+        "redstone": "east"
+      }
+    }
+  ]
+}
