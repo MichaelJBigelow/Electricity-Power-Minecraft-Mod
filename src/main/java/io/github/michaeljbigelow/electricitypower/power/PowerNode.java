@@ -23,17 +23,21 @@ public interface PowerNode extends IBlockExtension {
 
     /**
      * Returns the watts that the block adds to its circuit while it emits power. A block that only passes on what it
-     * gets, such as a logic gate, returns 0.
+     * gets, such as a logic gate, returns 0. Like the descriptor, the answer must depend on nothing but the arguments.
      */
-    default long supply(PowerSettings settings) {
+    default long supply(BlockState state, PowerSettings settings) {
         return Circuit.UNLIMITED;
     }
 
     @Override
     default void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState, BlockState newState) {
-        boolean sameNode = oldState.is(newState.getBlock()) && describeNode(oldState).equals(describeNode(newState));
-        if (!sameNode && level instanceof ServerLevel serverLevel) {
-            PowerNetwork.get(serverLevel).markDirty();
+        if (level instanceof ServerLevel serverLevel) {
+            PowerNetwork network = PowerNetwork.get(serverLevel);
+            boolean sameNode = oldState.is(newState.getBlock()) && describeNode(oldState).equals(describeNode(newState))
+                    && supply(oldState, network.settings()) == supply(newState, network.settings());
+            if (!sameNode) {
+                network.markDirty();
+            }
         }
     }
 }

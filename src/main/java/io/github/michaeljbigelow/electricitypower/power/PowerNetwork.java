@@ -126,10 +126,12 @@ public final class PowerNetwork {
     }
 
     /** Call this when a block next to an outlet has changed, because it may be or have been an appliance. */
-    public void neighborOfOutletChanged(BlockPos outlet, BlockPos neighborPos, BlockState neighborState) {
+    public void neighborOfOutletChanged(BlockPos outlet, Direction directionToNeighbor, BlockState neighborState) {
         if (settings.limits() && evaluation.poweredInputs(outlet.asLong()) != 0) {
-            int load = neighborState.getBlock() instanceof Appliance appliance ? appliance.load(settings) : 0;
-            if (load != applianceLoads.get(neighborPos.asLong())) {
+            int load = neighborState.getBlock() instanceof Appliance appliance
+                    && appliance.plugsInto(neighborState, directionToNeighbor.getOpposite())
+                            ? appliance.load(neighborState, settings) : 0;
+            if (load != applianceLoads.get(outlet.relative(directionToNeighbor).asLong())) {
                 dirty = true;
             }
         }

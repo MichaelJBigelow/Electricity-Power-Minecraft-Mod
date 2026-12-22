@@ -54,19 +54,27 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
     @Override
     public long supply(long emitter) {
         LevelChunk chunk = chunkAt(emitter);
-        return chunk != null && chunk.getBlockState(blockPos.set(emitter)).getBlock() instanceof PowerNode node
-                ? node.supply(settings) : 0;
+        if (chunk == null) {
+            return 0;
+        }
+        BlockState state = chunk.getBlockState(blockPos.set(emitter));
+        return state.getBlock() instanceof PowerNode node ? node.supply(state, settings) : 0;
     }
 
     @Override
     public void findAppliances(long receiver, ApplianceConsumer appliances) {
         for (int i = 0; i < Face.COUNT; i++) {
-            long pos = PackedPos.offset(receiver, Face.byIndex(i));
+            Face side = Face.byIndex(i);
+            long pos = PackedPos.offset(receiver, side);
             LevelChunk chunk = chunkAt(pos);
             if (chunk == null) {
                 missingChunks.add(lastChunkPos);
-            } else if (chunk.getBlockState(blockPos.set(pos)).getBlock() instanceof Appliance appliance) {
-                int load = appliance.load(settings);
+                continue;
+            }
+            BlockState state = chunk.getBlockState(blockPos.set(pos));
+            if (state.getBlock() instanceof Appliance appliance
+                    && appliance.plugsInto(state, Faces.direction(side).getOpposite())) {
+                int load = appliance.load(state, settings);
                 applianceLoads.put(pos, load);
                 appliances.accept(pos, load);
             }

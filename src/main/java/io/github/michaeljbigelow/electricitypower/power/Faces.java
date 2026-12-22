@@ -16,6 +16,10 @@ public final class Faces {
         return Face.byIndex(direction.ordinal());
     }
 
+    public static Direction direction(Face face) {
+        return DIRECTIONS[face.ordinal()];
+    }
+
     /** Returns a set of faces for use in a node descriptor. */
     public static int mask(Direction... directions) {
         int mask = 0;

@@ -1,0 +1,27 @@
+package io.github.michaeljbigelow.electricitypower.registry;
+
+import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.item.Battery;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.Unit;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The kinds of data that the mod's items store. */
+public final class ModDataComponents {
+    public static final DeferredRegister.DataComponents DATA_COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ElectricityPower.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Battery>> BATTERY =
+            DATA_COMPONENTS.registerComponentType("battery",
+                    builder -> builder.persistent(Battery.CODEC).networkSynchronized(Battery.STREAM_CODEC));
+
+    /** Present on a tool that is switched on. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> SWITCHED_ON =
+            DATA_COMPONENTS.registerComponentType("switched_on",
+                    builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
+    private ModDataComponents() {
+    }
+}

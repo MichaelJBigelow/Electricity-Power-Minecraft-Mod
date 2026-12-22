@@ -78,7 +78,7 @@ public class LogicGateBlock extends PowerNodeBlock implements PowerListener, Ent
 
     /** The power comes from the circuit at the back. */
     @Override
-    public long supply(PowerSettings settings) {
+    public long supply(BlockState state, PowerSettings settings) {
         return 0;
     }
 

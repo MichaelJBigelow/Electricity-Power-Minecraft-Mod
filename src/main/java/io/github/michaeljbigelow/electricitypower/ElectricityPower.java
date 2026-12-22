@@ -4,7 +4,9 @@ import com.mojang.logging.LogUtils;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
+import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
+import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -22,10 +24,13 @@ public class ElectricityPower {
 
     public ElectricityPower(IEventBus modEventBus, ModContainer container) {
         ModBlocks.BLOCKS.register(modEventBus);
+        ModBlocks.TECHNICAL_BLOCKS.register(modEventBus);
+        ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         WiredBlocks.BLOCKS.register(modEventBus);
         WiredBlocks.ITEMS.register(modEventBus);
         ModBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
+        ModMenuTypes.MENU_TYPES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }

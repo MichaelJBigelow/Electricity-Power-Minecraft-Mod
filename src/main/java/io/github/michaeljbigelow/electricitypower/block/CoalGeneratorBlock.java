@@ -63,7 +63,7 @@ public class CoalGeneratorBlock extends PowerNodeBlock implements EntityBlock {
     }
 
     @Override
-    public long supply(PowerSettings settings) {
+    public long supply(BlockState state, PowerSettings settings) {
         return settings.coalGeneratorSupply();
     }
 

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "electricitypower:block/charging_station_bottom",
+    "side": "electricitypower:block/charging_station_side",
+    "top": "electricitypower:block/charging_station_top_on"
+  }
+}

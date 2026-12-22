@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "component": "electricitypower:switched_on",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "electricitypower:item/flashlight"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "electricitypower:item/flashlight_on"
+    },
+    "property": "minecraft:has_component"
+  }
+}

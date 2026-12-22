@@ -8,6 +8,8 @@ Run it from the root of the project after changing something here:
 The result is the same every time. Commit the PNG files together with this script.
 """
 
+import json
+import math
 import random
 from pathlib import Path
 
@@ -22,6 +24,8 @@ STEEL = {"base": [(112, 116, 122), (118, 122, 128), (107, 111, 117), (122, 126, 
          "light": (150, 154, 160), "dark": (74, 77, 83)}
 PLASTIC = {"base": [(226, 223, 213), (230, 227, 218), (222, 219, 208)],
            "light": (246, 244, 237), "dark": (170, 166, 154)}
+ENAMEL = {"base": [(232, 235, 238), (236, 239, 242), (228, 231, 235)],
+          "light": (250, 251, 252), "dark": (166, 172, 180)}
 BLACK = (20, 20, 22)
 WHITE = (240, 240, 240)
 
@@ -274,6 +278,260 @@ def wrench():
     return image
 
 
+def machine_side(material, seed, plug):
+    """The side of a machine: cooling slots, or a plug if this side goes to the outlet."""
+    image = plate(material, seed)
+    if plug:
+        fill(image, 4, 4, 11, 11, STEEL["dark"])
+        fill(image, 5, 5, 10, 10, (44, 46, 51))
+        for x in (6, 9):
+            fill(image, x, 6, x, 8, COPPER["light"])
+        put(image, 7, 10, COPPER["base"][1])
+        put(image, 8, 10, COPPER["base"][1])
+    else:
+        for y in (10, 12):
+            fill(image, 4, y, 11, y, material["dark"])
+    return image
+
+
+def washing_machine_top():
+    image = plate(ENAMEL, seed=52)
+    fill(image, 2, 2, 13, 2, ENAMEL["dark"])
+    fill(image, 2, 3, 2, 13, ENAMEL["dark"])
+    fill(image, 13, 3, 13, 13, ENAMEL["light"])
+    fill(image, 3, 13, 13, 13, ENAMEL["light"])
+    return image
+
+
+def washing_machine_front(turn=None):
+    """The door with water behind it. While the machine runs, turn goes from 0 to 1 for one turn of the drum."""
+    image = plate(ENAMEL, seed=53)
+    # The drawer for the detergent, the light and the dial
+    fill(image, 2, 1, 6, 2, ENAMEL["dark"])
+    fill(image, 3, 2, 5, 2, (120, 126, 134))
+    put(image, 9, 2, (112, 48, 44) if turn is None else (72, 208, 84))
+    fill(image, 11, 1, 12, 2, (60, 62, 68))
+    for y in range(4, 15):
+        for x in range(2, 14):
+            dx, dy = x - 7.5, y - 9.0
+            distance = math.hypot(dx, dy)
+            if distance > 5.6:
+                continue
+            if distance > 4.3:
+                put(image, x, y, STEEL["light"] if dx + dy < 0 else STEEL["base"][0])
+                continue
+            color = (38, 44, 56)
+            if turn is not None:
+                # Water with a wave, and two pieces of laundry that go round
+                wave = 9.5 + math.sin(2 * math.pi * (turn + x / 8))
+                if y >= wave:
+                    color = (64, 132, 214) if y >= wave + 1 else (190, 224, 250)
+                angle = math.atan2(dy, dx) / (2 * math.pi) - turn
+                if distance > 1.2 and (angle % 0.5) < 0.16:
+                    color = (214, 92, 72) if angle % 1 < 0.5 else (240, 214, 110)
+            put(image, x, y, color)
+    put(image, 5, 6, (150, 170, 196))
+    put(image, 6, 6, (150, 170, 196))
+    put(image, 5, 7, (150, 170, 196))
+    return image
+
+
+def microwave_front(turn=None):
+    """The window on the left and the buttons on the right. While the oven runs, the food on the plate turns."""
+    image = plate(STEEL, seed=62)
+    fill(image, 1, 3, 10, 12, STEEL["dark"])
+    fill(image, 2, 4, 9, 11, (30, 31, 36) if turn is None else (250, 206, 110))
+    if turn is None:
+        put(image, 3, 5, (92, 98, 110))
+        put(image, 4, 5, (92, 98, 110))
+        put(image, 3, 6, (92, 98, 110))
+    else:
+        fill(image, 2, 4, 9, 4, (255, 238, 176))
+        position = round(5.5 + 2 * math.cos(2 * math.pi * turn))
+        fill(image, position - 1, 8, position + 1, 9, (150, 84, 44))
+        fill(image, position - 1, 8, position, 8, (190, 116, 66))
+    fill(image, 3, 10, 8, 10, (130, 140, 152))
+    fill(image, 12, 3, 14, 4, (24, 40, 30))
+    put(image, 13, 3, (52, 84, 60) if turn is None else (90, 240, 120))
+    if turn is not None:
+        put(image, 12 + 2 * (int(turn * 4) % 2), 4, (90, 240, 120))
+    for y in (6, 8, 10):
+        for x in (12, 14):
+            put(image, x, y, STEEL["light"])
+    fill(image, 12, 12, 14, 12, COPPER["base"][1])
+    return image
+
+
+def charging_station_side():
+    """Only the lower half can be seen, because the block is as high as a slab."""
+    image = plate(STEEL, seed=71)
+    fill(image, 0, 8, 15, 8, STEEL["light"])
+    fill(image, 2, 11, 13, 12, COPPER["base"][0])
+    fill(image, 2, 12, 13, 12, COPPER["dark"])
+    return image
+
+
+def charging_station_top(charging):
+    image = plate(STEEL, seed=72)
+    fill(image, 2, 4, 13, 11, STEEL["dark"])
+    fill(image, 3, 5, 12, 10, (38, 39, 43))
+    fill(image, 4, 6, 4, 9, COPPER["light"])
+    fill(image, 11, 6, 11, 9, COPPER["light"])
+    light = (120, 240, 130) if charging else (74, 92, 78)
+    for x, y in ((8, 5), (7, 6), (8, 6), (6, 7), (7, 7), (8, 7), (9, 7), (7, 8), (8, 8), (7, 9), (7, 10)):
+        put(image, x, y, light)
+    fill(image, 6, 13, 9, 13, light)
+    return image
+
+
+def turbine_blades():
+    """One sheet for the moving parts: the hub in the first six rows, a blade below it."""
+    image = Image.new("RGBA", (32, 32))
+    rng = random.Random(81)
+    fill(image, 0, 0, 11, 5, COPPER["base"][1])
+    fill(image, 3, 0, 8, 0, COPPER["light"])
+    fill(image, 0, 5, 11, 5, COPPER["dark"])
+    for y in range(8, 20):
+        for x in range(6):
+            put(image, x, y, rng.choice(ENAMEL["base"]))
+    fill(image, 0, 8, 0, 19, ENAMEL["dark"])
+    fill(image, 3, 8, 3, 19, ENAMEL["dark"])
+    for x in range(6):
+        put(image, x, 18, (206, 60, 48))
+        put(image, x, 19, (206, 60, 48))
+    return image
+
+
+def turbine_icon():
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 7, 6, 8, 14, STEEL["base"][0])
+    fill(image, 8, 6, 8, 14, STEEL["dark"])
+    fill(image, 4, 14, 11, 15, STEEL["dark"])
+    fill(image, 4, 14, 11, 14, STEEL["light"])
+    for x, y in ((7, 0), (7, 1), (7, 2), (7, 3), (7, 4), (5, 6), (4, 7), (3, 8), (2, 8), (1, 9), (10, 6), (11, 7), (12, 8), (13, 8), (14, 9)):
+        put(image, x, y, ENAMEL["base"][0])
+        put(image, min(x + 1, 15), y, ENAMEL["dark"])
+    for x, y in ((7, 0), (1, 9), (14, 9)):
+        put(image, x, y, (206, 60, 48))
+    fill(image, 7, 5, 8, 6, COPPER["base"][1])
+    put(image, 7, 5, COPPER["light"])
+    return image
+
+
+def washing_detergent():
+    """A blue bottle with an orange cap."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    blue, light, dark = (58, 118, 206), (112, 168, 238), (34, 74, 146)
+    fill(image, 6, 1, 9, 3, (232, 128, 44))
+    fill(image, 9, 1, 9, 3, (176, 88, 26))
+    fill(image, 5, 4, 10, 4, blue)
+    fill(image, 4, 5, 11, 14, blue)
+    fill(image, 4, 5, 4, 14, light)
+    fill(image, 5, 4, 5, 4, light)
+    fill(image, 11, 5, 11, 14, dark)
+    fill(image, 5, 14, 11, 14, dark)
+    fill(image, 5, 7, 10, 11, (240, 244, 248))
+    for x, y in ((6, 8), (8, 9), (6, 10), (7, 10), (9, 8)):  # Bubbles on the label
+        put(image, x, y, (120, 184, 240))
+    return image
+
+
+def zombie_jerky():
+    """A strip of dried meat with a tinge of green."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    rng = random.Random(91)
+    meat = set()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            along, across = (x - y + 15) / 2, (x + y - 15) / 2 + 0.8 * math.sin(x * 0.9)
+            if 2 <= along <= 13 and abs(across) <= 2.1:
+                meat.add((x, y))
+    for x, y in sorted(meat):
+        edge = (x + 1, y) not in meat or (x, y + 1) not in meat
+        lit = (x - 1, y) not in meat or (x, y - 1) not in meat
+        color = rng.choice([(122, 62, 40), (132, 70, 44), (110, 76, 42), (104, 92, 48)])
+        put(image, x, y, (66, 40, 26) if edge else (164, 104, 66) if lit else color)
+    return image
+
+
+def flashlight(on):
+    """Points to the top right."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    body, head = set(), set()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            along, across = (x - y + 15) / 2, (x + y - 15) / 2
+            if 1.5 <= along <= 8 and abs(across) <= 1:
+                body.add((x, y))
+            elif 8 < along <= 11 and abs(across) <= 1 + (along - 8) * 0.55:
+                head.add((x, y))
+            elif 11 < along <= 12 and abs(across) <= 2.5:
+                put(image, x, y, (255, 246, 176) if on else (150, 160, 170))
+            elif on and 12 < along <= 14.5 and abs(across) <= 2.5 and (x + y) % 2 == 0:
+                put(image, x, y, (255, 226, 110))
+    shape = body | head
+    for x, y in sorted(shape):
+        material = COPPER if (x, y) in head else STEEL
+        lit = (x - 1, y) not in shape or (x, y - 1) not in shape
+        shaded = (x + 1, y) not in shape or (x, y + 1) not in shape
+        put(image, x, y, material["light"] if lit else material["dark"] if shaded else material["base"][0])
+    put(image, 6, 8, (72, 208, 84) if on else (206, 60, 48))
+    return image
+
+
+def detergent_slot():
+    """The outline of a bottle, for an empty slot."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    gray = (85, 85, 85)
+    fill(image, 6, 1, 9, 3, gray)
+    fill(image, 5, 4, 10, 4, gray)
+    fill(image, 4, 5, 4, 14, gray)
+    fill(image, 11, 5, 11, 14, gray)
+    fill(image, 4, 14, 11, 14, gray)
+    return image
+
+
+GUI_LIGHT, GUI_GRAY, GUI_DARK = (255, 255, 255), (198, 198, 198), (85, 85, 85)
+
+
+def dialog(slots, bar):
+    """The background of a dialog: 176 x 166 pixels in a picture of 256 x 256, like those of the game."""
+    width, height = 176, 166
+    image = Image.new("RGBA", (256, 256))
+    fill(image, 2, 0, width - 3, height - 1, BLACK)
+    fill(image, 0, 2, width - 1, height - 3, BLACK)
+    fill(image, 1, 1, width - 2, height - 2, BLACK)
+    fill(image, 2, 1, width - 4, height - 4, GUI_LIGHT)
+    fill(image, 1, 2, 3, height - 4, GUI_LIGHT)
+    fill(image, 3, height - 4, width - 3, height - 2, GUI_DARK)
+    fill(image, width - 4, 3, width - 2, height - 3, GUI_DARK)
+    fill(image, 3, 3, width - 4, height - 4, GUI_GRAY)
+    inventory = [(8 + 18 * column, 84 + 18 * row) for row in range(3) for column in range(9)]
+    hotbar = [(8 + 18 * column, 142) for column in range(9)]
+    for x, y in slots + inventory + hotbar:
+        sunken(image, x, y, x + 15, y + 15, (139, 139, 139))
+    sunken(image, *bar, (72, 74, 80))
+    return image
+
+
+def sunken(image, x0, y0, x1, y1, color):
+    """A sunken field. The corners are those of the inside, and are included."""
+    fill(image, x0 - 1, y0 - 1, x1 + 1, y1 + 1, GUI_LIGHT)
+    fill(image, x0 - 1, y0 - 1, x1, y0 - 1, (55, 55, 55))
+    fill(image, x0 - 1, y0 - 1, x0 - 1, y1, (55, 55, 55))
+    put(image, x1 + 1, y0 - 1, (139, 139, 139))
+    put(image, x0 - 1, y1 + 1, (139, 139, 139))
+    fill(image, x0, y0, x1, y1, color)
+
+
+def animation(draw, frames):
+    """All frames of an animated texture below each other. The game needs an .mcmeta file as well."""
+    image = Image.new("RGBA", (SIZE, SIZE * frames))
+    for frame in range(frames):
+        image.paste(draw(frame / frames), (0, SIZE * frame))
+    return image
+
+
 BLOCK_TEXTURES = {
     "marker_copper_black": lambda: marker(COPPER, BLACK),
     "marker_copper_white": lambda: marker(COPPER, WHITE),
@@ -304,20 +562,73 @@ BLOCK_TEXTURES = {
     "outlet_front_overloaded": lambda: outlet_front(overloaded=True),
     "lamp": lambda: lamp(lit=False),
     "lamp_on": lambda: lamp(lit=True),
+    "washing_machine_front": washing_machine_front,
+    "washing_machine_front_on": lambda: animation(washing_machine_front, frames=8),
+    "washing_machine_back": lambda: machine_side(ENAMEL, seed=54, plug=True),
+    "washing_machine_side": lambda: machine_side(ENAMEL, seed=55, plug=False),
+    "washing_machine_top": washing_machine_top,
+    "microwave_front": microwave_front,
+    "microwave_front_on": lambda: animation(microwave_front, frames=8),
+    "microwave_side": lambda: machine_side(STEEL, seed=61, plug=True),
+    "charging_station_top": lambda: charging_station_top(charging=False),
+    "charging_station_top_on": lambda: charging_station_top(charging=True),
+    "charging_station_side": charging_station_side,
+    "charging_station_bottom": lambda: machine_side(STEEL, seed=73, plug=True),
 }
 
 
 ITEM_TEXTURES = {
     "wrench": wrench,
+    "small_wind_turbine": turbine_icon,
+    "washing_detergent": washing_detergent,
+    "zombie_jerky": zombie_jerky,
+    "flashlight": lambda: flashlight(on=False),
+    "flashlight_on": lambda: flashlight(on=True),
+}
+
+
+ENTITY_TEXTURES = {
+    "small_wind_turbine_blades": turbine_blades,
+}
+
+
+# The places of the slots and bars have to be the same as in the menu and screen classes.
+DIALOG_TEXTURES = {
+    "washing_machine": lambda: dialog(slots=[(20, 28), (44, 28)], bar=(69, 33, 106, 38)),
+    "microwave": lambda: dialog(slots=[(44, 28), (116, 28)], bar=(69, 33, 106, 38)),
+    "charging_station": lambda: dialog(slots=[(80, 28)], bar=(105, 18, 110, 53)),
+}
+
+
+SLOT_TEXTURES = {
+    "detergent": detergent_slot,
+}
+
+
+FOLDERS = {
+    "block": BLOCK_TEXTURES,
+    "item": ITEM_TEXTURES,
+    "entity": ENTITY_TEXTURES,
+    "gui/container": DIALOG_TEXTURES,
+    "gui/sprites/container/slot": SLOT_TEXTURES,
+}
+
+# Animated block textures, and for how many game ticks every frame is shown.
+FRAME_TIMES = {
+    "washing_machine_front_on": 2,
+    "microwave_front_on": 4,
 }
 
 
 def main():
-    for folder, textures in (("block", BLOCK_TEXTURES), ("item", ITEM_TEXTURES)):
+    for folder, textures in FOLDERS.items():
         (OUTPUT / folder).mkdir(parents=True, exist_ok=True)
         for name, draw in textures.items():
             draw().save(OUTPUT / folder / f"{name}.png", optimize=True)
-    print(f"Wrote {len(BLOCK_TEXTURES) + len(ITEM_TEXTURES)} textures to {OUTPUT}")
+    for name, ticks in FRAME_TIMES.items():
+        settings = json.dumps({"animation": {"frametime": ticks}}, indent=2)
+        (OUTPUT / "block" / f"{name}.png.mcmeta").write_text(settings + "\n")
+    print(f"Wrote {sum(map(len, FOLDERS.values()))} textures to {OUTPUT}")
 
 
 if __name__ == "__main__":

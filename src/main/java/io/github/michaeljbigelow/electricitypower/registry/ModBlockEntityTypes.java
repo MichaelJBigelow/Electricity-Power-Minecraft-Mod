@@ -1,7 +1,11 @@
 package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +25,22 @@ public final class ModBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoalGeneratorBlockEntity>> COAL_GENERATOR =
             BLOCK_ENTITY_TYPES.register("coal_generator",
                     () -> new BlockEntityType<>(CoalGeneratorBlockEntity::new, Set.of(ModBlocks.COAL_GENERATOR.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmallWindTurbineBlockEntity>> SMALL_WIND_TURBINE =
+            BLOCK_ENTITY_TYPES.register("small_wind_turbine", () -> new BlockEntityType<>(
+                    SmallWindTurbineBlockEntity::new, Set.of(ModBlocks.SMALL_WIND_TURBINE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WashingMachineBlockEntity>> WASHING_MACHINE =
+            BLOCK_ENTITY_TYPES.register("washing_machine", () -> new BlockEntityType<>(
+                    WashingMachineBlockEntity::new, Set.of(ModBlocks.WASHING_MACHINE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MicrowaveBlockEntity>> MICROWAVE =
+            BLOCK_ENTITY_TYPES.register("microwave",
+                    () -> new BlockEntityType<>(MicrowaveBlockEntity::new, Set.of(ModBlocks.MICROWAVE.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChargingStationBlockEntity>> CHARGING_STATION =
+            BLOCK_ENTITY_TYPES.register("charging_station", () -> new BlockEntityType<>(
+                    ChargingStationBlockEntity::new, Set.of(ModBlocks.CHARGING_STATION.get())));
 
     private ModBlockEntityTypes() {
     }

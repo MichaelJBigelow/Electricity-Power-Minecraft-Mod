@@ -1,0 +1,33 @@
+package io.github.michaeljbigelow.electricitypower.registry;
+
+import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
+import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
+import io.github.michaeljbigelow.electricitypower.menu.WashingMachineMenu;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The dialogs of the mod's blocks. */
+public final class ModMenuTypes {
+    public static final DeferredRegister<MenuType<?>> MENU_TYPES =
+            DeferredRegister.create(Registries.MENU, ElectricityPower.MOD_ID);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<WashingMachineMenu>> WASHING_MACHINE =
+            register("washing_machine", WashingMachineMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<MicrowaveMenu>> MICROWAVE =
+            register("microwave", MicrowaveMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<ChargingStationMenu>> CHARGING_STATION =
+            register("charging_station", ChargingStationMenu::new);
+
+    private static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>, MenuType<T>> register(
+            String name, MenuType.MenuSupplier<T> constructor) {
+        return MENU_TYPES.register(name, () -> new MenuType<>(constructor, FeatureFlags.VANILLA_SET));
+    }
+
+    private ModMenuTypes() {
+    }
+}

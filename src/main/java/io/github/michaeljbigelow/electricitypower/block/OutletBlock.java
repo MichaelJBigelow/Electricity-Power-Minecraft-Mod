@@ -32,11 +32,11 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** The end of a line. It takes power on every side except the front and supplies the lamps next to it. */
+/** The end of a line. It takes power on every side except the front and supplies the appliances next to it. */
 public class OutletBlock extends PowerNodeBlock implements PowerListener, EntityBlock {
     /** The side with the socket. No power gets in there. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
-    /** Whether the lamps next to the outlet get power. */
+    /** Whether the appliances next to the outlet get power. */
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     /** Whether power arrives, but the circuit has too little of it. {@link #POWERED} is false then. */
     public static final BooleanProperty OVERLOADED = BooleanProperty.create("overloaded");
@@ -71,7 +71,7 @@ public class OutletBlock extends PowerNodeBlock implements PowerListener, Entity
         return NODES.get(state.getValue(FACING));
     }
 
-    /** Lamps next to the outlet notice the change by themselves. */
+    /** Appliances next to the outlet notice the change by themselves. */
     @Override
     public void onPowerChanged(ServerLevel level, BlockPos pos, BlockState state, Set<Direction> poweredInputs) {
         BlockState correct = correctState(PowerNetwork.get(level), pos, state);
@@ -101,7 +101,7 @@ public class OutletBlock extends PowerNodeBlock implements PowerListener, Entity
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
             Direction directionToNeighbor, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         if (level instanceof ServerLevel serverLevel) {
-            PowerNetwork.get(serverLevel).neighborOfOutletChanged(pos, neighborPos, neighborState);
+            PowerNetwork.get(serverLevel).neighborOfOutletChanged(pos, directionToNeighbor, neighborState);
         }
         return super.updateShape(state, level, ticks, pos, directionToNeighbor, neighborPos, neighborState, random);
     }

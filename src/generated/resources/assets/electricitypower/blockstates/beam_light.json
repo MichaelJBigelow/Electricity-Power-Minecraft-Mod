@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "electricitypower:block/beam_light"
+    }
+  }
+}
