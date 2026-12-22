@@ -29,7 +29,7 @@ sourceSets.main.resources {
 
     // Exclude common development only resources from finalized outputs
     exclude("**/*.bbmodel") // BlockBench project files
-    exclude("src/generated/**/.cache") // datagen cache files
+    exclude(".cache/**") // datagen cache files
 }
 
 repositories {
@@ -115,8 +115,12 @@ neoForge {
 }
 
 // The task that rebuilds Minecraft from source chooses its own Java, so point it at the JDK selected above as well.
+// compilerFor only accepts a Java that has a compiler; launcherFor would also accept a JRE.
 tasks.named('createMinecraftArtifacts') {
-    def jdk = javaToolchains.launcherFor(java.toolchain).map { it.executablePath.asFile.absolutePath }
+    def javaName = System.getProperty('os.name').startsWith('Windows') ? 'java.exe' : 'java'
+    def jdk = javaToolchains.compilerFor(java.toolchain).map {
+        it.metadata.installationPath.file("bin/${javaName}").asFile.absolutePath
+    }
     javaExecutable = jdk
     toolsJavaExecutable = jdk
 }

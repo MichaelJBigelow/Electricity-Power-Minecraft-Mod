@@ -6,7 +6,7 @@ The mod adds blocks that treat electricity in a more realistic way: wiring, swit
 ## What you need
 
 - **IntelliJ IDEA.** Download the normal installer from [jetbrains.com/idea](https://www.jetbrains.com/idea/download/). There is no separate Community Edition download any more; the free mode of the normal installer replaces it, and nothing here needs a paid subscription.
-- **Java 25.** You need any Java 25 to start Gradle (for example [Eclipse Temurin 25](https://adoptium.net/temurin/releases/?version=25)). To compile, Gradle uses its own copy of the Temurin 25 JDK and downloads it if it is missing.
+- **A Java 25 JDK**, for example [Eclipse Temurin 25](https://adoptium.net/temurin/releases/?version=25). Choose the package type **JDK**, not JRE: a JRE can run Java programs but not compile them. The project itself is always compiled with the Temurin 25 JDK, which Gradle downloads if you installed a different one.
 - About 5 GB of free disk space and an internet connection for the first build, which downloads Minecraft.
 
 ## Open the project in IntelliJ
