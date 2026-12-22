@@ -1,6 +1,8 @@
 {
   "values": [
     "electricitypower:coal_generator",
+    "electricitypower:outlet",
+    "electricitypower:lamp",
     "electricitypower:creative_power_source"
   ]
 }

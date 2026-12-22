@@ -17,6 +17,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     protected void addTags(HolderLookup.Provider registries) {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
                 ModBlocks.COAL_GENERATOR.unwrapKey().orElseThrow(),
+                ModBlocks.OUTLET.unwrapKey().orElseThrow(),
+                ModBlocks.LAMP.unwrapKey().orElseThrow(),
                 ModBlocks.CREATIVE_POWER_SOURCE.unwrapKey().orElseThrow());
     }
 }

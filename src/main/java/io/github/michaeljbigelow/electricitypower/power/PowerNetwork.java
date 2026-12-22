@@ -73,6 +73,12 @@ public final class PowerNetwork {
         dirty = true;
     }
 
+    /** Tells a listener about its powered inputs again at the end of this tick, even if they did not change. */
+    public void tellAgain(BlockPos pos) {
+        toldInputs.remove(pos.asLong());
+        listenersToTell.add(pos.asLong());
+    }
+
     void track(PowerNodeBlockEntity blockEntity) {
         long pos = blockEntity.getBlockPos().asLong();
         tracked.put(pos, blockEntity);

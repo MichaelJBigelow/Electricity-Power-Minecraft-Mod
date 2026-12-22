@@ -26,5 +26,22 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("#C#")
                 .unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.OUTLET)
+                .define('#', Items.IRON_INGOT)
+                .define('W', ModItems.WIRE)
+                .pattern(" # ")
+                .pattern("#W#")
+                .pattern(" # ")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.LAMP)
+                .define('G', Items.GLASS)
+                .define('D', Items.GLOWSTONE_DUST)
+                .define('C', Items.COPPER_INGOT)
+                .pattern("G")
+                .pattern("D")
+                .pattern("C")
+                .unlockedBy(getHasName(Items.GLOWSTONE_DUST), has(Items.GLOWSTONE_DUST))
+                .save(output);
     }
 }

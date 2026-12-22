@@ -64,6 +64,13 @@ public final class ModGameTests {
         add(tests, "generator_runs_out_of_fuel", CoalGeneratorTests::wiresGoDeadWhenTheFuelRunsOut);
         add(tests, "generator_drops_itself_and_its_fuel", CoalGeneratorTests::dropsItselfAndItsFuel);
         add(tests, "generator_keeps_its_fuel_when_saved", CoalGeneratorTests::keepsItsFuelWhenSaved);
+        add(tests, "outlet_lights_lamps_on_all_sides", OutletTests::lightsLampsOnAllSides);
+        add(tests, "outlet_takes_power_on_all_sides_but_the_front", 300, OutletTests::takesPowerOnAllSidesButTheFront);
+        add(tests, "outlet_follows_the_wire", OutletTests::followsTheWire);
+        add(tests, "outlet_corrects_a_wrong_state", OutletTests::correctsAWrongState);
+        add(tests, "outlet_front_faces_the_player", OutletTests::frontFacesThePlayer);
+        add(tests, "lamp_needs_an_outlet", OutletTests::lampNeedsAnOutlet);
+        add(tests, "lamp_between_two_outlets", OutletTests::lampBetweenTwoOutlets);
         return tests;
     }
 

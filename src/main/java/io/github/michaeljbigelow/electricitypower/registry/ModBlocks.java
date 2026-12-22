@@ -3,6 +3,8 @@ package io.github.michaeljbigelow.electricitypower.registry;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CreativePowerSourceBlock;
+import io.github.michaeljbigelow.electricitypower.block.LampBlock;
+import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.WireBlock;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import java.util.Set;
@@ -24,6 +26,13 @@ public final class ModBlocks {
                     .mapColor(MapColor.STONE).strength(3.5F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
                     .lightLevel(state -> state.getValue(CoalGeneratorBlock.LIT) ? 13 : 0));
 
+    public static final DeferredBlock<OutletBlock> OUTLET = BLOCKS.registerBlock("outlet", OutletBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
+
+    public static final DeferredBlock<LampBlock> LAMP = BLOCKS.registerBlock("lamp", LampBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3F).sound(BlockSoundSets.GLASS)
+                    .lightLevel(state -> state.getValue(LampBlock.LIT) ? 15 : 0));
+
     /** Endless power for testing. It has no recipe. */
     public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(
             "creative_power_source", CreativePowerSourceBlock::new, () -> BlockBehaviour.Properties.of()
@@ -34,7 +43,7 @@ public final class ModBlocks {
      * See {@link PowerNodeBlockEntity}.
      */
     static Set<Block> withPowerNodeBlockEntity() {
-        return Set.of(CREATIVE_POWER_SOURCE.get());
+        return Set.of(OUTLET.get(), CREATIVE_POWER_SOURCE.get());
     }
 
     private static BlockBehaviour.Properties wire() {

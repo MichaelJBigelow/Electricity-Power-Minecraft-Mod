@@ -19,6 +19,8 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.WIRE, "Wire");
         addBlock(ModBlocks.COAL_GENERATOR, "Coal Generator");
         add(CoalGeneratorBlockEntity.STATUS_KEY, "Stored fuel: %s. The current piece burns for %s seconds");
+        addBlock(ModBlocks.OUTLET, "Outlet");
+        addBlock(ModBlocks.LAMP, "Lamp");
         addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
     }
 }

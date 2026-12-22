@@ -1,0 +1,189 @@
+package io.github.michaeljbigelow.electricitypower.gametest;
+
+import io.github.michaeljbigelow.electricitypower.block.LampBlock;
+import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+
+/** The outlet and the lamp next to it. */
+final class OutletTests {
+    private static final BlockPos SOURCE = new BlockPos(2, 4, 8);
+    private static final BlockPos OUTLET = SOURCE.east(4);
+    /** Enough for the network, the outlet and the lamp to react to a change. */
+    private static final int SETTLE = NetworkTests.SETTLE;
+
+    private OutletTests() {
+    }
+
+    private static void outlet(GameTestHelper helper, BlockPos pos, Direction front) {
+        helper.setBlock(pos, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, front));
+    }
+
+    private static void lamp(GameTestHelper helper, BlockPos pos) {
+        WireTests.placeLooking(helper, new ItemStack(ModBlocks.LAMP.get()), pos, Direction.NORTH);
+        helper.assertBlockPresent(ModBlocks.LAMP.get(), pos);
+    }
+
+    private static void assertPowered(GameTestHelper helper, boolean expected) {
+        helper.assertBlockProperty(OUTLET, OutletBlock.POWERED, expected);
+    }
+
+    private static void assertLit(GameTestHelper helper, BlockPos pos, boolean expected) {
+        helper.assertBlockProperty(pos, LampBlock.LIT, expected);
+        helper.assertValueEqual(helper.getBlockState(pos).getLightEmission(helper.getLevel(), helper.absolutePos(pos)),
+                expected ? 15 : 0, "light level");
+    }
+
+    /** A source, three wires and an outlet with its front to the given side. */
+    private static void line(GameTestHelper helper, Direction front) {
+        NetworkTests.source(helper, SOURCE);
+        NetworkTests.row(helper, SOURCE, Direction.EAST, 3);
+        outlet(helper, OUTLET, front);
+    }
+
+    static void lightsLampsOnAllSides(GameTestHelper helper) {
+        line(helper, Direction.UP);
+        for (Direction side : Direction.values()) {
+            if (side != Direction.WEST) {
+                lamp(helper, OUTLET.relative(side));
+                assertLit(helper, OUTLET.relative(side), false);
+            }
+        }
+        helper.runAfterDelay(SETTLE, () -> {
+            assertPowered(helper, true);
+            for (Direction side : Direction.values()) {
+                if (side != Direction.WEST) {
+                    assertLit(helper, OUTLET.relative(side), true);
+                }
+            }
+            helper.succeed();
+        });
+    }
+
+    /** For each side of the outlet: a source there powers it unless that side is the front. */
+    static void takesPowerOnAllSidesButTheFront(GameTestHelper helper) {
+        var sequence = helper.startSequence();
+        for (Direction front : Direction.values()) {
+            for (Direction side : Direction.values()) {
+                BlockPos wire = OUTLET.relative(side);
+                sequence.thenExecute(() -> {
+                    outlet(helper, OUTLET, front);
+                    NetworkTests.source(helper, wire.relative(side));
+                    NetworkTests.wire(helper, wire, side.getOpposite());
+                }).thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, side != front);
+                    helper.setBlock(wire.relative(side), Blocks.AIR);
+                    helper.setBlock(wire, Blocks.AIR);
+                }).thenExecuteAfter(SETTLE, () -> assertPowered(helper, false));
+            }
+        }
+        sequence.thenSucceed();
+    }
+
+    static void followsTheWire(GameTestHelper helper) {
+        line(helper, Direction.NORTH);
+        BlockPos lamp = OUTLET.above();
+        lamp(helper, lamp);
+        BlockPos wire = SOURCE.east(2);
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertLit(helper, lamp, true);
+                    helper.destroyBlock(wire);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, false);
+                    assertLit(helper, lamp, false);
+                    NetworkTests.wire(helper, wire, Direction.EAST);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, true);
+                    assertLit(helper, lamp, true);
+                })
+                .thenSucceed();
+    }
+
+    static void lampNeedsAnOutlet(GameTestHelper helper) {
+        line(helper, Direction.NORTH);
+        BlockPos onOutlet = OUTLET.above();
+        BlockPos onWire = SOURCE.east(2).above();
+        BlockPos onSource = SOURCE.above();
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    lamp(helper, onOutlet);
+                    assertLit(helper, onOutlet, true);
+                    lamp(helper, onWire);
+                    lamp(helper, onSource);
+                    helper.setBlock(onWire.above(), Blocks.REDSTONE_BLOCK);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertLit(helper, onWire, false);
+                    assertLit(helper, onSource, false);
+                    helper.destroyBlock(OUTLET);
+                    assertLit(helper, onOutlet, false);
+                })
+                .thenSucceed();
+    }
+
+    static void lampBetweenTwoOutlets(GameTestHelper helper) {
+        line(helper, Direction.NORTH);
+        BlockPos lamp = OUTLET.east();
+        BlockPos otherOutlet = lamp.east();
+        BlockPos otherSource = otherOutlet.east();
+        lamp(helper, lamp);
+        outlet(helper, otherOutlet, Direction.NORTH);
+        NetworkTests.source(helper, otherSource);
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertLit(helper, lamp, true);
+                    helper.setBlock(SOURCE, Blocks.AIR);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, false);
+                    assertLit(helper, lamp, true);
+                    helper.setBlock(otherSource, Blocks.AIR);
+                })
+                .thenExecuteAfter(SETTLE, () -> assertLit(helper, lamp, false))
+                .thenSucceed();
+    }
+
+    /** What a world looks like if the supply disappeared while the outlet was not loaded, or after a command. */
+    static void correctsAWrongState(GameTestHelper helper) {
+        BlockPos lamp = OUTLET.above();
+        helper.setBlock(OUTLET, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.POWERED, true));
+        lamp(helper, lamp);
+        assertLit(helper, lamp, true);
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, false);
+                    assertLit(helper, lamp, false);
+                    // The same again for an outlet that is already known to the network.
+                    helper.setBlock(OUTLET, helper.getBlockState(OUTLET).setValue(OutletBlock.POWERED, true));
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, false);
+                    line(helper, Direction.NORTH);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, true);
+                    helper.setBlock(OUTLET, helper.getBlockState(OUTLET).setValue(OutletBlock.POWERED, false));
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, true);
+                    assertLit(helper, lamp, true);
+                })
+                .thenSucceed();
+    }
+
+    static void frontFacesThePlayer(GameTestHelper helper) {
+        for (Direction look : Direction.values()) {
+            BlockPos pos = new BlockPos(2 + 2 * look.ordinal(), 2, 8);
+            WireTests.placeLooking(helper, new ItemStack(ModBlocks.OUTLET.get()), pos, look);
+            helper.assertBlockProperty(pos, OutletBlock.FACING, look.getOpposite());
+        }
+        helper.succeed();
+    }
+}

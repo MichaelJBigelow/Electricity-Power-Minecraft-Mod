@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "electricitypower:block/lamp"
+    },
+    "lit=true": {
+      "model": "electricitypower:block/lamp_on"
+    }
+  }
+}

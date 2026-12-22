@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=down,powered=false": {
+      "model": "electricitypower:block/outlet",
+      "x": 90
+    },
+    "facing=down,powered=true": {
+      "model": "electricitypower:block/outlet_on",
+      "x": 90
+    },
+    "facing=east,powered=false": {
+      "model": "electricitypower:block/outlet",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "electricitypower:block/outlet_on",
+      "y": 90
+    },
+    "facing=north,powered=false": {
+      "model": "electricitypower:block/outlet"
+    },
+    "facing=north,powered=true": {
+      "model": "electricitypower:block/outlet_on"
+    },
+    "facing=south,powered=false": {
+      "model": "electricitypower:block/outlet",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "electricitypower:block/outlet_on",
+      "y": 180
+    },
+    "facing=up,powered=false": {
+      "model": "electricitypower:block/outlet",
+      "x": 270
+    },
+    "facing=up,powered=true": {
+      "model": "electricitypower:block/outlet_on",
+      "x": 270
+    },
+    "facing=west,powered=false": {
+      "model": "electricitypower:block/outlet",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "electricitypower:block/outlet_on",
+      "y": 270
+    }
+  }
+}
