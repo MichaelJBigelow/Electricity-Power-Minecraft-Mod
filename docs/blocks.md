@@ -44,3 +44,12 @@ The scheme is defined in one place, `WiringModels.Marker` in the `datagen` packa
 properties -> new CornerWiringBlock(WiringBlock.Form.WIRE, properties)         // the Corner Wire
 properties -> new CornerWiringBlock(WiringBlock.Form.FULL_BLOCK, properties)   // the same as a full block
 ```
+
+## Switch
+
+Right-click it to connect or cut a line. It is off when you place it, and its front faces you.
+
+- While it is **on**, power that arrives on any side except the front leaves through all the other sides except the front. It works like a junction in every direction.
+- While it is **off**, no power gets through.
+- The five sides have the marker of a junction output, because power can leave through each of them. Power can also get in there.
+- It ignores redstone.

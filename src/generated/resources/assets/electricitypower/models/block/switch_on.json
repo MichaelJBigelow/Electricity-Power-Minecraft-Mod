@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "electricitypower:block/switch_front_on",
+    "side": "electricitypower:block/switch_side",
+    "top": "electricitypower:block/switch_side"
+  }
+}

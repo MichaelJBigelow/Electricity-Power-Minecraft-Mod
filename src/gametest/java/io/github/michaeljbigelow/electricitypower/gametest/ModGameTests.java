@@ -81,6 +81,12 @@ public final class ModGameTests {
         add(tests, "outlet_front_faces_the_player", OutletTests::frontFacesThePlayer);
         add(tests, "lamp_needs_an_outlet", OutletTests::lampNeedsAnOutlet);
         add(tests, "lamp_between_two_outlets", OutletTests::lampBetweenTwoOutlets);
+        add(tests, "switch_connects_and_cuts_the_line", SwitchTests::connectsAndCutsTheLine);
+        add(tests, "switch_connects_all_sides_but_the_front", 200, SwitchTests::connectsAllSidesButTheFront);
+        add(tests, "switch_two_in_a_row", SwitchTests::twoInARow);
+        add(tests, "switch_works_in_adventure_mode_with_an_item_in_hand", SwitchTests::worksInAdventureModeWithAnItemInHand);
+        add(tests, "switch_ignores_redstone", SwitchTests::ignoresRedstone);
+        add(tests, "switch_front_faces_the_player", SwitchTests::frontFacesThePlayer);
         return tests;
     }
 
