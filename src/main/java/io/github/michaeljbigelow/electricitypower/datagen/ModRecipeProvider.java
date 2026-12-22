@@ -109,8 +109,8 @@ public class ModRecipeProvider extends RecipeProvider {
         shapeless(RecipeCategory.REDSTONE, copy.item().get())
                 .requires(source)
                 .requires(wire)
-                // The recipe book shows one entry for all recipes with the same wire.
-                .group("wired_blocks_with_" + wire.getId().getPath())
+                // The recipe book shows one entry for the three copies of a block.
+                .group("wired_" + BuiltInRegistries.ITEM.getKey(source).getPath())
                 .unlockedBy(getHasName(wire), has(wire.get()))
                 .save(output);
     }

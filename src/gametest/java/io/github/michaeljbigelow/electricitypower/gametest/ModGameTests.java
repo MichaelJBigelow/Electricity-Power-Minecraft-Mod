@@ -123,6 +123,7 @@ public final class ModGameTests {
         add(tests, "wired_block_names_contain_the_original", WiredBlockTests::namesContainTheOriginal);
         add(tests, "wired_block_properties_are_the_same", WiredBlockTests::propertiesAreTheSame);
         add(tests, "wired_block_tags_loot_and_recipes", WiredBlockTests::tagsLootAndRecipes);
+        add(tests, "wired_block_items_burn_like_the_originals", WiredBlockTests::itemsBurnLikeTheOriginals);
         add(tests, "wired_block_looks_are_shared", WiredBlockTests::looksAreShared);
         add(tests, "wired_block_stone_carries_power", WiredBlockTests::stoneCarriesPower);
         add(tests, "wired_block_input_faces_the_player", WiredBlockTests::inputFacesThePlayer);

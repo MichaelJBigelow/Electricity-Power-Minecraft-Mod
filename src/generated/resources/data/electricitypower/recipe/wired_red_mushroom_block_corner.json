@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "group": "wired_blocks_with_wire_corner",
+  "group": "wired_red_mushroom_block",
   "ingredients": [
     "minecraft:red_mushroom_block",
     "electricitypower:wire_corner"

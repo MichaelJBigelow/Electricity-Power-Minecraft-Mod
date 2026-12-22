@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "group": "wired_blocks_with_wire",
+  "group": "wired_green_glazed_terracotta",
   "ingredients": [
     "minecraft:green_glazed_terracotta",
     "electricitypower:wire"

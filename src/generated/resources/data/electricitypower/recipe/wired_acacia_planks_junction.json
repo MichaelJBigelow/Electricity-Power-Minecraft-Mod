@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "group": "wired_blocks_with_wire_junction",
+  "group": "wired_acacia_planks",
   "ingredients": [
     "minecraft:acacia_planks",
     "electricitypower:wire_junction"

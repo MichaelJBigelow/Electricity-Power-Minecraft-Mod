@@ -36,6 +36,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -43,6 +45,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -165,12 +168,29 @@ final class WiredBlockTests {
                 helper.assertTrue(drops.size() == 1 && drops.getFirst().is(copy.item().get()) && drops.getFirst().getCount() == 1,
                         name + " drops " + drops);
                 CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack(source), new ItemStack(wire)));
-                ItemStack result = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level)
-                        .map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+                CraftingRecipe recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow().value();
+                ItemStack result = recipe.assemble(input);
                 helper.assertTrue(result.is(copy.item().get()) && result.getCount() == 1,
                         source + " and " + wire + " make " + result + " instead of " + name);
+                helper.assertValueEqual(recipe.group(), "wired_" + copies.entry().source().getPath(), "group of " + name);
             });
         }
+        helper.succeed();
+    }
+
+    /** A copy of a netherite block does not burn in lava, just like the original. */
+    static void itemsBurnLikeTheOriginals(GameTestHelper helper) {
+        DamageSources sources = helper.getLevel().damageSources();
+        for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
+            ItemStack source = new ItemStack(original(copies));
+            for (WiredBlocks.Copy<?> copy : copies.all()) {
+                for (DamageSource damage : List.of(sources.inFire(), sources.lava(), sources.explosion(null, null))) {
+                    helper.assertValueEqual(copy.item().toStack().canBeHurtBy(damage), source.canBeHurtBy(damage),
+                            damage.getMsgId() + " and " + copy.item().getId().getPath());
+                }
+            }
+        }
+        helper.assertFalse(copiesOf("netherite_block").straight().item().toStack().canBeHurtBy(sources.lava()), "Lava destroys netherite");
         helper.succeed();
     }
 

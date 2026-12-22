@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "group": "wired_blocks_with_wire",
+  "group": "wired_pearlescent_froglight",
   "ingredients": [
     "minecraft:pearlescent_froglight",
     "electricitypower:wire"

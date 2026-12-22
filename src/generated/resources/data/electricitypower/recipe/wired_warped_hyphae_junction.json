@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "group": "wired_blocks_with_wire_junction",
+  "group": "wired_warped_hyphae",
   "ingredients": [
     "minecraft:warped_hyphae",
     "electricitypower:wire_junction"

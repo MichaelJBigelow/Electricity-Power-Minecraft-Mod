@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "group": "wired_blocks_with_wire_junction",
+  "group": "wired_ochre_froglight",
   "ingredients": [
     "minecraft:ochre_froglight",
     "electricitypower:wire_junction"
