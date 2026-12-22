@@ -48,7 +48,7 @@ So the easiest way to build a line is to start the generator first and add one w
 
 ### Turning them with the Wrench
 
-Use a **Wrench** if a wire points in the wrong direction. It works on all wires, on the Booster and on the [wired copies](wired-blocks.md) of vanilla blocks.
+Use a **Wrench** if a wire points in the wrong direction. It works on all wires, on the Booster and on the [wired copies](wired-blocks.md) of vanilla blocks. On a [Redstone Converter](#redstone-converter), it opens a dialog instead.
 
 | Click | What it does |
 |---|---|
@@ -96,9 +96,47 @@ Power crosses 64 wires at most. A **Booster** in the line lets it travel the ful
 - It needs no fuel and no supply of its own.
 - It works anywhere within the range, also directly behind the 64th wire.
 - Every block that power passes through counts as one wire: corners, junctions and switches too.
-- Generators and logic gates start a new line, so the count begins there as well.
+- Generators, logic gates and Redstone Converters start a new line, so the count begins there as well.
 
 If a line goes dead for no obvious reason, `/electricitypower probe <position>` shows how far the power has travelled there. The maximum range is a setting, see [the rule about the range](power-network.md#7-range).
+
+## Redstone Converter
+
+It connects electricity with the redstone of the game. One side is for electricity and another one for redstone. Nothing connects to the other four.
+
+| Direction | Input | Output |
+|---|---|---|
+| Electricity to redstone, as placed | power from a wire or another block | a redstone signal of strength 15 |
+| Redstone to electricity | a redstone signal of any strength | power without any watts, see below |
+
+The [markers](#markers) show the sides. The circle for electricity is copper and the one for redstone is red. A black outline is the input, a white one the output. The red circle is bright while there is a signal.
+
+- When you place it, the **electricity side faces you** and the redstone side is opposite to it.
+- Right-click it with the **Wrench** to open a dialog. There you choose the side for electricity and the side for redstone, and you can swap input and output. The names of the sides are as you see them: the front is the side that faces you. If you choose a side that is already taken, the two change places.
+- The redstone signal also goes through a solid block, like that of a repeater.
+- It uses no power, and it keeps its signal if the circuit is overloaded.
+
+It is made of six iron ingots, a wire, a copper ingot and redstone dust:
+
+```text
+# # #
+W C R        # = iron ingot, W = Wire, C = copper ingot, R = redstone dust
+# # #
+```
+
+### Turning a lamp on with a lever
+
+The electricity that comes out of a converter is only a **signal**. It adds 0 W, because a lever would be an endless source of power otherwise. An outlet that gets nothing else is overloaded as soon as a lamp is next to it.
+
+Use the signal to switch a [logic gate](#logic-gates) that has a generator as its supply. `C` is a converter from redstone to electricity, `G` a generator, `L` the outlet with the lamp:
+
+```text
+                    L
+                    ^
+[lever] C > > > >  OR
+                    ^
+                    G
+```
 
 ## Coal Generator, Outlet and Lamp
 

@@ -52,6 +52,7 @@ public class ModModelProvider extends ModelProvider {
         createLogicGate(blockModels, ModBlocks.NOT_GATE.get());
         createLogicGate(blockModels, ModBlocks.AND_GATE.get());
         createLogicGate(blockModels, ModBlocks.OR_GATE.get());
+        WiringModels.createRedstoneConverter(blockModels, ModBlocks.REDSTONE_CONVERTER.get());
 
         Block outlet = ModBlocks.OUTLET.get();
         MultiVariant outletOff = withFront(blockModels, outlet, "");

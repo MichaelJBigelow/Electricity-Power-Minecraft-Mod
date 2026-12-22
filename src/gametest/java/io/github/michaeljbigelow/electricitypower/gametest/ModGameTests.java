@@ -102,6 +102,18 @@ public final class ModGameTests {
         add(tests, "gate_corrects_a_wrong_state", LogicGateTests::correctsAWrongState);
         add(tests, "gate_chain_settles", LogicGateTests::chainSettles);
         add(tests, "gate_output_points_where_the_player_looks", LogicGateTests::outputPointsWhereThePlayerLooks);
+        add(tests, "converter_electricity_to_redstone", 500, RedstoneConverterTests::electricityToRedstone);
+        add(tests, "converter_redstone_to_electricity", 500, RedstoneConverterTests::redstoneToElectricity);
+        add(tests, "converter_ignores_redstone_at_other_sides", RedstoneConverterTests::ignoresRedstoneAtOtherSides);
+        add(tests, "converter_signal_goes_through_a_solid_block", RedstoneConverterTests::signalGoesThroughASolidBlock);
+        add(tests, "converter_connects_to_redstone_dust", RedstoneConverterTests::connectsToRedstoneDust);
+        add(tests, "converter_adds_no_supply", RedstoneConverterTests::addsNoSupply);
+        add(tests, "converter_electricity_faces_the_player", RedstoneConverterTests::electricityFacesThePlayer);
+        add(tests, "converter_corrects_a_wrong_state", RedstoneConverterTests::correctsAWrongState);
+        add(tests, "converter_dialog_changes_the_sides", RedstoneConverterTests::dialogChangesTheSides);
+        add(tests, "converter_output_follows_the_dialog", RedstoneConverterTests::outputFollowsTheDialog);
+        add(tests, "converter_wrench_opens_the_dialog", RedstoneConverterTests::wrenchOpensTheDialog);
+        add(tests, "converter_has_recipe", RedstoneConverterTests::hasRecipe);
         addAlone(tests, "range_line_ends_at_the_range", DEFAULT_MAX_TICKS, RangeTests::lineEndsAtTheRange);
         addAlone(tests, "range_booster_restores_the_range", DEFAULT_MAX_TICKS, RangeTests::boosterRestoresTheRange);
         addAlone(tests, "range_no_limit", DEFAULT_MAX_TICKS, RangeTests::noLimit);

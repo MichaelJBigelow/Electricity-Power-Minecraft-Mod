@@ -26,6 +26,10 @@ PLASTIC = {"base": [(226, 223, 213), (230, 227, 218), (222, 219, 208)],
            "light": (246, 244, 237), "dark": (170, 166, 154)}
 ENAMEL = {"base": [(232, 235, 238), (236, 239, 242), (228, 231, 235)],
           "light": (250, 251, 252), "dark": (166, 172, 180)}
+REDSTONE = {"base": [(150, 24, 18), (158, 28, 20), (142, 20, 15)],
+            "light": (194, 62, 50), "dark": (98, 12, 8)}
+REDSTONE_ON = {"base": [(238, 42, 28), (246, 50, 34), (230, 34, 22)],
+               "light": (255, 158, 138), "dark": (184, 20, 12)}
 BLACK = (20, 20, 22)
 WHITE = (240, 240, 240)
 
@@ -243,6 +247,22 @@ def gate_top(name, on):
                 if pixel == "#":
                     put(image, x + dx, 6 + dy, (236, 236, 240))
         x += len(LETTERS[letter][0]) + 1
+    return image
+
+
+def redstone_converter():
+    """Cooling slots at the top and at the bottom, and a cover in the middle. A marker takes the place of the cover."""
+    image = plate(STEEL, seed=45)
+    rivets(image, STEEL["dark"], inset=1)
+    for y in (2, 13):
+        fill(image, 4, y - 1, 11, y - 1, (44, 46, 51))
+        fill(image, 4, y, 11, y, STEEL["light"])
+    fill(image, 3, 3, 12, 12, STEEL["dark"])
+    fill(image, 4, 4, 11, 11, STEEL["base"][1])
+    fill(image, 4, 4, 11, 4, STEEL["light"])
+    fill(image, 4, 4, 4, 11, STEEL["light"])
+    for x, y in ((5, 5), (10, 5), (5, 10), (10, 10)):
+        put(image, x, y, STEEL["dark"])
     return image
 
 
@@ -495,7 +515,18 @@ GUI_LIGHT, GUI_GRAY, GUI_DARK = (255, 255, 255), (198, 198, 198), (85, 85, 85)
 
 
 def dialog(slots, bar):
-    """The background of a dialog: 176 x 166 pixels in a picture of 256 x 256, like those of the game."""
+    """The background of a dialog with slots, the inventory of the player and a sunken bar."""
+    image = panel()
+    inventory = [(8 + 18 * column, 84 + 18 * row) for row in range(3) for column in range(9)]
+    hotbar = [(8 + 18 * column, 142) for column in range(9)]
+    for x, y in slots + inventory + hotbar:
+        sunken(image, x, y, x + 15, y + 15, (139, 139, 139))
+    sunken(image, *bar, (72, 74, 80))
+    return image
+
+
+def panel():
+    """An empty dialog: 176 x 166 pixels in a picture of 256 x 256, like those of the game."""
     width, height = 176, 166
     image = Image.new("RGBA", (256, 256))
     fill(image, 2, 0, width - 3, height - 1, BLACK)
@@ -506,11 +537,6 @@ def dialog(slots, bar):
     fill(image, 3, height - 4, width - 3, height - 2, GUI_DARK)
     fill(image, width - 4, 3, width - 2, height - 3, GUI_DARK)
     fill(image, 3, 3, width - 4, height - 4, GUI_GRAY)
-    inventory = [(8 + 18 * column, 84 + 18 * row) for row in range(3) for column in range(9)]
-    hotbar = [(8 + 18 * column, 142) for column in range(9)]
-    for x, y in slots + inventory + hotbar:
-        sunken(image, x, y, x + 15, y + 15, (139, 139, 139))
-    sunken(image, *bar, (72, 74, 80))
     return image
 
 
@@ -536,6 +562,11 @@ BLOCK_TEXTURES = {
     "marker_copper_black": lambda: marker(COPPER, BLACK),
     "marker_copper_white": lambda: marker(COPPER, WHITE),
     "marker_gray_white": lambda: marker(STEEL, WHITE),
+    "marker_redstone_black": lambda: marker(REDSTONE, BLACK),
+    "marker_redstone_black_on": lambda: marker(REDSTONE_ON, BLACK),
+    "marker_redstone_white": lambda: marker(REDSTONE, WHITE),
+    "marker_redstone_white_on": lambda: marker(REDSTONE_ON, WHITE),
+    "redstone_converter": redstone_converter,
     "creative_power_source": creative_power_source,
     "coal_generator_side": generator_side,
     "coal_generator_top": generator_top,
@@ -597,6 +628,7 @@ DIALOG_TEXTURES = {
     "washing_machine": lambda: dialog(slots=[(20, 28), (44, 28)], bar=(69, 33, 106, 38)),
     "microwave": lambda: dialog(slots=[(44, 28), (116, 28)], bar=(69, 33, 106, 38)),
     "charging_station": lambda: dialog(slots=[(80, 28)], bar=(105, 18, 110, 53)),
+    "redstone_converter": panel,
 }
 
 

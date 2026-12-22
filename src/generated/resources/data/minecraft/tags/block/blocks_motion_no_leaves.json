@@ -8,6 +8,7 @@
     "electricitypower:not_gate",
     "electricitypower:and_gate",
     "electricitypower:or_gate",
+    "electricitypower:redstone_converter",
     "electricitypower:coal_generator",
     "electricitypower:outlet",
     "electricitypower:lamp",

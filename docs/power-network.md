@@ -88,10 +88,10 @@ A block can decide what it emits depending on its own powered inputs. Logic gate
 
 Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets and Charging Stations that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
 
-- The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, and a Small Wind Turbine 20 W, or 40 W during a thunderstorm. A Creative Power Source is unlimited.
+- The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, and a Small Wind Turbine 20 W, or 40 W during a thunderstorm. A Creative Power Source is unlimited. A [Redstone Converter](blocks.md#redstone-converter) that turns redstone into electricity supplies 0 W, so its power can switch a gate but not run a lamp.
 - The **load** is what the appliances next to its outlets use together. A Lamp uses 10 W. It counts whether it shines or not, and only once per circuit, even if it is next to several outlets of it. A lamp between outlets of two circuits counts in both.
 - A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station has no outlet and counts in the circuit of the wire below it. It pauses during an overload, like everything at the outlets.
-- Wires, junctions, switches, boosters and logic gates use nothing.
+- Wires, junctions, switches, boosters, logic gates and Redstone Converters use nothing.
 
 If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light. The wires keep their power, and the generators keep burning.
 
@@ -192,7 +192,7 @@ Wires do not show whether they have power. As an operator you can use:
 
 5. If the block reacts to power, implement `PowerListener` too. `onPowerChanged` gets the faces that power arrives at. It is called when they change, when the circuit becomes overloaded or is no longer, and once after the block was placed or loaded, so set the state of your block from what you are given and do not count calls. `TestListenerBlock` in the game tests is an example.
 
-6. If the block emits power, override `supply(state, settings)` to say how many watts it adds. It may depend on the block state, as in `SmallWindTurbineBlock`. Without that, it is unlimited. A block that takes the power it emits from another circuit, such as a logic gate, adds 0 and uses `NodeDescriptor.relay(inputs, supplyInputs, outputs)`.
+6. If the block emits power, override `supply(state, settings)` to say how many watts it adds. It may depend on the block state, as in `SmallWindTurbineBlock`. Without that, it is unlimited. A block that takes the power it emits from another circuit, such as a logic gate, adds 0 and uses `NodeDescriptor.relay(inputs, supplyInputs, outputs)`. `RedstoneConverterBlock` also adds 0, but it is an emitter, because its input is redstone and not a circuit.
 
 A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. `ChargingStationBlock` is an example. It has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
 
