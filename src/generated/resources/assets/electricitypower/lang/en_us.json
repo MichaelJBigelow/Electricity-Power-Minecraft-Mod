@@ -31,6 +31,7 @@
   "electricitypower.configuration.section.electricitypower.synced.toml": "World Settings",
   "electricitypower.configuration.section.electricitypower.synced.toml.title": "World Settings",
   "electricitypower.configuration.title": "Electricity Power Settings",
+  "item.electricitypower.wrench": "Wrench",
   "itemGroup.electricitypower.main": "Electricity Power",
   "itemGroup.electricitypower.wired_blocks": "Electricity Power: Wired Blocks"
 }

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image
 
-OUTPUT = Path("src/main/resources/assets/electricitypower/textures/block")
+OUTPUT = Path("src/main/resources/assets/electricitypower/textures")
 SIZE = 16
 
 COPPER = {"base": [(192, 107, 79), (200, 114, 85), (184, 101, 74), (205, 122, 92)],
@@ -254,7 +254,27 @@ def booster_side():
     return image
 
 
-TEXTURES = {
+def wrench():
+    """An open-ended wrench that points to the top right, with a copper grip."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    metal, grip = set(), set()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            along, across = (x - y + 9) / 2, (x + y - 15) / 2  # From the middle of the grip's end towards the jaw
+            if (x - 11) ** 2 + (y - 4) ** 2 <= 12 and not (along > 7.5 and abs(across) < 1):
+                metal.add((x, y))
+            elif -2 <= along <= 6 and abs(across) <= 0.5:
+                (grip if along < 2 else metal).add((x, y))
+    for pixels, material in ((metal, STEEL), (grip, COPPER)):
+        for x, y in sorted(pixels):
+            shape = metal | grip
+            lit = (x - 1, y) not in shape or (x, y - 1) not in shape
+            shaded = (x + 1, y) not in shape or (x, y + 1) not in shape
+            put(image, x, y, material["light"] if lit else material["dark"] if shaded else material["base"][0])
+    return image
+
+
+BLOCK_TEXTURES = {
     "marker_copper_black": lambda: marker(COPPER, BLACK),
     "marker_copper_white": lambda: marker(COPPER, WHITE),
     "marker_gray_white": lambda: marker(STEEL, WHITE),
@@ -287,11 +307,17 @@ TEXTURES = {
 }
 
 
+ITEM_TEXTURES = {
+    "wrench": wrench,
+}
+
+
 def main():
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in TEXTURES.items():
-        draw().save(OUTPUT / f"{name}.png", optimize=True)
-    print(f"Wrote {len(TEXTURES)} textures to {OUTPUT}")
+    for folder, textures in (("block", BLOCK_TEXTURES), ("item", ITEM_TEXTURES)):
+        (OUTPUT / folder).mkdir(parents=True, exist_ok=True)
+        for name, draw in textures.items():
+            draw().save(OUTPUT / folder / f"{name}.png", optimize=True)
+    print(f"Wrote {len(BLOCK_TEXTURES) + len(ITEM_TEXTURES)} textures to {OUTPUT}")
 
 
 if __name__ == "__main__":

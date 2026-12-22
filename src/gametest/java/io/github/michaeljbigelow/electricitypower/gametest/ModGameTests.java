@@ -129,6 +129,18 @@ public final class ModGameTests {
         add(tests, "wired_block_input_faces_the_player", WiredBlockTests::inputFacesThePlayer);
         add(tests, "wired_block_keeps_the_rain_out", WiredBlockTests::blocksKeepTheRainOut);
         add(tests, "wired_block_all_can_be_placed_and_broken", WiredBlockTests::allCanBePlacedAndBroken);
+        add(tests, "wrench_turns_around_the_clicked_side", WrenchTests::turnsAroundTheClickedSide);
+        add(tests, "wrench_reverses_while_sneaking", WrenchTests::reversesWhileSneaking);
+        add(tests, "wrench_reaches_every_direction", WrenchTests::reachesEveryDirection);
+        add(tests, "wrench_power_follows", WrenchTests::powerFollows);
+        add(tests, "wrench_leaves_other_blocks_alone", WrenchTests::leavesOtherBlocksAlone);
+        add(tests, "wrench_has_recipe_and_tag", WrenchTests::hasRecipeAndTag);
+        add(tests, "placement_connects_to_a_source", PlacementTests::connectsToASource);
+        add(tests, "placement_connects_to_a_burning_generator", PlacementTests::connectsToABurningGenerator);
+        add(tests, "placement_continues_a_line", PlacementTests::continuesALine);
+        add(tests, "placement_ignores_a_line_without_power", PlacementTests::ignoresALineWithoutPower);
+        add(tests, "placement_finds_power_next_to_the_clicked_block", PlacementTests::findsPowerNextToTheClickedBlock);
+        add(tests, "placement_corner_leads_to_a_useful_side", PlacementTests::cornerLeadsToAUsefulSide);
         return tests;
     }
 
