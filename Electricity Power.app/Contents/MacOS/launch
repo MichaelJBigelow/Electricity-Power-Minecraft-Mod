@@ -1,0 +1,35 @@
+#!/bin/zsh
+# Starts Minecraft with the mod, the same way as `./gradlew runClient` in a terminal.
+# The app finds the project from its own location, so it has to stay in the project folder.
+# To start it from somewhere else, drag it to the Dock or make an alias.
+
+repo=${0:A:h:h:h:h}
+
+if [[ ! -f $repo/gradlew ]]; then
+  osascript -e 'display alert "Electricity Power has to stay in the mod’s project folder" message "Move the app back next to the file gradlew. To start it from somewhere else, drag it to the Dock or make an alias." as critical'
+  exit 1
+fi
+
+cd "$repo"
+mkdir -p run
+log=$repo/run/launcher.log
+
+# Any Java 25 can start Gradle. If there is none, Gradle's own error ends up in the log.
+if java_home=$(/usr/libexec/java_home -F -v 25 2>/dev/null); then
+  export JAVA_HOME=$java_home
+fi
+
+osascript -e 'display notification "Building the mod and starting Minecraft. This can take a minute." with title "Electricity Power"'
+
+./gradlew --console=plain runClient > "$log" 2>&1
+result=$?
+
+if (( result != 0 )); then
+  osascript - "$log" <<'EOF'
+on run argv
+  set answer to display alert "Minecraft did not start, or it crashed" message "The log says what went wrong." as critical buttons {"Close", "Show Log"} default button "Show Log"
+  if button returned of answer is "Show Log" then do shell script "open -t " & quoted form of item 1 of argv
+end run
+EOF
+fi
+exit $result
