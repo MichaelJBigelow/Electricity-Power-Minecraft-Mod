@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
+import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
@@ -8,6 +9,7 @@ import io.github.michaeljbigelow.electricitypower.block.WireBend;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
+import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import java.util.List;
 import java.util.Set;
@@ -91,6 +93,11 @@ final class PlacementTests {
         // No power comes out at the front.
         click(helper, ModBlocks.WIRE.get(), CENTER, Direction.SOUTH, Direction.NORTH);
         assertInput(helper, CENTER.south(), Direction.SOUTH, "at the front of a burning generator");
+
+        // A charging station takes its power from the top of the generator.
+        click(helper, new ItemStack(ModItems.CHARGING_STATION.get()), CENTER, Direction.UP, 0, 0);
+        helper.assertBlockProperty(CENTER.above(), ChargingStationBlock.WIRED, true);
+        helper.setBlock(CENTER.above(), Blocks.AIR);
 
         // Other blocks still show the fuel.
         click(helper, new ItemStack(Items.STONE), CENTER, Direction.UP, 0, 0);

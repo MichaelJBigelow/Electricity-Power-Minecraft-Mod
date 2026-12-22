@@ -82,11 +82,12 @@ public class CoalGeneratorBlock extends PowerNodeBlock implements EntityBlock {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
-    /** Adds fuel. A wire is placed next to the generator as usual, without sneaking. */
+    /** Adds fuel. A wire or a charging station is placed next to the generator as usual, without sneaking. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof WiringBlock) {
+        if (stack.getItem() instanceof BlockItem item
+                && (item.getBlock() instanceof WiringBlock || item.getBlock() instanceof ChargingStationBlock)) {
             return InteractionResult.PASS;
         }
         if (!CoalGeneratorBlockEntity.isFuel(stack)) {
