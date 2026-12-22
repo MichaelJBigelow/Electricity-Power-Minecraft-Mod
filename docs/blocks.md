@@ -54,6 +54,23 @@ Right-click it to connect or cut a line. It is off when you place it, and its fr
 - The five sides have the marker of a junction output, because power can leave through each of them. Power can also get in there.
 - It ignores redstone.
 
+## Booster
+
+Power crosses 64 wires at most. A **Booster** in the line lets it travel the full range again from there.
+
+```text
+[generator] > > > ... > [booster] > > > ... > [outlet]
+            64 wires              64 wires
+```
+
+- It is placed like a Wire: the input faces you, and power flows the way you look. Both ends are copper. A black outline is the input, a white one the output.
+- It needs no fuel and no supply of its own.
+- It works anywhere within the range, also directly behind the 64th wire.
+- Every block that power passes through counts as one wire: corners, junctions and switches too.
+- Generators and logic gates start a new line, so the count begins there as well.
+
+If a line goes dead for no obvious reason, `/electricitypower probe <position>` shows how far the power has travelled there. The maximum range is a setting, see [the rule about the range](power-network.md#7-range).
+
 ## Logic gates
 
 A gate combines two signals. It lies flat, and all gates are connected in the same way. Seen from above:

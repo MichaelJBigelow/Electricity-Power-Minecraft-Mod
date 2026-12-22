@@ -1,5 +1,6 @@
 {
   "block.electricitypower.and_gate": "AND Gate",
+  "block.electricitypower.booster": "Booster",
   "block.electricitypower.coal_generator": "Coal Generator",
   "block.electricitypower.coal_generator.status": "Stored fuel: %s. The current piece burns for %s seconds",
   "block.electricitypower.creative_power_source": "Creative Power Source",
@@ -11,5 +12,10 @@
   "block.electricitypower.wire": "Wire",
   "block.electricitypower.wire_corner": "Corner Wire",
   "block.electricitypower.wire_junction": "Wire Junction",
+  "electricitypower.configuration.maxWireRange": "Maximum wire range",
+  "electricitypower.configuration.maxWireRange.tooltip": "How many wires power can cross before it needs a booster. 0 means any number.",
+  "electricitypower.configuration.section.electricitypower.synced.toml": "World Settings",
+  "electricitypower.configuration.section.electricitypower.synced.toml.title": "World Settings",
+  "electricitypower.configuration.title": "Electricity Power Settings",
   "itemGroup.electricitypower.main": "Electricity Power"
 }

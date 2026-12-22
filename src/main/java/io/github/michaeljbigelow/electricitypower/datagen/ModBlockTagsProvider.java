@@ -18,6 +18,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
                 ModBlocks.COAL_GENERATOR.unwrapKey().orElseThrow(),
                 ModBlocks.SWITCH.unwrapKey().orElseThrow(),
+                ModBlocks.BOOSTER.unwrapKey().orElseThrow(),
                 ModBlocks.NOT_GATE.unwrapKey().orElseThrow(),
                 ModBlocks.AND_GATE.unwrapKey().orElseThrow(),
                 ModBlocks.OR_GATE.unwrapKey().orElseThrow(),

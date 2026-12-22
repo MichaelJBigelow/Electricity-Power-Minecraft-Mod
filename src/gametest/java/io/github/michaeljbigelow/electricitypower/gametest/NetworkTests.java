@@ -296,6 +296,7 @@ final class NetworkTests {
      * the source are given up, and used again as soon as the other end is dead, or {@code pause} ticks after that.
      */
     static void sourceChunkUnloads(GameTestHelper helper, int pause) {
+        RangeTests.setRange(helper, 0);
         ServerLevel level = helper.getLevel();
         int distance = 8;
         ChunkPos first = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO).offset(3000 + 2 * pause, 0, 3000));

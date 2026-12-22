@@ -1,6 +1,8 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
+import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -100,6 +102,13 @@ public final class ModGameTests {
         add(tests, "gate_corrects_a_wrong_state", LogicGateTests::correctsAWrongState);
         add(tests, "gate_chain_settles", LogicGateTests::chainSettles);
         add(tests, "gate_output_points_where_the_player_looks", LogicGateTests::outputPointsWhereThePlayerLooks);
+        addAlone(tests, "range_line_ends_at_the_range", DEFAULT_MAX_TICKS, RangeTests::lineEndsAtTheRange);
+        addAlone(tests, "range_booster_restores_the_range", DEFAULT_MAX_TICKS, RangeTests::boosterRestoresTheRange);
+        addAlone(tests, "range_no_limit", DEFAULT_MAX_TICKS, RangeTests::noLimit);
+        add(tests, "range_default_is_64_wires", RangeTests::defaultIs64Wires);
+        add(tests, "range_junction_counts_like_a_wire", RangeTests::junctionCountsLikeAWire);
+        add(tests, "booster_reversed_blocks_the_line", RangeTests::reversedBoosterBlocksTheLine);
+        add(tests, "booster_points_where_the_player_looks", RangeTests::boosterPointsWhereThePlayerLooks);
         return tests;
     }
 
@@ -126,7 +135,13 @@ public final class ModGameTests {
     static void registerFunctions(RegisterEvent event) {
         // Every entry needs an object of its own, also if several tests share a method.
         event.register(Registries.TEST_FUNCTION, helper ->
-                TESTS.forEach((name, test) -> helper.register(ElectricityPower.id(name), test.function()::accept)));
+                TESTS.forEach((name, test) -> helper.register(ElectricityPower.id(name), testHelper -> run(test, testHelper))));
+    }
+
+    /** Every test starts with the default settings, no matter what the server or the test before uses. */
+    private static void run(Test test, GameTestHelper helper) {
+        PowerNetwork.get(helper.getLevel()).useSettings(PowerSettings.defaults());
+        test.function().accept(helper);
     }
 
     @SubscribeEvent

@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.BoosterBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.CreativePowerSourceBlock;
@@ -35,6 +36,9 @@ public final class ModBlocks {
 
     public static final DeferredBlock<SwitchBlock> SWITCH = BLOCKS.registerBlock("switch", SwitchBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
+
+    public static final DeferredBlock<BoosterBlock> BOOSTER = BLOCKS.registerBlock("booster", BoosterBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL));
 
     public static final DeferredBlock<LogicGateBlock> NOT_GATE = logicGate("not_gate", (left, right) -> !left && !right);
     public static final DeferredBlock<LogicGateBlock> AND_GATE = logicGate("and_gate", (left, right) -> left && right);
