@@ -4,15 +4,22 @@ import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
+import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -23,12 +30,22 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** The end of a line. It takes power on every side except the front and supplies the lamps next to it. */
 public class OutletBlock extends PowerNodeBlock implements PowerListener, EntityBlock {
     /** The side with the socket. No power gets in there. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
+    /** Whether the lamps next to the outlet get power. */
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    /** Whether power arrives, but the circuit has too little of it. {@link #POWERED} is false then. */
+    public static final BooleanProperty OVERLOADED = BooleanProperty.create("overloaded");
+
+    public static final String NO_POWER_KEY = "block.electricitypower.outlet.no_power";
+    public static final String NO_LIMITS_KEY = "block.electricitypower.outlet.no_limits";
+    public static final String UNLIMITED_KEY = "block.electricitypower.outlet.unlimited";
+    public static final String CIRCUIT_KEY = "block.electricitypower.outlet.circuit";
+    public static final String OVERLOADED_KEY = "block.electricitypower.outlet.overloaded";
 
     private static final Map<Direction, NodeDescriptor> NODES = new EnumMap<>(Direction.class);
 
@@ -40,12 +57,13 @@ public class OutletBlock extends PowerNodeBlock implements PowerListener, Entity
 
     public OutletBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false)
+                .setValue(OVERLOADED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED);
+        builder.add(FACING, POWERED, OVERLOADED);
     }
 
     @Override
@@ -56,22 +74,63 @@ public class OutletBlock extends PowerNodeBlock implements PowerListener, Entity
     /** Lamps next to the outlet notice the change by themselves. */
     @Override
     public void onPowerChanged(ServerLevel level, BlockPos pos, BlockState state, Set<Direction> poweredInputs) {
-        boolean powered = !poweredInputs.isEmpty();
-        if (state.getValue(POWERED) != powered) {
-            level.setBlockAndUpdate(pos, state.setValue(POWERED, powered));
+        BlockState correct = correctState(PowerNetwork.get(level), pos, state);
+        if (state != correct) {
+            level.setBlockAndUpdate(pos, correct);
         }
     }
 
-    /** Corrects {@link #POWERED} if something other than the network has changed it, such as a command. */
+    private static BlockState correctState(PowerNetwork network, BlockPos pos, BlockState state) {
+        boolean powerArrives = !network.poweredInputs(pos).isEmpty();
+        boolean overloaded = network.isOverloaded(pos);
+        return state.setValue(POWERED, powerArrives && !overloaded).setValue(OVERLOADED, powerArrives && overloaded);
+    }
+
+    /** Corrects the state if something other than the network has changed it, such as a command. */
     @Override
     public void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState, BlockState newState) {
         super.onBlockStateChange(level, pos, oldState, newState);
         if (level instanceof ServerLevel serverLevel) {
             PowerNetwork network = PowerNetwork.get(serverLevel);
-            if (newState.getValue(POWERED) == network.poweredInputs(pos).isEmpty()) {
+            if (newState != correctState(network, pos, newState)) {
                 network.tellAgain(pos);
             }
         }
+    }
+
+    /** Called when a block next to the outlet has changed. */
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+            Direction directionToNeighbor, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        if (level instanceof ServerLevel serverLevel) {
+            PowerNetwork.get(serverLevel).neighborOfOutletChanged(pos, neighborPos, neighborState);
+        }
+        return super.updateShape(state, level, ticks, pos, directionToNeighbor, neighborPos, neighborState, random);
+    }
+
+    /** Shows how much power the circuit has and needs. Only with empty hands, so that a lamp can still be placed. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hitResult) {
+        if (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (level instanceof ServerLevel serverLevel) {
+            player.sendOverlayMessage(describeCircuit(PowerNetwork.get(serverLevel), pos));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** What a player sees after a right-click. */
+    public static Component describeCircuit(PowerNetwork network, BlockPos pos) {
+        Circuit circuit = network.circuit(pos);
+        if (circuit == null) {
+            return Component.translatable(network.poweredInputs(pos).isEmpty() ? NO_POWER_KEY : NO_LIMITS_KEY);
+        }
+        if (circuit.isUnlimited()) {
+            return Component.translatable(UNLIMITED_KEY, circuit.load());
+        }
+        return Component.translatable(circuit.isOverloaded() ? OVERLOADED_KEY : CIRCUIT_KEY, circuit.supply(), circuit.load());
     }
 
     @Override

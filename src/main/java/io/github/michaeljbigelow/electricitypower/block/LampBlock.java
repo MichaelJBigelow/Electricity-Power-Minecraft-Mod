@@ -1,5 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
+import io.github.michaeljbigelow.electricitypower.power.Appliance;
+import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -14,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /** Shines while it is next to an outlet that has power. It is not part of the power network itself. */
-public class LampBlock extends Block {
+public class LampBlock extends Block implements Appliance {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     public LampBlock(Properties properties) {
@@ -25,6 +27,11 @@ public class LampBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
+    }
+
+    @Override
+    public int load(PowerSettings settings) {
+        return settings.lampLoad();
     }
 
     /** The rule for when a lamp shines. It does not matter which side of the outlet the lamp is on. */

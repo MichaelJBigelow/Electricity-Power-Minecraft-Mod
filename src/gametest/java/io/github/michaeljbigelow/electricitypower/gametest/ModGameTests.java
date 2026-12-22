@@ -109,6 +109,15 @@ public final class ModGameTests {
         add(tests, "range_junction_counts_like_a_wire", RangeTests::junctionCountsLikeAWire);
         add(tests, "booster_reversed_blocks_the_line", RangeTests::reversedBoosterBlocksTheLine);
         add(tests, "booster_points_where_the_player_looks", RangeTests::boosterPointsWhereThePlayerLooks);
+        add(tests, "limit_eleventh_lamp_is_too_much", PowerLimitTests::eleventhLampIsTooMuch);
+        add(tests, "limit_second_generator_helps", PowerLimitTests::secondGeneratorHelps);
+        add(tests, "limit_circuits_are_independent", PowerLimitTests::circuitsAreIndependent);
+        add(tests, "limit_creative_source_is_unlimited", PowerLimitTests::creativeSourceIsUnlimited);
+        addAlone(tests, "limit_can_be_turned_off", DEFAULT_MAX_TICKS, PowerLimitTests::limitsCanBeTurnedOff);
+        add(tests, "limit_overload_does_not_flicker", 200, PowerLimitTests::overloadDoesNotFlicker);
+        add(tests, "limit_gate_adds_no_supply", PowerLimitTests::gateAddsNoSupply);
+        add(tests, "limit_outlet_tells_the_player", PowerLimitTests::outletTellsThePlayer);
+        add(tests, "limit_outlet_corrects_a_wrong_state", PowerLimitTests::correctsAWrongState);
         return tests;
     }
 

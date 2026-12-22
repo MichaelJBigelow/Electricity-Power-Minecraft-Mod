@@ -1,8 +1,14 @@
 package io.github.michaeljbigelow.electricitypower.power;
 
+import io.github.michaeljbigelow.electricitypower.power.core.Face;
+import io.github.michaeljbigelow.electricitypower.power.core.LoadLookup;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeLookup;
 import io.github.michaeljbigelow.electricitypower.power.core.PackedPos;
+import it.unimi.dsi.fastutil.longs.Long2IntMap;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -12,15 +18,22 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
 /** Reads network nodes from a dimension. It never loads or generates a chunk. Use a new one for each evaluation. */
-final class LevelNodeLookup implements NodeLookup {
+final class LevelNodeLookup implements NodeLookup, LoadLookup {
     private final ServerLevel level;
+    private final PowerSettings settings;
     private final BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
     // Positions that are looked up one after the other are mostly in the same chunk, so remember the last one.
     private long lastChunkPos = ChunkPos.INVALID_CHUNK_POS;
     private @Nullable LevelChunk lastChunk;
 
-    LevelNodeLookup(ServerLevel level) {
+    /** The appliances that were found, and what they use. */
+    private final Long2IntOpenHashMap applianceLoads = new Long2IntOpenHashMap();
+    /** Chunks next to an outlet that could contain an appliance, but are not loaded. */
+    private final LongSet missingChunks = new LongOpenHashSet();
+
+    LevelNodeLookup(ServerLevel level, PowerSettings settings) {
         this.level = level;
+        this.settings = settings;
     }
 
     @Override
@@ -36,6 +49,36 @@ final class LevelNodeLookup implements NodeLookup {
         }
         BlockState state = chunk.getBlockState(blockPos.set(pos));
         return state.getBlock() instanceof PowerNode node ? node.describeNode(state) : null;
+    }
+
+    @Override
+    public long supply(long emitter) {
+        LevelChunk chunk = chunkAt(emitter);
+        return chunk != null && chunk.getBlockState(blockPos.set(emitter)).getBlock() instanceof PowerNode node
+                ? node.supply(settings) : 0;
+    }
+
+    @Override
+    public void findAppliances(long receiver, ApplianceConsumer appliances) {
+        for (int i = 0; i < Face.COUNT; i++) {
+            long pos = PackedPos.offset(receiver, Face.byIndex(i));
+            LevelChunk chunk = chunkAt(pos);
+            if (chunk == null) {
+                missingChunks.add(lastChunkPos);
+            } else if (chunk.getBlockState(blockPos.set(pos)).getBlock() instanceof Appliance appliance) {
+                int load = appliance.load(settings);
+                applianceLoads.put(pos, load);
+                appliances.accept(pos, load);
+            }
+        }
+    }
+
+    Long2IntMap applianceLoads() {
+        return applianceLoads;
+    }
+
+    LongSet missingChunks() {
+        return missingChunks;
     }
 
     private @Nullable LevelChunk chunkAt(long pos) {

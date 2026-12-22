@@ -1,10 +1,13 @@
 package io.github.michaeljbigelow.electricitypower.power;
 
+import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.Evaluation;
+import io.github.michaeljbigelow.electricitypower.power.core.Face;
 import io.github.michaeljbigelow.electricitypower.power.core.PackedPos;
 import io.github.michaeljbigelow.electricitypower.power.core.PowerEvaluator;
 import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -31,14 +34,14 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PowerNetwork {
     private static final Map<ServerLevel, PowerNetwork> NETWORKS = new IdentityHashMap<>();
-    /** Stands for "not told anything yet"; every real value is a set of faces, which is not negative. */
+    /** Stands for "not told anything yet"; every real value is one of {@link #whatToTell}, which is not negative. */
     private static final int NOTHING_TOLD = -1;
 
     private final ServerLevel level;
     /** The loaded blocks that may emit power or that listen for it. */
     private final Long2ObjectMap<PowerNodeBlockEntity> tracked = new Long2ObjectOpenHashMap<>();
-    /** The powered inputs that each listener was last told about. */
-    private final Long2IntOpenHashMap toldInputs = new Long2IntOpenHashMap();
+    /** {@link #whatToTell} for each listener when it was last told. */
+    private final Long2IntOpenHashMap told = new Long2IntOpenHashMap();
     /** Listeners that still have to be told about a change. */
     private final LongSet listenersToTell = new LongOpenHashSet();
     /** Chunks that are being loaded (true) or unloaded (false), which takes effect some time after it is announced. */
@@ -50,6 +53,8 @@ public final class PowerNetwork {
     /** The settings that the network was last worked out with. */
     private PowerSettings settings = PowerSettings.defaults();
     private Evaluation evaluation = Evaluation.EMPTY;
+    /** The appliances at outlets with power, and the watts they use. Empty without limits. */
+    private Long2IntMap applianceLoads = new Long2IntOpenHashMap();
     /** The chunks that contain nodes with power. */
     private LongSet poweredChunks = LongSet.of();
     /** The chunks that power would flow into, or might come from, if they were loaded. */
@@ -60,7 +65,7 @@ public final class PowerNetwork {
 
     private PowerNetwork(ServerLevel level) {
         this.level = level;
-        toldInputs.defaultReturnValue(NOTHING_TOLD);
+        told.defaultReturnValue(NOTHING_TOLD);
     }
 
     public static PowerNetwork get(ServerLevel level) {
@@ -84,19 +89,19 @@ public final class PowerNetwork {
 
     /** Tells a listener about its powered inputs again at the end of this tick, even if they did not change. */
     public void tellAgain(BlockPos pos) {
-        toldInputs.remove(pos.asLong());
+        told.remove(pos.asLong());
         listenersToTell.add(pos.asLong());
     }
 
     /** Whether a listener has been told about its powered inputs since it was loaded or placed. */
     public boolean wasTold(BlockPos pos) {
-        return toldInputs.containsKey(pos.asLong());
+        return told.containsKey(pos.asLong());
     }
 
     void track(PowerNodeBlockEntity blockEntity) {
         long pos = blockEntity.getBlockPos().asLong();
         tracked.put(pos, blockEntity);
-        toldInputs.remove(pos);
+        told.remove(pos);
         dirty = true;
     }
 
@@ -106,7 +111,7 @@ public final class PowerNetwork {
         long pos = blockEntity.getBlockPos().asLong();
         if (network != null && network.tracked.get(pos) == blockEntity) {
             network.tracked.remove(pos);
-            network.toldInputs.remove(pos);
+            network.told.remove(pos);
             network.listenersToTell.remove(pos);
             network.dirty = true;
         }
@@ -117,6 +122,16 @@ public final class PowerNetwork {
         PowerNetwork network = NETWORKS.get(level);
         if (network != null) {
             network.changingChunks.put(chunkPos, loading);
+        }
+    }
+
+    /** Call this when a block next to an outlet has changed, because it may be or have been an appliance. */
+    public void neighborOfOutletChanged(BlockPos outlet, BlockPos neighborPos, BlockState neighborState) {
+        if (settings.limits() && evaluation.poweredInputs(outlet.asLong()) != 0) {
+            int load = neighborState.getBlock() instanceof Appliance appliance ? appliance.load(settings) : 0;
+            if (load != applianceLoads.get(neighborPos.asLong())) {
+                dirty = true;
+            }
         }
     }
 
@@ -150,14 +165,17 @@ public final class PowerNetwork {
     private void evaluate() {
         dirty = false;
         long start = System.nanoTime();
-        evaluation = PowerEvaluator.evaluate(new LevelNodeLookup(level), tracked.keySet(), settings.maxRange());
+        LevelNodeLookup lookup = new LevelNodeLookup(level, settings);
+        evaluation = PowerEvaluator.evaluate(lookup, tracked.keySet(), settings.maxRange(), settings.limits() ? lookup : null);
+        applianceLoads = lookup.applianceLoads();
         lastEvaluationNanos = System.nanoTime() - start;
         evaluationCount++;
 
         poweredChunks = new LongOpenHashSet();
         evaluation.energized().forEach(pos -> poweredChunks.add(chunkOf(pos)));
         evaluation.withPoweredInputs().forEach(pos -> poweredChunks.add(chunkOf(pos)));
-        frontierChunks = new LongOpenHashSet();
+        applianceLoads.keySet().forEach(pos -> poweredChunks.add(chunkOf(pos)));
+        frontierChunks = new LongOpenHashSet(lookup.missingChunks());
         evaluation.unloadedFrontier().forEach(pos -> frontierChunks.add(chunkOf(pos)));
 
         tracked.forEach((pos, blockEntity) -> {
@@ -173,8 +191,8 @@ public final class PowerNetwork {
 
     private void tellListeners() {
         for (long pos : listenersToTell.toLongArray()) {
-            int poweredInputs = evaluation.poweredInputs(pos);
-            if (!tracked.containsKey(pos) || toldInputs.get(pos) == poweredInputs) {
+            int whatToTell = whatToTell(pos);
+            if (!tracked.containsKey(pos) || told.get(pos) == whatToTell) {
                 listenersToTell.remove(pos);
                 continue;
             }
@@ -188,10 +206,16 @@ public final class PowerNetwork {
             BlockPos blockPos = BlockPos.of(pos);
             BlockState state = chunk.getBlockState(blockPos);
             if (state.getBlock() instanceof PowerListener listener) {
-                toldInputs.put(pos, poweredInputs);
-                listener.onPowerChanged(level, blockPos, state, Faces.directions(poweredInputs));
+                told.put(pos, whatToTell);
+                listener.onPowerChanged(level, blockPos, state, Faces.directions(evaluation.poweredInputs(pos)));
             }
         }
+    }
+
+    /** Everything that a listener has to know about, as one number: its powered inputs and whether it is overloaded. */
+    private int whatToTell(long pos) {
+        Circuit circuit = evaluation.circuit(pos);
+        return evaluation.poweredInputs(pos) | (circuit != null && circuit.isOverloaded() ? 1 << Face.COUNT : 0);
     }
 
     private @Nullable LevelChunk loadedChunk(long chunkPos) {
@@ -229,6 +253,20 @@ public final class PowerNetwork {
     /** How many nodes the power has crossed since the last emitter or booster, or -1 without power. */
     public int hops(BlockPos pos) {
         return evaluation.hops(pos.asLong());
+    }
+
+    /**
+     * The supply and load of the circuit that the block belongs to. Null if the block has no power, or if the limits are
+     * turned off.
+     */
+    public @Nullable Circuit circuit(BlockPos pos) {
+        return evaluation.circuit(pos.asLong());
+    }
+
+    /** Whether the appliances in the circuit of this block use more than its generators supply. */
+    public boolean isOverloaded(BlockPos pos) {
+        Circuit circuit = circuit(pos);
+        return circuit != null && circuit.isOverloaded();
     }
 
     /** The settings that were used. */

@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
+import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.EnumMap;
 import java.util.Map;
@@ -52,7 +53,7 @@ public class LogicGateBlock extends PowerNodeBlock implements PowerListener, Ent
     static {
         for (Direction front : Direction.Plane.HORIZONTAL) {
             int inputs = Faces.mask(front.getOpposite(), front.getCounterClockWise(), front.getClockWise());
-            NODES_ON.put(front, new NodeDescriptor(inputs, Faces.mask(front), true, false, false));
+            NODES_ON.put(front, NodeDescriptor.relay(inputs, Faces.mask(front.getOpposite()), Faces.mask(front)));
             NODES_OFF.put(front, new NodeDescriptor(inputs, Faces.mask(front), false, false, false));
         }
     }
@@ -73,6 +74,12 @@ public class LogicGateBlock extends PowerNodeBlock implements PowerListener, Ent
     @Override
     public NodeDescriptor describeNode(BlockState state) {
         return (state.getValue(OUTPUT) ? NODES_ON : NODES_OFF).get(state.getValue(FACING));
+    }
+
+    /** The power comes from the circuit at the back. */
+    @Override
+    public long supply(PowerSettings settings) {
+        return 0;
     }
 
     /** The output that the gate should have with these inputs. */

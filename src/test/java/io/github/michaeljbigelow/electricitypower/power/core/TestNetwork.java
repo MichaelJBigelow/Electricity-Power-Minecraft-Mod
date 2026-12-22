@@ -8,9 +8,12 @@ import java.util.Map;
 import java.util.Set;
 
 /** A small in-memory world of network nodes. */
-final class TestNetwork implements NodeLookup {
+final class TestNetwork implements NodeLookup, LoadLookup {
     private final Map<Long, NodeDescriptor> nodes = new HashMap<>();
     private final Set<Long> unloaded = new HashSet<>();
+    private final Map<Long, Long> supplies = new HashMap<>();
+    /** For each receiver, the appliances next to it and what they use. */
+    private final Map<Long, Map<Long, Long>> appliances = new HashMap<>();
     /** Every position is looked up at most once per evaluation; this counts them. */
     int lookups;
 
@@ -32,6 +35,32 @@ final class TestNetwork implements NodeLookup {
     /** An emitter with outputs on all sides. */
     TestNetwork source(long pos) {
         return put(pos, NodeDescriptor.emitter(Face.ALL));
+    }
+
+    /** The same, with a limited supply. */
+    TestNetwork source(long pos, long supply) {
+        supplies.put(pos, supply);
+        return source(pos);
+    }
+
+    TestNetwork supply(long pos, long supply) {
+        supplies.put(pos, supply);
+        return this;
+    }
+
+    /** A receiver that is open on all sides. */
+    TestNetwork outlet(long pos) {
+        return put(pos, NodeDescriptor.receiver(Face.ALL));
+    }
+
+    /** An outlet with an appliance of its own. */
+    TestNetwork outlet(long pos, long load) {
+        return outlet(pos).appliance(pos, pos, load);
+    }
+
+    TestNetwork appliance(long outlet, long appliance, long load) {
+        appliances.computeIfAbsent(outlet, key -> new HashMap<>()).put(appliance, load);
+        return this;
     }
 
     /** A straight wire: power leaves through {@code output} and enters on the opposite side. */
@@ -56,6 +85,14 @@ final class TestNetwork implements NodeLookup {
     }
 
     Evaluation evaluate(int maxRange) {
+        return evaluate(maxRange, null);
+    }
+
+    Evaluation evaluateWithLoads() {
+        return evaluate(PowerEvaluator.UNLIMITED_RANGE, this);
+    }
+
+    Evaluation evaluate(int maxRange, LoadLookup loads) {
         LongList emitters = new LongArrayList();
         nodes.forEach((pos, node) -> {
             if (node.emitting()) {
@@ -63,7 +100,17 @@ final class TestNetwork implements NodeLookup {
             }
         });
         lookups = 0;
-        return PowerEvaluator.evaluate(this, emitters, maxRange);
+        return PowerEvaluator.evaluate(this, emitters, maxRange, loads);
+    }
+
+    @Override
+    public long supply(long emitter) {
+        return supplies.getOrDefault(emitter, Circuit.UNLIMITED);
+    }
+
+    @Override
+    public void findAppliances(long receiver, ApplianceConsumer consumer) {
+        appliances.getOrDefault(receiver, Map.of()).forEach(consumer::accept);
     }
 
     @Override

@@ -1,0 +1,90 @@
+package io.github.michaeljbigelow.electricitypower.power.core;
+
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+
+/** Sorts nodes into circuits and adds up what each circuit supplies and uses. Every node has a number here. */
+final class CircuitBuilder {
+    /** The position of each node, by its number. */
+    private final LongArrayList positions = new LongArrayList();
+    /**
+     * For each node, another one of the same circuit, or itself. Following these leads to the one node that stands for
+     * the whole circuit (a "union-find" structure).
+     */
+    private final IntArrayList parents = new IntArrayList();
+    /** The totals of each circuit, by the number of the node that stands for it. */
+    private final Int2ObjectMap<Totals> totals = new Int2ObjectOpenHashMap<>();
+
+    private static final class Totals {
+        long supply;
+        long load;
+        /** Appliances that were counted, because one can be next to several receivers of the circuit. */
+        final LongOpenHashSet appliances = new LongOpenHashSet();
+    }
+
+    /** Adds a node, which is a circuit of its own at first. Returns its number. */
+    int add(long pos) {
+        int number = parents.size();
+        positions.add(pos);
+        parents.add(number);
+        return number;
+    }
+
+    /** Puts two nodes, and everything that is connected to them, into the same circuit. */
+    void connect(int number, int otherNumber) {
+        int first = representative(number);
+        int second = representative(otherNumber);
+        if (first != second) {
+            parents.set(Math.max(first, second), Math.min(first, second));
+        }
+    }
+
+    private int representative(int number) {
+        while (parents.getInt(number) != number) {
+            // Skip one node, so that the way is shorter next time.
+            parents.set(number, parents.getInt(parents.getInt(number)));
+            number = parents.getInt(number);
+        }
+        return number;
+    }
+
+    // Call the methods below only after everything is connected.
+
+    void addSupply(int number, long supply) {
+        Totals circuit = totalsOf(number);
+        circuit.supply = supply > Circuit.UNLIMITED - circuit.supply ? Circuit.UNLIMITED : circuit.supply + supply;
+    }
+
+    /** Adds what the appliances at a receiver use. */
+    void addLoad(int number, LoadLookup lookup) {
+        Totals circuit = totalsOf(number);
+        lookup.findAppliances(positions.getLong(number), (pos, load) -> {
+            if (circuit.appliances.add(pos)) {
+                circuit.load += load;
+            }
+        });
+    }
+
+    private Totals totalsOf(int number) {
+        return totals.computeIfAbsent(representative(number), key -> new Totals());
+    }
+
+    /** Returns the circuit of each node. */
+    Long2ObjectOpenHashMap<Circuit> build() {
+        Circuit[] circuits = new Circuit[parents.size()];
+        Long2ObjectOpenHashMap<Circuit> result = new Long2ObjectOpenHashMap<>(parents.size());
+        for (int i = 0; i < parents.size(); i++) {
+            int number = representative(i);
+            if (circuits[number] == null) {
+                Totals circuit = totals.get(number);
+                circuits[number] = circuit == null ? new Circuit(0, 0) : new Circuit(circuit.supply, circuit.load);
+            }
+            result.put(positions.getLong(i), circuits[number]);
+        }
+        return result;
+    }
+}

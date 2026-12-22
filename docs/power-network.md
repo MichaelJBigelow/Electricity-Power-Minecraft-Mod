@@ -84,9 +84,46 @@ The network of a dimension is worked out at most once per game tick, at the end 
 
 A block can decide what it emits depending on its own powered inputs. Logic gates work like that. Such a block may change its output only in a **later tick**, never while the network is being worked out. That is why a gate connected to itself blinks instead of freezing the game.
 
-### 9. Not part of these rules
+### 9. Supply and load
 
-There are no amounts of power here: a node has power or it does not. The mod also does not exchange power with other mods.
+Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
+
+- The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W. A Creative Power Source is unlimited.
+- The **load** is what the lamps next to its outlets use together. A Lamp uses 10 W. It counts whether it shines or not, and only once per circuit, even if it is next to several outlets of it. A lamp between outlets of two circuits counts in both.
+- Wires, junctions, switches, boosters and logic gates use nothing.
+
+If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light. The wires keep their power, and the generators keep burning.
+
+An example with one generator and eleven lamps:
+
+```text
+10 lamps:  load 100 W, supply 100 W    All lamps shine.
+11 lamps:  load 110 W, supply 100 W    Overloaded. All eleven are dark.
+```
+
+![Ten lamps shining, and eleven dark lamps](images/overload.png)
+
+There are three ways out:
+
+- Remove a lamp.
+- Connect a second generator to the same circuit. The supply is 200 W then. An outlet takes power on several sides, so the second line can end at an outlet that already has one.
+- Split the circuit: give some of the outlets a line and a generator of their own.
+
+A logic gate with an output joins the circuit at its back, where its supply comes from, with the circuit at its front. It adds no supply of its own. The circuits that its two signals come from stay separate. While the gate has no output, nothing is joined.
+
+A lamp in a chunk that is not loaded does not count.
+
+These settings are in the same file as the range (rule 7):
+
+| Setting | Default | |
+|---|---|---|
+| `enablePowerLimits` | `true` | With `false`, circuits are never overloaded |
+| `coalGeneratorSupply` | 100 | What a burning Coal Generator supplies, in watts |
+| `lampLoad` | 10 | What a Lamp uses, in watts |
+
+### 10. Not part of these rules
+
+Power is not stored, wires do not lose any, and a generator burns its fuel at the same speed no matter how big the load is. The mod also does not exchange power with other mods.
 
 ## The code
 
@@ -96,10 +133,12 @@ There are no amounts of power here: a node has power or it does not. The mod als
 | `PackedPos` | Block positions packed into a `long`, in the same layout as Minecraft's `BlockPos.asLong()` |
 | `NodeDescriptor` | What a node does. Create it with `emitter`, `conductor`, `booster` or `receiver` |
 | `NodeLookup` | Tells the evaluator which node is at a position, and whether that position is loaded |
-| `PowerEvaluator` | `evaluate(lookup, emitters, maxRange)` works out the network |
-| `Evaluation` | The result: `isEnergized(pos)`, `hops(pos)`, `poweredInputs(pos)`, `energized()`, `withPoweredInputs()` and `unloadedFrontier()` |
+| `PowerEvaluator` | `evaluate(lookup, emitters, maxRange, loads)` works out the network |
+| `LoadLookup` | Tells the evaluator what the emitters supply and which appliances are at a receiver |
+| `Circuit` | Supply and load of a circuit, and `isOverloaded()` |
+| `Evaluation` | The result: `isEnergized(pos)`, `hops(pos)`, `poweredInputs(pos)`, `energized()`, `withPoweredInputs()`, `unloadedFrontier()` and `circuit(pos)` |
 
-The time an evaluation takes grows with the number of nodes that power reaches, not with the size of the world. 50,000 nodes take around 10 to 25 milliseconds.
+The time an evaluation takes grows with the number of nodes that power reaches, not with the size of the world. 50,000 nodes take around 10 to 35 milliseconds.
 
 ### In the Minecraft world
 
@@ -108,12 +147,14 @@ These classes are in the package `power`, next to `power.core`:
 | Class | What it is for |
 |---|---|
 | `PowerNode` | Interface for every block in the network. `describeNode(state)` returns its `NodeDescriptor` |
-| `PowerListener` | A `PowerNode` that is told when its powered inputs change |
+| `PowerListener` | A `PowerNode` that is told when its powered inputs change, or when its circuit becomes overloaded or is no longer |
+| `Appliance` | Interface for blocks that use power from an outlet, such as the lamp. `load(settings)` returns the watts |
+| `PowerSettings` | The settings that a network is worked out with |
 | `PowerNodeBlockEntity` | Tells the network where a block is that emits or listens. Wires do not have one |
-| `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)` and `hops(pos)`, and `markDirty()` |
+| `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)`, `hops(pos)`, `circuit(pos)` and `isOverloaded(pos)`, and `markDirty()` |
 | `Faces` | Converts between `Direction` and `Face` |
 
-At the end of a tick, a `PowerNetwork` that was marked dirty is worked out again from the loaded emitters. Then every listener whose powered inputs are different from last time is told once. If it changes its block, that is worked out in the next tick. Nothing is saved: after loading a world, everything is worked out again from the blocks.
+At the end of a tick, a `PowerNetwork` that was marked dirty is worked out again from the loaded emitters. Then every listener whose powered inputs are different from last time is told once, and so is every listener whose circuit has become overloaded or is no longer. If it changes its block, that is worked out in the next tick. Nothing is saved: after loading a world, everything is worked out again from the blocks.
 
 A chunk that loads or unloads marks the network dirty only if power reached it, or would have.
 
@@ -121,7 +162,7 @@ A chunk that loads or unloads marks the network dirty only if power reached it, 
 
 Wires do not show whether they have power. As an operator you can use:
 
-- `/electricitypower probe <pos>` shows whether the block at a position is energized, and its inputs and outputs.
+- `/electricitypower probe <pos>` shows whether the block at a position is energized, its inputs and outputs, and the supply and load of its circuit.
 - `/electricitypower network` shows the totals of the dimension you are in and how long it took to work them out.
 
 ## How to add a new kind of block to the network
@@ -144,6 +185,10 @@ Wires do not show whether they have power. As an operator you can use:
    - If there is nothing else to store, return a `PowerNodeBlockEntity` and add the block to `ModBlocks.withPowerNodeBlockEntity()`. `CreativePowerSourceBlock` is an example.
    - Otherwise extend `PowerNodeBlockEntity` and register a block entity type of its own in `ModBlockEntityTypes`. `CoalGeneratorBlock` is an example.
 
-5. If the block reacts to power, implement `PowerListener` too. `onPowerChanged` gets the faces that power arrives at. It is called when they change, and once after the block was placed or loaded, so set the state of your block from what you are given and do not count calls. `TestListenerBlock` in the game tests is an example.
+5. If the block reacts to power, implement `PowerListener` too. `onPowerChanged` gets the faces that power arrives at. It is called when they change, when the circuit becomes overloaded or is no longer, and once after the block was placed or loaded, so set the state of your block from what you are given and do not count calls. `TestListenerBlock` in the game tests is an example.
+
+6. If the block emits power, override `supply(settings)` to say how many watts it adds. Without that, it is unlimited. A block that takes the power it emits from another circuit, such as a logic gate, adds 0 and uses `NodeDescriptor.relay(inputs, supplyInputs, outputs)`.
+
+A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet next to it notices when it is placed or removed. `LampBlock` is an example.
 
 You do not have to tell the network about changes: it notices when one of these blocks is placed, removed or changes its state. Commands and structure blocks in `strict` mode are the exception, because they skip all reactions to a change.

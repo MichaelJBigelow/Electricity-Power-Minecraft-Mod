@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.power;
 
+import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,14 @@ public interface PowerNode extends IBlockExtension {
      * so return a descriptor that was created before instead of a new one.
      */
     NodeDescriptor describeNode(BlockState state);
+
+    /**
+     * Returns the watts that the block adds to its circuit while it emits power. A block that only passes on what it
+     * gets, such as a logic gate, returns 0.
+     */
+    default long supply(PowerSettings settings) {
+        return Circuit.UNLIMITED;
+    }
 
     @Override
     default void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState, BlockState newState) {
