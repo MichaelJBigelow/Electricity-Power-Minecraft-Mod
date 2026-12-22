@@ -45,6 +45,10 @@ public final class PowerNetwork {
     private final Long2BooleanMap changingChunks = new Long2BooleanOpenHashMap();
 
     private boolean dirty = true;
+    /** Replaces the settings of the server if it is not null. */
+    private @Nullable PowerSettings ownSettings;
+    /** The settings that the network was last worked out with. */
+    private PowerSettings settings = PowerSettings.defaults();
     private Evaluation evaluation = Evaluation.EMPTY;
     /** The chunks that contain nodes with power. */
     private LongSet poweredChunks = LongSet.of();
@@ -66,6 +70,11 @@ public final class PowerNetwork {
     /** Forgets the network of a dimension that was unloaded. */
     static void remove(ServerLevel level) {
         NETWORKS.remove(level);
+    }
+
+    /** Makes this dimension use other settings than the rest of the server, or the same again with null. For tests. */
+    public void useSettings(@Nullable PowerSettings settings) {
+        ownSettings = settings;
     }
 
     /** Works the network out again at the end of this tick. */
@@ -113,7 +122,9 @@ public final class PowerNetwork {
 
     void endTick() {
         checkChangingChunks();
-        if (dirty) {
+        PowerSettings current = ownSettings != null ? ownSettings : PowerSettings.configured();
+        if (dirty || !current.equals(settings)) {
+            settings = current;
             evaluate();
         }
         if (!listenersToTell.isEmpty()) {
@@ -139,7 +150,7 @@ public final class PowerNetwork {
     private void evaluate() {
         dirty = false;
         long start = System.nanoTime();
-        evaluation = PowerEvaluator.evaluate(new LevelNodeLookup(level), tracked.keySet(), PowerEvaluator.UNLIMITED_RANGE);
+        evaluation = PowerEvaluator.evaluate(new LevelNodeLookup(level), tracked.keySet(), settings.maxRange());
         lastEvaluationNanos = System.nanoTime() - start;
         evaluationCount++;
 
@@ -208,9 +219,21 @@ public final class PowerNetwork {
         return (evaluation.poweredInputs(pos.asLong()) & Faces.mask(input)) != 0;
     }
 
+    /** Whether power arrives at the block but does not get through, because it has travelled too far without a booster. */
+    public boolean isOutOfRange(BlockPos pos) {
+        return !isEnergized(pos) && evaluation.poweredInputs(pos.asLong()) != 0
+                && level.getBlockState(pos).getBlock() instanceof PowerNode node
+                && node.describeNode(level.getBlockState(pos)).conducting();
+    }
+
     /** How many nodes the power has crossed since the last emitter or booster, or -1 without power. */
     public int hops(BlockPos pos) {
         return evaluation.hops(pos.asLong());
+    }
+
+    /** The settings that were used. */
+    public PowerSettings settings() {
+        return settings;
     }
 
     public int energizedCount() {

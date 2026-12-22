@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "electricitypower:block/booster",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "electricitypower:block/booster",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "electricitypower:block/booster"
+    },
+    "facing=south": {
+      "model": "electricitypower:block/booster",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "electricitypower:block/booster",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "electricitypower:block/booster",
+      "y": 270
+    }
+  }
+}

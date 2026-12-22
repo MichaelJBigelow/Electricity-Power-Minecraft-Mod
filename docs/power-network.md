@@ -76,7 +76,7 @@ If there is a maximum range, a conducting node that would need a higher count is
 - A booster can be placed directly behind the last wire in range, because its own count is always 0.
 - A receiver has power whenever an energized node is connected into it. It does not count as a hop.
 
-A maximum range of 0 means that power travels any distance.
+In the game, the maximum range is 64: power crosses 64 wires, and the 65th has none. This is the setting `maxWireRange` in the file `electricitypower-synced.toml` in the `config` folder, which can also be changed in the list of mods with **Config**. A maximum range of 0 means that power travels any distance. A change takes effect right away.
 
 ### 8. Timing
 

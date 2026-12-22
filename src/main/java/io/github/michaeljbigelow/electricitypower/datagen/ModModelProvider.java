@@ -33,6 +33,10 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createTrivialCube(ModBlocks.CREATIVE_POWER_SOURCE.get());
 
         createWithFront(blockModels, ModBlocks.SWITCH.get(), SwitchBlock.ON);
+        Block booster = ModBlocks.BOOSTER.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(booster, BlockModelGenerators.plainVariant(
+                ModelTemplates.COMMAND_BLOCK.create(booster, TextureMapping.commandBlock(booster), blockModels.modelOutput)))
+                .with(BlockModelGenerators.ROTATION_FACING));
         createLogicGate(blockModels, ModBlocks.NOT_GATE.get());
         createLogicGate(blockModels, ModBlocks.AND_GATE.get());
         createLogicGate(blockModels, ModBlocks.OR_GATE.get());

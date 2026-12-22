@@ -16,10 +16,17 @@ public class ModLanguageProvider extends LanguageProvider {
     protected void addTranslations() {
         add(ModCreativeTabs.MAIN_TITLE_KEY, "Electricity Power");
 
+        add("electricitypower.configuration.title", "Electricity Power Settings");
+        add("electricitypower.configuration.section.electricitypower.synced.toml", "World Settings");
+        add("electricitypower.configuration.section.electricitypower.synced.toml.title", "World Settings");
+        addSetting("maxWireRange", "Maximum wire range",
+                "How many wires power can cross before it needs a booster. 0 means any number.");
+
         addBlock(ModBlocks.WIRE, "Wire");
         addBlock(ModBlocks.WIRE_CORNER, "Corner Wire");
         addBlock(ModBlocks.WIRE_JUNCTION, "Wire Junction");
         addBlock(ModBlocks.SWITCH, "Switch");
+        addBlock(ModBlocks.BOOSTER, "Booster");
         addBlock(ModBlocks.NOT_GATE, "NOT Gate");
         addBlock(ModBlocks.AND_GATE, "AND Gate");
         addBlock(ModBlocks.OR_GATE, "OR Gate");
@@ -28,5 +35,11 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.OUTLET, "Outlet");
         addBlock(ModBlocks.LAMP, "Lamp");
         addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
+    }
+
+    /** The name of a setting from {@code ServerConfig} and the text that explains it on the settings screen. */
+    private void addSetting(String key, String name, String explanation) {
+        add("electricitypower.configuration." + key, name);
+        add("electricitypower.configuration." + key + ".tooltip", explanation);
     }
 }

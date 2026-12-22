@@ -7,7 +7,9 @@ import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
 
 /** Entry point of the mod. NeoForge creates one instance of this class while the game is starting. */
@@ -17,11 +19,12 @@ public class ElectricityPower {
     public static final String MOD_ID = "electricitypower";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public ElectricityPower(IEventBus modEventBus) {
+    public ElectricityPower(IEventBus modEventBus, ModContainer container) {
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }
 
     /** Creates an id in this mod's namespace, for example {@code electricitypower:wire}. */

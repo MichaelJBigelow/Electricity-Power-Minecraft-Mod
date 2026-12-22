@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_command_block",
+  "textures": {
+    "back": "electricitypower:block/booster_back",
+    "front": "electricitypower:block/booster_front",
+    "side": "electricitypower:block/booster_side"
+  }
+}

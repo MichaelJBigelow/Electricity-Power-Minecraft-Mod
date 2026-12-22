@@ -55,6 +55,7 @@ final class PowerCommand {
         Set<Direction> poweredInputs = network.poweredInputs(pos);
         boolean energized = network.isEnergized(pos);
         String text = ": " + (energized ? "energized, hops " + network.hops(pos) : "not energized")
+                + (network.isOutOfRange(pos) ? " because the maximum range is " + network.settings().maxRange() : "")
                 + ", powered inputs " + names(poweredInputs)
                 + ", inputs " + names(Faces.directions(node.inputs()))
                 + ", outputs " + names(Faces.directions(node.outputs()));

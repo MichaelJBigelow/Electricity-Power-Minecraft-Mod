@@ -44,6 +44,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("J")
                 .unlockedBy(getHasName(ModItems.WIRE_JUNCTION), has(ModItems.WIRE_JUNCTION.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.BOOSTER)
+                .define('R', Items.REDSTONE)
+                .define('W', ModItems.WIRE)
+                .define('C', Items.COPPER_INGOT)
+                .pattern("R")
+                .pattern("W")
+                .pattern("C")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         logicGate(ModItems.NOT_GATE, Items.IRON_INGOT);
         logicGate(ModItems.AND_GATE, Items.GOLD_INGOT);
         logicGate(ModItems.OR_GATE, Items.COPPER_INGOT);

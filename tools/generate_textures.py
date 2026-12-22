@@ -237,6 +237,18 @@ def gate_top(name, on):
     return image
 
 
+def booster_side():
+    """A coil of copper around a dark core."""
+    image = plate(STEEL, seed=41)
+    fill(image, 3, 3, 12, 12, STEEL["dark"])
+    for i in range(4, 12, 2):
+        fill(image, i, 4, i, 11, COPPER["base"][1])
+        put(image, i, 4, COPPER["light"])
+        put(image, i, 11, COPPER["dark"])
+    rivets(image, STEEL["dark"], inset=1)
+    return image
+
+
 TEXTURES = {
     "marker_copper_black": lambda: marker(COPPER, BLACK),
     "marker_copper_white": lambda: marker(COPPER, WHITE),
@@ -246,6 +258,9 @@ TEXTURES = {
     "coal_generator_top": generator_top,
     "coal_generator_front": lambda: generator_front(burning=False),
     "coal_generator_front_on": lambda: generator_front(burning=True),
+    "booster_side": booster_side,
+    "booster_front": lambda: gate_side(outline=WHITE),
+    "booster_back": lambda: gate_side(outline=BLACK),
     "gate_front": lambda: gate_side(outline=WHITE),
     "gate_side": lambda: gate_side(outline=BLACK),
     "gate_bottom": lambda: gate_side(outline=None),
