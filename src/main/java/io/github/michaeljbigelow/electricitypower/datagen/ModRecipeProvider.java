@@ -34,6 +34,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(ModItems.WIRE, 3)
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.SWITCH)
+                .define('L', Items.LEVER)
+                .define('J', ModItems.WIRE_JUNCTION)
+                .pattern("L")
+                .pattern("J")
+                .unlockedBy(getHasName(ModItems.WIRE_JUNCTION), has(ModItems.WIRE_JUNCTION.get()))
+                .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.COAL_GENERATOR)
                 .define('#', Items.IRON_INGOT)
                 .define('C', Items.COPPER_INGOT)

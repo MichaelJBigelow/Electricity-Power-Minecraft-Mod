@@ -128,7 +128,7 @@ final class WireTests {
     }
 
     /** Puts a block in the middle, a source with a wire at one side of it, and wires that lead away on the others. */
-    private static void surround(GameTestHelper helper, BlockState state, Direction fed) {
+    static void surround(GameTestHelper helper, BlockState state, Direction fed) {
         for (Direction side : Direction.values()) {
             helper.setBlock(CENTER.relative(side, 2), side == fed
                     ? ModBlocks.CREATIVE_POWER_SOURCE.get().defaultBlockState() : Blocks.AIR.defaultBlockState());
@@ -137,7 +137,7 @@ final class WireTests {
         helper.setBlock(CENTER, state);
     }
 
-    private static void assertPowerLeaves(GameTestHelper helper, Direction fed, Set<Direction> expected) {
+    static void assertPowerLeaves(GameTestHelper helper, Direction fed, Set<Direction> expected) {
         NetworkTests.assertEnergized(helper, CENTER.relative(fed), true);
         for (Direction side : Direction.values()) {
             if (side != fed) {

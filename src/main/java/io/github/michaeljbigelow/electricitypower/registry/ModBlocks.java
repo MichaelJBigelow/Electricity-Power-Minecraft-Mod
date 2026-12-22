@@ -8,6 +8,7 @@ import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import java.util.Set;
@@ -30,6 +31,9 @@ public final class ModBlocks {
 
     public static final DeferredBlock<JunctionWiringBlock> WIRE_JUNCTION = BLOCKS.registerBlock("wire_junction",
             properties -> new JunctionWiringBlock(WiringBlock.Form.WIRE, properties), ModBlocks::wire);
+
+    public static final DeferredBlock<SwitchBlock> SWITCH = BLOCKS.registerBlock("switch", SwitchBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
 
     public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR = BLOCKS.registerBlock(
             "coal_generator", CoalGeneratorBlock::new, () -> BlockBehaviour.Properties.of()

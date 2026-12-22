@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "J": "electricitypower:wire_junction",
+    "L": "minecraft:lever"
+  },
+  "pattern": [
+    "L",
+    "J"
+  ],
+  "result": {
+    "id": "electricitypower:switch"
+  }
+}

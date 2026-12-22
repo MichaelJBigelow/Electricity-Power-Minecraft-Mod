@@ -4,6 +4,7 @@
   "block.electricitypower.creative_power_source": "Creative Power Source",
   "block.electricitypower.lamp": "Lamp",
   "block.electricitypower.outlet": "Outlet",
+  "block.electricitypower.switch": "Switch",
   "block.electricitypower.wire": "Wire",
   "block.electricitypower.wire_corner": "Corner Wire",
   "block.electricitypower.wire_junction": "Wire Junction",

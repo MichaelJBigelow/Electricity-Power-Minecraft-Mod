@@ -178,6 +178,28 @@ def marker(circle, outline):
     return image
 
 
+def switch_side():
+    image = plate(PLASTIC, seed=21)
+    image.alpha_composite(marker(COPPER, WHITE))
+    return image
+
+
+def switch_front(on):
+    image = plate(PLASTIC, seed=22)
+    # The cover plate and the frame of the toggle
+    fill(image, 3, 2, 12, 13, PLASTIC["dark"])
+    fill(image, 3, 2, 11, 12, (244, 242, 234))
+    fill(image, 5, 3, 9, 11, (120, 116, 108))
+    # The toggle: up is on
+    top = 4 if on else 7
+    fill(image, 6, 4, 8, 10, (60, 58, 54))
+    fill(image, 6, top, 8, top + 3, COPPER["base"][1])
+    fill(image, 6, top, 8, top, COPPER["light"])
+    fill(image, 6, top + 3, 8, top + 3, COPPER["dark"])
+    put(image, 11, 3, (72, 208, 84) if on else (112, 48, 44))
+    return image
+
+
 TEXTURES = {
     "marker_copper_black": lambda: marker(COPPER, BLACK),
     "marker_copper_white": lambda: marker(COPPER, WHITE),
@@ -187,6 +209,9 @@ TEXTURES = {
     "coal_generator_top": generator_top,
     "coal_generator_front": lambda: generator_front(burning=False),
     "coal_generator_front_on": lambda: generator_front(burning=True),
+    "switch_side": switch_side,
+    "switch_front": lambda: switch_front(on=False),
+    "switch_front_on": lambda: switch_front(on=True),
     "outlet_side": outlet_side,
     "outlet_front": lambda: outlet_front(powered=False),
     "outlet_front_on": lambda: outlet_front(powered=True),

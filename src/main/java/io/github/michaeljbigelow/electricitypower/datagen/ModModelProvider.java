@@ -2,6 +2,7 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -15,6 +16,7 @@ import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /** Block states, block models and the definitions of how items look. */
 public class ModModelProvider extends ModelProvider {
@@ -28,11 +30,8 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createFurnace(ModBlocks.COAL_GENERATOR.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createTrivialCube(ModBlocks.CREATIVE_POWER_SOURCE.get());
 
-        Block outlet = ModBlocks.OUTLET.get();
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(outlet)
-                .with(BlockModelGenerators.createBooleanModelDispatch(OutletBlock.POWERED,
-                        withFront(blockModels, outlet, "_on"), withFront(blockModels, outlet, "")))
-                .with(BlockModelGenerators.ROTATION_FACING));
+        createWithFront(blockModels, ModBlocks.SWITCH.get(), SwitchBlock.ON);
+        createWithFront(blockModels, ModBlocks.OUTLET.get(), OutletBlock.POWERED);
 
         Block lamp = ModBlocks.LAMP.get();
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(lamp)
@@ -41,6 +40,14 @@ public class ModModelProvider extends ModelProvider {
                                 TextureMapping.cube(TextureMapping.getBlockTexture(lamp, "_on")), blockModels.modelOutput)),
                         BlockModelGenerators.plainVariant(
                                 ModelTemplates.CUBE_ALL.create(lamp, TextureMapping.cube(lamp), blockModels.modelOutput)))));
+    }
+
+    /** A block that faces in any direction and whose front looks different while the property is true. */
+    private static void createWithFront(BlockModelGenerators blockModels, Block block, BooleanProperty on) {
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(BlockModelGenerators.createBooleanModelDispatch(on,
+                        withFront(blockModels, block, "_on"), withFront(blockModels, block, "")))
+                .with(BlockModelGenerators.ROTATION_FACING));
     }
 
     /** A cube with the texture {@code _front} on the north side and {@code _side} on all others. */
