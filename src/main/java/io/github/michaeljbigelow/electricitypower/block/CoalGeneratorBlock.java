@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.Faces;
+import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import java.util.EnumMap;
@@ -58,6 +59,11 @@ public class CoalGeneratorBlock extends PowerNodeBlock implements EntityBlock {
     @Override
     public NodeDescriptor describeNode(BlockState state) {
         return (state.getValue(LIT) ? BURNING : NOT_BURNING).get(state.getValue(FACING));
+    }
+
+    @Override
+    public long supply(PowerSettings settings) {
+        return settings.coalGeneratorSupply();
     }
 
     @Override

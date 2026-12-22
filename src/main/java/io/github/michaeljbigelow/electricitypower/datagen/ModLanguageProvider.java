@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
 import net.minecraft.data.PackOutput;
@@ -22,6 +23,11 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("maxWireRange", "Maximum wire range",
                 "How many wires power can cross before it needs a booster. 0 means any number.");
 
+        addSetting("enablePowerLimits", "Power limits",
+                "Whether outlets turn off when the appliances of a circuit use more power than its generators supply.");
+        addSetting("coalGeneratorSupply", "Coal Generator supply (watts)", "How many watts a burning Coal Generator supplies.");
+        addSetting("lampLoad", "Lamp load (watts)", "How many watts a Lamp uses.");
+
         addBlock(ModBlocks.WIRE, "Wire");
         addBlock(ModBlocks.WIRE_CORNER, "Corner Wire");
         addBlock(ModBlocks.WIRE_JUNCTION, "Wire Junction");
@@ -33,6 +39,11 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.COAL_GENERATOR, "Coal Generator");
         add(CoalGeneratorBlockEntity.STATUS_KEY, "Stored fuel: %s. The current piece burns for %s seconds");
         addBlock(ModBlocks.OUTLET, "Outlet");
+        add(OutletBlock.NO_POWER_KEY, "No power arrives here");
+        add(OutletBlock.NO_LIMITS_KEY, "Power arrives here. Power limits are turned off");
+        add(OutletBlock.UNLIMITED_KEY, "Supply: unlimited, load: %s W");
+        add(OutletBlock.CIRCUIT_KEY, "Supply: %s W, load: %s W");
+        add(OutletBlock.OVERLOADED_KEY, "Overloaded! Supply: %s W, load: %s W");
         addBlock(ModBlocks.LAMP, "Lamp");
         addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
     }

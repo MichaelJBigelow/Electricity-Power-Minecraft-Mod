@@ -3,9 +3,13 @@ package io.github.michaeljbigelow.electricitypower.power.core;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMaps;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
+import org.jspecify.annotations.Nullable;
 
 /** The result of {@link PowerEvaluator#evaluate}: which nodes have power. It does not change afterwards. */
 public final class Evaluation {
@@ -13,17 +17,20 @@ public final class Evaluation {
     public static final int NOT_ENERGIZED = -1;
     /** The result for a network without any emitter. */
     public static final Evaluation EMPTY =
-            new Evaluation(new Long2IntOpenHashMap(), new Long2IntOpenHashMap(), new LongOpenHashSet());
+            new Evaluation(new Long2IntOpenHashMap(), new Long2IntOpenHashMap(), new LongOpenHashSet(), new Long2ObjectOpenHashMap<>());
 
     private final Long2IntMap hops;
     private final Long2IntMap poweredInputs;
     private final LongSet unloadedFrontier;
+    private final Long2ObjectMap<Circuit> circuits;
 
-    Evaluation(Long2IntOpenHashMap hops, Long2IntOpenHashMap poweredInputs, LongOpenHashSet unloadedFrontier) {
+    Evaluation(Long2IntOpenHashMap hops, Long2IntOpenHashMap poweredInputs, LongOpenHashSet unloadedFrontier,
+            Long2ObjectOpenHashMap<Circuit> circuits) {
         hops.defaultReturnValue(NOT_ENERGIZED);
         this.hops = Long2IntMaps.unmodifiable(hops);
         this.poweredInputs = Long2IntMaps.unmodifiable(poweredInputs);
         this.unloadedFrontier = LongSets.unmodifiable(unloadedFrontier);
+        this.circuits = Long2ObjectMaps.unmodifiable(circuits);
     }
 
     /** Whether the node emits power or passes it on. Always false for a pure receiver. */
@@ -56,11 +63,20 @@ public final class Evaluation {
         return unloadedFrontier;
     }
 
+    /**
+     * The circuit that an energized node or a receiver with power belongs to. Null for all other positions, and if the
+     * evaluation was made without circuits.
+     */
+    @Nullable
+    public Circuit circuit(long pos) {
+        return circuits.get(pos);
+    }
+
     /** Two evaluations are equal if they say the same about every position. */
     @Override
     public boolean equals(Object other) {
         return other instanceof Evaluation that && hops.equals(that.hops) && poweredInputs.equals(that.poweredInputs)
-                && unloadedFrontier.equals(that.unloadedFrontier);
+                && unloadedFrontier.equals(that.unloadedFrontier) && circuits.equals(that.circuits);
     }
 
     @Override

@@ -71,6 +71,20 @@ Power crosses 64 wires at most. A **Booster** in the line lets it travel the ful
 
 If a line goes dead for no obvious reason, `/electricitypower probe <position>` shows how far the power has travelled there. The maximum range is a setting, see [the rule about the range](power-network.md#7-range).
 
+## Coal Generator, Outlet and Lamp
+
+A burning **Coal Generator** supplies 100 W, and a **Lamp** uses 10 W, so one generator is enough for ten lamps. If there are more in the same circuit, it is overloaded and all its lamps go dark. [The rule about supply and load](power-network.md#9-supply-and-load) explains what a circuit is and what you can do.
+
+The light on the front of an **Outlet** shows its state:
+
+| Light | Meaning |
+|---|---|
+| dark | No power arrives |
+| green | The lamps next to it get power |
+| red, with a red bar at the top | Overloaded |
+
+Right-click an outlet with empty hands to see the supply and the load of its circuit.
+
 ## Logic gates
 
 A gate combines two signals. It lies flat, and all gates are connected in the same way. Seen from above:

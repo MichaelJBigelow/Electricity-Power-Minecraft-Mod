@@ -25,17 +25,38 @@ public final class PowerEvaluator {
     /** Energized nodes and their hop counts. */
     private final Long2IntOpenHashMap hops = new Long2IntOpenHashMap();
     private final LongOpenHashSet unloadedFrontier = new LongOpenHashSet();
+    private final @Nullable LoadLookup loads;
 
     /** Either a node, or one of the two reasons why there is none. */
-    private record Node(@Nullable NodeDescriptor descriptor) {
+    private static final class Node {
         static final Node NONE = new Node(null);
         static final Node NOT_LOADED = new Node(null);
+        static final int NO_NUMBER = -1;
+
+        final @Nullable NodeDescriptor descriptor;
+        /** The number of the node in the {@link CircuitBuilder}. */
+        int number = NO_NUMBER;
+
+        Node(@Nullable NodeDescriptor descriptor) {
+            this.descriptor = descriptor;
+        }
+
+        @Nullable
+        NodeDescriptor descriptor() {
+            return descriptor;
+        }
     }
 
-    private PowerEvaluator(NodeLookup lookup, int maxRange) {
+    private PowerEvaluator(NodeLookup lookup, int maxRange, @Nullable LoadLookup loads) {
         this.lookup = lookup;
+        this.loads = loads;
         this.maxRange = maxRange;
         this.hops.defaultReturnValue(Evaluation.NOT_ENERGIZED);
+    }
+
+    /** The same as {@link #evaluate(NodeLookup, LongCollection, int, LoadLookup)} without any circuits. */
+    public static Evaluation evaluate(NodeLookup lookup, LongCollection emitters, int maxRange) {
+        return evaluate(lookup, emitters, maxRange, null);
     }
 
     /**
@@ -44,12 +65,14 @@ public final class PowerEvaluator {
      * @param lookup what is at each position; it must not change during the call
      * @param emitters where the emitting nodes are; positions without an emitting node are ignored
      * @param maxRange how many nodes power can cross before it needs a booster, or {@link #UNLIMITED_RANGE}
+     * @param loads how much power the nodes supply and use, or null if that does not matter; it does not change which
+     *     nodes have power
      */
-    public static Evaluation evaluate(NodeLookup lookup, LongCollection emitters, int maxRange) {
+    public static Evaluation evaluate(NodeLookup lookup, LongCollection emitters, int maxRange, @Nullable LoadLookup loads) {
         if (maxRange < 0) {
             throw new IllegalArgumentException("Negative range: " + maxRange);
         }
-        return new PowerEvaluator(lookup, maxRange).run(emitters);
+        return new PowerEvaluator(lookup, maxRange, loads).run(emitters);
     }
 
     private Evaluation run(LongCollection emitters) {
@@ -62,12 +85,28 @@ public final class PowerEvaluator {
             }
         }
 
+        LongList emitting = new LongArrayList(sources);
         if (maxRange == UNLIMITED_RANGE) {
             // The range does not decide what is energized, so find all boosters first and count hops only once.
             sources.addAll(findReachableBoosters(sources));
         }
         spread(sources);
-        return new Evaluation(hops, findPoweredInputs(), unloadedFrontier);
+        CircuitBuilder circuits = loads == null ? null : new CircuitBuilder();
+        Long2IntOpenHashMap poweredInputs = findPoweredInputs(circuits);
+        if (circuits == null) {
+            return new Evaluation(hops, poweredInputs, unloadedFrontier, new Long2ObjectOpenHashMap<>());
+        }
+        emitting.forEach(pos -> {
+            Node node = nodeAt(pos);
+            circuits.addSupply(node.number, loads.supply(pos), node.descriptor().circuitInputs() == 0);
+        });
+        poweredInputs.keySet().forEach(pos -> {
+            Node node = nodeAt(pos);
+            if (node.descriptor().outputs() == 0 && node.number != Node.NO_NUMBER) {
+                circuits.addLoad(node.number, loads);
+            }
+        });
+        return new Evaluation(hops, poweredInputs, unloadedFrontier, circuits.build());
     }
 
     private LongList findReachableBoosters(LongList sources) {
@@ -171,26 +210,45 @@ public final class PowerEvaluator {
         }
     }
 
-    private Long2IntOpenHashMap findPoweredInputs() {
+    /** Also puts the nodes into circuits if {@code circuits} is not null. */
+    private Long2IntOpenHashMap findPoweredInputs(@Nullable CircuitBuilder circuits) {
         Long2IntOpenHashMap poweredInputs = new Long2IntOpenHashMap();
         for (LongIterator it = hops.keySet().iterator(); it.hasNext(); ) {
             long pos = it.nextLong();
-            int outputs = nodeAt(pos).descriptor().outputs();
+            Node node = nodeAt(pos);
+            int outputs = node.descriptor().outputs();
+            if (circuits != null) {
+                numberOf(circuits, pos, node);
+            }
             for (int i = 0; i < Face.COUNT; i++) {
                 Face face = Face.byIndex(i);
                 if ((outputs & face.bit()) == 0) {
                     continue;
                 }
                 long next = PackedPos.offset(pos, face);
-                if (connectedNode(next, face) != null) {
+                Node nextNode = nodeAt(next);
+                NodeDescriptor descriptor = nextNode.descriptor();
+                if (descriptor != null && descriptor.accepts(face.opposite())) {
                     int input = face.opposite().bit();
                     poweredInputs.mergeInt(next, input, (a, b) -> a | b);
-                } else if (nodeAt(next) == Node.NOT_LOADED) {
+                    // A conducting node without power is out of range, so the circuit ends in front of it.
+                    if (circuits != null && (descriptor.circuitInputs() & input) != 0
+                            && (!descriptor.conducting() || maxRange == UNLIMITED_RANGE || hops.containsKey(next))) {
+                        circuits.connect(numberOf(circuits, pos, node), numberOf(circuits, next, nextNode));
+                    }
+                } else if (nextNode == Node.NOT_LOADED) {
                     unloadedFrontier.add(next);
                 }
             }
         }
         return poweredInputs;
+    }
+
+    private static int numberOf(CircuitBuilder circuits, long pos, Node node) {
+        if (node.number == Node.NO_NUMBER) {
+            node.number = circuits.add(pos);
+        }
+        return node.number;
     }
 
     /** Returns the node at {@code pos} if power that leaves its neighbour through {@code face} can enter it. */

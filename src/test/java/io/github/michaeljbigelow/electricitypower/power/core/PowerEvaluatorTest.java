@@ -311,6 +311,12 @@ class PowerEvaluatorTest {
                 Collections.shuffle(emitters, random);
                 long[] shuffled = emitters.stream().mapToLong(Long::longValue).toArray();
                 assertEquals(expected, PowerEvaluator.evaluate(rebuilt, LongList.of(shuffled), range));
+
+                // Circuits do not change what has power.
+                Evaluation withLoads = PowerEvaluator.evaluate(rebuilt, LongList.of(shuffled), range, rebuilt);
+                assertEquals(hopsOf(expected), hopsOf(withLoads));
+                assertEquals(expected.withPoweredInputs(), withLoads.withPoweredInputs());
+                expected.withPoweredInputs().forEach(pos -> assertEquals(expected.poweredInputs(pos), withLoads.poweredInputs(pos)));
             }
         }
     }
@@ -369,11 +375,16 @@ class PowerEvaluatorTest {
     }
 
     private static void assertFast(String name, TestNetwork network, int expectedNodes) {
+        assertFast(name, network, expectedNodes, null);
+        assertFast(name + " with circuits", network, expectedNodes, network);
+    }
+
+    private static void assertFast(String name, TestNetwork network, int expectedNodes, LoadLookup loads) {
         for (int range : new int[] {0, 64}) {
             long best = Long.MAX_VALUE;
             for (int i = 0; i < 10; i++) {
                 long start = System.nanoTime();
-                Evaluation result = network.evaluate(range);
+                Evaluation result = network.evaluate(range, loads);
                 best = Math.min(best, System.nanoTime() - start);
                 if (range == 0) {
                     assertEquals(expectedNodes, result.energized().size());

@@ -11,6 +11,7 @@ import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
+import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
@@ -40,7 +41,15 @@ public class ModModelProvider extends ModelProvider {
         createLogicGate(blockModels, ModBlocks.NOT_GATE.get());
         createLogicGate(blockModels, ModBlocks.AND_GATE.get());
         createLogicGate(blockModels, ModBlocks.OR_GATE.get());
-        createWithFront(blockModels, ModBlocks.OUTLET.get(), OutletBlock.POWERED);
+
+        Block outlet = ModBlocks.OUTLET.get();
+        MultiVariant outletOff = withFront(blockModels, outlet, "");
+        MultiVariant outletOn = withFront(blockModels, outlet, "_on");
+        MultiVariant outletOverloaded = withFront(blockModels, outlet, "_overloaded");
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(outlet)
+                .with(PropertyDispatch.initial(OutletBlock.POWERED, OutletBlock.OVERLOADED).generate((powered, overloaded) ->
+                        overloaded ? outletOverloaded : powered ? outletOn : outletOff))
+                .with(BlockModelGenerators.ROTATION_FACING));
 
         Block lamp = ModBlocks.LAMP.get();
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(lamp)

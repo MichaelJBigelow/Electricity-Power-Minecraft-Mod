@@ -25,7 +25,7 @@ final class RangeTests {
 
     /** Changes the range in the whole dimension until the next test starts. The test has to run alone. */
     static void setRange(GameTestHelper helper, int range) {
-        NetworkTests.network(helper).useSettings(new PowerSettings(range));
+        NetworkTests.network(helper).useSettings(PowerSettings.defaults().withMaxRange(range));
     }
 
     private static BlockState booster(Direction output) {

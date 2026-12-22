@@ -9,8 +9,9 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Implemented by blocks that react to the power they receive. The block needs a {@link PowerNodeBlockEntity}. */
 public interface PowerListener extends PowerNode {
     /**
-     * Called after the network was worked out if different input faces have power than at the last call, and once after
-     * the block was placed or loaded.
+     * Called after the network was worked out if different input faces have power than at the last call, or if the
+     * circuit of the block {@linkplain PowerNetwork#canSupplyAppliances has enough power} now or no longer. Also called once
+     * after the block was placed or loaded.
      *
      * <p>It is safe to change blocks here, including this one. If that affects the network, it is worked out again at
      * the end of the next tick.

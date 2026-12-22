@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.power;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.Locale;
 import java.util.Set;
@@ -15,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 /**
  * {@code /electricitypower}, for finding out why something has no power. Wires do not show whether they are energized.
@@ -58,9 +60,18 @@ final class PowerCommand {
                 + (network.isOutOfRange(pos) ? " because the maximum range is " + network.settings().maxRange() : "")
                 + ", powered inputs " + names(poweredInputs)
                 + ", inputs " + names(Faces.directions(node.inputs()))
-                + ", outputs " + names(Faces.directions(node.outputs()));
+                + ", outputs " + names(Faces.directions(node.outputs()))
+                + describe(network.circuit(pos));
         source.sendSuccess(() -> Component.empty().append(state.getBlock().getName()).append(text), false);
         return energized || !poweredInputs.isEmpty() ? 1 : 0;
+    }
+
+    private static String describe(@Nullable Circuit circuit) {
+        if (circuit == null) {
+            return "";
+        }
+        return ", supply " + (circuit.isUnlimited() ? "unlimited" : circuit.supply() + " W") + ", load " + circuit.load() + " W"
+                + (circuit.isOverloaded() ? ", overloaded" : "");
     }
 
     private static String names(Set<Direction> directions) {

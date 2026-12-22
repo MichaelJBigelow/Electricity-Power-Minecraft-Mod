@@ -140,7 +140,7 @@ def outlet_side():
     return image
 
 
-def outlet_front(powered):
+def outlet_front(powered=False, overloaded=False):
     image = plate(PLASTIC, seed=12)
     # The cover plate
     fill(image, 3, 2, 12, 13, PLASTIC["dark"])
@@ -149,7 +149,12 @@ def outlet_front(powered):
     fill(image, 5, 5, 5, 8, (48, 46, 44))
     fill(image, 9, 5, 9, 7, (48, 46, 44))
     fill(image, 7, 9, 8, 10, (48, 46, 44))
-    put(image, 10, 11, (72, 208, 84) if powered else (112, 48, 44))
+    if overloaded:
+        # A second light at the top, so that the difference does not depend on the colour alone
+        fill(image, 4, 3, 10, 3, (232, 40, 32))
+        put(image, 10, 11, (232, 40, 32))
+    else:
+        put(image, 10, 11, (72, 208, 84) if powered else (112, 48, 44))
     return image
 
 
@@ -274,8 +279,9 @@ TEXTURES = {
     "switch_front": lambda: switch_front(on=False),
     "switch_front_on": lambda: switch_front(on=True),
     "outlet_side": outlet_side,
-    "outlet_front": lambda: outlet_front(powered=False),
+    "outlet_front": outlet_front,
     "outlet_front_on": lambda: outlet_front(powered=True),
+    "outlet_front_overloaded": lambda: outlet_front(overloaded=True),
     "lamp": lambda: lamp(lit=False),
     "lamp_on": lambda: lamp(lit=True),
 }
