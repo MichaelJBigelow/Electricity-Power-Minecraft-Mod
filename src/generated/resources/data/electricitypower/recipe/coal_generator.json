@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "#C#",
+    "CFC",
+    "#C#"
+  ],
+  "result": {
+    "id": "electricitypower:coal_generator"
+  }
+}

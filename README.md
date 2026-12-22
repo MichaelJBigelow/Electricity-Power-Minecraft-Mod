@@ -38,10 +38,11 @@ The finished mod is `build/libs/electricitypower-<version>.jar`. To use it, put 
 | Folder | Contents |
 |---|---|
 | `src/main/java` | The mod's code |
-| `src/main/resources` | Files made by hand, such as textures |
+| `src/main/resources` | Files that `runData` does not make, such as textures |
 | `src/generated/resources` | Files made by `runData`. Commit them, but do not edit them by hand: change the code in the `datagen` package and run `runData` again |
 | `src/test/java` | Unit tests |
 | `src/gametest` | Game tests. They are not part of the released jar |
+| `tools` | A Python script that draws the textures. See the comment at the top of it |
 
 ## Add a game test
 

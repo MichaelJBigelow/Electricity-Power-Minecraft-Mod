@@ -24,6 +24,11 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
         return new NodeDescriptor(0, outputs, true, false, false);
     }
 
+    /** A source of power that is switched off right now, such as a generator without fuel. */
+    public static NodeDescriptor idleEmitter(int outputs) {
+        return new NodeDescriptor(0, outputs, false, false, false);
+    }
+
     /** Passes power on, such as a wire. */
     public static NodeDescriptor conductor(int inputs, int outputs) {
         return new NodeDescriptor(inputs, outputs, false, true, false);

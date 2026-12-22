@@ -1,5 +1,6 @@
 {
   "values": [
+    "electricitypower:coal_generator",
     "electricitypower:creative_power_source"
   ]
 }

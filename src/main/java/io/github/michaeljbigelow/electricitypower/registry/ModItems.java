@@ -10,6 +10,7 @@ public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ElectricityPower.MOD_ID);
 
     public static final DeferredItem<BlockItem> WIRE = ITEMS.registerSimpleBlockItem(ModBlocks.WIRE);
+    public static final DeferredItem<BlockItem> COAL_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_GENERATOR);
     public static final DeferredItem<BlockItem> CREATIVE_POWER_SOURCE =
             ITEMS.registerSimpleBlockItem(ModBlocks.CREATIVE_POWER_SOURCE);
 

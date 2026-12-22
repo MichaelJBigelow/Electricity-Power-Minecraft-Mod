@@ -57,6 +57,13 @@ public final class ModGameTests {
         addAlone(tests, "network_source_chunk_unloads_for_long", 600, helper -> NetworkTests.sourceChunkUnloads(helper, 200));
         add(tests, "wire_points_where_the_player_looks", WireTests::pointsWhereThePlayerLooks);
         add(tests, "wire_has_no_block_entity", WireTests::hasNoBlockEntity);
+        add(tests, "generator_powers_all_sides_but_the_front", CoalGeneratorTests::powersAllSidesButTheFront);
+        add(tests, "generator_burns_as_long_as_in_a_furnace", CoalGeneratorTests::burnsAsLongAsInAFurnace);
+        add(tests, "generator_burns_two_pieces_without_a_gap", CoalGeneratorTests::burnsTwoPiecesWithoutAGap);
+        add(tests, "generator_accepts_only_its_fuels", CoalGeneratorTests::acceptsOnlyItsFuels);
+        add(tests, "generator_runs_out_of_fuel", CoalGeneratorTests::wiresGoDeadWhenTheFuelRunsOut);
+        add(tests, "generator_drops_itself_and_its_fuel", CoalGeneratorTests::dropsItselfAndItsFuel);
+        add(tests, "generator_keeps_its_fuel_when_saved", CoalGeneratorTests::keepsItsFuelWhenSaved);
         return tests;
     }
 

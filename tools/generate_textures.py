@@ -1,0 +1,141 @@
+"""Draws the textures of the mod.
+
+Run it from the root of the project after changing something here:
+
+    python3 -m pip install pillow
+    python3 tools/generate_textures.py
+
+The result is the same every time. Commit the PNG files together with this script.
+"""
+
+import random
+from pathlib import Path
+
+from PIL import Image
+
+OUTPUT = Path("src/main/resources/assets/electricitypower/textures/block")
+SIZE = 16
+
+COPPER = {"base": [(192, 107, 79), (200, 114, 85), (184, 101, 74), (205, 122, 92)],
+          "light": (226, 146, 112), "dark": (140, 72, 52)}
+STEEL = {"base": [(112, 116, 122), (118, 122, 128), (107, 111, 117), (122, 126, 132)],
+         "light": (150, 154, 160), "dark": (74, 77, 83)}
+
+BOLT = ["....####",
+        "...####.",
+        "..####..",
+        ".#####..",
+        "########",
+        "...####.",
+        "..####..",
+        "..###...",
+        ".###....",
+        ".##.....",
+        "##......"]
+
+
+def plate(material, seed):
+    """A metal plate with a light edge at the top left and a dark edge at the bottom right."""
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            put(image, x, y, rng.choice(material["base"]))
+    for i in range(SIZE):
+        put(image, i, 0, material["light"])
+        put(image, 0, i, material["light"])
+    for i in range(SIZE):
+        put(image, i, SIZE - 1, material["dark"])
+        put(image, SIZE - 1, i, material["dark"])
+    return image
+
+
+def put(image, x, y, color):
+    image.putpixel((x, y), color + (255,))
+
+
+def fill(image, x0, y0, x1, y1, color):
+    """Fills a rectangle. Both corners are included."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            put(image, x, y, color)
+
+
+def rivets(image, color, inset=2):
+    far = SIZE - 1 - inset
+    for x, y in ((inset, inset), (far, inset), (inset, far), (far, far)):
+        put(image, x, y, color)
+
+
+def creative_power_source():
+    image = plate(COPPER, seed=4)
+    rivets(image, (110, 55, 40))
+    bolt = {(4 + x, 3 + y) for y, row in enumerate(BOLT) for x, cell in enumerate(row) if cell == "#"}
+    for x, y in sorted(bolt):
+        for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if neighbor not in bolt:
+                put(image, *neighbor, (92, 44, 32))
+    for x, y in bolt:
+        put(image, x, y, (255, 214, 64) if (x - 1, y) in bolt else (255, 240, 140))
+    return image
+
+
+def generator_side():
+    image = plate(STEEL, seed=7)
+    rivets(image, STEEL["dark"], inset=1)
+    for y in (4, 7, 10):  # Cooling slots
+        fill(image, 3, y, 12, y, (44, 46, 51))
+        fill(image, 3, y + 1, 12, y + 1, STEEL["light"])
+    return image
+
+
+def generator_top():
+    image = plate(STEEL, seed=8)
+    rivets(image, STEEL["dark"], inset=1)
+    fill(image, 4, 4, 11, 11, COPPER["dark"])
+    fill(image, 5, 5, 10, 10, COPPER["base"][1])
+    fill(image, 5, 5, 10, 5, COPPER["light"])
+    fill(image, 7, 7, 8, 8, (60, 34, 26))
+    return image
+
+
+def generator_front(burning):
+    image = plate(STEEL, seed=9)
+    rivets(image, STEEL["dark"], inset=1)
+    # A copper band above the fire box, with a lamp in it.
+    fill(image, 3, 2, 12, 4, COPPER["base"][0])
+    fill(image, 3, 2, 12, 2, COPPER["light"])
+    fill(image, 3, 4, 12, 4, COPPER["dark"])
+    put(image, 11, 3, (255, 214, 64) if burning else (74, 50, 40))
+    # The fire box
+    fill(image, 3, 6, 12, 13, (38, 39, 43))
+    fill(image, 4, 7, 11, 12, (20, 20, 23))
+    if burning:
+        heights = [3, 5, 4, 6, 5, 3, 5, 2]
+        for column, height in enumerate(heights):
+            for level in range(height):
+                color = (255, 236, 150) if level < height - 3 else (255, 170, 48) if level < height - 1 else (214, 84, 24)
+                put(image, 4 + column, 12 - level, color)
+    for x in (5, 8, 10):  # Grate
+        fill(image, x, 7, x, 12, (58, 60, 66))
+    return image
+
+
+TEXTURES = {
+    "creative_power_source": creative_power_source,
+    "coal_generator_side": generator_side,
+    "coal_generator_top": generator_top,
+    "coal_generator_front": lambda: generator_front(burning=False),
+    "coal_generator_front_on": lambda: generator_front(burning=True),
+}
+
+
+def main():
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    for name, draw in TEXTURES.items():
+        draw().save(OUTPUT / f"{name}.png", optimize=True)
+    print(f"Wrote {len(TEXTURES)} textures to {OUTPUT}")
+
+
+if __name__ == "__main__":
+    main()
