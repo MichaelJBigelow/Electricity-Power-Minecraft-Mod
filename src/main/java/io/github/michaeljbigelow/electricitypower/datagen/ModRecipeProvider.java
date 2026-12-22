@@ -17,6 +17,23 @@ public class ModRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes() {
+        shaped(RecipeCategory.REDSTONE, ModItems.WIRE, 6)
+                .define('C', Items.COPPER_INGOT)
+                .pattern("CCC")
+                .unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
+                .save(output);
+        shapeless(RecipeCategory.REDSTONE, ModItems.WIRE_CORNER.get())
+                .requires(ModItems.WIRE)
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
+        shapeless(RecipeCategory.REDSTONE, ModItems.WIRE.get())
+                .requires(ModItems.WIRE_CORNER)
+                .unlockedBy(getHasName(ModItems.WIRE_CORNER), has(ModItems.WIRE_CORNER.get()))
+                .save(output, ElectricityPower.id("wire_from_wire_corner").toString());
+        shapeless(RecipeCategory.REDSTONE, ModItems.WIRE_JUNCTION.get())
+                .requires(ModItems.WIRE, 3)
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.COAL_GENERATOR)
                 .define('#', Items.IRON_INGOT)
                 .define('C', Items.COPPER_INGOT)

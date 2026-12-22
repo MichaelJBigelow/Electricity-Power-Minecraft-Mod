@@ -1,6 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
-import io.github.michaeljbigelow.electricitypower.block.WireBlock;
+import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
@@ -31,7 +31,7 @@ final class NetworkTests {
     }
 
     static void wire(GameTestHelper helper, BlockPos pos, Direction output) {
-        helper.setBlock(pos, ModBlocks.WIRE.get().defaultBlockState().setValue(WireBlock.FACING, output));
+        helper.setBlock(pos, ModBlocks.WIRE.get().defaultBlockState().setValue(StraightWiringBlock.FACING, output));
     }
 
     /** Places {@code count} wires behind {@code start} that carry power away from it. */
@@ -313,7 +313,7 @@ final class NetworkTests {
                     level.setBlockAndUpdate(source, ModBlocks.CREATIVE_POWER_SOURCE.get().defaultBlockState());
                     for (BlockPos pos : BlockPos.betweenClosed(source.east(), end)) {
                         level.setBlockAndUpdate(pos, ModBlocks.WIRE.get().defaultBlockState()
-                                .setValue(WireBlock.FACING, Direction.EAST));
+                                .setValue(StraightWiringBlock.FACING, Direction.EAST));
                     }
                 })
                 .thenWaitUntil(() -> helper.assertTrue(network(helper).isEnergized(end), "far end should have power"))

@@ -22,6 +22,8 @@ STEEL = {"base": [(112, 116, 122), (118, 122, 128), (107, 111, 117), (122, 126, 
          "light": (150, 154, 160), "dark": (74, 77, 83)}
 PLASTIC = {"base": [(226, 223, 213), (230, 227, 218), (222, 219, 208)],
            "light": (246, 244, 237), "dark": (170, 166, 154)}
+BLACK = (20, 20, 22)
+WHITE = (240, 240, 240)
 
 BOLT = ["....####",
         "...####.",
@@ -159,7 +161,27 @@ def lamp(lit):
     return image
 
 
+def marker(circle, outline):
+    """The circle on the sides where power gets in or out. It is as wide as the end of a wire: 8 pixels."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    half_widths = [2, 3, 4, 4, 4, 4, 3, 2]
+    for row, half_width in enumerate(half_widths):
+        y = 4 + row
+        fill(image, 8 - half_width, y, 7 + half_width, y, outline)
+        if 0 < row < 7:
+            inner = min(half_width - 1, half_widths[row - 1], half_widths[row + 1])
+            fill(image, 8 - inner, y, 7 + inner, y, circle["base"][row % 3])
+    fill(image, 6, 5, 7, 5, circle["light"])
+    put(image, 5, 6, circle["light"])
+    fill(image, 8, 10, 9, 10, circle["dark"])
+    put(image, 10, 9, circle["dark"])
+    return image
+
+
 TEXTURES = {
+    "marker_copper_black": lambda: marker(COPPER, BLACK),
+    "marker_copper_white": lambda: marker(COPPER, WHITE),
+    "marker_gray_white": lambda: marker(STEEL, WHITE),
     "creative_power_source": creative_power_source,
     "coal_generator_side": generator_side,
     "coal_generator_top": generator_top,

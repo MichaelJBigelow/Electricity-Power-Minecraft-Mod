@@ -137,7 +137,7 @@ Wires do not show whether they have power. As an operator you can use:
 
 2. Extend `PowerNodeBlock`, which implements `PowerNode`, and return the descriptor from `describeNode(state)`. It may only depend on the block state. Create the descriptors once, for example in a map with one entry for each `facing`, because this method is called often. `Faces.mask(...)` and `Faces.allExcept(...)` build the sets of faces.
 
-3. If the block only passes power on, you are done. `WireBlock` is an example.
+3. If the block only passes power on, you are done. `StraightWiringBlock` is an example.
 
 4. If the block emits power or reacts to it, it needs a block entity, so implement `EntityBlock`:
 

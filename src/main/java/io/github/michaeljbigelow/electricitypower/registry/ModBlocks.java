@@ -2,10 +2,13 @@ package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
+import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.CreativePowerSourceBlock;
+import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
-import io.github.michaeljbigelow.electricitypower.block.WireBlock;
+import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import java.util.Set;
 import net.minecraft.world.level.block.Block;
@@ -19,7 +22,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ElectricityPower.MOD_ID);
 
-    public static final DeferredBlock<WireBlock> WIRE = BLOCKS.registerBlock("wire", WireBlock::new, ModBlocks::wire);
+    public static final DeferredBlock<StraightWiringBlock> WIRE = BLOCKS.registerBlock("wire",
+            properties -> new StraightWiringBlock(WiringBlock.Form.WIRE, properties), ModBlocks::wire);
+
+    public static final DeferredBlock<CornerWiringBlock> WIRE_CORNER = BLOCKS.registerBlock("wire_corner",
+            properties -> new CornerWiringBlock(WiringBlock.Form.WIRE, properties), ModBlocks::wire);
+
+    public static final DeferredBlock<JunctionWiringBlock> WIRE_JUNCTION = BLOCKS.registerBlock("wire_junction",
+            properties -> new JunctionWiringBlock(WiringBlock.Form.WIRE, properties), ModBlocks::wire);
 
     public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR = BLOCKS.registerBlock(
             "coal_generator", CoalGeneratorBlock::new, () -> BlockBehaviour.Properties.of()

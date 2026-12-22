@@ -5,5 +5,7 @@
   "block.electricitypower.lamp": "Lamp",
   "block.electricitypower.outlet": "Outlet",
   "block.electricitypower.wire": "Wire",
+  "block.electricitypower.wire_corner": "Corner Wire",
+  "block.electricitypower.wire_junction": "Wire Junction",
   "itemGroup.electricitypower.main": "Electricity Power"
 }
