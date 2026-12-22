@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "electricitypower:block/wire",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "electricitypower:block/wire",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "electricitypower:block/wire"
+    },
+    "facing=south": {
+      "model": "electricitypower:block/wire",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "electricitypower:block/wire",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "electricitypower:block/wire",
+      "y": 270
+    }
+  }
+}

@@ -1,3 +1,5 @@
 {
+  "block.electricitypower.creative_power_source": "Creative Power Source",
+  "block.electricitypower.wire": "Wire",
   "itemGroup.electricitypower.main": "Electricity Power"
 }

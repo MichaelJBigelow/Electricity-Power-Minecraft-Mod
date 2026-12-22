@@ -33,7 +33,7 @@ public final class ModGameTests {
 
     private static final Map<String, Test> TESTS = collect();
 
-    private record Test(int maxTicks, Consumer<GameTestHelper> function) {
+    private record Test(int maxTicks, boolean alone, Consumer<GameTestHelper> function) {
     }
 
     private ModGameTests() {
@@ -42,6 +42,20 @@ public final class ModGameTests {
     private static Map<String, Test> collect() {
         Map<String, Test> tests = new LinkedHashMap<>();
         add(tests, "smoke", SmokeTests::gameTestsRun);
+        add(tests, "network_row_is_energized", NetworkTests::rowIsEnergized);
+        add(tests, "network_reversed_wire_blocks_row", NetworkTests::reversedWireBlocksRow);
+        add(tests, "network_broken_wire", NetworkTests::brokenWire);
+        add(tests, "network_removed_source", NetworkTests::removedSource);
+        add(tests, "network_two_sources", NetworkTests::twoSources);
+        add(tests, "network_vertical_wires", NetworkTests::verticalWires);
+        add(tests, "network_commands_and_explosions", NetworkTests::commandsAndExplosions);
+        add(tests, "network_listener_is_told_once_per_change", NetworkTests::listenerIsToldOncePerChange);
+        add(tests, "network_listener_changes_its_block", NetworkTests::listenerChangesItsBlock);
+        addAlone(tests, "network_idle_ticks_cost_nothing", DEFAULT_MAX_TICKS, NetworkTests::idleTicksCostNothing);
+        addAlone(tests, "network_source_chunk_unloads", 600, helper -> NetworkTests.sourceChunkUnloads(helper, 0));
+        addAlone(tests, "network_source_chunk_unloads_for_long", 600, helper -> NetworkTests.sourceChunkUnloads(helper, 200));
+        add(tests, "wire_points_where_the_player_looks", WireTests::pointsWhereThePlayerLooks);
+        add(tests, "wire_has_no_block_entity", WireTests::hasNoBlockEntity);
         return tests;
     }
 
@@ -50,7 +64,16 @@ public final class ModGameTests {
     }
 
     private static void add(Map<String, Test> tests, String name, int maxTicks, Consumer<GameTestHelper> function) {
-        if (tests.put(name, new Test(maxTicks, function)) != null) {
+        add(tests, name, new Test(maxTicks, false, function));
+    }
+
+    /** Adds a test that does not run at the same time as others, because it looks at something all of them share. */
+    private static void addAlone(Map<String, Test> tests, String name, int maxTicks, Consumer<GameTestHelper> function) {
+        add(tests, name, new Test(maxTicks, true, function));
+    }
+
+    private static void add(Map<String, Test> tests, String name, Test test) {
+        if (tests.put(name, test) != null) {
             throw new IllegalStateException("Two game tests are called " + name);
         }
     }
@@ -63,9 +86,14 @@ public final class ModGameTests {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(ElectricityPower.id("default"));
-        TESTS.forEach((name, test) -> event.registerTest(ElectricityPower.id(name), new FunctionGameTestInstance(
-                ResourceKey.create(Registries.TEST_FUNCTION, ElectricityPower.id(name)),
-                new TestData<>(environment, EMPTY_STRUCTURE, test.maxTicks(), 0, true))));
+        Holder<TestEnvironmentDefinition<?>> together = event.registerEnvironment(ElectricityPower.id("default"));
+        TESTS.forEach((name, test) -> {
+            // Tests with the same environment run at the same time.
+            Holder<TestEnvironmentDefinition<?>> environment =
+                    test.alone() ? event.registerEnvironment(ElectricityPower.id(name)) : together;
+            event.registerTest(ElectricityPower.id(name), new FunctionGameTestInstance(
+                    ResourceKey.create(Registries.TEST_FUNCTION, ElectricityPower.id(name)),
+                    new TestData<>(environment, EMPTY_STRUCTURE, test.maxTicks(), 0, true)));
+        });
     }
 }

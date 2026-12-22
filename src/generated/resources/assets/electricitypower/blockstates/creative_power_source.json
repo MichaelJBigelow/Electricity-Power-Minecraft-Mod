@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "electricitypower:block/creative_power_source"
+    }
+  }
+}

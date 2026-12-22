@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
+import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -13,5 +14,8 @@ public class ModLanguageProvider extends LanguageProvider {
     @Override
     protected void addTranslations() {
         add(ModCreativeTabs.MAIN_TITLE_KEY, "Electricity Power");
+
+        addBlock(ModBlocks.WIRE, "Wire");
+        addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
     }
 }
