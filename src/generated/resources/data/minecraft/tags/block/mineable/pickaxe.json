@@ -2,6 +2,9 @@
   "values": [
     "electricitypower:coal_generator",
     "electricitypower:switch",
+    "electricitypower:not_gate",
+    "electricitypower:and_gate",
+    "electricitypower:or_gate",
     "electricitypower:outlet",
     "electricitypower:lamp",
     "electricitypower:creative_power_source"

@@ -6,8 +6,11 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 /** Crafting recipes. */
 public class ModRecipeProvider extends RecipeProvider {
@@ -41,6 +44,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("J")
                 .unlockedBy(getHasName(ModItems.WIRE_JUNCTION), has(ModItems.WIRE_JUNCTION.get()))
                 .save(output);
+        logicGate(ModItems.NOT_GATE, Items.IRON_INGOT);
+        logicGate(ModItems.AND_GATE, Items.GOLD_INGOT);
+        logicGate(ModItems.OR_GATE, Items.COPPER_INGOT);
         shaped(RecipeCategory.REDSTONE, ModItems.COAL_GENERATOR)
                 .define('#', Items.IRON_INGOT)
                 .define('C', Items.COPPER_INGOT)
@@ -66,6 +72,18 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("D")
                 .pattern("C")
                 .unlockedBy(getHasName(Items.GLOWSTONE_DUST), has(Items.GLOWSTONE_DUST))
+                .save(output);
+    }
+
+    private void logicGate(DeferredItem<BlockItem> gate, Item special) {
+        shaped(RecipeCategory.REDSTONE, gate)
+                .define('T', Items.REDSTONE_TORCH)
+                .define('J', ModItems.WIRE_JUNCTION)
+                .define('#', special)
+                .pattern("T")
+                .pattern("J")
+                .pattern("#")
+                .unlockedBy(getHasName(ModItems.WIRE_JUNCTION), has(ModItems.WIRE_JUNCTION.get()))
                 .save(output);
     }
 }

@@ -6,6 +6,7 @@ import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.CreativePowerSourceBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
+import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
@@ -35,6 +36,10 @@ public final class ModBlocks {
     public static final DeferredBlock<SwitchBlock> SWITCH = BLOCKS.registerBlock("switch", SwitchBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
 
+    public static final DeferredBlock<LogicGateBlock> NOT_GATE = logicGate("not_gate", (left, right) -> !left && !right);
+    public static final DeferredBlock<LogicGateBlock> AND_GATE = logicGate("and_gate", (left, right) -> left && right);
+    public static final DeferredBlock<LogicGateBlock> OR_GATE = logicGate("or_gate", (left, right) -> left || right);
+
     public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR = BLOCKS.registerBlock(
             "coal_generator", CoalGeneratorBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE).strength(3.5F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
@@ -57,7 +62,12 @@ public final class ModBlocks {
      * See {@link PowerNodeBlockEntity}.
      */
     static Set<Block> withPowerNodeBlockEntity() {
-        return Set.of(OUTLET.get(), CREATIVE_POWER_SOURCE.get());
+        return Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), OUTLET.get(), CREATIVE_POWER_SOURCE.get());
+    }
+
+    private static DeferredBlock<LogicGateBlock> logicGate(String name, LogicGateBlock.Rule rule) {
+        return BLOCKS.registerBlock(name, properties -> new LogicGateBlock(rule, properties),
+                () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL));
     }
 
     private static BlockBehaviour.Properties wire() {

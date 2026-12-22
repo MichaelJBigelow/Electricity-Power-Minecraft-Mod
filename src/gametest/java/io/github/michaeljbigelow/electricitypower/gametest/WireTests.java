@@ -42,6 +42,7 @@ final class WireTests {
     private static void placeLooking(GameTestHelper helper, ItemStack stack, BlockPos pos, float yRot, float xRot) {
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        player.setYRot(yRot);
         player.setYHeadRot(yRot);
         player.setXRot(xRot);
         helper.placeAt(player, stack, pos.below(), Direction.UP);

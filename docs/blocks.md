@@ -53,3 +53,74 @@ Right-click it to connect or cut a line. It is off when you place it, and its fr
 - While it is **off**, no power gets through.
 - The five sides have the marker of a junction output, because power can leave through each of them. Power can also get in there.
 - It ignores redstone.
+
+## Logic gates
+
+A gate combines two signals. It lies flat, and all gates are connected in the same way. Seen from above:
+
+```text
+              output
+                ^
+           +---------+
+  signal > |   AND   | < signal
+           +---------+
+                ^
+              supply
+```
+
+- The **output** points the way you look when you place the gate.
+- The **supply** at the back needs power all the time. Without it, there is never an output.
+- The **signals** on the left and on the right decide whether there is an output.
+- Nothing connects at the top and at the bottom.
+
+With supply, the output is:
+
+| Left | Right | NOT Gate | AND Gate | OR Gate |
+|---|---|---|---|---|
+| no power | no power | **power** | no power | no power |
+| power | no power | no power | no power | **power** |
+| no power | power | no power | no power | **power** |
+| power | power | no power | **power** | **power** |
+
+To turn a single signal around, connect it to either side of a NOT Gate and leave the other side open.
+
+The output follows a change of the inputs after **2 game ticks** (a tenth of a second). A gate starts a new line: the range of the power counts from there.
+
+### Example: a lamp that needs two switches
+
+The lamp shines only while both switches are on. `G` is a generator, `S` a switch, `J` a junction, `L` the outlet with the lamp.
+
+```text
+            L
+            ^
+   S > > > AND < < < S
+   ^        ^        ^
+   G        G        G
+```
+
+One generator is enough if you use junctions to lead its power to all three places.
+
+### Example: a loop that blinks
+
+Lead the output of a NOT Gate back to one of its sides. It changes every 2 ticks: 2 ticks on, 2 ticks off. This does no harm, because the gate waits before it changes and the network is worked out at most once per tick.
+
+### Example: a latch that remembers
+
+Two NOT Gates that switch each other off:
+
+```text
+                  supply
+                     v
+          > > > >  NOT B  < pulse for B
+          ^          v
+pulse  > NOT A  < < <
+for A     ^
+        supply
+```
+
+The output of A leads to one side of B, and the output of B to one side of A. The other sides are free for a pulse.
+
+Power at the free side of one gate turns it off and the other one on. They stay like that when the power is gone again, until the other gate gets a pulse. Two things to know:
+
+- A pulse has to last at least **3 ticks**. A switch that you turn on and off by hand is slow enough. The pulses of a blinking NOT Gate last only 2 ticks: they turn a gate off, but the other one does not take over in time.
+- The latch forgets its state when both gates lose their supply. When the supply comes back, both gates turn on and off at the same time, and the latch blinks. This also happens right after building it. A pulse at one of the gates ends it.
