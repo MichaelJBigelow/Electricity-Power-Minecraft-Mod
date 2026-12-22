@@ -268,8 +268,16 @@ final class NetworkTests {
 
     static void idleTicksCostNothing(GameTestHelper helper) {
         long[] count = new long[1];
+        long[] quietSince = new long[1];
         helper.startSequence()
-                .thenExecuteAfter(20, () -> count[0] = network(helper).evaluationCount())
+                // The chunks of tests that ran before are still being unloaded, which may change the network.
+                .thenWaitUntil(() -> {
+                    if (network(helper).evaluationCount() != count[0]) {
+                        count[0] = network(helper).evaluationCount();
+                        quietSince[0] = helper.getTick();
+                    }
+                    helper.assertTrue(helper.getTick() - quietSince[0] >= 40, "the network is still changing");
+                })
                 .thenExecute(() -> {
                     source(helper, START);
                     row(helper, START, Direction.EAST, 5);
@@ -319,6 +327,9 @@ final class NetworkTests {
                 .thenWaitUntil(() -> helper.assertTrue(network(helper).isEnergized(end), "far end should have power"))
                 .thenExecute(() -> forceSourceEnd.accept(false))
                 .thenWaitUntil(() -> helper.assertTrue(!network(helper).isEnergized(end), "far end should be dead"))
+                // The chunks do not all go in the same tick.
+                .thenWaitUntil(() -> helper.assertTrue(
+                        level.getChunkSource().getChunkNow(first.x(), first.z()) == null, "source should be unloaded"))
                 .thenExecuteAfter(pause, () -> {
                     helper.assertTrue(level.getChunkSource().getChunkNow(first.x(), first.z()) == null,
                             "the network must not load chunks");

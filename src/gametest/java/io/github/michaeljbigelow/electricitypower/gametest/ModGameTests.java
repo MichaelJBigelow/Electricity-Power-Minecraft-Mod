@@ -54,7 +54,7 @@ public final class ModGameTests {
         add(tests, "network_quiet_removal", NetworkTests::quietRemoval);
         add(tests, "network_listener_is_told_once_per_change", NetworkTests::listenerIsToldOncePerChange);
         add(tests, "network_listener_changes_its_block", NetworkTests::listenerChangesItsBlock);
-        addAlone(tests, "network_idle_ticks_cost_nothing", DEFAULT_MAX_TICKS, NetworkTests::idleTicksCostNothing);
+        addAlone(tests, "network_idle_ticks_cost_nothing", 600, NetworkTests::idleTicksCostNothing);
         addAlone(tests, "network_source_chunk_unloads", 600, helper -> NetworkTests.sourceChunkUnloads(helper, 0));
         addAlone(tests, "network_source_chunk_unloads_for_long", 600, helper -> NetworkTests.sourceChunkUnloads(helper, 200));
         add(tests, "wire_input_faces_the_player", WireTests::inputFacesThePlayer);
@@ -95,6 +95,7 @@ public final class ModGameTests {
         add(tests, "gate_does_not_flow_backwards", LogicGateTests::doesNotFlowBackwards);
         addAlone(tests, "gate_loop_blinks", 300, LogicGateTests::loopBlinks);
         add(tests, "gate_latch_holds_its_state", 200, LogicGateTests::latchHoldsItsState);
+        add(tests, "gate_latch_needs_a_pulse_of_three_ticks", 200, LogicGateTests::latchNeedsAPulseOfThreeTicks);
         add(tests, "gate_keeps_its_state_when_saved", 200, LogicGateTests::keepsItsStateWhenSaved);
         add(tests, "gate_corrects_a_wrong_state", LogicGateTests::correctsAWrongState);
         add(tests, "gate_chain_settles", LogicGateTests::chainSettles);

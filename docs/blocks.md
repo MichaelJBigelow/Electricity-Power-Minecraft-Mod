@@ -120,4 +120,7 @@ for A     ^
 
 The output of A leads to one side of B, and the output of B to one side of A. The other sides are free for a pulse.
 
-Power at the free side of one gate, even for a moment, turns it off and the other one on. They stay like that until the other gate gets a pulse. Give one of them a pulse after building it: until then, both blink at the same time.
+Power at the free side of one gate turns it off and the other one on. They stay like that when the power is gone again, until the other gate gets a pulse. Two things to know:
+
+- A pulse has to last at least **3 ticks**. A switch that you turn on and off by hand is slow enough. The pulses of a blinking NOT Gate last only 2 ticks: they turn a gate off, but the other one does not take over in time.
+- The latch forgets its state when both gates lose their supply. When the supply comes back, both gates turn on and off at the same time, and the latch blinks. This also happens right after building it. A pulse at one of the gates ends it.

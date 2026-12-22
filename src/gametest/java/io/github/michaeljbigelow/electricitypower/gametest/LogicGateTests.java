@@ -153,6 +153,11 @@ final class LogicGateTests {
             helper.assertValueEqual(changes[0], ticks / LogicGateBlock.DELAY, "changes of the output");
             long count = network.evaluationCount() - evaluations[0];
             helper.assertTrue(count <= ticks + 1, "evaluated " + count + " times in " + ticks + " ticks");
+            // The blocks stay after the test, so stop the gate: other tests also count evaluations.
+            stopFeeding(helper, GATE, Direction.SOUTH);
+        });
+        helper.runAfterDelay(2 * SETTLE + ticks + 1, () -> {
+            assertOutput(helper, GATE, false);
             helper.succeed();
         });
     }
@@ -191,6 +196,27 @@ final class LogicGateTests {
                 .thenExecuteAfter(pause, () -> {
                     assertOutput(helper, first, false);
                     assertOutput(helper, second, true);
+                })
+                .thenSucceed();
+    }
+
+    /** Any shorter, and the first gate turns on again before the second one takes over. */
+    static void latchNeedsAPulseOfThreeTicks(GameTestHelper helper) {
+        BlockPos first = new BlockPos(4, 1, 8);
+        BlockPos second = first.offset(3, 0, -2);
+        latch(helper, first, second);
+        feed(helper, second, Direction.EAST);
+        helper.startSequence()
+                .thenExecuteAfter(5 * SETTLE, () -> stopFeeding(helper, second, Direction.EAST))
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertOutput(helper, first, true);
+                    feed(helper, first, Direction.WEST);
+                })
+                .thenExecuteAfter(3, () -> stopFeeding(helper, first, Direction.WEST))
+                .thenIdle(SETTLE)
+                .thenExecuteFor(5 * SETTLE, () -> {
+                    helper.assertBlockProperty(first, LogicGateBlock.OUTPUT, false);
+                    helper.assertBlockProperty(second, LogicGateBlock.OUTPUT, true);
                 })
                 .thenSucceed();
     }
