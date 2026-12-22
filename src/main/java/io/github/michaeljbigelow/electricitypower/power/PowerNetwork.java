@@ -22,6 +22,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
@@ -39,7 +40,7 @@ public final class PowerNetwork {
 
     private final ServerLevel level;
     /** The loaded blocks that may emit power or that listen for it. */
-    private final Long2ObjectMap<PowerNodeBlockEntity> tracked = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<BlockEntity> tracked = new Long2ObjectOpenHashMap<>();
     /** {@link #whatToTell} for each listener when it was last told. */
     private final Long2IntOpenHashMap told = new Long2IntOpenHashMap();
     /** Listeners that still have to be told about a change. */
@@ -98,15 +99,19 @@ public final class PowerNetwork {
         return told.containsKey(pos.asLong());
     }
 
-    void track(PowerNodeBlockEntity blockEntity) {
+    /** Call this when a block that may emit power or that listens for it was placed or loaded. */
+    public void track(BlockEntity blockEntity) {
         long pos = blockEntity.getBlockPos().asLong();
         tracked.put(pos, blockEntity);
         told.remove(pos);
         dirty = true;
     }
 
-    /** Does nothing if the dimension is already gone, because block entities are removed after it. */
-    static void untrack(ServerLevel level, PowerNodeBlockEntity blockEntity) {
+    /**
+     * Call this when a block entity that is {@linkplain #track tracked} was removed or unloaded. Does nothing if the
+     * dimension is already gone, because block entities are removed after it.
+     */
+    public static void untrack(ServerLevel level, BlockEntity blockEntity) {
         PowerNetwork network = NETWORKS.get(level);
         long pos = blockEntity.getBlockPos().asLong();
         if (network != null && network.tracked.get(pos) == blockEntity) {
@@ -126,10 +131,12 @@ public final class PowerNetwork {
     }
 
     /** Call this when a block next to an outlet has changed, because it may be or have been an appliance. */
-    public void neighborOfOutletChanged(BlockPos outlet, BlockPos neighborPos, BlockState neighborState) {
+    public void neighborOfOutletChanged(BlockPos outlet, Direction directionToNeighbor, BlockState neighborState) {
         if (settings.limits() && evaluation.poweredInputs(outlet.asLong()) != 0) {
-            int load = neighborState.getBlock() instanceof Appliance appliance ? appliance.load(settings) : 0;
-            if (load != applianceLoads.get(neighborPos.asLong())) {
+            int load = neighborState.getBlock() instanceof Appliance appliance
+                    && appliance.plugsInto(neighborState, directionToNeighbor.getOpposite())
+                            ? appliance.load(neighborState, settings) : 0;
+            if (load != applianceLoads.get(outlet.relative(directionToNeighbor).asLong())) {
                 dirty = true;
             }
         }

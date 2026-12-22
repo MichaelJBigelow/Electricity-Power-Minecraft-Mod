@@ -6,7 +6,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Implemented by blocks that react to the power they receive. The block needs a {@link PowerNodeBlockEntity}. */
+/** Implemented by blocks that react to the power they receive. The block needs a {@link PowerNodeBlockEntity},
+ * or a block entity that calls {@link PowerNetwork#track} and {@link PowerNetwork#untrack} in the same way. */
 public interface PowerListener extends PowerNode {
     /**
      * Called after the network was worked out if different input faces have power than at the last call, or if the

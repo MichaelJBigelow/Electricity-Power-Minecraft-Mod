@@ -109,12 +109,66 @@ The light on the front of an **Outlet** shows its state:
 | Light | Meaning |
 |---|---|
 | dark | No power arrives |
-| green | The lamps next to it get power |
+| green | The lamps and machines next to it get power |
 | red, with a red bar at the top | Overloaded |
 
 A click with a wire in your hand places it next to the generator. Any other click that adds no fuel shows how much fuel is left.
 
 Right-click an outlet with empty hands to see the supply and the load of its circuit.
+
+## Small Wind Turbine
+
+It supplies 20 W all the time, day and night, and needs no fuel. During a thunderstorm it supplies 40 W.
+
+- The power comes out at the **bottom** only, so put it on a wire or on an outlet.
+- The blades turn while the block below takes the power, and twice as fast during a thunderstorm. If they stand still, the turbine is not connected.
+
+## Machines
+
+The Washing Machine, the Microwave Oven and the Charging Station have a few things in common:
+
+- The Washing Machine and the Microwave Oven take power from an **outlet** next to them, like a lamp. The Charging Station takes it straight from a **wire** below it, and not from an outlet.
+- A right-click opens the dialog. It also says if there is no power.
+- They use power only while they have something to do. If the power goes out, they pause and continue later. A machine that waits for power still counts as load.
+- Hoppers can fill them and take out what is finished.
+
+| Machine | Where the power comes from | Power |
+|---|---|---|
+| Washing Machine | an outlet behind it | 50 W |
+| Microwave Oven | an outlet on any side except the front | 50 W |
+| Charging Station | a wire or another wiring block below it, with an output at the top | 10 W |
+
+### Washing Machine
+
+It repairs armor. Put in a damaged helmet, chestplate, leggings or boots and a **Washing Detergent**, and press **Start**. It never starts by itself.
+
+- Every point of durability takes 2 game ticks, so 10 points take a second. This is the setting `washTicksPerDurability`.
+- Every wash uses up one detergent, no matter how damaged the armor is.
+- If you take the armor out early, it keeps what is repaired so far, but the detergent is gone.
+
+### Microwave Oven
+
+It cooks all food that a furnace can cook, with the same result, in half the time: 5 seconds. It starts by itself. Anything that is not food stays out.
+
+It also cooks **Rotten Flesh**, which a furnace cannot, and makes **Zombie Jerky** out of it. That is half as good as a steak.
+
+### Charging Station
+
+It is as high as a slab and charges one tool at a time. The bar in the dialog shows the charge. An empty Flashlight is full after a minute.
+
+The block below has to be a Wire, a Corner Wire, a Wire Junction, a Booster or a [wired copy](wired-blocks.md) of a vanilla block, and one of its outputs has to point up. A generator, a switch or an outlet directly below the station does not work.
+
+Every item with the component `battery` can be charged. For now, that is only the Flashlight.
+
+## Flashlight
+
+A right-click turns it on and off. While it is on **and selected in the hotbar**, it lights up what you look at, up to 24 blocks away, and everybody can see the light. In the other hand it does nothing.
+
+A full battery lasts 10 minutes. It only loses charge while it shines. The bar below the icon shows what is left.
+
+### In the code
+
+Light in the game always comes from a block. `FlashlightBeams` therefore places invisible `BeamLightBlock`s along the beam in every tick and removes the old ones. They only take the place of air and still water, which they put back afterwards. If one is left over, for example because the game was closed, it removes itself.
 
 ## Logic gates
 

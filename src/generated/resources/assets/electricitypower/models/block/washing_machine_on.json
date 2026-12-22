@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "electricitypower:block/washing_machine_top",
+    "east": "electricitypower:block/washing_machine_side",
+    "north": "electricitypower:block/washing_machine_front_on",
+    "particle": "electricitypower:block/washing_machine_side",
+    "south": "electricitypower:block/washing_machine_back",
+    "up": "electricitypower:block/washing_machine_top",
+    "west": "electricitypower:block/washing_machine_side"
+  }
+}

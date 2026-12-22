@@ -1,16 +1,21 @@
 package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.BeamLightBlock;
 import io.github.michaeljbigelow.electricitypower.block.BoosterBlock;
+import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.CreativePowerSourceBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
+import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
+import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import java.util.Set;
@@ -18,10 +23,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Every block the mod adds. */
+/** Every block the mod adds, except the wired copies of vanilla blocks. */
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ElectricityPower.MOD_ID);
 
@@ -56,10 +62,35 @@ public final class ModBlocks {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3F).sound(BlockSoundSets.GLASS)
                     .lightLevel(state -> state.getValue(LampBlock.LIT) ? 15 : 0));
 
+    public static final DeferredBlock<SmallWindTurbineBlock> SMALL_WIND_TURBINE = BLOCKS.registerBlock(
+            "small_wind_turbine", SmallWindTurbineBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(2.0F).sound(BlockSoundSets.METAL).noOcclusion());
+
+    public static final DeferredBlock<WashingMachineBlock> WASHING_MACHINE = BLOCKS.registerBlock(
+            "washing_machine", WashingMachineBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).sound(BlockSoundSets.METAL));
+
+    public static final DeferredBlock<MicrowaveBlock> MICROWAVE = BLOCKS.registerBlock("microwave", MicrowaveBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0F).sound(BlockSoundSets.METAL)
+                    .lightLevel(state -> MicrowaveBlock.isRunning(state) ? 7 : 0));
+
+    public static final DeferredBlock<ChargingStationBlock> CHARGING_STATION = BLOCKS.registerBlock(
+            "charging_station", ChargingStationBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL));
+
     /** Endless power for testing. It has no recipe. */
     public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(
             "creative_power_source", CreativePowerSourceBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_ORANGE).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL));
+
+    /** Blocks that players cannot get and do not see. They have no item, no recipe and no loot. */
+    public static final DeferredRegister.Blocks TECHNICAL_BLOCKS = DeferredRegister.createBlocks(ElectricityPower.MOD_ID);
+
+    /** The light of a flashlight. */
+    public static final DeferredBlock<BeamLightBlock> BEAM_LIGHT = TECHNICAL_BLOCKS.registerBlock("beam_light",
+            BeamLightBlock::new, () -> BlockBehaviour.Properties.of().replaceable().instabreak().noCollision().noOcclusion()
+                    .noLootTable().randomTicks().pushReaction(PushReaction.POPPED)
+                    .lightLevel(state -> state.getValue(BeamLightBlock.LEVEL)));
 
     /**
      * Every block that makes power or reacts to it has to be listed here, unless it has a block entity type of its own.

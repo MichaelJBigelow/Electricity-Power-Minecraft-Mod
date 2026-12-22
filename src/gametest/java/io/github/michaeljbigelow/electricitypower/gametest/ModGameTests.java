@@ -141,6 +141,39 @@ public final class ModGameTests {
         add(tests, "placement_ignores_a_line_without_power", PlacementTests::ignoresALineWithoutPower);
         add(tests, "placement_finds_power_next_to_the_clicked_block", PlacementTests::findsPowerNextToTheClickedBlock);
         add(tests, "placement_corner_leads_to_a_useful_side", PlacementTests::cornerLeadsToAUsefulSide);
+        add(tests, "washing_needs_the_start_button", MachineTests::washingNeedsTheStartButton);
+        add(tests, "washing_takes_time_per_durability", 300, MachineTests::washingTakesTimePerDurability);
+        add(tests, "washing_needs_power_and_detergent", 300, MachineTests::washingNeedsPowerAndDetergent);
+        add(tests, "washing_stops_when_the_armor_is_taken_out", MachineTests::washingStopsWhenTheArmorIsTakenOut);
+        add(tests, "washing_continues_after_loading", MachineTests::washingContinuesAfterLoading);
+        add(tests, "washing_machine_takes_only_armor_and_detergent", MachineTests::washingMachineTakesOnlyArmorAndDetergent);
+        add(tests, "washing_machine_plugs_in_at_the_back", MachineTests::washingMachinePlugsInAtTheBack);
+        add(tests, "microwave_plugs_in_everywhere_but_the_front", MachineTests::microwavePlugsInEverywhereButTheFront);
+        add(tests, "microwave_cooks_what_a_furnace_cooks", MachineTests::microwaveCooksWhatAFurnaceCooks);
+        add(tests, "microwave_makes_zombie_jerky", 300, MachineTests::microwaveMakesZombieJerky);
+        add(tests, "microwave_waits_for_power_and_room", 500, MachineTests::microwaveWaitsForPowerAndRoom);
+        add(tests, "charging_station_ignores_outlets", MachineTests::chargingStationIgnoresOutlets);
+        add(tests, "charging_station_needs_wiring_below", MachineTests::chargingStationNeedsWiringBelow);
+        add(tests, "charging_station_can_overload_its_circuit", MachineTests::chargingStationCanOverloadItsCircuit);
+        add(tests, "charging_station_charges", 200, MachineTests::chargingStationCharges);
+        add(tests, "charging_station_holds_one_tool", MachineTests::chargingStationHoldsOneTool);
+        add(tests, "machine_overload_does_not_flicker", 300, MachineTests::tooManyMachinesDoNotFlicker);
+        add(tests, "machine_hoppers_fill_and_empty", 300, MachineTests::hoppersFillAndEmptyMachines);
+        add(tests, "machine_drops_its_items", MachineTests::machinesDropTheirItems);
+        add(tests, "machine_front_faces_the_player", MachineTests::frontFacesThePlayer);
+        add(tests, "flashlight_right_click_turns_it_on_and_off", FlashlightTests::rightClickTurnsItOnAndOff);
+        add(tests, "flashlight_bar_shows_the_charge", FlashlightTests::barShowsTheCharge);
+        add(tests, "flashlight_shines_only_while_selected", FlashlightTests::shinesOnlyWhileSelected);
+        add(tests, "flashlight_loses_charge_while_in_use", 300, FlashlightTests::losesChargeWhileInUse);
+        add(tests, "flashlight_light_leaves_the_world_as_it_was", FlashlightTests::lightLeavesTheWorldAsItWas);
+        add(tests, "flashlight_blocks_can_be_placed_in_the_light", FlashlightTests::blocksCanBePlacedInTheLight);
+        add(tests, "flashlight_left_over_light_goes_away", FlashlightTests::leftOverLightGoesAway);
+        add(tests, "flashlight_light_cannot_be_obtained", FlashlightTests::lightCannotBeObtained);
+        add(tests, "turbine_powers_two_lamps", WindTurbineTests::powersTwoLamps);
+        add(tests, "turbine_power_comes_out_at_the_bottom", WindTurbineTests::powerComesOutAtTheBottom);
+        add(tests, "turbine_turns_only_while_connected", WindTurbineTests::turnsOnlyWhileConnected);
+        addAlone(tests, "turbine_supplies_twice_as_much_in_a_thunderstorm", DEFAULT_MAX_TICKS,
+                WindTurbineTests::suppliesTwiceAsMuchInAThunderstorm);
         return tests;
     }
 

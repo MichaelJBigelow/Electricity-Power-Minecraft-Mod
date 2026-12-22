@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "electricitypower:block/microwave_side",
+    "east": "electricitypower:block/microwave_side",
+    "north": "electricitypower:block/microwave_front",
+    "particle": "electricitypower:block/microwave_side",
+    "south": "electricitypower:block/microwave_side",
+    "up": "electricitypower:block/microwave_side",
+    "west": "electricitypower:block/microwave_side"
+  }
+}

@@ -11,6 +11,10 @@
     "electricitypower:coal_generator",
     "electricitypower:outlet",
     "electricitypower:lamp",
+    "electricitypower:small_wind_turbine",
+    "electricitypower:washing_machine",
+    "electricitypower:microwave",
+    "electricitypower:charging_station",
     "electricitypower:creative_power_source",
     "#electricitypower:wired_blocks"
   ]

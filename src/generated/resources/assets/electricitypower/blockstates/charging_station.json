@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "on=false,powered=false": {
+      "model": "electricitypower:block/charging_station"
+    },
+    "on=false,powered=true": {
+      "model": "electricitypower:block/charging_station"
+    },
+    "on=true,powered=false": {
+      "model": "electricitypower:block/charging_station"
+    },
+    "on=true,powered=true": {
+      "model": "electricitypower:block/charging_station_on"
+    }
+  }
+}

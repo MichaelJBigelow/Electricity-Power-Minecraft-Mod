@@ -1,0 +1,35 @@
+package io.github.michaeljbigelow.electricitypower.client;
+
+import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
+import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
+import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+
+/** Connects dialogs and moving blocks to the classes that draw them. */
+public final class ModScreensAndRenderers {
+    private static final DependentDeferredRegister.MenuScreen SCREENS =
+            DependentDeferredRegister.createMenuScreens(ElectricityPower.MOD_ID);
+    private static final DependentDeferredRegister.BlockEntityRenderers RENDERERS =
+            DependentDeferredRegister.createBlockEntityRenderers(ElectricityPower.MOD_ID);
+
+    static {
+        SCREENS.registerScreen(ModMenuTypes.WASHING_MACHINE, WashingMachineScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.MICROWAVE, MicrowaveScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.CHARGING_STATION, ChargingStationScreen::new);
+        RENDERERS.<SmallWindTurbineBlockEntity, SmallWindTurbineRenderer.State>registerRenderer(
+                ModBlockEntityTypes.SMALL_WIND_TURBINE, SmallWindTurbineRenderer::new);
+    }
+
+    private ModScreensAndRenderers() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        SCREENS.register(modEventBus);
+        RENDERERS.register(modEventBus);
+        modEventBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(
+                SmallWindTurbineRenderer.BLADES, SmallWindTurbineRenderer::createBlades));
+    }
+}

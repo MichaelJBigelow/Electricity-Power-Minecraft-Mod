@@ -25,6 +25,26 @@ public final class ServerConfig {
             .comment("How many watts a lamp uses.")
             .defineInRange("lampLoad", 10, 0, 1_000_000);
 
+    public static final ModConfigSpec.IntValue SMALL_WIND_TURBINE_SUPPLY = BUILDER
+            .comment("How many watts a small wind turbine supplies. It is twice as much during a thunderstorm.")
+            .defineInRange("smallWindTurbineSupply", 20, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue WASHING_MACHINE_LOAD = BUILDER
+            .comment("How many watts a washing machine uses while it is turned on.")
+            .defineInRange("washingMachineLoad", 50, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue MICROWAVE_LOAD = BUILDER
+            .comment("How many watts a microwave oven uses while there is something to cook in it.")
+            .defineInRange("microwaveLoad", 50, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue CHARGING_STATION_LOAD = BUILDER
+            .comment("How many watts a charging station uses while it charges something.")
+            .defineInRange("chargingStationLoad", 10, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue WASH_TICKS_PER_DURABILITY = BUILDER
+            .comment("How many game ticks a washing machine needs to repair one point of durability. 20 ticks are a second.")
+            .defineInRange("washTicksPerDurability", 2, 1, 1200);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     private ServerConfig() {

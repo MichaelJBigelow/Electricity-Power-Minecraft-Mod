@@ -29,11 +29,19 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.OR_GATE.unwrapKey().orElseThrow(),
                 ModBlocks.OUTLET.unwrapKey().orElseThrow(),
                 ModBlocks.LAMP.unwrapKey().orElseThrow(),
+                ModBlocks.SMALL_WIND_TURBINE.unwrapKey().orElseThrow(),
+                ModBlocks.WASHING_MACHINE.unwrapKey().orElseThrow(),
+                ModBlocks.MICROWAVE.unwrapKey().orElseThrow(),
+                ModBlocks.CHARGING_STATION.unwrapKey().orElseThrow(),
                 ModBlocks.CREATIVE_POWER_SOURCE.unwrapKey().orElseThrow());
 
         // The game finds out from this tag whether a block is solid. Without it, rain falls through a roof, for example.
         ModBlocks.BLOCKS.getEntries().forEach(block -> tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).add(block.unwrapKey().orElseThrow()));
         tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).addTag(ModBlockTags.WIRED_BLOCKS);
+
+        // The light of a flashlight behaves like air: blocks can be placed there, and water flows through it.
+        tag(BlockTags.REPLACEABLE).add(ModBlocks.BEAM_LIGHT.unwrapKey().orElseThrow());
+        tag(BlockTags.WASHED_AWAY_BY_FLUIDS).add(ModBlocks.BEAM_LIGHT.unwrapKey().orElseThrow());
 
         for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             for (WiredBlocks.Copy<?> copy : copies.all()) {

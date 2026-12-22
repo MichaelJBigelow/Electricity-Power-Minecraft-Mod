@@ -2,6 +2,10 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
+import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
+import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
+import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
@@ -29,6 +33,14 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Whether outlets turn off when the appliances of a circuit use more power than its generators supply.");
         addSetting("coalGeneratorSupply", "Coal Generator supply (watts)", "How many watts a burning Coal Generator supplies.");
         addSetting("lampLoad", "Lamp load (watts)", "How many watts a Lamp uses.");
+        addSetting("smallWindTurbineSupply", "Small Wind Turbine supply (watts)",
+                "How many watts a Small Wind Turbine supplies. It supplies twice as much during a thunderstorm.");
+        addSetting("washingMachineLoad", "Washing Machine load (watts)", "How many watts a Washing Machine uses while it washes.");
+        addSetting("microwaveLoad", "Microwave Oven load (watts)", "How many watts a Microwave Oven uses while it cooks.");
+        addSetting("chargingStationLoad", "Charging Station load (watts)",
+                "How many watts a Charging Station uses while it charges a tool.");
+        addSetting("washTicksPerDurability", "Washing time (ticks)",
+                "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
         addBlock(ModBlocks.WIRE, "Wire");
         addBlock(ModBlocks.WIRE_CORNER, "Corner Wire");
@@ -47,6 +59,27 @@ public class ModLanguageProvider extends LanguageProvider {
         add(OutletBlock.CIRCUIT_KEY, "Supply: %s W, load: %s W");
         add(OutletBlock.OVERLOADED_KEY, "Overloaded! Supply: %s W, load: %s W");
         addBlock(ModBlocks.LAMP, "Lamp");
+        addBlock(ModBlocks.SMALL_WIND_TURBINE, "Small Wind Turbine");
+        addBlock(ModBlocks.WASHING_MACHINE, "Washing Machine");
+        add(WashingMachineScreen.START_KEY, "Start");
+        add(WashingMachineScreen.NO_POWER_KEY, "No power. Outlet goes behind it");
+        add(WashingMachineScreen.READY_KEY, "Ready to wash");
+        add(WashingMachineScreen.NEEDS_KEY, "Add damaged armor, detergent");
+        add(WashingMachineScreen.WASHING_KEY, "Washing...");
+        addItem(ModItems.WASHING_DETERGENT, "Washing Detergent");
+        addBlock(ModBlocks.MICROWAVE, "Microwave Oven");
+        add(MicrowaveScreen.NO_POWER_KEY, "No power. Put an outlet next to it");
+        add(MicrowaveScreen.READY_KEY, "Add food to cook");
+        add(MicrowaveScreen.COOKING_KEY, "Cooking...");
+        addItem(ModItems.ZOMBIE_JERKY, "Zombie Jerky");
+        addBlock(ModBlocks.CHARGING_STATION, "Charging Station");
+        add(ChargingStationScreen.NO_POWER_KEY, "No power. Wire goes below it");
+        add(ChargingStationScreen.READY_KEY, "Add a tool to charge");
+        add(ChargingStationScreen.CHARGING_KEY, "Charging: %s%%");
+        add(ChargingStationScreen.FULL_KEY, "Fully charged");
+        addItem(ModItems.FLASHLIGHT, "Flashlight");
+        add(FlashlightItem.EMPTY_KEY, "The battery is empty");
+        addBlock(ModBlocks.BEAM_LIGHT, "Flashlight Beam");
         addItem(ModItems.WRENCH, "Wrench");
         addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
 

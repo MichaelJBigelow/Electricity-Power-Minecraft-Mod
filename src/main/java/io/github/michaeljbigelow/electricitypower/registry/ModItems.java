@@ -1,7 +1,10 @@
 package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.item.Battery;
+import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.item.WrenchItem;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -22,6 +25,17 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COAL_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_GENERATOR);
     public static final DeferredItem<BlockItem> OUTLET = ITEMS.registerSimpleBlockItem(ModBlocks.OUTLET);
     public static final DeferredItem<BlockItem> LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.LAMP);
+    public static final DeferredItem<BlockItem> SMALL_WIND_TURBINE = ITEMS.registerSimpleBlockItem(ModBlocks.SMALL_WIND_TURBINE);
+    public static final DeferredItem<BlockItem> WASHING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.WASHING_MACHINE);
+    public static final DeferredItem<Item> WASHING_DETERGENT = ITEMS.registerSimpleItem("washing_detergent");
+    public static final DeferredItem<BlockItem> MICROWAVE = ITEMS.registerSimpleBlockItem(ModBlocks.MICROWAVE);
+    /** Half as good as a steak: half the hunger, and half the saturation as well because that depends on the first. */
+    public static final DeferredItem<Item> ZOMBIE_JERKY = ITEMS.registerSimpleItem("zombie_jerky",
+            () -> new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.8F).build()));
+    public static final DeferredItem<BlockItem> CHARGING_STATION = ITEMS.registerSimpleBlockItem(ModBlocks.CHARGING_STATION);
+    public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.registerItem("flashlight", FlashlightItem::new,
+            () -> new Item.Properties().stacksTo(1)
+                    .component(ModDataComponents.BATTERY.get(), Battery.full(FlashlightItem.CAPACITY)));
     public static final DeferredItem<WrenchItem> WRENCH =
             ITEMS.registerItem("wrench", WrenchItem::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> CREATIVE_POWER_SOURCE =

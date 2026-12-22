@@ -30,7 +30,7 @@ public class LampBlock extends Block implements Appliance {
     }
 
     @Override
-    public int load(PowerSettings settings) {
+    public int load(BlockState state, PowerSettings settings) {
         return settings.lampLoad();
     }
 
