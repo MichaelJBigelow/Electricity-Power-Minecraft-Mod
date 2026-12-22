@@ -20,6 +20,8 @@ COPPER = {"base": [(192, 107, 79), (200, 114, 85), (184, 101, 74), (205, 122, 92
           "light": (226, 146, 112), "dark": (140, 72, 52)}
 STEEL = {"base": [(112, 116, 122), (118, 122, 128), (107, 111, 117), (122, 126, 132)],
          "light": (150, 154, 160), "dark": (74, 77, 83)}
+PLASTIC = {"base": [(226, 223, 213), (230, 227, 218), (222, 219, 208)],
+           "light": (246, 244, 237), "dark": (170, 166, 154)}
 
 BOLT = ["....####",
         "...####.",
@@ -121,12 +123,53 @@ def generator_front(burning):
     return image
 
 
+def outlet_side():
+    image = plate(PLASTIC, seed=11)
+    fill(image, 5, 5, 10, 10, COPPER["dark"])
+    fill(image, 6, 6, 9, 9, COPPER["base"][1])
+    fill(image, 6, 6, 9, 6, COPPER["light"])
+    return image
+
+
+def outlet_front(powered):
+    image = plate(PLASTIC, seed=12)
+    # The cover plate
+    fill(image, 3, 2, 12, 13, PLASTIC["dark"])
+    fill(image, 3, 2, 11, 12, (244, 242, 234))
+    # Two slots, the earth hole and an indicator
+    fill(image, 5, 5, 5, 8, (48, 46, 44))
+    fill(image, 9, 5, 9, 7, (48, 46, 44))
+    fill(image, 7, 9, 8, 10, (48, 46, 44))
+    put(image, 10, 11, (72, 208, 84) if powered else (112, 48, 44))
+    return image
+
+
+def lamp(lit):
+    glass = [(255, 233, 150), (255, 240, 172), (255, 226, 132)] if lit else [(118, 104, 84), (126, 112, 91), (110, 97, 78)]
+    image = plate({"base": glass, "light": COPPER["light"], "dark": COPPER["dark"]}, seed=13)
+    # A copper frame, a glint on the glass and the filament
+    for i in range(1, SIZE - 1):
+        for x, y in ((i, 1), (1, i), (i, SIZE - 2), (SIZE - 2, i)):
+            put(image, x, y, COPPER["base"][(x + y) % 4])
+    fill(image, 3, 3, 5, 3, (255, 252, 228) if lit else (150, 136, 114))
+    fill(image, 3, 3, 3, 5, (255, 252, 228) if lit else (150, 136, 114))
+    filament = (255, 255, 246) if lit else (66, 54, 42)
+    for x, y in ((5, 10), (6, 9), (6, 8), (7, 7), (8, 7), (9, 8), (9, 9), (10, 10), (5, 11), (10, 11)):
+        put(image, x, y, filament)
+    return image
+
+
 TEXTURES = {
     "creative_power_source": creative_power_source,
     "coal_generator_side": generator_side,
     "coal_generator_top": generator_top,
     "coal_generator_front": lambda: generator_front(burning=False),
     "coal_generator_front_on": lambda: generator_front(burning=True),
+    "outlet_side": outlet_side,
+    "outlet_front": lambda: outlet_front(powered=False),
+    "outlet_front_on": lambda: outlet_front(powered=True),
+    "lamp": lambda: lamp(lit=False),
+    "lamp_on": lambda: lamp(lit=True),
 }
 
 

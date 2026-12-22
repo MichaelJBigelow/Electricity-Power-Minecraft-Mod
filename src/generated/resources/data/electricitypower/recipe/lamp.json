@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "D": "minecraft:glowstone_dust",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "G",
+    "D",
+    "C"
+  ],
+  "result": {
+    "id": "electricitypower:lamp"
+  }
+}

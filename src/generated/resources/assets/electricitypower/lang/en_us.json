@@ -2,6 +2,8 @@
   "block.electricitypower.coal_generator": "Coal Generator",
   "block.electricitypower.coal_generator.status": "Stored fuel: %s. The current piece burns for %s seconds",
   "block.electricitypower.creative_power_source": "Creative Power Source",
+  "block.electricitypower.lamp": "Lamp",
+  "block.electricitypower.outlet": "Outlet",
   "block.electricitypower.wire": "Wire",
   "itemGroup.electricitypower.main": "Electricity Power"
 }
