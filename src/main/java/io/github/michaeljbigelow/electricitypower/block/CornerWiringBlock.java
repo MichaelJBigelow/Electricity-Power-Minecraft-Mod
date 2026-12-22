@@ -1,15 +1,18 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.Faces;
+import io.github.michaeljbigelow.electricitypower.power.PowerNode;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -43,30 +46,48 @@ public class CornerWiringBlock extends WiringBlock {
         return NODES.get(state.getValue(BEND));
     }
 
-    /** The output is on the side that the player looks at next after the one opposite to the input. */
+    /**
+     * The output is on the side that the player looks at next after the one opposite to the input.
+     *
+     * <p>If the input has power, the output rather goes where the power is of use: to a block that takes it, or at least
+     * not into a wall or the floor.
+     */
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Direction input = inputWhenPlaced(context);
-        Player player = context.getPlayer();
-        // Not the directions of the context: they put the clicked block first, no matter where the player looks.
-        Direction[] looking = player != null ? Direction.orderedByNearest(player) : context.getNearestLookingDirections();
-        for (Direction output : looking) {
-            if (output.getAxis() != input.getAxis()) {
-                return defaultBlockState().setValue(BEND, WireBend.of(input, output));
-            }
+    protected BlockState placedWithInput(Direction input, boolean isPowered, BlockPlaceContext context) {
+        List<Direction> sides = Arrays.stream(lookingDirections(context)).filter(side -> side.getAxis() != input.getAxis()).toList();
+        Direction output = sides.getFirst();
+        if (isPowered) {
+            Level level = context.getLevel();
+            BlockPos pos = context.getClickedPos();
+            output = sides.stream().filter(side -> takesPower(level, pos, side)).findFirst()
+                    .or(() -> sides.stream().filter(side -> isOpen(level, pos, side)).findFirst())
+                    .orElse(output);
         }
-        throw new IllegalStateException("No direction next to " + input);
+        return defaultBlockState().setValue(BEND, WireBend.of(input, output));
+    }
+
+    private static boolean takesPower(Level level, BlockPos pos, Direction side) {
+        BlockState neighbor = level.getBlockState(pos.relative(side));
+        return neighbor.getBlock() instanceof PowerNode node
+                && node.describeNode(neighbor).accepts(Faces.face(side.getOpposite()));
+    }
+
+    /** Whether the line can go on at this side. */
+    private static boolean isOpen(Level level, BlockPos pos, Direction side) {
+        BlockPos neighborPos = pos.relative(side);
+        BlockState neighbor = level.getBlockState(neighborPos);
+        return !(neighbor.getBlock() instanceof PowerNode) && !neighbor.isFaceSturdy(level, neighborPos, side.getOpposite());
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    protected BlockState moveSides(BlockState state, UnaryOperator<Direction> move) {
         WireBend bend = state.getValue(BEND);
-        return state.setValue(BEND, WireBend.of(rotation.rotate(bend.input()), rotation.rotate(bend.output())));
+        return state.setValue(BEND, WireBend.of(move.apply(bend.input()), move.apply(bend.output())));
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    public BlockState reversed(BlockState state) {
         WireBend bend = state.getValue(BEND);
-        return state.setValue(BEND, WireBend.of(mirror.mirror(bend.input()), mirror.mirror(bend.output())));
+        return state.setValue(BEND, WireBend.of(bend.output(), bend.input()));
     }
 }

@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -81,10 +82,13 @@ public class CoalGeneratorBlock extends PowerNodeBlock implements EntityBlock {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
-    /** Adds fuel. */
+    /** Adds fuel. A wire is placed next to the generator as usual, without sneaking. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hitResult) {
+        if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof WiringBlock) {
+            return InteractionResult.PASS;
+        }
         if (!CoalGeneratorBlockEntity.isFuel(stack)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }

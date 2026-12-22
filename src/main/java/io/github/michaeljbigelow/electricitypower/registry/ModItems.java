@@ -1,7 +1,9 @@
 package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.item.WrenchItem;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -20,6 +22,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COAL_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_GENERATOR);
     public static final DeferredItem<BlockItem> OUTLET = ITEMS.registerSimpleBlockItem(ModBlocks.OUTLET);
     public static final DeferredItem<BlockItem> LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.LAMP);
+    public static final DeferredItem<WrenchItem> WRENCH =
+            ITEMS.registerItem("wrench", WrenchItem::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> CREATIVE_POWER_SOURCE =
             ITEMS.registerSimpleBlockItem(ModBlocks.CREATIVE_POWER_SOURCE);
 

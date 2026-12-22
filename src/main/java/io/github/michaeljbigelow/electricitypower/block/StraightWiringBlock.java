@@ -4,11 +4,10 @@ import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -43,17 +42,17 @@ public class StraightWiringBlock extends WiringBlock {
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, inputWhenPlaced(context).getOpposite());
+    protected BlockState placedWithInput(Direction input, boolean isPowered, BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, input.getOpposite());
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    protected BlockState moveSides(BlockState state, UnaryOperator<Direction> move) {
+        return state.setValue(FACING, move.apply(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+    public BlockState reversed(BlockState state) {
+        return moveSides(state, Direction::getOpposite);
     }
 }
