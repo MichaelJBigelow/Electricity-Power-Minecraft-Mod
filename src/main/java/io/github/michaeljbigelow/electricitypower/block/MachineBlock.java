@@ -1,6 +1,5 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
-import io.github.michaeljbigelow.electricitypower.power.Appliance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -26,11 +25,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Base class for appliances that hold items and work on them, such as the washing machine. A right-click opens the
+ * Base class for blocks that use power, hold items and work on them, such as the washing machine. A right-click opens the
  * dialog. The {@link MachineBlockEntity} does the work.
  */
-public abstract class MachineBlock extends BaseEntityBlock implements Appliance {
-    /** Whether the outlet that the machine is plugged into gives it power. */
+public abstract class MachineBlock extends BaseEntityBlock {
+    /** Whether the machine gets power. */
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     /** Whether there is something to do. The machine uses power then, and pauses while there is none. */
     public static final BooleanProperty ON = BooleanProperty.create("on");
@@ -50,16 +49,8 @@ public abstract class MachineBlock extends BaseEntityBlock implements Appliance 
         return state.getValue(ON) && state.getValue(POWERED);
     }
 
-    private BlockState withPower(BlockState state, BlockGetter level, BlockPos pos) {
-        boolean powered = false;
-        for (Direction side : Direction.values()) {
-            if (plugsInto(state, side)) {
-                BlockState neighbor = level.getBlockState(pos.relative(side));
-                powered |= neighbor.getBlock() instanceof OutletBlock && neighbor.getValue(OutletBlock.POWERED);
-            }
-        }
-        return state.setValue(POWERED, powered);
-    }
+    /** The same state, but with {@link #POWERED} and everything that belongs to it as the blocks around it require. */
+    protected abstract BlockState withPower(BlockState state, BlockGetter level, BlockPos pos);
 
     /** The state of a new block apart from its power. */
     protected BlockState orientedFor(BlockPlaceContext context) {

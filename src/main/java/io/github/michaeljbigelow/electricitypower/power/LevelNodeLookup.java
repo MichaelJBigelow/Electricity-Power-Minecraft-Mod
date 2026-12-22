@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.power;
 
+import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.power.core.Face;
 import io.github.michaeljbigelow.electricitypower.power.core.LoadLookup;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
@@ -61,8 +62,17 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
         return state.getBlock() instanceof PowerNode node ? node.supply(state, settings) : 0;
     }
 
+    /** An outlet supplies the blocks next to it. Every other receiver only uses power itself. */
     @Override
     public void findAppliances(long receiver, ApplianceConsumer appliances) {
+        LevelChunk receiverChunk = chunkAt(receiver);
+        BlockState receiverState = receiverChunk == null ? null : receiverChunk.getBlockState(blockPos.set(receiver));
+        if (receiverState != null && !(receiverState.getBlock() instanceof OutletBlock)) {
+            if (receiverState.getBlock() instanceof PowerNode node) {
+                appliances.accept(receiver, node.load(receiverState, settings));
+            }
+            return;
+        }
         for (int i = 0; i < Face.COUNT; i++) {
             Face side = Face.byIndex(i);
             long pos = PackedPos.offset(receiver, side);

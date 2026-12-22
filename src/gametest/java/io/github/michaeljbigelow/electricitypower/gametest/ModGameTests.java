@@ -152,7 +152,9 @@ public final class ModGameTests {
         add(tests, "microwave_cooks_what_a_furnace_cooks", MachineTests::microwaveCooksWhatAFurnaceCooks);
         add(tests, "microwave_makes_zombie_jerky", 300, MachineTests::microwaveMakesZombieJerky);
         add(tests, "microwave_waits_for_power_and_room", 500, MachineTests::microwaveWaitsForPowerAndRoom);
-        add(tests, "charging_station_plugs_in_at_the_bottom", MachineTests::chargingStationPlugsInAtTheBottom);
+        add(tests, "charging_station_ignores_outlets", MachineTests::chargingStationIgnoresOutlets);
+        add(tests, "charging_station_needs_wiring_below", MachineTests::chargingStationNeedsWiringBelow);
+        add(tests, "charging_station_can_overload_its_circuit", MachineTests::chargingStationCanOverloadItsCircuit);
         add(tests, "charging_station_charges", 200, MachineTests::chargingStationCharges);
         add(tests, "charging_station_holds_one_tool", MachineTests::chargingStationHoldsOneTool);
         add(tests, "machine_overload_does_not_flicker", 300, MachineTests::tooManyMachinesDoNotFlicker);

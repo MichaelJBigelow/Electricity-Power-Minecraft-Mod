@@ -29,12 +29,21 @@ public interface PowerNode extends IBlockExtension {
         return Circuit.UNLIMITED;
     }
 
+    /**
+     * Returns the watts that the block uses itself. Only counts for a receiver, which takes its power from the wire next
+     * to it and not from an outlet. It has to count even while it gets no power, like the load of an {@link Appliance}.
+     */
+    default int load(BlockState state, PowerSettings settings) {
+        return 0;
+    }
+
     @Override
     default void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState, BlockState newState) {
         if (level instanceof ServerLevel serverLevel) {
             PowerNetwork network = PowerNetwork.get(serverLevel);
             boolean sameNode = oldState.is(newState.getBlock()) && describeNode(oldState).equals(describeNode(newState))
-                    && supply(oldState, network.settings()) == supply(newState, network.settings());
+                    && supply(oldState, network.settings()) == supply(newState, network.settings())
+                    && load(oldState, network.settings()) == load(newState, network.settings());
             if (!sameNode) {
                 network.markDirty();
             }

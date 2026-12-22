@@ -1,31 +1,83 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
+import io.github.michaeljbigelow.electricitypower.power.Faces;
+import io.github.michaeljbigelow.electricitypower.power.PowerListener;
+import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Charges a tool with a battery. It is as big as a slab and takes its power from an outlet below it. */
-public class ChargingStationBlock extends MachineBlock {
+/**
+ * Charges a tool with a battery. It is as big as a slab and takes its power directly from a wire or another wiring block
+ * below it. Unlike the other machines, it is therefore a part of the power network.
+ */
+public class ChargingStationBlock extends MachineBlock implements PowerListener {
+    /** Whether there is a wiring block below. Without one, the station neither gets nor uses power. */
+    public static final BooleanProperty WIRED = BooleanProperty.create("wired");
+
+    private static final NodeDescriptor NODE = NodeDescriptor.receiver(Faces.mask(Direction.DOWN));
     private static final VoxelShape SHAPE = Block.column(16, 0, 8);
 
     public ChargingStationBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(WIRED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(WIRED);
+    }
+
+    @Override
+    public NodeDescriptor describeNode(BlockState state) {
+        return NODE;
     }
 
     @Override
     public int load(BlockState state, PowerSettings settings) {
-        return state.getValue(ON) ? settings.chargingStationLoad() : 0;
+        return state.getValue(ON) && state.getValue(WIRED) ? settings.chargingStationLoad() : 0;
+    }
+
+    /** The network tells the station when power arrives. Until then, it only loses power together with the wire. */
+    @Override
+    protected BlockState withPower(BlockState state, BlockGetter level, BlockPos pos) {
+        boolean wired = level.getBlockState(pos.below()).getBlock() instanceof WiringBlock;
+        return state.setValue(WIRED, wired).setValue(POWERED, wired && state.getValue(POWERED));
+    }
+
+    private BlockState correctState(ServerLevel level, BlockPos pos, BlockState state) {
+        return withPower(state.setValue(POWERED, PowerNetwork.get(level).canSupplyAppliances(pos)), level, pos);
     }
 
     @Override
-    public boolean plugsInto(BlockState state, Direction side) {
-        return side == Direction.DOWN;
+    public void onPowerChanged(ServerLevel level, BlockPos pos, BlockState state, Set<Direction> poweredInputs) {
+        BlockState correct = correctState(level, pos, state);
+        if (state != correct) {
+            level.setBlockAndUpdate(pos, correct);
+        }
+    }
+
+    /** Asks the network again if the state does not fit, for example after the block below was exchanged. */
+    @Override
+    public void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState, BlockState newState) {
+        PowerListener.super.onBlockStateChange(level, pos, oldState, newState);
+        if (level instanceof ServerLevel serverLevel && newState.is(this)
+                && newState != correctState(serverLevel, pos, newState)) {
+            PowerNetwork.get(serverLevel).tellAgain(pos);
+        }
     }
 
     @Override

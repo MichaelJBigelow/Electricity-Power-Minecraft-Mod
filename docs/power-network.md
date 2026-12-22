@@ -86,11 +86,11 @@ A block can decide what it emits depending on its own powered inputs. Logic gate
 
 ### 9. Supply and load
 
-Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
+Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets and Charging Stations that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
 
 - The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, and a Small Wind Turbine 20 W, or 40 W during a thunderstorm. A Creative Power Source is unlimited.
 - The **load** is what the appliances next to its outlets use together. A Lamp uses 10 W. It counts whether it shines or not, and only once per circuit, even if it is next to several outlets of it. A lamp between outlets of two circuits counts in both.
-- A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into.
+- A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station has no outlet and counts in the circuit of the wire below it. It pauses during an overload, like everything at the outlets.
 - Wires, junctions, switches, boosters and logic gates use nothing.
 
 If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light. The wires keep their power, and the generators keep burning.
@@ -194,6 +194,8 @@ Wires do not show whether they have power. As an operator you can use:
 
 6. If the block emits power, override `supply(state, settings)` to say how many watts it adds. It may depend on the block state, as in `SmallWindTurbineBlock`. Without that, it is unlimited. A block that takes the power it emits from another circuit, such as a logic gate, adds 0 and uses `NodeDescriptor.relay(inputs, supplyInputs, outputs)`.
 
-A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet next to it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `MachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `ChargingStationBlock` is the shortest example.
+A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. `ChargingStationBlock` is an example. It has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
+
+A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet next to it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `FacingMachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `MicrowaveBlock` is an example.
 
 You do not have to tell the network about changes: it notices when one of these blocks is placed, removed or changes its state. Commands and structure blocks in `strict` mode are the exception, because they skip all reactions to a change.

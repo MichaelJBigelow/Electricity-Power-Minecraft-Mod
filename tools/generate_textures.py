@@ -573,7 +573,7 @@ BLOCK_TEXTURES = {
     "charging_station_top": lambda: charging_station_top(charging=False),
     "charging_station_top_on": lambda: charging_station_top(charging=True),
     "charging_station_side": charging_station_side,
-    "charging_station_bottom": lambda: machine_side(STEEL, seed=73, plug=True),
+    "charging_station_bottom": lambda: gate_side(outline=BLACK),
 }
 
 

@@ -73,7 +73,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(MicrowaveScreen.COOKING_KEY, "Cooking...");
         addItem(ModItems.ZOMBIE_JERKY, "Zombie Jerky");
         addBlock(ModBlocks.CHARGING_STATION, "Charging Station");
-        add(ChargingStationScreen.NO_POWER_KEY, "No power. Outlet goes below it");
+        add(ChargingStationScreen.NO_POWER_KEY, "No power. Wire goes below it");
         add(ChargingStationScreen.READY_KEY, "Add a tool to charge");
         add(ChargingStationScreen.CHARGING_KEY, "Charging: %s%%");
         add(ChargingStationScreen.FULL_KEY, "Fully charged");

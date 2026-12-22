@@ -27,7 +27,7 @@
   "block.electricitypower.wired_straight": "Wired %s",
   "container.electricitypower.charging_station.charging": "Charging: %s%%",
   "container.electricitypower.charging_station.full": "Fully charged",
-  "container.electricitypower.charging_station.no_power": "No power. Outlet goes below it",
+  "container.electricitypower.charging_station.no_power": "No power. Wire goes below it",
   "container.electricitypower.charging_station.ready": "Add a tool to charge",
   "container.electricitypower.microwave.cooking": "Cooking...",
   "container.electricitypower.microwave.no_power": "No power. Put an outlet next to it",

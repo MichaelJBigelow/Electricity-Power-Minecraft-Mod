@@ -5,7 +5,10 @@ public interface LoadLookup {
     /** What the emitting node at this position supplies: 0 or more, or {@link Circuit#UNLIMITED}. */
     long supply(long emitter);
 
-    /** Passes everything that gets its power from the receiver at this position to {@code appliances}. */
+    /**
+     * Passes everything that gets its power from the receiver at this position to {@code appliances}. That can be the
+     * receiver itself.
+     */
     void findAppliances(long receiver, ApplianceConsumer appliances);
 
     /** Takes the position of an appliance and the watts it uses. */

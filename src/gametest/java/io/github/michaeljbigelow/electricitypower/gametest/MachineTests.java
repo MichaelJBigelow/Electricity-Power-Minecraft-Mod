@@ -4,21 +4,31 @@ import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlock;
 import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.FacingMachineBlock;
+import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.WireBend;
+import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
 import io.github.michaeljbigelow.electricitypower.menu.WashingMachineMenu;
+import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -61,11 +71,21 @@ final class MachineTests {
                 ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, side.getOpposite()));
     }
 
-    /** Places a machine whose front is in the north, with an outlet at its back or below it. */
+    /** Places a machine whose front is in the north, with an outlet at its back, or with a wire below a charging station. */
     private static <T extends BlockEntity> T poweredMachine(GameTestHelper helper, Block block, Class<T> type) {
-        outletAt(helper, MACHINE, block instanceof ChargingStationBlock ? Direction.DOWN : Direction.SOUTH);
+        if (block instanceof ChargingStationBlock) {
+            wireBelow(helper);
+        } else {
+            outletAt(helper, MACHINE, Direction.SOUTH);
+        }
         helper.setBlock(MACHINE, block);
         return helper.getBlockEntity(MACHINE, type);
+    }
+
+    /** A source and a wire that leads up to the machine. */
+    private static void wireBelow(GameTestHelper helper) {
+        NetworkTests.source(helper, MACHINE.below(2));
+        NetworkTests.wire(helper, MACHINE.below(), Direction.UP);
     }
 
     private static ItemStack damaged(Item item, int damage) {
@@ -238,8 +258,104 @@ final class MachineTests {
         plugsIn(helper, ModBlocks.MICROWAVE.get(), side -> side != Direction.NORTH);
     }
 
-    static void chargingStationPlugsInAtTheBottom(GameTestHelper helper) {
-        plugsIn(helper, ModBlocks.CHARGING_STATION.get(), side -> side == Direction.DOWN);
+    static void chargingStationIgnoresOutlets(GameTestHelper helper) {
+        plugsIn(helper, ModBlocks.CHARGING_STATION.get(), side -> false);
+    }
+
+    /** Tries everything that can be below the station while it wants to charge. */
+    static void chargingStationNeedsWiringBelow(GameTestHelper helper) {
+        BlockPos below = MACHINE.below();
+        BlockPos source = below.west();
+        BlockState wireUp = ModBlocks.WIRE_CORNER.get().defaultBlockState()
+                .setValue(CornerWiringBlock.BEND, WireBend.of(Direction.WEST, Direction.UP));
+        BlockState junction = ModBlocks.WIRE_JUNCTION.get().defaultBlockState();
+        for (Direction output : Direction.values()) {
+            BlockState candidate = ModBlocks.WIRE_JUNCTION.get().defaultBlockState().setValue(JunctionWiringBlock.FACING, output);
+            if (ModBlocks.WIRE_JUNCTION.get().describeNode(candidate).accepts(Faces.face(Direction.WEST))) {
+                junction = candidate;
+            }
+        }
+        BlockState wiredStone = ((WiringBlock) WiredBlocks.ALL.getFirst().all().stream()
+                .filter(copy -> copy.block().get() instanceof JunctionWiringBlock).findFirst().orElseThrow().block().get())
+                .withPropertiesOf(junction);
+        Map<BlockState, Boolean> blocks = new LinkedHashMap<>();
+        blocks.put(wireUp, true);
+        // Each of these comes after a block that worked, and the other way round.
+        blocks.put(ModBlocks.CREATIVE_POWER_SOURCE.get().defaultBlockState(), false);
+        blocks.put(junction, true);
+        blocks.put(ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.UP), false);
+        blocks.put(wiredStone, true);
+        blocks.put(ModBlocks.SWITCH.get().defaultBlockState().setValue(SwitchBlock.ON, true), false);
+        blocks.put(ModBlocks.WIRE.get().defaultBlockState().setValue(StraightWiringBlock.FACING, Direction.EAST), false);
+        blocks.put(Blocks.STONE.defaultBlockState(), false);
+        NetworkTests.source(helper, source);
+        helper.setBlock(MACHINE, ModBlocks.CHARGING_STATION.get());
+        giveWork(helper);
+        var sequence = helper.startSequence();
+        for (var entry : blocks.entrySet()) {
+            sequence = sequence.thenExecute(() -> helper.setBlock(below, entry.getKey())).thenExecuteAfter(START_UP, () -> {
+                helper.assertTrue(helper.getBlockState(MACHINE).getValue(MachineBlock.POWERED) == entry.getValue(),
+                        "wrong power above " + entry.getKey());
+                Circuit circuit = NetworkTests.network(helper).circuit(helper.absolutePos(source));
+                helper.assertValueEqual(circuit.load(), entry.getValue() ? 10L : 0L, "load above " + entry.getKey());
+            });
+        }
+        sequence.thenSucceed();
+    }
+
+    /** A generator supplies 100 W. The station and nine lamps are just enough. */
+    static void chargingStationCanOverloadItsCircuit(GameTestHelper helper) {
+        BlockPos generator = MACHINE.below(2);
+        List<BlockPos> outlets = List.of(generator.east(), generator.west());
+        helper.setBlock(generator, ModBlocks.COAL_GENERATOR.get().defaultBlockState()
+                .setValue(CoalGeneratorBlock.FACING, Direction.NORTH));
+        helper.getBlockEntity(generator, CoalGeneratorBlockEntity.class)
+                .addFuel(new ItemStack(Items.COAL), helper.makeMockPlayer(GameType.SURVIVAL));
+        NetworkTests.wire(helper, MACHINE.below(), Direction.UP);
+        helper.setBlock(MACHINE, ModBlocks.CHARGING_STATION.get());
+        int lamps = 0;
+        BlockPos last = null;
+        for (BlockPos outlet : outlets) {
+            helper.setBlock(outlet, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.DOWN));
+            for (Direction side : Direction.values()) {
+                if (lamps < 10 && !outlet.relative(side).equals(generator)) {
+                    last = outlet.relative(side);
+                    helper.setBlock(last, ModBlocks.LAMP.get());
+                    lamps++;
+                }
+            }
+        }
+        BlockPos tenthLamp = last;
+        // A lamp next to the station gets no power from it.
+        helper.setBlock(MACHINE.north(), ModBlocks.LAMP.get());
+        ChargingStationBlockEntity station = helper.getBlockEntity(MACHINE, ChargingStationBlockEntity.class);
+        ItemStack flashlight = flashlight(0);
+        helper.startSequence()
+                .thenExecuteAfter(START_UP, () -> {
+                    helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(MACHINE)),
+                            new Circuit(100, 100, true), "circuit without a tool");
+                    helper.assertBlockProperty(tenthLamp, LampBlock.LIT, true);
+                    helper.assertBlockProperty(MACHINE.north(), LampBlock.LIT, false);
+                    station.setItem(0, flashlight);
+                })
+                .thenIdle(START_UP)
+                .thenExecuteFor(30, () -> {
+                    helper.assertBlockProperty(MACHINE, MachineBlock.POWERED, false);
+                    helper.assertBlockProperty(MACHINE, MachineBlock.ON, true);
+                    helper.assertBlockProperty(tenthLamp, LampBlock.LIT, false);
+                })
+                .thenExecute(() -> {
+                    helper.assertValueInBetween(0, charge(flashlight), 1, "charge while the circuit is overloaded");
+                    helper.setBlock(tenthLamp, Blocks.AIR);
+                })
+                .thenExecuteAfter(START_UP + 20, () -> {
+                    helper.assertBlockProperty(MACHINE, MachineBlock.POWERED, true);
+                    helper.assertTrue(charge(flashlight) >= 8, "does not charge: " + charge(flashlight));
+                    station.setItem(0, ItemStack.EMPTY);
+                })
+                .thenExecuteAfter(START_UP, () -> helper.assertValueEqual(
+                        NetworkTests.network(helper).circuit(helper.absolutePos(MACHINE)).load(), 90L, "load without a tool"))
+                .thenSucceed();
     }
 
     /** Tries an outlet on every side of a machine whose front is in the north. Only the right ones may count its load. */

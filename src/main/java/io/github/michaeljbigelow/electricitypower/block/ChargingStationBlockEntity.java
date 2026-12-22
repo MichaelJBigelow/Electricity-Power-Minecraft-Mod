@@ -2,6 +2,7 @@ package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
+import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,23 @@ public class ChargingStationBlockEntity extends MachineBlockEntity {
     /** Whether the item can be charged. For now, the flashlight is the only item with a battery. */
     public static boolean accepts(ItemStack stack) {
         return stack.has(ModDataComponents.BATTERY.get());
+    }
+
+    /** The station listens to the power network, which has to know where it is. */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel serverLevel) {
+            PowerNetwork.get(serverLevel).track(this);
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level instanceof ServerLevel serverLevel) {
+            PowerNetwork.untrack(serverLevel, this);
+        }
     }
 
     @Override
