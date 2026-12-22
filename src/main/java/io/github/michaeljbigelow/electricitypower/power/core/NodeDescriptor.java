@@ -1,0 +1,46 @@
+package io.github.michaeljbigelow.electricitypower.power.core;
+
+/**
+ * What a block does in the power network. Immutable, so blocks should create their descriptors once and reuse them.
+ *
+ * @param inputs the faces that accept power, as {@link Face#bit() bits}
+ * @param outputs the faces that power leaves through, as {@link Face#bit() bits}; a face may be both
+ * @param emitting whether the block pushes power out of its outputs no matter what it receives
+ * @param conducting whether power received on any input leaves through all outputs
+ * @param boosting whether the block restarts the range counter; only useful on a conducting block
+ */
+public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean conducting, boolean boosting) {
+    public NodeDescriptor {
+        if ((inputs & ~Face.ALL) != 0 || (outputs & ~Face.ALL) != 0) {
+            throw new IllegalArgumentException("Not a set of faces: " + inputs + ", " + outputs);
+        }
+        if (boosting && !conducting) {
+            throw new IllegalArgumentException("Only a conducting node can boost");
+        }
+    }
+
+    /** A source of power, such as a burning generator. */
+    public static NodeDescriptor emitter(int outputs) {
+        return new NodeDescriptor(0, outputs, true, false, false);
+    }
+
+    /** Passes power on, such as a wire. */
+    public static NodeDescriptor conductor(int inputs, int outputs) {
+        return new NodeDescriptor(inputs, outputs, false, true, false);
+    }
+
+    /** Passes power on and restarts the range counter. */
+    public static NodeDescriptor booster(int inputs, int outputs) {
+        return new NodeDescriptor(inputs, outputs, false, true, true);
+    }
+
+    /** Takes power but never passes it on, such as an outlet. */
+    public static NodeDescriptor receiver(int inputs) {
+        return new NodeDescriptor(inputs, 0, false, false, false);
+    }
+
+    /** Whether power can get in through the given face. */
+    public boolean accepts(Face face) {
+        return (inputs & face.bit()) != 0;
+    }
+}
