@@ -101,6 +101,29 @@ There are no amounts of power here: a node has power or it does not. The mod als
 
 The time an evaluation takes grows with the number of nodes that power reaches, not with the size of the world. 50,000 nodes take around 10 to 25 milliseconds.
 
+### In the Minecraft world
+
+These classes are in the package `power`, next to `power.core`:
+
+| Class | What it is for |
+|---|---|
+| `PowerNode` | Interface for every block in the network. `describeNode(state)` returns its `NodeDescriptor` |
+| `PowerListener` | A `PowerNode` that is told when its powered inputs change |
+| `PowerNodeBlockEntity` | Tells the network where a block is that emits or listens. Wires do not have one |
+| `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)` and `hops(pos)`, and `markDirty()` |
+| `Faces` | Converts between `Direction` and `Face` |
+
+At the end of a tick, a `PowerNetwork` that was marked dirty is worked out again from the loaded emitters. Then every listener whose powered inputs are different from last time is told once. If it changes its block, that is worked out in the next tick. Nothing is saved: after loading a world, everything is worked out again from the blocks.
+
+A chunk that loads or unloads marks the network dirty only if power reached it, or would have.
+
+## Finding out why something has no power
+
+Wires do not show whether they have power. As an operator you can use:
+
+- `/electricitypower probe <pos>` shows whether the block at a position is energized, and its inputs and outputs.
+- `/electricitypower network` shows the totals of the dimension you are in and how long it took to work them out.
+
 ## How to add a new kind of block to the network
 
 1. Decide what the block does and pick the matching `NodeDescriptor`:
@@ -112,4 +135,12 @@ The time an evaluation takes grows with the number of nodes that power reaches, 
    | passes power on and restarts the range | `NodeDescriptor.booster(inputs, outputs)` |
    | only uses power | `NodeDescriptor.receiver(inputs)` |
 
-2. If the block can be turned or switched, it has one descriptor for each of its states. Create them once and reuse them.
+2. Extend `PowerNodeBlock`, which implements `PowerNode`, and return the descriptor from `describeNode(state)`. It may only depend on the block state. Create the descriptors once, for example in a map with one entry for each `facing`, because this method is called often. `Faces.mask(...)` and `Faces.allExcept(...)` build the sets of faces.
+
+3. If the block only passes power on, you are done. `WireBlock` is an example.
+
+4. If the block emits power or reacts to it, it needs a block entity. Implement `EntityBlock`, return a `PowerNodeBlockEntity` (or your own class that extends it), and add the block to `ModBlocks.withPowerNodeBlockEntity()`. `CreativePowerSourceBlock` is an example.
+
+5. If the block reacts to power, implement `PowerListener` too. `onPowerChanged` gets the faces that power arrives at. It is called when they change, and once after the block was placed or loaded, so set the state of your block from what you are given and do not count calls. `TestListenerBlock` in the game tests is an example.
+
+You do not have to tell the network about changes: it notices when one of these blocks is placed, removed or changes its state. Commands and structure blocks in `strict` mode are the exception, because they skip all reactions to a change.
