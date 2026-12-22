@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.power.core;
 
+import it.unimi.dsi.fastutil.ints.IntHeapPriorityQueue;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
@@ -8,6 +9,8 @@ import it.unimi.dsi.fastutil.longs.LongCollection;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayList;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /** Works out which nodes have power by following the connections away from the emitters. */
@@ -59,16 +62,11 @@ public final class PowerEvaluator {
             }
         }
 
-        // Spread power from the emitters. Boosters found on the way are energized too, and count as new sources because
-        // they restart the hop count. A node can be reached again from a booster with a smaller count, which may bring
-        // more nodes into range, so repeat until no new boosters turn up.
         if (maxRange == UNLIMITED_RANGE) {
             // The range does not decide what is energized, so find all boosters first and count hops only once.
             sources.addAll(findReachableBoosters(sources));
         }
-        while (!sources.isEmpty()) {
-            sources = spread(sources);
-        }
+        spread(sources);
         return new Evaluation(hops, findPoweredInputs(), unloadedFrontier);
     }
 
@@ -99,14 +97,22 @@ public final class PowerEvaluator {
         return boosters;
     }
 
-    /** Spreads power from sources that have hop count 0 and returns the boosters that were energized by it. */
-    private LongList spread(LongList sources) {
-        LongList boosters = new LongArrayList();
-        LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
-        sources.forEach(queue::enqueue);
+    /**
+     * Spreads power from sources that have hop count 0.
+     *
+     * <p>A booster restarts the count, so a node can be reached again with a smaller count, which may bring more nodes
+     * into range. Always continuing at the node with the smallest count keeps that rare: a chain of boosters is followed
+     * to its end before power spreads far from any of them.
+     */
+    private void spread(LongList sources) {
+        HopQueue queue = new HopQueue();
+        sources.forEach(pos -> queue.add(pos, 0));
         while (!queue.isEmpty()) {
-            long pos = queue.dequeueLong();
-            int nextHops = hops.get(pos) + 1;
+            int count = queue.smallestHops();
+            long pos = queue.removeFirst();
+            if (hops.get(pos) != count) {
+                continue; // Reached again with a smaller count since it was queued.
+            }
             int outputs = nodeAt(pos).descriptor().outputs();
             for (int i = 0; i < Face.COUNT; i++) {
                 Face face = Face.byIndex(i);
@@ -118,20 +124,51 @@ public final class PowerEvaluator {
                 if (node == null || !node.conducting()) {
                     continue;
                 }
+                int newHops = node.boosting() ? 0 : count + 1;
                 int oldHops = hops.get(next);
-                if (node.boosting()) {
-                    if (oldHops == Evaluation.NOT_ENERGIZED) {
-                        hops.put(next, 0);
-                        boosters.add(next);
-                    }
-                } else if ((maxRange == UNLIMITED_RANGE || nextHops <= maxRange)
-                        && (oldHops == Evaluation.NOT_ENERGIZED || nextHops < oldHops)) {
-                    hops.put(next, nextHops);
-                    queue.enqueue(next);
+                if ((maxRange == UNLIMITED_RANGE || newHops <= maxRange)
+                        && (oldHops == Evaluation.NOT_ENERGIZED || newHops < oldHops)) {
+                    hops.put(next, newHops);
+                    queue.add(next, newHops);
                 }
             }
         }
-        return boosters;
+    }
+
+    /** Positions waiting to be processed, those with the smallest hop count first. */
+    private static final class HopQueue {
+        /** The positions for each hop count. */
+        private final List<LongArrayFIFOQueue> positions = new ArrayList<>();
+        /** The hop counts that have positions waiting, each of them once. */
+        private final IntHeapPriorityQueue waiting = new IntHeapPriorityQueue();
+
+        void add(long pos, int hops) {
+            while (positions.size() <= hops) {
+                positions.add(new LongArrayFIFOQueue());
+            }
+            LongArrayFIFOQueue queue = positions.get(hops);
+            if (queue.isEmpty()) {
+                waiting.enqueue(hops);
+            }
+            queue.enqueue(pos);
+        }
+
+        boolean isEmpty() {
+            return waiting.isEmpty();
+        }
+
+        int smallestHops() {
+            return waiting.firstInt();
+        }
+
+        long removeFirst() {
+            LongArrayFIFOQueue queue = positions.get(waiting.firstInt());
+            long pos = queue.dequeueLong();
+            if (queue.isEmpty()) {
+                waiting.dequeueInt();
+            }
+            return pos;
+        }
     }
 
     private Long2IntOpenHashMap findPoweredInputs() {

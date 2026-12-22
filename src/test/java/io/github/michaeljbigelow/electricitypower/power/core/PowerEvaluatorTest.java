@@ -143,6 +143,23 @@ class PowerEvaluatorTest {
     }
 
     @Test
+    void emitterInsideALoopIsNotChangedByThePowerItReceives() {
+        // The loop starts and ends at 0, which emits power to the east and has an input to the south.
+        TestNetwork network = new TestNetwork()
+                .put(at(0), new NodeDescriptor(Face.SOUTH.bit(), Face.EAST.bit(), true, false, false))
+                .put(at(1), NodeDescriptor.conductor(Face.WEST.bit(), Face.SOUTH.bit()))
+                .put(at(1, 0, 1), NodeDescriptor.conductor(Face.NORTH.bit(), Face.WEST.bit()))
+                .put(at(0, 0, 1), NodeDescriptor.conductor(Face.EAST.bit(), Face.NORTH.bit()));
+        Evaluation powered = network.evaluate();
+        assertEquals(0, powered.hops(at(0)));
+        assertEquals(3, powered.hops(at(0, 0, 1)));
+        assertEquals(Face.SOUTH.bit(), powered.poweredInputs(at(0)));
+
+        network.put(at(0), new NodeDescriptor(Face.SOUTH.bit(), Face.EAST.bit(), false, true, false));
+        assertEquals(Evaluation.EMPTY, network.evaluate());
+    }
+
+    @Test
     void severalEmittersAddUp() {
         NodeDescriptor merge = NodeDescriptor.conductor(Face.mask(Face.WEST, Face.NORTH), Face.EAST.bit());
         TestNetwork network = new TestNetwork().source(at(0)).source(at(1, 0, -1)).put(at(1), merge).wiresEast(2, 4);
@@ -262,15 +279,17 @@ class PowerEvaluatorTest {
     }
 
     @Test
-    void resultDoesNotDependOnTheOrderOfEmitters() {
+    void resultDoesNotDependOnTheOrderOfPlacement() {
         Random random = new Random(42);
         TestNetwork network = new TestNetwork();
         List<Long> emitters = new ArrayList<>();
+        List<Long> positions = new ArrayList<>();
         for (int x = 0; x < 12; x++) {
             for (int y = 0; y < 12; y++) {
                 for (int z = 0; z < 12; z++) {
                     int kind = random.nextInt(20);
                     long pos = at(x, y, z);
+                    positions.add(pos);
                     if (kind == 0) {
                         network.source(pos);
                         emitters.add(pos);
@@ -286,9 +305,12 @@ class PowerEvaluatorTest {
             Evaluation expected = network.evaluate(range);
             assertEquals(ReferenceEvaluator.hops(network, emitters, range), new HashMap<>(hopsOf(expected)));
             for (int i = 0; i < 5; i++) {
+                Collections.shuffle(positions, random);
+                TestNetwork rebuilt = new TestNetwork();
+                positions.forEach(pos -> rebuilt.put(pos, network.node(pos)));
                 Collections.shuffle(emitters, random);
                 long[] shuffled = emitters.stream().mapToLong(Long::longValue).toArray();
-                assertEquals(expected, PowerEvaluator.evaluate(network, LongList.of(shuffled), range));
+                assertEquals(expected, PowerEvaluator.evaluate(rebuilt, LongList.of(shuffled), range));
             }
         }
     }
@@ -317,6 +339,33 @@ class PowerEvaluatorTest {
         }
         network.source(at(18, 18, 18));
         assertFast("grid of 37 x 37 x 37 nodes", network, 37 * 37 * 37);
+    }
+
+    @Test
+    void gridFedByAChainOfBoostersIsFast() {
+        TestNetwork network = new TestNetwork();
+        for (int x = 0; x < 200; x++) {
+            for (int y = 0; y < 16; y++) {
+                for (int z = 0; z < 16; z++) {
+                    network.put(at(x, y, z), OPEN_ON_ALL_SIDES);
+                }
+            }
+            // Next to the grid: boosters and junctions in turns, all the way along.
+            if (x % 2 == 0) {
+                network.booster(at(x, 0, -1), Face.EAST);
+            } else {
+                network.put(at(x, 0, -1), JUNCTION_FROM_WEST);
+            }
+        }
+        network.source(at(-1, 0, -1));
+        assertFast("grid beside a chain of boosters", network, 200 * 16 * 16 + 200 + 1);
+
+        // The same grid with the boosters inside it, each of them feeding five sides.
+        for (int x = 0; x < 200; x++) {
+            network.remove(at(x, 0, -1)).put(at(x, 8, 8), NodeDescriptor.booster(Face.WEST.bit(), Face.allExcept(Face.WEST)));
+        }
+        network.remove(at(-1, 0, -1)).source(at(-1, 8, 8));
+        assertFast("grid with a chain of boosters inside", network, 200 * 16 * 16 + 1);
     }
 
     private static void assertFast(String name, TestNetwork network, int expectedNodes) {
