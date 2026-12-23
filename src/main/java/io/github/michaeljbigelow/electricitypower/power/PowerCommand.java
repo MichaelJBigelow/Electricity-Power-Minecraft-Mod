@@ -61,6 +61,7 @@ final class PowerCommand {
                 + ", powered inputs " + names(poweredInputs)
                 + ", inputs " + names(Faces.directions(node.inputs()))
                 + ", outputs " + names(Faces.directions(node.outputs()))
+                + (node.isOutlet() ? ", powered outputs " + names(network.poweredOutputs(pos)) : "")
                 + describe(network.circuit(pos));
         source.sendSuccess(() -> Component.empty().append(state.getBlock().getName()).append(text), false);
         return energized || !poweredInputs.isEmpty() ? 1 : 0;

@@ -95,7 +95,7 @@ Power crosses 64 wires at most. A **Booster** in the line lets it travel the ful
 - It is placed like a Wire, and the Wrench turns it like one. Both ends are copper. A black outline is the input, a white one the output.
 - It needs no fuel and no supply of its own.
 - It works anywhere within the range, also directly behind the 64th wire.
-- Every block that power passes through counts as one wire: corners, junctions, switches and Redstone Relays too.
+- Every block that power passes through counts as one wire: corners, junctions, switches, Redstone Relays and outlets too.
 - Generators, logic gates and Redstone Converters start a new line, so the count begins there as well.
 
 If a line goes dead for no obvious reason, `/electricitypower probe <position>` shows how far the power has travelled there. The maximum range is a setting, see [the rule about the range](power-network.md#7-range).
@@ -170,7 +170,21 @@ The light on the front of an **Outlet** shows its state:
 | green | The lamps and machines next to it get power |
 | red, with a red bar at the top | Overloaded |
 
-A click with a wire or a Charging Station in your hand places it next to the generator. Any other click that adds no fuel shows how much fuel is left.
+A click with a wire or a Charging Station in your hand places it next to the generator. A click with coal, charcoal or a coal block adds it right away. Any other click opens the dialog:
+
+- The slot holds the **fuel**. You can add some and take it out again. The piece that is already burning cannot be taken out.
+- The **flame** burns down with the current piece, like in a furnace, and the time that it still lasts is next to it.
+- The **output** is what the generator supplies right now: 100 W while it burns, and 0 W while it does not.
+
+A burning generator crackles like a furnace.
+
+An outlet also passes power on, so you can put several of them in a line:
+
+- Power that arrives on one of the four sides leaves on the **opposite side**: from left to right, from the top to the bottom, or the other way round.
+- The **back** is an input if a power source is connected to it, and that power only goes to the front. Otherwise, the back is an output for power from the sides.
+- The **front** is always an output, never an input.
+
+An outlet counts as one wire for the [range](power-network.md#7-range). When it is overloaded, it still passes power on, but everything behind it is in the same circuit and overloaded too.
 
 Right-click an outlet with empty hands to see the supply and the load of its circuit.
 
@@ -185,7 +199,7 @@ It supplies 20 W all the time, day and night, and needs no fuel. During a thunde
 
 The Washing Machine, the Microwave Oven and the Charging Station have a few things in common:
 
-- The Washing Machine and the Microwave Oven take power from an **outlet** next to them, like a lamp. The Charging Station takes it straight from the **block below** it, and not from an outlet.
+- The Washing Machine and the Microwave Oven take power from an **outlet** next to them, like a lamp. The Charging Station takes it straight from the **block below** it.
 - A right-click opens the dialog. It also says if there is no power.
 - They use power only while they have something to do. If the power goes out, they pause and continue later. A machine that waits for power still counts as load.
 - Hoppers can fill them and take out what is finished.
@@ -218,9 +232,10 @@ Put it on any block that has an **electricity output at the top**:
 
 - a burning Coal Generator or a Creative Power Source, without any wire,
 - a Switch that is on, unless its front points up (sneak to place the station on a switch),
-- a Wire, a Corner Wire, a Wire Junction, a Booster, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block with an output that points up.
+- a Wire, a Corner Wire, a Wire Junction, a Booster, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block with an output that points up,
+- an [Outlet](#coal-generator-outlet-and-lamp) that passes power on to its top, for example one whose front points up.
 
-An outlet has no output, so it does not work below the station. A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.
+A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.
 
 Every item with the component `battery` can be charged. For now, that is only the Flashlight.
 

@@ -258,8 +258,8 @@ final class MachineTests {
         plugsIn(helper, ModBlocks.MICROWAVE.get(), side -> side != Direction.NORTH);
     }
 
-    static void chargingStationIgnoresOutlets(GameTestHelper helper) {
-        plugsIn(helper, ModBlocks.CHARGING_STATION.get(), side -> false);
+    static void chargingStationRunsOnAnOutletBelow(GameTestHelper helper) {
+        plugsIn(helper, ModBlocks.CHARGING_STATION.get(), side -> side == Direction.DOWN);
     }
 
     /** Tries everything that can be below the station while it wants to charge. */
@@ -283,7 +283,9 @@ final class MachineTests {
         // Each of these comes after a block that worked, and the other way round.
         blocks.put(ModBlocks.WIRE.get().defaultBlockState().setValue(StraightWiringBlock.FACING, Direction.EAST), false);
         blocks.put(junction, true);
-        blocks.put(ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.UP), false);
+        blocks.put(ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.UP), true);
+        // Power from the west leaves in the east, at the front and at the back, but not at the top.
+        blocks.put(ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.NORTH), false);
         blocks.put(wiredStone, true);
         BlockState toggle = ModBlocks.SWITCH.get().defaultBlockState().setValue(SwitchBlock.FACING, Direction.NORTH);
         blocks.put(toggle.setValue(SwitchBlock.ON, false), false);

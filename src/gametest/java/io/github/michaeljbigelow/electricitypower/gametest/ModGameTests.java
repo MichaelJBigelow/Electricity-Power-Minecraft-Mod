@@ -75,10 +75,16 @@ public final class ModGameTests {
         add(tests, "generator_burns_two_pieces_without_a_gap", CoalGeneratorTests::burnsTwoPiecesWithoutAGap);
         add(tests, "generator_accepts_only_its_fuels", CoalGeneratorTests::acceptsOnlyItsFuels);
         add(tests, "generator_runs_out_of_fuel", CoalGeneratorTests::wiresGoDeadWhenTheFuelRunsOut);
+        add(tests, "generator_dialog_holds_fuel", CoalGeneratorTests::dialogHoldsFuel);
+        add(tests, "generator_dialog_shows_a_big_output", CoalGeneratorTests::dialogShowsABigOutput);
+        add(tests, "generator_right_click_opens_the_dialog", CoalGeneratorTests::rightClickOpensTheDialog);
         add(tests, "generator_drops_itself_and_its_fuel", CoalGeneratorTests::dropsItselfAndItsFuel);
         add(tests, "generator_keeps_its_fuel_when_saved", CoalGeneratorTests::keepsItsFuelWhenSaved);
         add(tests, "outlet_lights_lamps_on_all_sides", OutletTests::lightsLampsOnAllSides);
         add(tests, "outlet_takes_power_on_all_sides_but_the_front", 300, OutletTests::takesPowerOnAllSidesButTheFront);
+        add(tests, "outlet_passes_power_to_the_opposite_side", 200, OutletTests::passesPowerToTheOppositeSide);
+        add(tests, "outlet_changes_direction", OutletTests::changesDirection);
+        add(tests, "outlet_row", OutletTests::rowOfOutlets);
         add(tests, "outlet_follows_the_wire", OutletTests::followsTheWire);
         add(tests, "outlet_corrects_a_wrong_state", OutletTests::correctsAWrongState);
         add(tests, "outlet_front_faces_the_player", OutletTests::frontFacesThePlayer);
@@ -161,6 +167,7 @@ public final class ModGameTests {
         add(tests, "placement_continues_a_line", PlacementTests::continuesALine);
         add(tests, "placement_ignores_a_line_without_power", PlacementTests::ignoresALineWithoutPower);
         add(tests, "placement_finds_power_next_to_the_clicked_block", PlacementTests::findsPowerNextToTheClickedBlock);
+        add(tests, "placement_connects_to_the_outputs_of_an_outlet", PlacementTests::connectsToTheOutputsOfAnOutlet);
         add(tests, "placement_corner_leads_to_a_useful_side", PlacementTests::cornerLeadsToAUsefulSide);
         add(tests, "washing_needs_the_start_button", MachineTests::washingNeedsTheStartButton);
         add(tests, "washing_takes_time_per_durability", 300, MachineTests::washingTakesTimePerDurability);
@@ -173,7 +180,7 @@ public final class ModGameTests {
         add(tests, "microwave_cooks_what_a_furnace_cooks", MachineTests::microwaveCooksWhatAFurnaceCooks);
         add(tests, "microwave_makes_zombie_jerky", 300, MachineTests::microwaveMakesZombieJerky);
         add(tests, "microwave_waits_for_power_and_room", 500, MachineTests::microwaveWaitsForPowerAndRoom);
-        add(tests, "charging_station_ignores_outlets", MachineTests::chargingStationIgnoresOutlets);
+        add(tests, "charging_station_runs_on_an_outlet_below", MachineTests::chargingStationRunsOnAnOutletBelow);
         add(tests, "charging_station_needs_an_output_below", 200, MachineTests::chargingStationNeedsAnOutputBelow);
         add(tests, "charging_station_runs_on_a_generator", MachineTests::chargingStationRunsOnAGenerator);
         add(tests, "charging_station_can_overload_its_circuit", MachineTests::chargingStationCanOverloadItsCircuit);

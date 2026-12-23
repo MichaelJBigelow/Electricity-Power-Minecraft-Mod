@@ -33,7 +33,7 @@ public final class Evaluation {
         this.circuits = Long2ObjectMaps.unmodifiable(circuits);
     }
 
-    /** Whether the node emits power or passes it on. Always false for a pure receiver. */
+    /** Whether the node emits power or passes it on. Always false for a pure receiver, and for an outlet out of range. */
     public boolean isEnergized(long pos) {
         return hops.containsKey(pos);
     }

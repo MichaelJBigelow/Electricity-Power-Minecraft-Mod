@@ -32,9 +32,13 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** The end of a line. It takes power on every side except the front and supplies the appliances next to it. */
+/**
+ * Supplies the appliances next to it. It takes power on every side except the front and passes it on: always to the front,
+ * and from one of the four sides also to the opposite side and to the back. Which sides are inputs and outputs only
+ * depends on where power arrives, so it is worked out with the network and not stored in the block.
+ */
 public class OutletBlock extends PowerNodeBlock implements PowerListener, EntityBlock {
-    /** The side with the socket. No power gets in there. */
+    /** The side with the socket. It is always an output. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     /** Whether the appliances next to the outlet get power. */
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -51,7 +55,7 @@ public class OutletBlock extends PowerNodeBlock implements PowerListener, Entity
 
     static {
         for (Direction front : Direction.values()) {
-            NODES.put(front, NodeDescriptor.receiver(Faces.allExcept(front)));
+            NODES.put(front, NodeDescriptor.outlet(Faces.face(front)));
         }
     }
 

@@ -84,6 +84,73 @@ final class OutletTests {
         sequence.thenSucceed();
     }
 
+    /** For each front and each side with power: which of the wires around the outlet get power. */
+    static void passesPowerToTheOppositeSide(GameTestHelper helper) {
+        var sequence = helper.startSequence();
+        for (Direction front : Direction.values()) {
+            for (Direction side : Direction.values()) {
+                sequence.thenExecute(() -> {
+                    outlet(helper, OUTLET, front);
+                    for (Direction output : Direction.values()) {
+                        NetworkTests.wire(helper, OUTLET.relative(output), output);
+                    }
+                    NetworkTests.source(helper, OUTLET.relative(side));
+                }).thenExecuteAfter(SETTLE, () -> {
+                    for (Direction output : Direction.values()) {
+                        boolean isBack = output == front.getOpposite();
+                        boolean expected = side != front && output != side
+                                && (output == front || side != front.getOpposite() && (isBack || output == side.getOpposite()));
+                        if (output != side) {
+                            NetworkTests.assertEnergized(helper, OUTLET.relative(output), expected);
+                        }
+                    }
+                });
+            }
+        }
+        sequence.thenSucceed();
+    }
+
+    /** The direction follows the supply when that moves to the other side. */
+    static void changesDirection(GameTestHelper helper) {
+        BlockPos west = OUTLET.west();
+        BlockPos east = OUTLET.east();
+        outlet(helper, OUTLET, Direction.NORTH);
+        NetworkTests.source(helper, west);
+        NetworkTests.wire(helper, east, Direction.EAST);
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    NetworkTests.assertEnergized(helper, east, true);
+                    NetworkTests.wire(helper, west, Direction.WEST);
+                    NetworkTests.source(helper, east);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, true);
+                    NetworkTests.assertEnergized(helper, west, true);
+                    helper.setBlock(east, Blocks.AIR);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, false);
+                    NetworkTests.assertEnergized(helper, west, false);
+                })
+                .thenSucceed();
+    }
+
+    static void rowOfOutlets(GameTestHelper helper) {
+        NetworkTests.source(helper, SOURCE);
+        for (int i = 1; i <= 5; i++) {
+            outlet(helper, SOURCE.east(i), Direction.NORTH);
+        }
+        BlockPos lamp = SOURCE.east(5).above();
+        lamp(helper, lamp);
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertLit(helper, lamp, true);
+                    helper.setBlock(SOURCE, Blocks.AIR);
+                })
+                .thenExecuteAfter(SETTLE, () -> assertLit(helper, lamp, false))
+                .thenSucceed();
+    }
+
     static void followsTheWire(GameTestHelper helper) {
         line(helper, Direction.NORTH);
         BlockPos lamp = OUTLET.above();

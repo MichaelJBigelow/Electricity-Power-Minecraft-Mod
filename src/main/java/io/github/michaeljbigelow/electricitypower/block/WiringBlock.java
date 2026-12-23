@@ -120,7 +120,7 @@ public abstract class WiringBlock extends PowerNodeBlock {
         }
         NodeDescriptor node = powerNode.describeNode(state);
         return (node.outputs() & Faces.mask(side)) != 0
-                && (node.emitting() || level instanceof ServerLevel serverLevel && PowerNetwork.get(serverLevel).isEnergized(pos));
+                && (node.emitting() || level instanceof ServerLevel serverLevel && PowerNetwork.get(serverLevel).poweredOutputs(pos).contains(side));
     }
 
     /** Moves the input and the outputs to other sides. Opposite sides must stay opposite. */

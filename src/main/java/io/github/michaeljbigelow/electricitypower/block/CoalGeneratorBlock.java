@@ -9,6 +9,9 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -36,6 +39,9 @@ public class CoalGeneratorBlock extends PowerNodeBlock implements EntityBlock {
     /** The side that shows the fire. No power comes out there. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
+    /** How likely the fire crackles each time {@link #animateTick} is called. The same as for a furnace. */
+    private static final double CRACKLE_CHANCE = 0.1;
 
     private static final Map<Direction, NodeDescriptor> BURNING = new EnumMap<>(Direction.class);
     private static final Map<Direction, NodeDescriptor> NOT_BURNING = new EnumMap<>(Direction.class);
@@ -82,7 +88,7 @@ public class CoalGeneratorBlock extends PowerNodeBlock implements EntityBlock {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
-    /** Adds fuel. A wire or a charging station is placed next to the generator as usual, without sneaking. */
+    /** Adds fuel without opening the dialog. A wire or a charging station is placed next to the generator as usual, without sneaking. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hitResult) {
@@ -103,14 +109,23 @@ public class CoalGeneratorBlock extends PowerNodeBlock implements EntityBlock {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    /** Shows how much fuel is left. */
+    /** Opens the dialog. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof CoalGeneratorBlockEntity generator) {
-            player.sendOverlayMessage(generator.describeFuel());
+            player.openMenu(generator);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Plays the sound of a furnace while the fire burns. Only called on the client, for blocks near the player. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (state.getValue(LIT) && random.nextDouble() < CRACKLE_CHANCE) {
+            level.playLocalSound(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, SoundEvents.FURNACE_FIRE_CRACKLE,
+                    SoundSource.BLOCKS, 1.0F, 1.0F, false);
+        }
     }
 
     @Override

@@ -50,6 +50,19 @@ class CircuitTest {
     }
 
     @Test
+    void outletJoinsWhatIsBehindItToItsCircuit() {
+        TestNetwork network = new TestNetwork().source(at(0), 100).passingOutlet(at(1), Face.NORTH).appliance(at(1), at(1), 60)
+                .wire(at(2), Face.EAST).passingOutlet(at(3), Face.NORTH).appliance(at(3), at(3), 60);
+        Evaluation result = network.evaluateWithLoads();
+        for (int x = 0; x <= 3; x++) {
+            assertCircuit(result, at(x), 100, 120);
+        }
+        assertTrue(result.isEnergized(at(2)), "an overloaded outlet still passes power on");
+        // The second outlet is out of range, but still supplies its appliance.
+        assertCircuit(network.evaluate(2, network), at(3), 100, 120);
+    }
+
+    @Test
     void separateCircuitsDoNotAffectEachOther() {
         TestNetwork network = line(new TestNetwork(), 0, 100, 110);
         line(network, 10, 100, 20);

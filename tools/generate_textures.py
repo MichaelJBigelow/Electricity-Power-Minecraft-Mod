@@ -528,17 +528,56 @@ def detergent_slot():
     return image
 
 
+FLAME_SHAPE = [
+    "......#.......",
+    "......##......",
+    "..#...##......",
+    "..#..####..#..",
+    "..#..####..#..",
+    ".##.#####.##..",
+    ".########.##..",
+    ".############.",
+    "##############",
+    "##############",
+    "##############",
+    ".############.",
+    ".############.",
+    "..##########..",
+]
+
+
+def flame(burning):
+    """The fire above the fuel slot of the coal generator, or its shape when it is out."""
+    image = Image.new("RGBA", (14, 14))
+    pixels = {(x, y) for y, row in enumerate(FLAME_SHAPE) for x, pixel in enumerate(row) if pixel == "#"}
+    # How many pixels have to be between a pixel and the edge of the flame for each color.
+    colors = [(214, 72, 16), (246, 142, 24), (255, 208, 64), (255, 244, 176)]
+    for x, y in pixels:
+        depth = 0
+        while depth < 3 and {(x - depth - 1, y), (x + depth + 1, y), (x, y - depth - 1)} <= pixels:
+            depth += 1
+        put(image, x, y, colors[depth] if burning else (139, 139, 139))
+    return image
+
+
+def coal_generator_dialog():
+    image = dialog(slots=[(26, 46)])
+    image.alpha_composite(flame(burning=False), (27, 28))
+    return image
+
+
 GUI_LIGHT, GUI_GRAY, GUI_DARK = (255, 255, 255), (198, 198, 198), (85, 85, 85)
 
 
-def dialog(slots, bar):
-    """The background of a dialog with slots, the inventory of the player and a sunken bar."""
+def dialog(slots, bar=None):
+    """The background of a dialog with slots, the inventory of the player and, if there is one, a sunken bar."""
     image = panel()
     inventory = [(8 + 18 * column, 84 + 18 * row) for row in range(3) for column in range(9)]
     hotbar = [(8 + 18 * column, 142) for column in range(9)]
     for x, y in slots + inventory + hotbar:
         sunken(image, x, y, x + 15, y + 15, (139, 139, 139))
-    sunken(image, *bar, (72, 74, 80))
+    if bar:
+        sunken(image, *bar, (72, 74, 80))
     return image
 
 
@@ -650,11 +689,17 @@ DIALOG_TEXTURES = {
     "microwave": lambda: dialog(slots=[(44, 28), (116, 28)], bar=(69, 33, 106, 38)),
     "charging_station": lambda: dialog(slots=[(80, 28)], bar=(105, 18, 110, 53)),
     "redstone_converter": panel,
+    "coal_generator": coal_generator_dialog,
 }
 
 
 SLOT_TEXTURES = {
     "detergent": detergent_slot,
+}
+
+
+COAL_GENERATOR_TEXTURES = {
+    "flame": lambda: flame(burning=True),
 }
 
 
@@ -664,6 +709,7 @@ FOLDERS = {
     "entity": ENTITY_TEXTURES,
     "gui/container": DIALOG_TEXTURES,
     "gui/sprites/container/slot": SLOT_TEXTURES,
+    "gui/sprites/container/coal_generator": COAL_GENERATOR_TEXTURES,
 }
 
 # Animated block textures, and for how many game ticks every frame is shown.

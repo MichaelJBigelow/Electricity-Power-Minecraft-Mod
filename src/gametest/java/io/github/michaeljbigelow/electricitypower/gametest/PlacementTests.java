@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.gametest;
 import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.WireBend;
@@ -160,6 +161,19 @@ final class PlacementTests {
         click(helper, ModBlocks.WIRE.get(), CENTER.west(), Direction.EAST, Direction.NORTH);
         assertInput(helper, CENTER, Direction.WEST, "between two sources, clicking the one in the west");
         helper.succeed();
+    }
+
+    /** A wire connects to the sides of an outlet that power leaves through, and not to the others. */
+    static void connectsToTheOutputsOfAnOutlet(GameTestHelper helper) {
+        helper.setBlock(CENTER, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.NORTH));
+        NetworkTests.source(helper, CENTER.west());
+        helper.runAfterDelay(NetworkTests.SETTLE, () -> {
+            click(helper, ModBlocks.WIRE.get(), CENTER, Direction.EAST, Direction.NORTH);
+            assertInput(helper, CENTER.east(), Direction.WEST, "at the output");
+            click(helper, ModBlocks.WIRE.get(), CENTER, Direction.UP, Direction.NORTH);
+            assertInput(helper, CENTER.above(), Direction.SOUTH, "at a side without power");
+            helper.succeed();
+        });
     }
 
     /** A corner on the floor does not lead into the floor, and prefers a block that takes the power. */

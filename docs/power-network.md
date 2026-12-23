@@ -11,10 +11,10 @@ The rules are implemented in the package `power.core`. It is plain Java without 
 Every electric block is a **node**. A node has a set of **input faces**, where power can get in, and a set of **output faces**, where power leaves. A face can be both. There are three switches on top of that:
 
 - **emitting**: the node pushes power out of its outputs no matter what it receives. A burning generator does this.
-- **conducting**: when power arrives at any input, it leaves through all outputs. A wire does this.
+- **conducting**: when power arrives at any input, it leaves through all outputs. A wire does this. An [outlet](#outlets) is the exception: where power leaves depends on where it arrives.
 - **boosting**: the node restarts the range counter (rule 7). Only a conducting node can boost.
 
-A node with inputs that neither emits nor conducts is a **receiver**, such as an outlet.
+A node with inputs that neither emits nor conducts is a **receiver**, such as a Charging Station.
 
 ### 2. Connections have a direction
 
@@ -35,6 +35,18 @@ In these pictures, a wire `>` takes power in on its left side and lets it out on
                                 touches the output of the first wire. The line
                                 is dead from there on.
 ```
+
+#### Outlets
+
+An outlet conducts too, but not to all sides:
+
+| Power arrives | It leaves |
+|---|---|
+| on one of the four sides | on the opposite side, at the front and at the back |
+| at the back | at the front |
+| at the front | never: the front is not an input |
+
+This is worked out separately for each side with power. If power arrives on the left and at the top, for example, it leaves on the right, at the bottom, at the front and at the back. Nothing has to be set on the outlet: a side is an input if the block next to it delivers power there, and an output if the block next to it takes power.
 
 ### 3. Energized nodes and powered inputs
 
@@ -75,6 +87,7 @@ If there is a maximum range, a conducting node that would need a higher count is
 
 - A booster can be placed directly behind the last wire in range, because its own count is always 0.
 - A receiver has power whenever an energized node is connected into it. It does not count as a hop.
+- An outlet counts as a hop for the power that it passes on, separately for each output. Out of range, it still supplies the appliances next to it, but passes nothing on.
 
 In the game, the maximum range is 64: power crosses 64 wires, and the 65th has none. This is the setting `maxWireRange` in the file `electricitypower-synced.toml` in the `config` folder, which can also be changed in the list of mods with **Config**. A maximum range of 0 means that power travels any distance. A change takes effect right away.
 
@@ -90,10 +103,10 @@ Power has an amount, measured in **watts**. A **circuit** is everything with pow
 
 - The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, and a Small Wind Turbine 20 W, or 40 W during a thunderstorm. A Creative Power Source is unlimited. A [Redstone Converter](blocks.md#redstone-converter) that turns redstone into electricity supplies 0 W, so its power can switch a gate but not run a lamp.
 - The **load** is what the appliances next to its outlets use together. A Lamp uses 10 W. It counts whether it shines or not, and only once per circuit, even if it is next to several outlets of it. A lamp between outlets of two circuits counts in both.
-- A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station has no outlet and counts in the circuit of the block below it. It pauses during an overload, like everything at the outlets.
+- A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station is not plugged in and counts in the circuit of the block below it. It pauses during an overload, like everything at the outlets.
 - Wires, junctions, switches, boosters, logic gates, Redstone Converters and Redstone Relays use nothing.
 
-If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light. The wires keep their power, and the generators keep burning.
+If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light. The wires keep their power, also behind an outlet, and the generators keep burning.
 
 An example with one generator and eleven lamps:
 
@@ -136,7 +149,7 @@ Power is not stored, wires do not lose any, and a generator burns its fuel at th
 |---|---|
 | `Face` | One side of a block. Sets of faces are an `int` with one bit per face: `Face.mask(...)`, `Face.allExcept(...)`, `Face.ALL` |
 | `PackedPos` | Block positions packed into a `long`, in the same layout as Minecraft's `BlockPos.asLong()` |
-| `NodeDescriptor` | What a node does. Create it with `emitter`, `conductor`, `booster` or `receiver` |
+| `NodeDescriptor` | What a node does. Create it with `emitter`, `conductor`, `booster`, `receiver` or `outlet` |
 | `NodeLookup` | Tells the evaluator which node is at a position, and whether that position is loaded |
 | `PowerEvaluator` | `evaluate(lookup, emitters, maxRange, loads)` works out the network |
 | `LoadLookup` | Tells the evaluator what the emitters supply and which appliances are at a receiver |
@@ -156,7 +169,7 @@ These classes are in the package `power`, next to `power.core`:
 | `Appliance` | Interface for blocks that use power from an outlet, such as the lamp. `load(state, settings)` returns the watts, and `plugsInto(state, side)` whether an outlet on that side counts |
 | `PowerSettings` | The settings that a network is worked out with |
 | `PowerNodeBlockEntity` | Tells the network where a block is that emits or listens. Wires do not have one |
-| `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)`, `hops(pos)`, `circuit(pos)`, `canSupplyAppliances(pos)` and `isOverloaded(pos)`, and `markDirty()` |
+| `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)`, `poweredOutputs(pos)`, `hops(pos)`, `circuit(pos)`, `canSupplyAppliances(pos)` and `isOverloaded(pos)`, and `markDirty()` |
 | `Faces` | Converts between `Direction` and `Face` |
 
 At the end of a tick, a `PowerNetwork` that was marked dirty is worked out again from the loaded emitters. Then every listener whose powered inputs are different from last time is told once, and so is every listener whose circuit has become overloaded or is no longer. If it changes its block, that is worked out in the next tick. Nothing is saved: after loading a world, everything is worked out again from the blocks.
@@ -167,7 +180,7 @@ A chunk that loads or unloads marks the network dirty only if power reached it, 
 
 Wires do not show whether they have power. As an operator you can use:
 
-- `/electricitypower probe <pos>` shows whether the block at a position is energized, its inputs and outputs, and the supply and load of its circuit.
+- `/electricitypower probe <pos>` shows whether the block at a position is energized, its inputs and outputs, which outputs of an outlet have power, and the supply and load of its circuit.
 - `/electricitypower network` shows the totals of the dimension you are in and how long it took to work them out.
 
 ## How to add a new kind of block to the network
