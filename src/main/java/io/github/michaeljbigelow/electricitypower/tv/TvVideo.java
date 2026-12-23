@@ -43,8 +43,4 @@ public enum TvVideo {
     public Identifier soundFile() {
         return ElectricityPower.id("tv/" + name);
     }
-
-    public String titleKey() {
-        return "tv.electricitypower." + name;
-    }
 }

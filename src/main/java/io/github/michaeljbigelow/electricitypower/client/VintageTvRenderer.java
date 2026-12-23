@@ -24,8 +24,6 @@ import org.jspecify.annotations.Nullable;
  * without a video, is a part of the block model.
  */
 public class VintageTvRenderer implements BlockEntityRenderer<VintageTvBlockEntity, VintageTvRenderer.State> {
-    public static final String NO_VIDEO_KEY = "block.electricitypower.vintage_tv.no_video";
-
     private static final int TEXT_COLOR = 0xFF9CFF7A;
 
     // Everything below is in blocks. The screen has to be at the same place in VintageTvModels.
@@ -45,14 +43,11 @@ public class VintageTvRenderer implements BlockEntityRenderer<VintageTvBlockEnti
     private static final float NUMBER_SCALE = 0.2F / 16;
     /** The number would be in the way of a video, so it disappears after this many ticks. */
     private static final int NUMBER_TICKS = 60;
-    private static final float MESSAGE_TOP = 0.5F / 16;
-    private static final float MESSAGE_SCALE = 0.13F / 16;
 
     /** What the game has to know to draw one TV. */
     public static class State extends BlockEntityRenderState {
         private float facing;
         private boolean running;
-        private boolean noSignal;
         private boolean showsNumber;
         private @Nullable Identifier picture;
         private Component channel = Component.empty();
@@ -78,7 +73,6 @@ public class VintageTvRenderer implements BlockEntityRenderer<VintageTvBlockEnti
         state.facing = block.getValue(VintageTvBlock.FACING).toYRot();
         state.running = VintageTvBlock.isRunning(block);
         boolean plays = VintageTvBlock.playing(block) != null;
-        state.noSignal = !plays && !tv.channels().hasVideo(channel);
         state.showsNumber = !plays || tv.getLevel() == null || tv.getLevel().getGameTime() - tv.startedAt() < NUMBER_TICKS;
         state.picture = plays ? TvPlayers.picture(tv) : null;
         state.channel = Component.literal(Integer.toString(channel));
@@ -97,10 +91,6 @@ public class VintageTvRenderer implements BlockEntityRenderer<VintageTvBlockEnti
             collector.submitCustomGeometry(poseStack, RenderTypes.textPolygonOffset(state.picture), VintageTvRenderer::drawPicture);
         }
         poseStack.translate(0, 0, TEXT_DISTANCE);
-        if (state.noSignal) {
-            writer.write(Component.translatable(NO_VIDEO_KEY), MESSAGE_TOP, MESSAGE_SCALE, LightCoordsUtil.FULL_BRIGHT, poseStack,
-                    collector);
-        }
         if (state.showsNumber) {
             poseStack.translate(NUMBER_X, 0, 0);
             writer.write(state.channel, NUMBER_TOP, NUMBER_SCALE, LightCoordsUtil.FULL_BRIGHT, poseStack, collector);

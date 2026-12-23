@@ -8,7 +8,6 @@ import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
-import io.github.michaeljbigelow.electricitypower.tv.SaveTvChannels;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -33,7 +32,6 @@ public class ElectricityPower {
         ModBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
-        modEventBus.addListener(SaveTvChannels::register);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }
 

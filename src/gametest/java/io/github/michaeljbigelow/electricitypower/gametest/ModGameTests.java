@@ -288,9 +288,8 @@ public final class ModGameTests {
         add(tests, "tv_remembers_when_the_video_started", VintageTvTests::remembersWhenTheVideoStarted);
         add(tests, "tv_uses_power_only_while_it_is_on", VintageTvTests::usesPowerOnlyWhileItIsOn);
         add(tests, "tv_overload_turns_the_screen_off", VintageTvTests::overloadTurnsTheScreenOff);
-        add(tests, "tv_sneaking_does_not_change_the_channel", VintageTvTests::sneakingDoesNotChangeTheChannel);
-        add(tests, "tv_dialog_saves_the_channels", VintageTvTests::dialogSavesTheChannels);
-        add(tests, "tv_keeps_its_channels_when_saved", VintageTvTests::keepsItsChannelsWhenSaved);
+        add(tests, "tv_sneaking_changes_the_channel_too", VintageTvTests::sneakingChangesTheChannelToo);
+        add(tests, "tv_keeps_the_start_when_saved", VintageTvTests::keepsTheStartWhenSaved);
         add(tests, "tv_front_faces_the_player", VintageTvTests::frontFacesThePlayer);
         add(tests, "tv_has_recipe", VintageTvTests::hasRecipe);
         return tests;

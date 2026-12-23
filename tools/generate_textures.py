@@ -1068,9 +1068,9 @@ def dialog(slots, bar=None):
     return image
 
 
-def panel(height=166):
+def panel():
     """An empty dialog: 176 x 166 pixels in a picture of 256 x 256, like those of the game."""
-    width = 176
+    width, height = 176, 166
     image = Image.new("RGBA", (256, 256))
     fill(image, 2, 0, width - 3, height - 1, BLACK)
     fill(image, 0, 2, width - 1, height - 3, BLACK)
@@ -1215,7 +1215,6 @@ DIALOG_TEXTURES = {
     "paintbrush": paintbrush_dialog,
     "dimmer_switch": dimmer_switch_dialog,
     "coal_generator": coal_generator_dialog,
-    "vintage_tv": lambda: panel(height=230),
 }
 
 

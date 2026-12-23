@@ -459,20 +459,16 @@ Every item with the component `battery` can be charged. For now, that is only th
 A wooden TV from the time when a remote control was still a luxury. It has ten channels.
 
 - **Channel 2 plays a video** with picture and sound, again and again until you change the channel or turn the TV off. The video is a part of the mod.
-- **All other channels only show static** and their number. Each of them can have a link to a YouTube video, but the TV cannot play those yet. It only remembers them for later.
+- **All other channels only show static** and their number.
 
-| Click | What it does |
-|---|---|
-| Right-click | Turns the TV on, then goes to the next channel. After channel 10, the TV is off |
-| Sneak and right-click, with empty hands | Opens the dialog with the videos |
+A right-click turns the TV on, and every further one goes to the next channel. After channel 10, the TV is off.
 
 - It takes power only at its **back**, where the plug is. An [Outlet](#coal-generator-outlet-and-lamp) has to be directly behind it, and the front of the outlet has to face the TV. The front of the TV faces you when you place it.
 - It uses 30 W while it is on, and nothing while it is off. A Small Wind Turbine alone is too weak for it.
 - If the power goes out, the screen goes dark, and the same channel comes back with the power. In the meantime, a right-click turns the TV off or on.
 - The video starts from the beginning whenever the TV comes on or somebody goes to channel 2. All players see the same part of it, also those who come later.
 - The sound comes from the TV and can be heard up to 16 blocks away. The slider **Jukebox/Note Blocks** in the sound settings changes how loud it is.
-- In the **dialog**, every channel except channel 2 has a field for a link to YouTube. All common kinds of links work, also those of Shorts. A field with anything else is red, and nothing can be saved until it is corrected. A channel without a link shows NO SIGNAL.
-- A new TV starts on channel 1 and has the same link on all channels. **If you break a TV, its videos are lost.**
+- A new TV starts on channel 1.
 
 It is made of five planks, a block of glass, redstone dust, a copper ingot and a wire:
 
@@ -484,13 +480,13 @@ P W P
 
 ### In the code
 
-`VintageTvBlock` has the properties `on`, `powered` and `channel`, and `VintageTvBlockEntity` has the videos. They are in the package `tv`: `YouTubeLink` finds the id of the video in a link, and `TvChannels` keeps the ids. The text that somebody typed is never saved or sent, so a TV on a server cannot lead other players to any other website. `SaveTvChannels` is the message from the dialog to the server.
+`VintageTvBlock` has the properties `on`, `powered` and `channel`.
 
-The static is an animated texture. `VintageTvRenderer` draws the picture of a video and the text in front of it.
+The static is an animated texture. `VintageTvRenderer` draws the picture of a video and the number of the channel in front of it.
 
 The videos of the mod are in `TvVideo`. The game has nothing that can play a video file, so `tools/convert_tv_video.py` makes two files that it can read: all pictures as JPEG files, one after the other, and the sound as Ogg Vorbis. The server only knows when the video started, in `VintageTvBlockEntity`. Everything else happens on the client, in the package `client`: `TvPlayers` has a `TvPlayer` for every TV that plays, `TvAudioStream` starts the sound at the right place, and `PlaybackClock` makes the pictures follow the sound.
 
-To add another video, run the script and give it an entry in `TvVideo` and a title in `ModLanguageProvider`. Then run `./gradlew runData`. One minute needs about 5 MB.
+To add another video, run the script and give it an entry with its channel in `TvVideo`. Then run `./gradlew runData`. One minute needs about 5 MB.
 
 ## Flashlight
 

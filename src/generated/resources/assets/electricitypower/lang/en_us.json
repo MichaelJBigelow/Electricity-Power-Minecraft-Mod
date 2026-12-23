@@ -36,7 +36,6 @@
   "block.electricitypower.vintage_tv": "Vintage TV",
   "block.electricitypower.vintage_tv.channel": "Channel %s",
   "block.electricitypower.vintage_tv.no_power": "No power. The front of an outlet has to face the back of the TV",
-  "block.electricitypower.vintage_tv.no_video": "NO SIGNAL",
   "block.electricitypower.vintage_tv.off": "The TV is off",
   "block.electricitypower.vintage_tv.overloaded": "Overloaded. The TV needs more power",
   "block.electricitypower.washing_machine": "Washing Machine",
@@ -72,11 +71,6 @@
   "container.electricitypower.redstone_converter.side.right": "Right",
   "container.electricitypower.redstone_converter.side.top": "Top",
   "container.electricitypower.redstone_converter.swap": "Swap input and output",
-  "container.electricitypower.vintage_tv.empty": "No video",
-  "container.electricitypower.vintage_tv.field": "YouTube link for channel %s",
-  "container.electricitypower.vintage_tv.included": "This video is a part of the mod",
-  "container.electricitypower.vintage_tv.invalid": "Not a link to a YouTube video",
-  "container.electricitypower.vintage_tv.save": "Save",
   "container.electricitypower.washing_machine.needs": "Add damaged armor, detergent",
   "container.electricitypower.washing_machine.no_power": "No power. Outlet faces its back",
   "container.electricitypower.washing_machine.ready": "Ready to wash",
@@ -139,6 +133,5 @@
   "item.electricitypower.zombie_jerky": "Zombie Jerky",
   "itemGroup.electricitypower.main": "Electricity Power",
   "itemGroup.electricitypower.wired_blocks": "Electricity Power: Wired Blocks",
-  "subtitles.electricitypower.vintage_tv": "TV plays",
-  "tv.electricitypower.potato_jetpacks": "Potato Jetpacks"
+  "subtitles.electricitypower.vintage_tv": "TV plays"
 }

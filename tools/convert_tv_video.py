@@ -9,7 +9,7 @@ Run it from the root of the project. It needs ffmpeg and oggenc (on a Mac: brew 
 
     python3 tools/convert_tv_video.py ~/Downloads/PotatoJetpacks.mp4 potato_jetpacks
 
-Every video also needs an entry in TvVideo.java and a title in ModLanguageProvider.java. Afterwards, run ./gradlew runData. Commit the two files, but not the
+Every video also needs an entry in TvVideo.java. Afterwards, run ./gradlew runData. Commit the two files, but not the
 original video.
 """
 

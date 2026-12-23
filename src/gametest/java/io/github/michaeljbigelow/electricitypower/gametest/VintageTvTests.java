@@ -3,12 +3,9 @@ package io.github.michaeljbigelow.electricitypower.gametest;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
-import io.github.michaeljbigelow.electricitypower.menu.VintageTvMenu;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
-import io.github.michaeljbigelow.electricitypower.tv.TvChannels;
 import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
-import java.util.Collections;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,16 +19,13 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** The Vintage TV: its power, its channels and its dialog. */
+/** The Vintage TV: its power, its channels and its video. */
 final class VintageTvTests {
     private static final BlockPos TV = new BlockPos(8, 4, 8);
     /** Until the outlet and the TV have noticed a change. */
     private static final int SETTLE = 5;
-    private static final TvChannels OTHER_CHANNELS =
-            new TvChannels(Collections.nCopies(TvChannels.COUNT, "aaaaaaaaaaa"));
 
     private VintageTvTests() {
     }
@@ -101,7 +95,7 @@ final class VintageTvTests {
                 .thenExecuteAfter(SETTLE, () -> {
                     assertChannel(helper, false, 1);
                     for (int round = 0; round < 2; round++) {
-                        for (int channel = 1; channel <= TvChannels.COUNT; channel++) {
+                        for (int channel = 1; channel <= VintageTvBlock.CHANNELS; channel++) {
                             helper.useBlock(TV, player);
                             assertChannel(helper, true, channel);
                             assertRunning(helper, true, "on channel " + channel);
@@ -147,7 +141,7 @@ final class VintageTvTests {
         helper.startSequence()
                 .thenExecuteAfter(SETTLE, () -> {
                     assertPlaying(helper, null, "while it is off");
-                    for (int channel = 1; channel <= TvChannels.COUNT; channel++) {
+                    for (int channel = 1; channel <= VintageTvBlock.CHANNELS; channel++) {
                         helper.useBlock(TV, player);
                         assertPlaying(helper, channel == 2 ? TvVideo.POTATO_JETPACKS : null, "on channel " + channel);
                     }
@@ -177,7 +171,6 @@ final class VintageTvTests {
                     helper.assertValueEqual(tv.startedAt(), started[0], "start on channel 2");
                 })
                 .thenExecuteAfter(SETTLE, () -> {
-                    tv.setChannels(OTHER_CHANNELS);
                     helper.assertValueEqual(tv.startedAt(), started[0], "start after a while");
                     helper.setBlock(TV.south(2), Blocks.AIR);
                 })
@@ -222,8 +215,8 @@ final class VintageTvTests {
                 .thenSucceed();
     }
 
-    /** Sneaking and right-clicking is for the dialog, so it leaves the channel alone. */
-    static void sneakingDoesNotChangeTheChannel(GameTestHelper helper) {
+    /** There is no dialog, so it makes no difference whether the player sneaks. */
+    static void sneakingChangesTheChannelToo(GameTestHelper helper) {
         tv(helper, true);
         outlet(helper, Direction.SOUTH);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -231,29 +224,12 @@ final class VintageTvTests {
         helper.startSequence()
                 .thenExecuteAfter(SETTLE, () -> {
                     helper.useBlock(TV, player);
-                    assertChannel(helper, true, 1);
+                    assertChannel(helper, true, 2);
                 })
                 .thenSucceed();
     }
 
-    /** The mock players of the tests cannot get the channels that are sent along with the dialog, so it is opened directly. */
-    static void dialogSavesTheChannels(GameTestHelper helper) {
-        tv(helper, false);
-        VintageTvBlockEntity tv = helper.getBlockEntity(TV, VintageTvBlockEntity.class);
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.setPos(Vec3.atCenterOf(helper.absolutePos(TV.north(2))));
-        VintageTvMenu menu = (VintageTvMenu) tv.createMenu(1, player.getInventory(), player);
-        helper.assertValueEqual(menu.channels(), TvChannels.DEFAULT, "channels of a new TV");
-        helper.assertTrue(menu.stillValid(player), "the dialog closes right away");
-        menu.save(player, OTHER_CHANNELS);
-        helper.assertValueEqual(tv.channels(), OTHER_CHANNELS, "channels after saving");
-
-        player.setPos(Vec3.atCenterOf(helper.absolutePos(TV.north(2))).add(0, 40, 0));
-        helper.assertFalse(menu.stillValid(player), "the dialog works from far away");
-        helper.succeed();
-    }
-
-    static void keepsItsChannelsWhenSaved(GameTestHelper helper) {
+    static void keepsTheStartWhenSaved(GameTestHelper helper) {
         tv(helper, true);
         outlet(helper, Direction.SOUTH);
         helper.runAfterDelay(SETTLE, () -> checkSavedData(helper));
@@ -261,12 +237,10 @@ final class VintageTvTests {
 
     private static void checkSavedData(GameTestHelper helper) {
         VintageTvBlockEntity tv = helper.getBlockEntity(TV, VintageTvBlockEntity.class);
-        tv.setChannels(OTHER_CHANNELS);
         var registries = helper.getLevel().registryAccess();
         // The same data is sent to the players nearby.
         var loaded = new VintageTvBlockEntity(tv.getBlockPos(), tv.getBlockState());
         loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, tv.getUpdateTag(registries)));
-        helper.assertValueEqual(loaded.channels(), OTHER_CHANNELS, "channels");
         helper.assertTrue(tv.startedAt() > 0, "The TV did not notice that it was turned on");
         helper.assertValueEqual(loaded.startedAt(), tv.startedAt(), "start");
         helper.succeed();

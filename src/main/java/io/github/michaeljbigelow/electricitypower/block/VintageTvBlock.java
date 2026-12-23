@@ -2,7 +2,6 @@ package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.client.TvPlayers;
-import io.github.michaeljbigelow.electricitypower.tv.TvChannels;
 import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,15 +28,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A TV that is plugged in at the back. A right-click goes to the next channel, and after the last one the TV is off. Sneak and
- * right-click opens the dialog with the videos of the channels.
+ * A TV that is plugged in at the back. A right-click goes to the next channel, and after the last one the TV is off.
  *
- * <p>A channel with a {@link TvVideo} plays it. There is no player for videos from YouTube yet, so all other channels only show
- * static and their number.
+ * <p>A channel with a {@link TvVideo} plays it. All other channels only show static and their number.
  */
 public class VintageTvBlock extends FacingMachineBlock {
+    public static final int CHANNELS = 10;
     /** The channel that is on, or that comes on when somebody turns on the TV. */
-    public static final IntegerProperty CHANNEL = IntegerProperty.create("channel", 1, TvChannels.COUNT);
+    public static final IntegerProperty CHANNEL = IntegerProperty.create("channel", 1, CHANNELS);
     /** The screen shines, but not enough to light up a room. */
     public static final int LIGHT = 7;
 
@@ -79,9 +77,6 @@ public class VintageTvBlock extends FacingMachineBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
-        if (player.isSecondaryUseActive()) {
-            return super.useWithoutItem(state, level, pos, player, hitResult);
-        }
         if (level instanceof ServerLevel serverLevel) {
             turnKnob(state, serverLevel, pos, player);
         }
@@ -108,7 +103,7 @@ public class VintageTvBlock extends FacingMachineBlock {
             return state.setValue(ON, false);
         }
         int channel = state.getValue(CHANNEL);
-        return channel < TvChannels.COUNT ? state.setValue(CHANNEL, channel + 1) : state.setValue(ON, false).setValue(CHANNEL, 1);
+        return channel < CHANNELS ? state.setValue(CHANNEL, channel + 1) : state.setValue(ON, false).setValue(CHANNEL, 1);
     }
 
     private Component describe(BlockState state, ServerLevel level, BlockPos pos) {
