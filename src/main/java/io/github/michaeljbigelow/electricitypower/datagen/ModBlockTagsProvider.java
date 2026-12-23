@@ -32,6 +32,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.REDSTONE_RELAY.unwrapKey().orElseThrow(),
                 ModBlocks.OUTLET.unwrapKey().orElseThrow(),
                 ModBlocks.LAMP.unwrapKey().orElseThrow(),
+                ModBlocks.UV_LIGHT.unwrapKey().orElseThrow(),
                 ModBlocks.SMALL_WIND_TURBINE.unwrapKey().orElseThrow(),
                 ModBlocks.WASHING_MACHINE.unwrapKey().orElseThrow(),
                 ModBlocks.MICROWAVE.unwrapKey().orElseThrow(),

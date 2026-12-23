@@ -11,6 +11,7 @@
     "electricitypower:redstone_relay",
     "electricitypower:outlet",
     "electricitypower:lamp",
+    "electricitypower:uv_light",
     "electricitypower:small_wind_turbine",
     "electricitypower:washing_machine",
     "electricitypower:microwave",

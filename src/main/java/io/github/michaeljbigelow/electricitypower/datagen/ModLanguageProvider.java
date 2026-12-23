@@ -45,6 +45,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("microwaveLoad", "Microwave Oven load (watts)", "How many watts a Microwave Oven uses while it cooks.");
         addSetting("chargingStationLoad", "Charging Station load (watts)",
                 "How many watts a Charging Station uses while it charges a tool.");
+        addSetting("uvLightLoad", "UV Light load (watts)", "How many watts a UV Light uses.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -89,6 +90,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(OutletBlock.CIRCUIT_KEY, "Supply: %s W, load: %s W");
         add(OutletBlock.OVERLOADED_KEY, "Overloaded! Supply: %s W, load: %s W");
         addBlock(ModBlocks.LAMP, "Lamp");
+        addBlock(ModBlocks.UV_LIGHT, "UV Light");
         addBlock(ModBlocks.SMALL_WIND_TURBINE, "Small Wind Turbine");
         add(MachineScreen.OVERLOADED_KEY, "Overloaded. Needs more power");
         addBlock(ModBlocks.WASHING_MACHINE, "Washing Machine");

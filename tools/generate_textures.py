@@ -218,6 +218,41 @@ def lamp(lit):
     return image
 
 
+def uv_light_side():
+    """Cooling slots in the upper half, like at the coal generator, and a thick lower edge around the tubes."""
+    image = plate(STEEL, seed=101)
+    rivets(image, STEEL["dark"], inset=1)
+    for y in (3, 6):
+        fill(image, 4, y, 11, y, (44, 46, 51))
+        fill(image, 4, y + 1, 11, y + 1, STEEL["light"])
+    fill(image, 1, 10, 14, 10, STEEL["dark"])
+    fill(image, 1, 11, 14, 11, STEEL["light"])
+    return image
+
+
+def uv_light_bottom(lit):
+    """The rim, the reflector and three tubes. The model puts the tubes in front of the reflector."""
+    image = plate(STEEL, seed=102)
+    fill(image, 1, 1, 14, 14, (62, 92, 226) if lit else (52, 56, 74))
+    for x in (3, 7, 11):
+        if lit:
+            fill(image, x - 1, 2, x + 2, 13, (92, 130, 255))
+        fill(image, x, 2, x, 13, (206, 222, 255) if lit else (112, 116, 146))
+        fill(image, x + 1, 2, x + 1, 13, (164, 192, 255) if lit else (90, 94, 122))
+        for y in (2, 13):  # The sockets
+            fill(image, x, y, x + 1, y, STEEL["light"])
+    return image
+
+
+def uv_light_glow():
+    """The shaft of light below the tubes. It fades out towards the ground."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            image.putpixel((x, y), (84, 112, 255, round(84 * (1 - y / SIZE) ** 1.5)))
+    return image
+
+
 def marker(square, outline=None):
     """The square on the sides where power gets in or out: black outline in, white outline out, no outline both ways."""
     image = Image.new("RGBA", (SIZE, SIZE))
@@ -827,6 +862,11 @@ BLOCK_TEXTURES = {
     "lamp_base": lamp_base,
     "lamp": lambda: lamp(lit=False),
     "lamp_on": lambda: lamp(lit=True),
+    "uv_light_side": uv_light_side,
+    "uv_light_top": lambda: machine_side(STEEL, seed=103, plug=True),
+    "uv_light_bottom": lambda: uv_light_bottom(lit=False),
+    "uv_light_bottom_on": lambda: uv_light_bottom(lit=True),
+    "uv_light_glow": uv_light_glow,
     "washing_machine_front": washing_machine_front,
     "washing_machine_front_on": lambda: animation(washing_machine_front, frames=8),
     "washing_machine_back": lambda: machine_side(ENAMEL, seed=54, plug=True),

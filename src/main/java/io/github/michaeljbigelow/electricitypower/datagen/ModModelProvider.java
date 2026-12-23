@@ -7,10 +7,12 @@ import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
+import io.github.michaeljbigelow.electricitypower.block.UvLightBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import java.util.Set;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
@@ -24,6 +26,7 @@ import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -34,6 +37,8 @@ import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemp
 
 /** Block states, block models and the definitions of how items look. */
 public class ModModelProvider extends ModelProvider {
+    private static final TextureSlot UV_GLOW = TextureSlot.create("glow");
+
     public ModModelProvider(PackOutput output) {
         super(output);
     }
@@ -77,6 +82,7 @@ public class ModModelProvider extends ModelProvider {
                 .with(BlockModelGenerators.ROTATION_FACING));
 
         createLamp(blockModels);
+        createUvLight(blockModels);
         createSmallWindTurbine(blockModels);
         PowerMeterModels.create(blockModels);
         createFacingMachine(blockModels, ModBlocks.WASHING_MACHINE.get(), "_side", "_back", "_top");
@@ -137,6 +143,68 @@ public class ModModelProvider extends ModelProvider {
             int light) {
         shape.element(part -> part.from(x0, y0, z0).to(x1, y1, z1).lightEmission(light).allFaces((side, face) ->
                 face.texture(side.getAxis().isVertical() ? TextureSlot.END : TextureSlot.SIDE)));
+    }
+
+    /**
+     * A metal housing that is open at the bottom, with three tubes in it. While it is on, there is a faint blue shaft of
+     * light in the block below, because the light of the game itself has no color.
+     */
+    private static void createUvLight(BlockModelGenerators blockModels) {
+        Block light = ModBlocks.UV_LIGHT.get();
+        Material side = TextureMapping.getBlockTexture(light, "_side");
+        TextureMapping off = new TextureMapping().put(TextureSlot.PARTICLE, side).put(TextureSlot.SIDE, side)
+                .put(TextureSlot.TOP, TextureMapping.getBlockTexture(light, "_top"))
+                .put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(light, "_bottom"));
+        TextureMapping on = off.copyAndUpdate(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(light, "_bottom_on"))
+                .put(UV_GLOW, TextureMapping.getBlockTexture(light, "_glow"));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(light)
+                .with(BlockModelGenerators.createBooleanModelDispatch(UvLightBlock.LIT,
+                        BlockModelGenerators.plainVariant(
+                                uvLightShape(true).createWithSuffix(light, "_on", on, blockModels.modelOutput)),
+                        BlockModelGenerators.plainVariant(uvLightShape(false).create(light, off, blockModels.modelOutput)))));
+    }
+
+    private static ModelTemplate uvLightShape(boolean lit) {
+        int light = lit ? 15 : 0;
+        ExtendedModelTemplateBuilder shape = ExtendedModelTemplateBuilder.builder()
+                .parent(Identifier.withDefaultNamespace("block/block")).requiredTextureSlot(TextureSlot.PARTICLE)
+                .requiredTextureSlot(TextureSlot.SIDE).requiredTextureSlot(TextureSlot.TOP)
+                .requiredTextureSlot(TextureSlot.BOTTOM);
+        shape.element(housing -> {
+            housing.from(0, 0, 0).to(16, 16, 16);
+            housing.face(Direction.UP, face -> face.texture(TextureSlot.TOP).cullface(Direction.UP));
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                housing.face(side, face -> face.texture(TextureSlot.SIDE).cullface(side));
+            }
+        });
+        uvLightRim(shape, 0, 0, 16, 1, Direction.SOUTH);
+        uvLightRim(shape, 0, 15, 16, 16, Direction.NORTH);
+        uvLightRim(shape, 0, 1, 1, 15, Direction.EAST);
+        uvLightRim(shape, 15, 1, 16, 15, Direction.WEST);
+        // The reflector behind the tubes
+        shape.element(panel -> panel.from(1, 2, 1).to(15, 2, 15).lightEmission(light)
+                .face(Direction.DOWN, face -> face.texture(TextureSlot.BOTTOM)));
+        for (int x : new int[] {3, 7, 11}) {
+            shape.element(tube -> tube.from(x, 0.5F, 2).to(x + 2, 1.5F, 14).lightEmission(light)
+                    .allFacesExcept((side, face) -> face.texture(TextureSlot.BOTTOM).uvs(x, 2, x + 2, 14), Set.of(Direction.UP)));
+        }
+        if (lit) {
+            shape.requiredTextureSlot(UV_GLOW).element(shaft -> {
+                shaft.from(1, -16, 1).to(15, 0, 15).lightEmission(light)
+                        .shadeDirectionOverride(Direction.UP).ambientOcclusion(false);
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    shaft.face(side, face -> face.texture(UV_GLOW).uvs(0, 0, 16, 16));
+                }
+            });
+        }
+        return shape.build();
+    }
+
+    /** One side of the lower edge of the housing. Only its bottom and the side towards the tubes can be seen. */
+    private static void uvLightRim(ExtendedModelTemplateBuilder shape, int x0, int z0, int x1, int z1, Direction inside) {
+        shape.element(rim -> rim.from(x0, 0, z0).to(x1, 2, z1)
+                .face(Direction.DOWN, face -> face.texture(TextureSlot.BOTTOM).cullface(Direction.DOWN))
+                .face(inside, face -> face.texture(TextureSlot.BOTTOM).uvs(0, 0, 16, 1)));
     }
 
     /** The foot, the pole and the housing. The blades move, so SmallWindTurbineRenderer draws them. */

@@ -257,6 +257,33 @@ Right-click an outlet with empty hands to see the supply and the load of its cir
 
 There are also outlets that [look like vanilla blocks](wired-blocks.md). They work in the same way.
 
+## UV Light
+
+The crop **directly below it** grows twice as fast while the light is on.
+
+![A row of UV Lights above crops with a row of outlets on top, and a lit and a dark one from below](images/uv-light.png)
+
+- It takes power from an [Outlet](#coal-generator-outlet-and-lamp) whose front faces it, like a Lamp, and uses 10 W. The outlet can be at the top or at one of the four sides, but not at the bottom.
+- For a row of crops, put a row of UV Lights above them and a row of outlets on top, with their fronts down. The outlets pass the power on to each other.
+- It works on wheat, carrots, potatoes, beetroots, melon and pumpkin stems, torchflowers and pitcher plants: everything in the block tag `minecraft:crops`. A crop from another mod counts too if it has that tag.
+- There must be no gap between the light and the crop. A pitcher plant gets two blocks high in the end, so it cannot finish growing directly below a light.
+
+It shines only **downwards**, and weakly: its light level is 4, and that of a torch is 14. This is **not enough light for crops**, which need a level of 9. In the dark, they also need a Lamp or a torch nearby. Outdoors, the daylight from the sides is enough.
+
+It is made of three iron ingots, two pieces of lapis lazuli, glowstone dust and three blocks of glass:
+
+```text
+# # #
+L D L        # = iron ingot, L = lapis lazuli, D = glowstone dust, G = glass
+G G G
+```
+
+### In the code
+
+Crops grow when the game picks them for a random tick. It picks every block equally often, so `UvLightBlock` gets as many random ticks as the crop below it, and passes them on. That makes exactly twice as many, no matter what the game rule for the speed of random ticks says.
+
+The light of the game has no color. The blue comes from the model: glowing tubes, and a faint shaft of light in the block below. `UvLightBlock.HOUSING` keeps the light from getting out at the top and at the sides.
+
 ## Small Wind Turbine
 
 It supplies 20 W all the time, day and night, and needs no fuel. During a thunderstorm it supplies 40 W.

@@ -18,6 +18,7 @@ import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
+import io.github.michaeljbigelow.electricitypower.block.UvLightBlock;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
@@ -81,6 +82,10 @@ public final class ModBlocks {
     public static final DeferredBlock<LampBlock> LAMP = BLOCKS.registerBlock("lamp", LampBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3F).sound(BlockSoundSets.GLASS)
                     .lightLevel(state -> state.getValue(LampBlock.LIT) ? 15 : 0).noOcclusion());
+
+    public static final DeferredBlock<UvLightBlock> UV_LIGHT = BLOCKS.registerBlock("uv_light", UvLightBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL)
+                    .lightLevel(state -> state.getValue(UvLightBlock.LIT) ? UvLightBlock.LIGHT : 0));
 
     public static final DeferredBlock<SmallWindTurbineBlock> SMALL_WIND_TURBINE = BLOCKS.registerBlock(
             "small_wind_turbine", SmallWindTurbineBlock::new, () -> BlockBehaviour.Properties.of()

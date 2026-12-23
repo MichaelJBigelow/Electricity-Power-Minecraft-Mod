@@ -123,6 +123,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("C")
                 .unlockedBy(getHasName(Items.GLOWSTONE_DUST), has(Items.GLOWSTONE_DUST))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.UV_LIGHT)
+                .define('#', Items.IRON_INGOT)
+                .define('L', Items.LAPIS_LAZULI)
+                .define('D', Items.GLOWSTONE_DUST)
+                .define('G', Items.GLASS)
+                .pattern("###")
+                .pattern("LDL")
+                .pattern("GGG")
+                .unlockedBy(getHasName(Items.GLOWSTONE_DUST), has(Items.GLOWSTONE_DUST))
+                .save(output);
         shaped(RecipeCategory.TOOLS, ModItems.WRENCH)
                 .define('#', Items.IRON_INGOT)
                 .define('C', Items.COPPER_INGOT)
