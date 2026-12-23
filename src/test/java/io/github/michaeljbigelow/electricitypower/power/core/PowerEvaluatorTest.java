@@ -121,6 +121,74 @@ class PowerEvaluatorTest {
         assertEquals(LongSet.of(at(1)), twoSides.withPoweredInputs());
     }
 
+    /** For each front and each side with power: which of the wires around the outlet get power. */
+    @Test
+    void outletPassesPowerToTheOppositeSide() {
+        for (Face front : Face.values()) {
+            for (Face side : Face.values()) {
+                TestNetwork network = new TestNetwork().passingOutlet(at(0), front);
+                for (Face face : Face.values()) {
+                    network.wire(PackedPos.offset(at(0), face), face);
+                }
+                network.source(PackedPos.offset(at(0), side));
+                int expected = side == front ? 0
+                        : side == front.opposite() ? front.bit()
+                        : Face.mask(front, front.opposite(), side.opposite());
+                for (int range : new int[] {0, 8}) {
+                    Evaluation result = network.evaluate(range);
+                    int powered = 0;
+                    for (Face face : Face.values()) {
+                        if (face != side && result.isEnergized(PackedPos.offset(at(0), face))) {
+                            powered |= face.bit();
+                        }
+                    }
+                    assertEquals(expected, powered, "front " + front + ", power from " + side);
+                    assertEquals(side == front ? 0 : side.bit(), result.poweredInputs(at(0)));
+                }
+            }
+        }
+    }
+
+    @Test
+    void outletsInARowPassPowerOn() {
+        TestNetwork network = new TestNetwork();
+        for (int x = 1; x <= 5; x++) {
+            network.passingOutlet(at(x), Face.NORTH);
+        }
+        assertEquals(Evaluation.EMPTY, network.evaluate(), "outlets do not feed each other");
+        network.source(at(0));
+        assertEquals(5, network.evaluate().hops(at(5)));
+        // The first one out of range has power, but passes nothing on.
+        Evaluation limited = network.evaluate(3);
+        assertEnergized(limited, 1, 3);
+        assertDead(limited, 4, 5);
+        assertEquals(Face.WEST.bit(), limited.poweredInputs(at(4)));
+        assertEquals(0, limited.poweredInputs(at(5)));
+    }
+
+    @Test
+    void outletCountsHopsForEachOutput() {
+        // Far away from the source in the west, but close to the one above.
+        TestNetwork network = new TestNetwork().source(at(0)).wiresEast(1, 4).passingOutlet(at(5), Face.NORTH)
+                .wiresEast(6, 12).source(at(5, 1, 0)).wire(at(5, -1, 0), Face.DOWN);
+        for (int range : new int[] {0, 8}) {
+            Evaluation result = network.evaluate(range);
+            assertEquals(1, result.hops(at(5)));
+            assertEquals(2, result.hops(at(5, -1, 0)));
+            assertEquals(6, result.hops(at(6)));
+        }
+        assertDead(network.evaluate(8), 9, 12);
+    }
+
+    @Test
+    void outletLeadsToABooster() {
+        TestNetwork network = new TestNetwork().source(at(0)).passingOutlet(at(1), Face.NORTH).wire(at(2), Face.EAST)
+                .booster(at(3), Face.EAST).wire(at(4), Face.EAST).source(at(1, 1, 0));
+        for (int range : new int[] {0, 8}) {
+            assertEquals(1, network.evaluate(range).hops(at(4)));
+        }
+    }
+
     @Test
     void nodesThatFeedEachOtherStillNeedASource() {
         TestNetwork network = new TestNetwork().source(at(0)).put(at(1), OPEN_ON_ALL_SIDES).put(at(2), OPEN_ON_ALL_SIDES);
@@ -293,10 +361,12 @@ class PowerEvaluatorTest {
                     if (kind == 0) {
                         network.source(pos);
                         emitters.add(pos);
+                    } else if (kind < 8) {
+                        network.passingOutlet(pos, Face.byIndex(random.nextInt(Face.COUNT)));
                     } else {
                         int inputs = random.nextInt(Face.ALL + 1);
                         int outputs = random.nextInt(Face.ALL + 1);
-                        network.put(pos, new NodeDescriptor(inputs, outputs, false, true, kind == 1));
+                        network.put(pos, new NodeDescriptor(inputs, outputs, false, true, kind == 8));
                     }
                 }
             }

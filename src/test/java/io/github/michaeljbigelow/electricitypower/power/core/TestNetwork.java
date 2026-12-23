@@ -53,6 +53,11 @@ final class TestNetwork implements NodeLookup, LoadLookup {
         return put(pos, NodeDescriptor.receiver(Face.ALL));
     }
 
+    /** An outlet as in the game, which passes power on. */
+    TestNetwork passingOutlet(long pos, Face front) {
+        return put(pos, NodeDescriptor.outlet(front));
+    }
+
     /** An outlet with an appliance of its own. */
     TestNetwork outlet(long pos, long load) {
         return outlet(pos).appliance(pos, pos, load);

@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.power;
 import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.Evaluation;
 import io.github.michaeljbigelow.electricitypower.power.core.Face;
+import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.power.core.PackedPos;
 import io.github.michaeljbigelow.electricitypower.power.core.PowerEvaluator;
 import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
@@ -244,6 +245,16 @@ public final class PowerNetwork {
     /** The input faces of the block that power arrives at. */
     public Set<Direction> poweredInputs(BlockPos pos) {
         return Faces.directions(evaluation.poweredInputs(pos.asLong()));
+    }
+
+    /** The faces that power leaves the block through right now. */
+    public Set<Direction> poweredOutputs(BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!isEnergized(pos) || !(state.getBlock() instanceof PowerNode block)) {
+            return Set.of();
+        }
+        NodeDescriptor node = block.describeNode(state);
+        return Faces.directions(node.isOutlet() ? node.outputsFor(evaluation.poweredInputs(pos.asLong())) : node.outputs());
     }
 
     /** Whether power arrives at one input face of the block. */

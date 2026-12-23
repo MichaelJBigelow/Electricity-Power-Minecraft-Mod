@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -22,7 +23,7 @@ public final class PowerEvaluator {
     private final int maxRange;
     /** Nodes seen so far, so that each position is looked up only once. */
     private final Long2ObjectOpenHashMap<Node> nodes = new Long2ObjectOpenHashMap<>();
-    /** Energized nodes and their hop counts. */
+    /** Energized nodes and their hop counts. For an outlet, it is the smallest one of its outputs. */
     private final Long2IntOpenHashMap hops = new Long2IntOpenHashMap();
     private final LongOpenHashSet unloadedFrontier = new LongOpenHashSet();
     private final @Nullable LoadLookup loads;
@@ -36,9 +37,61 @@ public final class PowerEvaluator {
         final @Nullable NodeDescriptor descriptor;
         /** The number of the node in the {@link CircuitBuilder}. */
         int number = NO_NUMBER;
+        /**
+         * The hop count of each output of an outlet, or {@link #NOT_REACHED}. Null for every other node, because all of
+         * its outputs have power at the same time.
+         */
+        final int @Nullable [] outputHops;
+        /** The outputs of an outlet that {@link #findReachableBoosters} has found so far. */
+        int reachableOutputs;
+
+        static final int NOT_REACHED = Integer.MAX_VALUE;
 
         Node(@Nullable NodeDescriptor descriptor) {
             this.descriptor = descriptor;
+            if (descriptor != null && descriptor.isOutlet()) {
+                outputHops = new int[Face.COUNT];
+                Arrays.fill(outputHops, NOT_REACHED);
+            } else {
+                outputHops = null;
+            }
+        }
+
+        /** The outputs of an energized node that power leaves through. */
+        int poweredOutputs() {
+            if (outputHops == null) {
+                return descriptor.outputs();
+            }
+            int outputs = 0;
+            for (int i = 0; i < Face.COUNT; i++) {
+                if (outputHops[i] != NOT_REACHED) {
+                    outputs |= Face.byIndex(i).bit();
+                }
+            }
+            return outputs;
+        }
+
+        /** The outputs of an outlet with exactly this hop count. */
+        int outputsWithHops(int count) {
+            int outputs = 0;
+            for (int i = 0; i < Face.COUNT; i++) {
+                if (outputHops[i] == count) {
+                    outputs |= Face.byIndex(i).bit();
+                }
+            }
+            return outputs;
+        }
+
+        /** Lowers the hop counts of the given outputs of an outlet. Returns whether that changed any of them. */
+        boolean lowerOutputHops(int outputs, int count) {
+            boolean changed = false;
+            for (int i = 0; i < Face.COUNT; i++) {
+                if ((outputs & Face.byIndex(i).bit()) != 0 && count < outputHops[i]) {
+                    outputHops[i] = count;
+                    changed = true;
+                }
+            }
+            return changed;
         }
 
         @Nullable
@@ -102,7 +155,7 @@ public final class PowerEvaluator {
         });
         poweredInputs.keySet().forEach(pos -> {
             Node node = nodeAt(pos);
-            if (node.descriptor().outputs() == 0 && node.number != Node.NO_NUMBER) {
+            if ((node.descriptor().outputs() == 0 || node.descriptor().isOutlet()) && node.number != Node.NO_NUMBER) {
                 circuits.addLoad(node.number, loads);
             }
         });
@@ -115,8 +168,9 @@ public final class PowerEvaluator {
         LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
         sources.forEach(queue::enqueue);
         while (!queue.isEmpty()) {
+            Node from = nodeAt(queue.firstLong());
             long pos = queue.dequeueLong();
-            int outputs = nodeAt(pos).descriptor().outputs();
+            int outputs = from.descriptor().isOutlet() ? from.reachableOutputs : from.descriptor().outputs();
             for (int i = 0; i < Face.COUNT; i++) {
                 Face face = Face.byIndex(i);
                 if ((outputs & face.bit()) == 0) {
@@ -124,7 +178,15 @@ public final class PowerEvaluator {
                 }
                 long next = PackedPos.offset(pos, face);
                 NodeDescriptor node = connectedNode(next, face);
-                if (node != null && node.conducting() && seen.add(next)) {
+                if (node != null && node.isOutlet()) {
+                    // Power on another side can lead to more outputs, so an outlet may have to be processed again.
+                    Node outlet = nodeAt(next);
+                    int reachable = outlet.reachableOutputs | node.outputsFor(face.opposite());
+                    if (reachable != outlet.reachableOutputs) {
+                        outlet.reachableOutputs = reachable;
+                        queue.enqueue(next);
+                    }
+                } else if (node != null && node.conducting() && seen.add(next)) {
                     queue.enqueue(next);
                     if (node.boosting()) {
                         boosters.add(next);
@@ -149,10 +211,15 @@ public final class PowerEvaluator {
         while (!queue.isEmpty()) {
             int count = queue.smallestHops();
             long pos = queue.removeFirst();
-            if (hops.get(pos) != count) {
+            Node from = nodeAt(pos);
+            int outputs;
+            if (from.descriptor().isOutlet()) {
+                outputs = from.outputsWithHops(count);
+            } else if (hops.get(pos) == count) {
+                outputs = from.descriptor().outputs();
+            } else {
                 continue; // Reached again with a smaller count since it was queued.
             }
-            int outputs = nodeAt(pos).descriptor().outputs();
             for (int i = 0; i < Face.COUNT; i++) {
                 Face face = Face.byIndex(i);
                 if ((outputs & face.bit()) == 0) {
@@ -164,10 +231,15 @@ public final class PowerEvaluator {
                     continue;
                 }
                 int newHops = node.boosting() ? 0 : count + 1;
+                if (maxRange != UNLIMITED_RANGE && newHops > maxRange) {
+                    continue;
+                }
                 int oldHops = hops.get(next);
-                if ((maxRange == UNLIMITED_RANGE || newHops <= maxRange)
-                        && (oldHops == Evaluation.NOT_ENERGIZED || newHops < oldHops)) {
+                boolean isCloser = oldHops == Evaluation.NOT_ENERGIZED || newHops < oldHops;
+                if (isCloser) {
                     hops.put(next, newHops);
+                }
+                if (node.isOutlet() ? nodeAt(next).lowerOutputHops(node.outputsFor(face.opposite()), newHops) : isCloser) {
                     queue.add(next, newHops);
                 }
             }
@@ -216,7 +288,7 @@ public final class PowerEvaluator {
         for (LongIterator it = hops.keySet().iterator(); it.hasNext(); ) {
             long pos = it.nextLong();
             Node node = nodeAt(pos);
-            int outputs = node.descriptor().outputs();
+            int outputs = node.poweredOutputs();
             if (circuits != null) {
                 numberOf(circuits, pos, node);
             }
@@ -231,9 +303,10 @@ public final class PowerEvaluator {
                 if (descriptor != null && descriptor.accepts(face.opposite())) {
                     int input = face.opposite().bit();
                     poweredInputs.mergeInt(next, input, (a, b) -> a | b);
-                    // A conducting node without power is out of range, so the circuit ends in front of it.
+                    // A conducting node without power is out of range, so the circuit ends in front of it. An outlet still
+                    // supplies its appliances then.
                     if (circuits != null && (descriptor.circuitInputs() & input) != 0
-                            && (!descriptor.conducting() || maxRange == UNLIMITED_RANGE || hops.containsKey(next))) {
+                            && (!descriptor.conducting() || descriptor.isOutlet() || maxRange == UNLIMITED_RANGE || hops.containsKey(next))) {
                         circuits.connect(numberOf(circuits, pos, node), numberOf(circuits, next, nextNode));
                     }
                 } else if (nextNode == Node.NOT_LOADED) {
