@@ -123,8 +123,9 @@ final class TestNetwork implements NodeLookup, LoadLookup {
     }
 
     @Override
-    public void findAppliances(long receiver, ApplianceConsumer consumer) {
-        appliances.getOrDefault(receiver, Map.of()).forEach(consumer::accept);
+    public void findAppliances(long receiver, int level, ApplianceConsumer consumer) {
+        // Every appliance is a lamp here, so all of them can be dimmed.
+        appliances.getOrDefault(receiver, Map.of()).forEach((pos, load) -> consumer.accept(pos, PowerLevel.scale(load, level)));
     }
 
     @Override

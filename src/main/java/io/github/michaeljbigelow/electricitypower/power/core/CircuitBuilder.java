@@ -3,9 +3,9 @@ package io.github.michaeljbigelow.electricitypower.power.core;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
 /** Sorts nodes into circuits and adds up what each circuit supplies and uses. Every node has a number here. */
 final class CircuitBuilder {
@@ -23,8 +23,8 @@ final class CircuitBuilder {
         long supply;
         long load;
         boolean hasSource;
-        /** Appliances that were counted, because one can be next to several receivers of the circuit. */
-        final LongOpenHashSet appliances = new LongOpenHashSet();
+        /** What each appliance was counted with, because one can be next to several receivers of the circuit. */
+        final Long2LongOpenHashMap appliances = new Long2LongOpenHashMap();
     }
 
     /** Adds a node, which is a circuit of its own at first. Returns its number. */
@@ -62,11 +62,13 @@ final class CircuitBuilder {
         circuit.supply = supply > Circuit.UNLIMITED - circuit.supply ? Circuit.UNLIMITED : circuit.supply + supply;
     }
 
-    /** Adds what an appliance at a receiver uses. */
+    /** Adds what an appliance at a receiver uses. If it uses more at a different one, only the bigger number counts. */
     void addLoad(int number, long appliance, long load) {
         Totals circuit = totalsOf(number);
-        if (circuit.appliances.add(appliance)) {
-            circuit.load += load;
+        long counted = circuit.appliances.get(appliance);
+        if (load > counted) {
+            circuit.appliances.put(appliance, load);
+            circuit.load += load - counted;
         }
     }
 

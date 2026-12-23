@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
+import io.github.michaeljbigelow.electricitypower.client.DimmerSwitchScreen;
 import io.github.michaeljbigelow.electricitypower.client.MachineScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
 import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
@@ -46,6 +47,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("chargingStationLoad", "Charging Station load (watts)",
                 "How many watts a Charging Station uses while it charges a tool.");
         addSetting("uvLightLoad", "UV Light load (watts)", "How many watts a UV Light uses.");
+        addSetting("exteriorWallLampLoad", "Exterior Wall Lamp load (watts)", "How many watts an Exterior Wall Lamp uses.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -53,6 +55,8 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.WIRE_CORNER, "Corner Wire");
         addBlock(ModBlocks.WIRE_JUNCTION, "Wire Junction");
         addBlock(ModBlocks.SWITCH, "Switch");
+        addBlock(ModBlocks.DIMMER_SWITCH, "Dimmer Switch");
+        add(DimmerSwitchScreen.OUTPUT_KEY, "Output: %s%%");
         addBlock(ModBlocks.BOOSTER, "Booster");
         addBlock(ModBlocks.POWER_METER, "Power Meter");
         for (PowerMeterBlockEntity.Status status : PowerMeterBlockEntity.Status.values()) {
@@ -90,6 +94,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(OutletBlock.CIRCUIT_KEY, "Supply: %s W, load: %s W");
         add(OutletBlock.OVERLOADED_KEY, "Overloaded! Supply: %s W, load: %s W");
         addBlock(ModBlocks.LAMP, "Lamp");
+        addBlock(ModBlocks.EXTERIOR_WALL_LAMP, "Exterior Wall Lamp");
         addBlock(ModBlocks.UV_LIGHT, "UV Light");
         addBlock(ModBlocks.SMALL_WIND_TURBINE, "Small Wind Turbine");
         add(MachineScreen.OVERLOADED_KEY, "Overloaded. Needs more power");

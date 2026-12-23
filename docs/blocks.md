@@ -113,6 +113,31 @@ Right-click it to connect or cut a line. It is off when you place it, and its fr
 - The five sides have the marker without an outline, because power gets in and out through each of them.
 - It ignores redstone.
 
+## Dimmer Switch
+
+It lets only a part of the power through, from 100 % down to 0 %, so that the lights behind it shine weaker.
+
+![The dialog of the Dimmer Switch, and wall lamps with 100, 80, 60, 40, 20, 10 and 0 percent](images/dimmer-switch.png)
+
+- Right-click it to open the **dial**. Click a tick mark, or hold the mouse button and drag. The knob always snaps to the tick mark that is closest to the mouse, in steps of 10 %. The left and right arrow keys turn it too.
+- It is at 100 % when you place it, and its front faces you. The knob on the front shows how it is set.
+- Power gets in and out through all five sides except the front, in both directions, as in a [Switch](#switch). At **0 %**, no power gets through.
+- [Lamps](#coal-generator-outlet-and-lamp), [Exterior Wall Lamps](#exterior-wall-lamp) and [UV Lights](#uv-light) get darker and use fewer watts. At 50 %, a Lamp uses 5 W instead of 10 W, so a generator can supply more of them.
+- [Machines](#machines) and logic gates cannot be dimmed. They work as usual at every position except 0 %.
+- Two dimmers in a line multiply: 50 % behind 50 % is 25 %. [The rule about dimmed power](power-network.md#11-dimmed-power) has the details.
+
+It is made of a copper ingot, redstone dust and a Wire Junction:
+
+```text
+C
+R        C = copper ingot, R = redstone dust, J = Wire Junction
+J
+```
+
+### In the code
+
+`Dial` in the `menu` package knows the angle of each tick mark and finds the closest one. The dialog only sends the number of a tick mark, and `DimmerSwitchMenu` on the server ignores everything else.
+
 ## Booster
 
 Power crosses 64 wires at most. A **Booster** in the line lets it travel the full range again from there.
@@ -257,9 +282,40 @@ Right-click an outlet with empty hands to see the supply and the load of its cir
 
 There are also outlets that [look like vanilla blocks](wired-blocks.md). They work in the same way.
 
+### How bright the lights are
+
+Behind a [Dimmer Switch](#dimmer-switch), a light gets only a part of the power. Its light level and its watts get smaller in the same proportion. The highest light level depends on what the light is for:
+
+| Light | Full power | 50 % | 10 % | Made for |
+|---|---|---|---|---|
+| Lamp | 15 | 8 | 2 | a whole room |
+| Exterior Wall Lamp | 12 | 6 | 1 | the ground around a door or a path |
+| UV Light | 4 | 2 | 1 | plants, not for seeing |
+
+A light that is on never gets darker than 1. An overload does not dim anything: all lights of the circuit go out.
+
+## Exterior Wall Lamp
+
+A bronze lantern for the outside of a house. It needs **no outlet**: it hangs directly at a wire.
+
+![An Exterior Wall Lamp by day and by night](images/exterior-wall-lamp.png)
+
+- It takes power only at its **back**. The block there can be a wire, a [wired copy](wired-blocks.md) of a vanilla block, or anything else that power comes out of, such as a switch or a generator.
+- It **turns to the power by itself**. If you click a block that can give it power, its back is there. Otherwise it looks for such a block on the other three sides, so you can also click the floor or the wall next to a wire. Whether there is power right now makes no difference.
+- Without a wire next to it, it hangs at the wall that you click and stays dark. It lights up when you replace the block behind it with a [wired copy](wired-blocks.md) that has power.
+- It uses 10 W, like a Lamp, and can be [dimmed](#how-bright-the-lights-are).
+
+It is made of three copper ingots, two blocks of glass, glowstone dust and a Wire:
+
+```text
+C C C
+G D G        C = copper ingot, G = glass, D = glowstone dust, W = Wire
+  W
+```
+
 ## UV Light
 
-The crop **directly below it** grows twice as fast while the light is on.
+The crop **directly below it** grows twice as fast while the light is on. If the light is [dimmed](#dimmer-switch), it helps less: at 50 %, the crop grows one and a half times as fast.
 
 ![A row of UV Lights above crops with a row of outlets on top, and a lit and a dark one from below](images/uv-light.png)
 
@@ -280,7 +336,7 @@ G G G
 
 ### In the code
 
-Crops grow when the game picks them for a random tick. It picks every block equally often, so `UvLightBlock` gets as many random ticks as the crop below it, and passes them on. That makes exactly twice as many, no matter what the game rule for the speed of random ticks says.
+Crops grow when the game picks them for a random tick. It picks every block equally often, so `UvLightBlock` gets as many random ticks as the crop below it, and passes them on. That makes exactly twice as many, no matter what the game rule for the speed of random ticks says. A dimmed light only passes on a part of them, chosen at random.
 
 The light of the game has no color. The blue comes from the model: glowing tubes, and a faint shaft of light in the block below. `UvLightBlock.HOUSING` keeps the light from getting out at the top and at the sides.
 
@@ -329,7 +385,7 @@ It is as high as a slab and charges one tool at a time. The bar in the dialog sh
 Put it on any block that has an **electricity output at the top**:
 
 - a burning Coal Generator or a Creative Power Source, without any wire,
-- a Switch that is on, unless its front points up (sneak to place the station on a switch),
+- a Switch that is on, or a Dimmer Switch, unless its front points up (sneak to place the station on one of them),
 - a Wire, a Corner Wire, a Wire Junction, a Redstone Relay, a Booster whose output points up or a [wired copy](wired-blocks.md) of a vanilla block with an end at the top,
 - an [Outlet](#coal-generator-outlet-and-lamp) that passes power on to its top, for example one whose front points up.
 

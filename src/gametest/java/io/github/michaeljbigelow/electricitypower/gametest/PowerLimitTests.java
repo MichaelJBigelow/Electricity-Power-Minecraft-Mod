@@ -36,7 +36,7 @@ final class PowerLimitTests {
     private PowerLimitTests() {
     }
 
-    private static void burningGenerator(GameTestHelper helper, BlockPos pos) {
+    static void burningGenerator(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, ModBlocks.COAL_GENERATOR.get().defaultBlockState().setValue(CoalGeneratorBlock.FACING, Direction.NORTH));
         helper.getBlockEntity(pos, CoalGeneratorBlockEntity.class)
                 .addFuel(new ItemStack(Items.COAL), helper.makeMockPlayer(GameType.SURVIVAL));

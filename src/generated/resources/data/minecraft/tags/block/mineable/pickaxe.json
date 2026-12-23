@@ -2,6 +2,7 @@
   "values": [
     "electricitypower:coal_generator",
     "electricitypower:switch",
+    "electricitypower:dimmer_switch",
     "electricitypower:booster",
     "electricitypower:power_meter",
     "electricitypower:not_gate",
@@ -11,6 +12,7 @@
     "electricitypower:redstone_relay",
     "electricitypower:outlet",
     "electricitypower:lamp",
+    "electricitypower:exterior_wall_lamp",
     "electricitypower:uv_light",
     "electricitypower:small_wind_turbine",
     "electricitypower:washing_machine",

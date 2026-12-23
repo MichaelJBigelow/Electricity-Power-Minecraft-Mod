@@ -37,7 +37,10 @@ final class FlowTracer {
         boolean isUnlimited;
     }
 
-    private record Appliance(long load, IntList receivers) {
+    private static final class Appliance {
+        /** The biggest one, if it is dimmed differently at its receivers. */
+        long load;
+        final IntList receivers = new IntArrayList(1);
     }
 
     /** Notes that power leaves the first node into the second one. */
@@ -67,8 +70,9 @@ final class FlowTracer {
 
     void addLoad(int circuit, int receiver, long appliance, long load) {
         if (load != 0) {
-            partsOf(circuit).appliances.computeIfAbsent(appliance, key -> new Appliance(load, new IntArrayList(1)))
-                    .receivers.add(receiver);
+            Appliance known = partsOf(circuit).appliances.computeIfAbsent(appliance, key -> new Appliance());
+            known.load = Math.max(known.load, load);
+            known.receivers.add(receiver);
         }
     }
 

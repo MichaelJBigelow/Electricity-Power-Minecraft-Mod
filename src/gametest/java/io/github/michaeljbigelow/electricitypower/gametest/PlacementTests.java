@@ -37,7 +37,7 @@ final class PlacementTests {
     }
 
     /** Right-clicks the side of a block with an item in the hand, like a player who looks into the given direction. */
-    private static void click(GameTestHelper helper, ItemStack stack, BlockPos clicked, Direction side, float yRot, float xRot) {
+    static void click(GameTestHelper helper, ItemStack stack, BlockPos clicked, Direction side, float yRot, float xRot) {
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         player.setYRot(yRot);

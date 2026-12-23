@@ -7,6 +7,9 @@ import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.CreativePowerSourceBlock;
+import io.github.michaeljbigelow.electricitypower.block.DimmableLight;
+import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
+import io.github.michaeljbigelow.electricitypower.block.ExteriorWallLampBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
@@ -48,6 +51,9 @@ public final class ModBlocks {
     public static final DeferredBlock<SwitchBlock> SWITCH = BLOCKS.registerBlock("switch", SwitchBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
 
+    public static final DeferredBlock<DimmerSwitchBlock> DIMMER_SWITCH = BLOCKS.registerBlock("dimmer_switch", DimmerSwitchBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
+
     public static final DeferredBlock<BoosterBlock> BOOSTER = BLOCKS.registerBlock("booster", BoosterBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL));
 
@@ -81,11 +87,16 @@ public final class ModBlocks {
 
     public static final DeferredBlock<LampBlock> LAMP = BLOCKS.registerBlock("lamp", LampBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3F).sound(BlockSoundSets.GLASS)
-                    .lightLevel(state -> state.getValue(LampBlock.LIT) ? 15 : 0).noOcclusion());
+                    .lightLevel(state -> DimmableLight.lightLevel(state, LampBlock.LIGHT)).noOcclusion());
+
+    public static final DeferredBlock<ExteriorWallLampBlock> EXTERIOR_WALL_LAMP = BLOCKS.registerBlock(
+            "exterior_wall_lamp", ExteriorWallLampBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN).strength(1.5F).sound(BlockSoundSets.METAL).noOcclusion()
+                    .lightLevel(state -> DimmableLight.lightLevel(state, ExteriorWallLampBlock.LIGHT)));
 
     public static final DeferredBlock<UvLightBlock> UV_LIGHT = BLOCKS.registerBlock("uv_light", UvLightBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL)
-                    .lightLevel(state -> state.getValue(UvLightBlock.LIT) ? UvLightBlock.LIGHT : 0));
+                    .lightLevel(state -> DimmableLight.lightLevel(state, UvLightBlock.LIGHT)));
 
     public static final DeferredBlock<SmallWindTurbineBlock> SMALL_WIND_TURBINE = BLOCKS.registerBlock(
             "small_wind_turbine", SmallWindTurbineBlock::new, () -> BlockBehaviour.Properties.of()
@@ -123,7 +134,7 @@ public final class ModBlocks {
      */
     static Set<Block> withPowerNodeBlockEntity() {
         Set<Block> blocks = new HashSet<>(Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(),
-                OUTLET.get(), CREATIVE_POWER_SOURCE.get()));
+                OUTLET.get(), EXTERIOR_WALL_LAMP.get(), CREATIVE_POWER_SOURCE.get()));
         WiredBlocks.ALL.forEach(copies -> blocks.add(copies.outlet().block().get()));
         return blocks;
     }

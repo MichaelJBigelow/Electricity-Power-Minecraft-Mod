@@ -13,7 +13,10 @@ import it.unimi.dsi.fastutil.longs.LongLists;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /** Works out which nodes have power by following the connections away from the emitters. */
@@ -29,6 +32,8 @@ public final class PowerEvaluator {
     private final Long2IntOpenHashMap hops = new Long2IntOpenHashMap();
     private final LongOpenHashSet unloadedFrontier = new LongOpenHashSet();
     private final @Nullable LoadLookup loads;
+    /** Whether there is a node that lets only a part of the power through. */
+    private boolean hasDimmers;
 
     /** Either a node, or one of the two reasons why there is none. */
     private static final class Node {
@@ -44,6 +49,12 @@ public final class PowerEvaluator {
          * its outputs have power at the same time.
          */
         final int @Nullable [] outputHops;
+        /** The {@link PowerLevel} of the power that arrives, or 0 if {@link #spreadLevels} has not found any so far. */
+        int arrivingLevel;
+        /** The level of the power that leaves. For an outlet, it is the one in {@link #outputLevels} instead. */
+        int leavingLevel;
+        /** The level at each output of an outlet, and null for every other node. */
+        final int @Nullable [] outputLevels;
         /** The outputs of an outlet that {@link #findReachableBoosters} has found so far. */
         int reachableOutputs;
 
@@ -54,8 +65,10 @@ public final class PowerEvaluator {
             if (descriptor != null && descriptor.isOutlet()) {
                 outputHops = new int[Face.COUNT];
                 Arrays.fill(outputHops, NOT_REACHED);
+                outputLevels = new int[Face.COUNT];
             } else {
                 outputHops = null;
+                outputLevels = null;
             }
         }
 
@@ -90,6 +103,32 @@ public final class PowerEvaluator {
             for (int i = 0; i < Face.COUNT; i++) {
                 if ((outputs & Face.byIndex(i).bit()) != 0 && count < outputHops[i]) {
                     outputHops[i] = count;
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
+        /** The outputs that power leaves through at exactly this level. */
+        int outputsWithLevel(int level) {
+            if (outputLevels == null) {
+                return leavingLevel == level ? descriptor.outputs() : 0;
+            }
+            int outputs = 0;
+            for (int i = 0; i < Face.COUNT; i++) {
+                if (outputLevels[i] == level) {
+                    outputs |= Face.byIndex(i).bit();
+                }
+            }
+            return outputs;
+        }
+
+        /** Raises the level at the given outputs of an outlet. Returns whether that changed any of them. */
+        boolean raiseOutputLevels(int outputs, int level) {
+            boolean changed = false;
+            for (int i = 0; i < Face.COUNT; i++) {
+                if ((outputs & Face.byIndex(i).bit()) != 0 && level > outputLevels[i]) {
+                    outputLevels[i] = level;
                     changed = true;
                 }
             }
@@ -160,8 +199,9 @@ public final class PowerEvaluator {
         CircuitBuilder circuits = loads == null ? null : new CircuitBuilder();
         FlowTracer flows = circuits == null || meters.isEmpty() ? null : new FlowTracer();
         Long2IntOpenHashMap poweredInputs = findPoweredInputs(circuits, flows);
+        Long2IntOpenHashMap dimmedLevels = findDimmedLevels(emitting, poweredInputs);
         if (circuits == null) {
-            return new Evaluation(hops, poweredInputs, unloadedFrontier, new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap());
+            return new Evaluation(hops, poweredInputs, unloadedFrontier, dimmedLevels, new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap());
         }
         emitting.forEach(pos -> {
             Node node = nodeAt(pos);
@@ -175,7 +215,7 @@ public final class PowerEvaluator {
         poweredInputs.keySet().forEach(pos -> {
             Node node = nodeAt(pos);
             if ((node.descriptor().outputs() == 0 || node.descriptor().isOutlet()) && node.number != Node.NO_NUMBER) {
-                loads.findAppliances(pos, (appliance, load) -> {
+                loads.findAppliances(pos, dimmedLevels.getOrDefault(pos, PowerLevel.FULL), (appliance, load) -> {
                     circuits.addLoad(node.number, appliance, load);
                     if (flows != null) {
                         flows.addLoad(circuits.circuitOf(node.number), node.number, appliance, load);
@@ -183,8 +223,82 @@ public final class PowerEvaluator {
                 });
             }
         });
-        return new Evaluation(hops, poweredInputs, unloadedFrontier, circuits.build(),
+        return new Evaluation(hops, poweredInputs, unloadedFrontier, dimmedLevels, circuits.build(),
                 flows == null ? new Long2LongOpenHashMap() : traceFlows(meters, circuits, flows));
+    }
+
+    /** The levels that arrive at the nodes with powered inputs, but only those that are not {@link PowerLevel#FULL}. */
+    private Long2IntOpenHashMap findDimmedLevels(LongList emitting, Long2IntOpenHashMap poweredInputs) {
+        Long2IntOpenHashMap dimmedLevels = new Long2IntOpenHashMap();
+        if (!hasDimmers) {
+            return dimmedLevels;
+        }
+        LongList sources = new LongArrayList();
+        LongList relays = new LongArrayList();
+        emitting.forEach(pos -> (nodeAt(pos).descriptor().circuitInputs() == 0 ? sources : relays).add(pos));
+        spreadLevels(sources);
+        // A relay passes on what arrives at its supply. If that is gone, it still emits power until it turns off.
+        relays.removeIf(pos -> nodeAt(pos).leavingLevel != 0);
+        spreadLevels(relays);
+        poweredInputs.keySet().forEach(pos -> {
+            int level = nodeAt(pos).arrivingLevel;
+            if (level != PowerLevel.FULL) {
+                dimmedLevels.put(pos, level);
+            }
+        });
+        return dimmedLevels;
+    }
+
+    /**
+     * Spreads the levels from emitters with full power through the energized nodes. A level never rises on the way, so when
+     * the nodes with the highest one come first, each of them is reached with its final level right away.
+     */
+    private void spreadLevels(LongList emitters) {
+        NavigableMap<Integer, LongList> waiting = new TreeMap<>(Comparator.reverseOrder());
+        emitters.forEach(pos -> nodeAt(pos).leavingLevel = PowerLevel.FULL);
+        waiting.put(PowerLevel.FULL, new LongArrayList(emitters));
+        while (!waiting.isEmpty()) {
+            int level = waiting.firstKey();
+            LongList positions = waiting.get(level);
+            // Nodes with the same level are added to the end while this runs.
+            for (int next = 0; next < positions.size(); next++) {
+                spreadLevel(positions.getLong(next), level, waiting);
+            }
+            waiting.remove(level);
+        }
+    }
+
+    private void spreadLevel(long pos, int level, NavigableMap<Integer, LongList> waiting) {
+        int outputs = nodeAt(pos).outputsWithLevel(level);
+        for (int i = 0; i < Face.COUNT; i++) {
+            Face face = Face.byIndex(i);
+            if ((outputs & face.bit()) == 0) {
+                continue;
+            }
+            long next = PackedPos.offset(pos, face);
+            Face input = face.opposite();
+            NodeDescriptor descriptor = connectedNode(next, face);
+            if (descriptor == null) {
+                continue;
+            }
+            Node node = nodeAt(next);
+            node.arrivingLevel = Math.max(node.arrivingLevel, level);
+            boolean isRelay = descriptor.emitting() && (descriptor.circuitInputs() & input.bit()) != 0;
+            if (!isRelay && (!descriptor.conducting() || !hops.containsKey(next))) {
+                continue;
+            }
+            int leaving = PowerLevel.behind(level, descriptor.percent());
+            boolean isHigher;
+            if (descriptor.isOutlet()) {
+                isHigher = node.raiseOutputLevels(descriptor.outputsFor(input) & node.poweredOutputs(), leaving);
+            } else {
+                isHigher = leaving > node.leavingLevel;
+                node.leavingLevel = Math.max(node.leavingLevel, leaving);
+            }
+            if (isHigher) {
+                waiting.computeIfAbsent(leaving, key -> new LongArrayList()).add(next);
+            }
+        }
     }
 
     private Long2LongOpenHashMap traceFlows(LongCollection meters, CircuitBuilder circuits, FlowTracer flows) {
@@ -381,6 +495,7 @@ public final class PowerEvaluator {
             } else {
                 NodeDescriptor descriptor = lookup.node(pos);
                 node = descriptor == null ? Node.NONE : new Node(descriptor);
+                hasDimmers |= descriptor != null && descriptor.percent() < NodeDescriptor.ALL_POWER;
             }
             nodes.put(pos, node);
         }

@@ -8,8 +8,10 @@ public interface LoadLookup {
     /**
      * Passes everything that gets its power from the receiver at this position to {@code appliances}. That can be the
      * receiver itself.
+     *
+     * @param level the {@link PowerLevel} of the power that arrives, because dimmed lamps use less
      */
-    void findAppliances(long receiver, ApplianceConsumer appliances);
+    void findAppliances(long receiver, int level, ApplianceConsumer appliances);
 
     /** Takes the position of an appliance and the watts it uses. */
     @FunctionalInterface
