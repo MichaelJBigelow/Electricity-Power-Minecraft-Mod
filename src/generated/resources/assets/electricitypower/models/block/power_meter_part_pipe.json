@@ -1,0 +1,128 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#box",
+          "uv": [
+            5.0,
+            5.0,
+            9.0,
+            9.0
+          ]
+        },
+        "east": {
+          "texture": "#box",
+          "uv": [
+            5.0,
+            5.0,
+            9.0,
+            9.0
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#box",
+          "uv": [
+            5.0,
+            5.0,
+            9.0,
+            9.0
+          ]
+        },
+        "up": {
+          "texture": "#box",
+          "uv": [
+            5.0,
+            5.0,
+            9.0,
+            9.0
+          ]
+        },
+        "west": {
+          "texture": "#box",
+          "uv": [
+            5.0,
+            5.0,
+            9.0,
+            9.0
+          ]
+        }
+      },
+      "from": [
+        6,
+        6,
+        0
+      ],
+      "to": [
+        10,
+        10,
+        2
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#box",
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#box",
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            4.0
+          ]
+        },
+        "north": {
+          "texture": "#box",
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#box",
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#box",
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            4.0
+          ]
+        }
+      },
+      "from": [
+        5,
+        5,
+        1
+      ],
+      "to": [
+        11,
+        11,
+        2
+      ]
+    }
+  ],
+  "textures": {
+    "box": "electricitypower:block/power_meter_box",
+    "particle": "electricitypower:block/power_meter_box"
+  }
+}

@@ -22,7 +22,7 @@ Power also flows back through a junction. If two lines meet there, each of them 
 
 On full blocks, a square marker shows the sides where power gets through. Its **outline** tells the direction, and that is always the same:
 
-- **no outline**: both directions, for example on a Switch, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
+- **no outline**: both directions, for example on a Switch, a Power Meter, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
 - **black outline**: input
 - **white outline**: output
 
@@ -122,10 +122,44 @@ Power crosses 64 wires at most. A **Booster** in the line lets it travel the ful
 - If power arrives where you place it, its input is on that side. Otherwise the input faces you, so that power flows the way you look. To reverse it, sneak and right-click it with the [Wrench](#turning-them-with-the-wrench).
 - It needs no fuel and no supply of its own.
 - It works anywhere within the range, also directly behind the 64th wire.
-- Every block that power passes through counts as one wire: corners, junctions, switches, Redstone Relays and outlets too.
+- Every block that power passes through counts as one wire: corners, junctions, switches, Power Meters, Redstone Relays and outlets too.
 - Generators, logic gates and Redstone Converters start a new line, so the count begins there as well.
 
 If a line goes dead for no obvious reason, `/electricitypower probe <position>` shows how far the power has travelled there. The maximum range is a setting, see [the rule about the range](power-network.md#7-range).
+
+## Power Meter
+
+It shows how many watts flow through it right now, like the meter at the wall of a house.
+
+![A Power Meter in the line to three lamps](images/power-meter.png)
+
+- Put it into a line. It lets power through in both directions, like a wire, and shows what everything behind it uses together. What is connected before the meter does not count.
+- **Only two wires** can be connected at the same time. They can be at the top, on the left, on the right, at the bottom and at the back, in any combination. Nothing connects at the front.
+- The display faces you when you place the meter.
+
+A [marker](#markers) shows each side where a wire can still be connected. A connected side has a pipe instead. Once there are two connections, the markers are gone and the meter ignores every other wire next to it. If you break one of the two, the next one takes its place.
+
+Not only wires count as a connection, but every block that power can get in or out of, such as a generator, a Switch or an outlet next to the meter. The block that you click when you place the meter is connected first.
+
+| Display | Meaning |
+|---|---|
+| Delivered | Power arrives. The number is what flows through the meter, and 0 W if nothing behind it is in use |
+| Overload | The circuit is [overloaded](power-network.md#9-supply-and-load). Nothing runs, so it shows 0 W |
+| No power | No power arrives |
+
+From 10,000 W on, the number is in kilowatts. If there are generators on both sides, or several ways around the meter, [the rule about the power flow](power-network.md#10-power-flow) says what it shows. The meter uses no power and counts as one wire for the range.
+
+It is made of five iron ingots, two wires, a block of glass and redstone dust:
+
+```text
+# G #
+W R W        # = iron ingot, G = glass, W = Wire, R = redstone dust
+# # #
+```
+
+### In the code
+
+`MeterConnections` is the block state property with the connected sides. While fewer than two are connected, `PowerMeterBlock` describes itself as open on all five sides, so wires and the Wire Tool find it like any other block. `PowerMeterRenderer` writes on the display, and `PowerMeterModels` makes the rest.
 
 ## Redstone Converter
 

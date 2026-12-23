@@ -12,6 +12,7 @@ import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneConverterBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlock;
@@ -47,6 +48,10 @@ public final class ModBlocks {
 
     public static final DeferredBlock<BoosterBlock> BOOSTER = BLOCKS.registerBlock("booster", BoosterBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL));
+
+    public static final DeferredBlock<PowerMeterBlock> POWER_METER = BLOCKS.registerBlock("power_meter", PowerMeterBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL)
+                    .noOcclusion());
 
     public static final DeferredBlock<LogicGateBlock> NOT_GATE = logicGate("not_gate", (left, right) -> !left && !right);
     public static final DeferredBlock<LogicGateBlock> AND_GATE = logicGate("and_gate", (left, right) -> left && right);

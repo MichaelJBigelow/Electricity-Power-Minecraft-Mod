@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "electricitypower:block/power_meter"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "electricitypower:item/power_meter_pipes"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "electricitypower:block/power_meter_part_glass"
+      }
+    ]
+  }
+}

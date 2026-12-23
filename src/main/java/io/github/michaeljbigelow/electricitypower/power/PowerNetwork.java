@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.power;
 
+import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
 import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.Evaluation;
 import io.github.michaeljbigelow.electricitypower.power.core.Face;
@@ -10,8 +11,11 @@ import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.IdentityHashMap;
@@ -43,7 +47,7 @@ public final class PowerNetwork {
     /** The loaded blocks that may emit power or that listen for it. */
     private final Long2ObjectMap<BlockEntity> tracked = new Long2ObjectOpenHashMap<>();
     /** {@link #whatToTell} for each listener when it was last told. */
-    private final Long2IntOpenHashMap told = new Long2IntOpenHashMap();
+    private final Long2LongOpenHashMap told = new Long2LongOpenHashMap();
     /** Listeners that still have to be told about a change. */
     private final LongSet listenersToTell = new LongOpenHashSet();
     /** Chunks that are being loaded (true) or unloaded (false), which takes effect some time after it is announced. */
@@ -55,7 +59,9 @@ public final class PowerNetwork {
     /** The settings that the network was last worked out with. */
     private PowerSettings settings = PowerSettings.defaults();
     private Evaluation evaluation = Evaluation.EMPTY;
-    /** The appliances at outlets with power, and the watts they use. Empty without limits. */
+    /** Whether supply and load were worked out: for the limits, for a Power Meter or for both. */
+    private boolean measured;
+    /** The appliances at outlets with power, and the watts they use. Empty if they were not {@link #measured}. */
     private Long2IntMap applianceLoads = new Long2IntOpenHashMap();
     /** The chunks that contain nodes with power. */
     private LongSet poweredChunks = LongSet.of();
@@ -133,7 +139,7 @@ public final class PowerNetwork {
 
     /** Call this when a block next to an outlet has changed, because it may be or have been an appliance. */
     public void neighborOfOutletChanged(BlockPos outlet, Direction directionToNeighbor, BlockState neighborState) {
-        if (settings.limits() && evaluation.poweredInputs(outlet.asLong()) != 0) {
+        if (measured && evaluation.poweredInputs(outlet.asLong()) != 0) {
             int load = neighborState.getBlock() instanceof Appliance appliance
                     && appliance.plugsInto(neighborState, directionToNeighbor.getOpposite())
                             ? appliance.load(neighborState, settings) : 0;
@@ -174,7 +180,14 @@ public final class PowerNetwork {
         dirty = false;
         long start = System.nanoTime();
         LevelNodeLookup lookup = new LevelNodeLookup(level, settings);
-        evaluation = PowerEvaluator.evaluate(lookup, tracked.keySet(), settings.maxRange(), settings.limits() ? lookup : null);
+        LongList meters = new LongArrayList();
+        tracked.forEach((pos, blockEntity) -> {
+            if (blockEntity.getBlockState().getBlock() instanceof PowerMeterBlock) {
+                meters.add(pos);
+            }
+        });
+        measured = settings.limits() || !meters.isEmpty();
+        evaluation = PowerEvaluator.evaluate(lookup, tracked.keySet(), settings.maxRange(), measured ? lookup : null, meters);
         applianceLoads = lookup.applianceLoads();
         lastEvaluationNanos = System.nanoTime() - start;
         evaluationCount++;
@@ -199,7 +212,7 @@ public final class PowerNetwork {
 
     private void tellListeners() {
         for (long pos : listenersToTell.toLongArray()) {
-            int whatToTell = whatToTell(pos);
+            long whatToTell = whatToTell(pos);
             if (!tracked.containsKey(pos) || told.get(pos) == whatToTell) {
                 listenersToTell.remove(pos);
                 continue;
@@ -220,11 +233,14 @@ public final class PowerNetwork {
         }
     }
 
-    /** Everything that a listener has to know about, as one number: its powered inputs and how its circuit is doing. */
-    private int whatToTell(long pos) {
-        Circuit circuit = evaluation.circuit(pos);
+    /**
+     * Everything that a listener has to know about, as one number: its powered inputs, how its circuit is doing and, for a
+     * Power Meter, the watts that flow through it.
+     */
+    private long whatToTell(long pos) {
+        Circuit circuit = circuit(pos);
         int circuitState = circuit == null || circuit.isSufficient() ? 0 : circuit.isOverloaded() ? 1 : 2;
-        return evaluation.poweredInputs(pos) | circuitState << Face.COUNT;
+        return evaluation.poweredInputs(pos) | circuitState << Face.COUNT | flow(pos) << Face.COUNT + 2;
     }
 
     private @Nullable LevelChunk loadedChunk(long chunkPos) {
@@ -279,7 +295,24 @@ public final class PowerNetwork {
      * turned off.
      */
     public @Nullable Circuit circuit(BlockPos pos) {
-        return evaluation.circuit(pos.asLong());
+        return circuit(pos.asLong());
+    }
+
+    private @Nullable Circuit circuit(long pos) {
+        return settings.limits() ? evaluation.circuit(pos) : null;
+    }
+
+    /**
+     * The watts that flow through a Power Meter right now, no matter in which direction. 0 for every other block, and in
+     * an overloaded circuit, because nothing at its outlets runs.
+     */
+    public long flow(BlockPos pos) {
+        return flow(pos.asLong());
+    }
+
+    private long flow(long pos) {
+        Circuit circuit = circuit(pos);
+        return circuit == null || circuit.isSufficient() ? evaluation.flow(pos) : 0;
     }
 
     /** Whether power arrives at the block, and its circuit has enough of it for all appliances. */

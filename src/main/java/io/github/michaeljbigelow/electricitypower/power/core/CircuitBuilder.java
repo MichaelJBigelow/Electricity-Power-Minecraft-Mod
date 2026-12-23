@@ -62,14 +62,26 @@ final class CircuitBuilder {
         circuit.supply = supply > Circuit.UNLIMITED - circuit.supply ? Circuit.UNLIMITED : circuit.supply + supply;
     }
 
-    /** Adds what the appliances at a receiver use. */
-    void addLoad(int number, LoadLookup lookup) {
+    /** Adds what an appliance at a receiver uses. */
+    void addLoad(int number, long appliance, long load) {
         Totals circuit = totalsOf(number);
-        lookup.findAppliances(positions.getLong(number), (pos, load) -> {
-            if (circuit.appliances.add(pos)) {
-                circuit.load += load;
-            }
-        });
+        if (circuit.appliances.add(appliance)) {
+            circuit.load += load;
+        }
+    }
+
+    /** Returns a number that is the same for all nodes of a circuit, and different for other circuits. */
+    int circuitOf(int number) {
+        return representative(number);
+    }
+
+    /** How many nodes there are. */
+    int size() {
+        return parents.size();
+    }
+
+    long position(int number) {
+        return positions.getLong(number);
     }
 
     private Totals totalsOf(int number) {

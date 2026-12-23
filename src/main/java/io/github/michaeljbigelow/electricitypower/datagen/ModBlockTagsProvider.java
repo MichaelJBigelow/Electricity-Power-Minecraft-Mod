@@ -24,6 +24,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.COAL_GENERATOR.unwrapKey().orElseThrow(),
                 ModBlocks.SWITCH.unwrapKey().orElseThrow(),
                 ModBlocks.BOOSTER.unwrapKey().orElseThrow(),
+                ModBlocks.POWER_METER.unwrapKey().orElseThrow(),
                 ModBlocks.NOT_GATE.unwrapKey().orElseThrow(),
                 ModBlocks.AND_GATE.unwrapKey().orElseThrow(),
                 ModBlocks.OR_GATE.unwrapKey().orElseThrow(),

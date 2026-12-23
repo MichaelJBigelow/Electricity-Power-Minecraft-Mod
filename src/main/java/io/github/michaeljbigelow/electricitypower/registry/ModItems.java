@@ -20,6 +20,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> WIRE_JUNCTION = ITEMS.registerSimpleBlockItem(ModBlocks.WIRE_JUNCTION);
     public static final DeferredItem<BlockItem> SWITCH = ITEMS.registerSimpleBlockItem(ModBlocks.SWITCH);
     public static final DeferredItem<BlockItem> BOOSTER = ITEMS.registerSimpleBlockItem(ModBlocks.BOOSTER);
+    public static final DeferredItem<BlockItem> POWER_METER = ITEMS.registerSimpleBlockItem(ModBlocks.POWER_METER);
     public static final DeferredItem<BlockItem> NOT_GATE = ITEMS.registerSimpleBlockItem(ModBlocks.NOT_GATE);
     public static final DeferredItem<BlockItem> AND_GATE = ITEMS.registerSimpleBlockItem(ModBlocks.AND_GATE);
     public static final DeferredItem<BlockItem> OR_GATE = ITEMS.registerSimpleBlockItem(ModBlocks.OR_GATE);

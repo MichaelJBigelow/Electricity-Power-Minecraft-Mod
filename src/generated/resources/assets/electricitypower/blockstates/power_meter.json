@@ -1,0 +1,429 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter"
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_glass"
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "x": 270
+      },
+      "when": {
+        "connections": "top|top_back|top_bottom|top_left|top_right",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "x": 270
+      },
+      "when": {
+        "connections": "back|bottom|left|none|right",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "x": 90
+      },
+      "when": {
+        "connections": "bottom|bottom_back|bottom_left|bottom_right|top_bottom",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "x": 90
+      },
+      "when": {
+        "connections": "back|left|none|right|top",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "y": 90
+      },
+      "when": {
+        "connections": "bottom_left|left|left_back|left_right|top_left",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "y": 90
+      },
+      "when": {
+        "connections": "back|bottom|none|right|top",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "y": 270
+      },
+      "when": {
+        "connections": "bottom_right|left_right|right|right_back|top_right",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "y": 270
+      },
+      "when": {
+        "connections": "back|bottom|left|none|top",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker_back",
+        "y": 180
+      },
+      "when": {
+        "connections": "bottom|left|none|right|top",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter",
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_glass",
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "x": 270
+      },
+      "when": {
+        "connections": "top|top_back|top_bottom|top_left|top_right",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "x": 270
+      },
+      "when": {
+        "connections": "back|bottom|left|none|right",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "x": 90
+      },
+      "when": {
+        "connections": "bottom|bottom_back|bottom_left|bottom_right|top_bottom",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "x": 90
+      },
+      "when": {
+        "connections": "back|left|none|right|top",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "y": 180
+      },
+      "when": {
+        "connections": "bottom_left|left|left_back|left_right|top_left",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "y": 180
+      },
+      "when": {
+        "connections": "back|bottom|none|right|top",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe"
+      },
+      "when": {
+        "connections": "bottom_right|left_right|right|right_back|top_right",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker"
+      },
+      "when": {
+        "connections": "back|bottom|left|none|top",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker_back",
+        "y": 270
+      },
+      "when": {
+        "connections": "bottom|left|none|right|top",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter",
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_glass",
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "x": 270
+      },
+      "when": {
+        "connections": "top|top_back|top_bottom|top_left|top_right",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "x": 270
+      },
+      "when": {
+        "connections": "back|bottom|left|none|right",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "x": 90
+      },
+      "when": {
+        "connections": "bottom|bottom_back|bottom_left|bottom_right|top_bottom",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "x": 90
+      },
+      "when": {
+        "connections": "back|left|none|right|top",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "y": 270
+      },
+      "when": {
+        "connections": "bottom_left|left|left_back|left_right|top_left",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "y": 270
+      },
+      "when": {
+        "connections": "back|bottom|none|right|top",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "y": 90
+      },
+      "when": {
+        "connections": "bottom_right|left_right|right|right_back|top_right",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "y": 90
+      },
+      "when": {
+        "connections": "back|bottom|left|none|top",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker_back"
+      },
+      "when": {
+        "connections": "bottom|left|none|right|top",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter",
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_glass",
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "x": 270
+      },
+      "when": {
+        "connections": "top|top_back|top_bottom|top_left|top_right",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "x": 270
+      },
+      "when": {
+        "connections": "back|bottom|left|none|right",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "x": 90
+      },
+      "when": {
+        "connections": "bottom|bottom_back|bottom_left|bottom_right|top_bottom",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "x": 90
+      },
+      "when": {
+        "connections": "back|left|none|right|top",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe"
+      },
+      "when": {
+        "connections": "bottom_left|left|left_back|left_right|top_left",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker"
+      },
+      "when": {
+        "connections": "back|bottom|none|right|top",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_pipe",
+        "y": 180
+      },
+      "when": {
+        "connections": "bottom_right|left_right|right|right_back|top_right",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker",
+        "y": 180
+      },
+      "when": {
+        "connections": "back|bottom|left|none|top",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/power_meter_part_marker_back",
+        "y": 90
+      },
+      "when": {
+        "connections": "bottom|left|none|right|top",
+        "facing": "west"
+      }
+    }
+  ]
+}

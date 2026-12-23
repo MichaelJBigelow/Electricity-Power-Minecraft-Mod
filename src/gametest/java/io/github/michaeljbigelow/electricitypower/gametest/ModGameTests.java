@@ -181,6 +181,17 @@ public final class ModGameTests {
         add(tests, "placement_connects_next_to_the_clicked_block", PlacementTests::connectsNextToTheClickedBlock);
         add(tests, "placement_connects_to_every_side_of_an_outlet", PlacementTests::connectsToEverySideOfAnOutlet);
         add(tests, "placement_corner_leads_to_a_useful_side", PlacementTests::cornerLeadsToAUsefulSide);
+        add(tests, "meter_shows_the_flow", PowerMeterTests::showsTheFlow);
+        addAlone(tests, "meter_shows_an_overload", DEFAULT_MAX_TICKS, PowerMeterTests::showsAnOverload);
+        addAlone(tests, "meter_works_without_limits", DEFAULT_MAX_TICKS, PowerMeterTests::worksWithoutLimits);
+        add(tests, "meter_connects_on_five_sides", 400, PowerMeterTests::connectsOnFiveSides);
+        add(tests, "meter_takes_only_two_wires", PowerMeterTests::takesOnlyTwoWires);
+        add(tests, "meter_is_placed_at_the_end_of_a_line", PowerMeterTests::isPlacedAtTheEndOfALine);
+        add(tests, "meter_connects_after_a_command", PowerMeterTests::connectsAfterACommand);
+        add(tests, "meter_connects_to_the_wire_tool", PowerMeterTests::connectsToTheWireTool);
+        add(tests, "meter_can_be_turned_and_mirrored", PowerMeterTests::canBeTurnedAndMirrored);
+        add(tests, "meter_shortens_big_numbers", PowerMeterTests::shortensBigNumbers);
+        add(tests, "meter_sends_its_display", PowerMeterTests::sendsItsDisplay);
         add(tests, "washing_needs_the_start_button", MachineTests::washingNeedsTheStartButton);
         add(tests, "washing_takes_time_per_durability", 300, MachineTests::washingTakesTimePerDurability);
         add(tests, "washing_needs_power_and_detergent", 300, MachineTests::washingNeedsPowerAndDetergent);
