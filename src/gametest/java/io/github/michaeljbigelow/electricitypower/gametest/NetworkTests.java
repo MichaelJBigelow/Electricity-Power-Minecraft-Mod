@@ -71,15 +71,21 @@ final class NetworkTests {
         });
     }
 
-    static void reversedWireBlocksRow(GameTestHelper helper) {
+    /** The way a wire was placed makes no difference, but it has to lie in the direction of the row. */
+    static void wiresWorkBothWays(GameTestHelper helper) {
         source(helper, START);
         row(helper, START, Direction.EAST, 5);
         wire(helper, START.east(3), Direction.WEST);
-        helper.runAfterDelay(SETTLE, () -> {
-            assertRow(helper, START, Direction.EAST, 1, 2, true);
-            assertRow(helper, START, Direction.EAST, 3, 5, false);
-            helper.succeed();
-        });
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertRow(helper, START, Direction.EAST, 1, 5, true);
+                    wire(helper, START.east(3), Direction.NORTH);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertRow(helper, START, Direction.EAST, 1, 2, true);
+                    assertRow(helper, START, Direction.EAST, 3, 5, false);
+                })
+                .thenSucceed();
     }
 
     static void brokenWire(GameTestHelper helper) {
@@ -128,9 +134,12 @@ final class NetworkTests {
                     helper.setBlock(START, Blocks.AIR);
                 })
                 .thenExecuteAfter(SETTLE, () -> {
-                    assertRow(helper, START, Direction.EAST, 0, 5, false);
+                    // Only the eastern source is left, and it feeds both rows.
+                    assertRow(helper, START, Direction.EAST, 1, 5, true);
                     assertRow(helper, east, Direction.EAST, 0, 3, true);
+                    helper.setBlock(east, Blocks.AIR);
                 })
+                .thenExecuteAfter(SETTLE, () -> assertRow(helper, START, Direction.EAST, 0, 9, false))
                 .thenSucceed();
     }
 

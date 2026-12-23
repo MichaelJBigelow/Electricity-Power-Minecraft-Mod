@@ -269,12 +269,6 @@ final class MachineTests {
         BlockState wireUp = ModBlocks.WIRE_CORNER.get().defaultBlockState()
                 .setValue(CornerWiringBlock.BEND, WireBend.of(Direction.WEST, Direction.UP));
         BlockState junction = ModBlocks.WIRE_JUNCTION.get().defaultBlockState();
-        for (Direction output : Direction.values()) {
-            BlockState candidate = ModBlocks.WIRE_JUNCTION.get().defaultBlockState().setValue(JunctionWiringBlock.FACING, output);
-            if (ModBlocks.WIRE_JUNCTION.get().describeNode(candidate).accepts(Faces.face(Direction.WEST))) {
-                junction = candidate;
-            }
-        }
         BlockState wiredStone = ((WiringBlock) WiredBlocks.ALL.getFirst().all().stream()
                 .filter(copy -> copy.block().get() instanceof JunctionWiringBlock).findFirst().orElseThrow().block().get())
                 .withPropertiesOf(junction);

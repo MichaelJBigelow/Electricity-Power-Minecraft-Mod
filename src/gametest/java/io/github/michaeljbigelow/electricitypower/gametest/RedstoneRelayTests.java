@@ -102,17 +102,21 @@ final class RedstoneRelayTests {
                 .thenSucceed();
     }
 
-    static void doesNotFlowBackwards(GameTestHelper helper) {
+    /** Like a wire, it does not care where the power comes from. */
+    static void worksBothWays(GameTestHelper helper) {
         NetworkTests.source(helper, RELAY.north());
         helper.setBlock(RELAY, relay(Direction.NORTH));
-        helper.setBlock(RELAY.above(), Blocks.REDSTONE_BLOCK);
         NetworkTests.wire(helper, RELAY.south(), Direction.SOUTH);
-        helper.runAfterDelay(SETTLE, () -> {
-            assertOn(helper, RELAY, true);
-            NetworkTests.assertEnergized(helper, RELAY, false);
-            NetworkTests.assertEnergized(helper, RELAY.south(), false);
-            helper.succeed();
-        });
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    NetworkTests.assertEnergized(helper, RELAY.south(), false);
+                    helper.setBlock(RELAY.above(), Blocks.REDSTONE_BLOCK);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertOn(helper, RELAY, true);
+                    NetworkTests.assertEnergized(helper, RELAY.south(), true);
+                })
+                .thenSucceed();
     }
 
     /** Dust turns towards a control side and switches the relay, but not towards the ends. */
@@ -169,8 +173,7 @@ final class RedstoneRelayTests {
         helper.assertTrue(helper.getBlockState(RELAY) == relay(Direction.SOUTH).setValue(RedstoneRelayBlock.POWERED, true),
                 "after two turns: " + helper.getBlockState(RELAY));
         WrenchTests.click(helper, RELAY, Direction.UP, true);
-        helper.assertTrue(helper.getBlockState(RELAY) == relay(Direction.NORTH).setValue(RedstoneRelayBlock.POWERED, true),
-                "reversed: " + helper.getBlockState(RELAY));
+        helper.assertTrue(helper.getBlockState(RELAY) == relay(Direction.EAST), "after a turn back: " + helper.getBlockState(RELAY));
         helper.succeed();
     }
 

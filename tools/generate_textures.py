@@ -210,9 +210,10 @@ def lamp(lit):
     return image
 
 
-def marker(circle, outline):
-    """The circle on the sides where power gets in or out. It is as wide as the end of a wire: 8 pixels."""
+def marker(circle, outline=None):
+    """The circle on the sides where power gets in or out: black outline in, white outline out, no outline both ways."""
     image = Image.new("RGBA", (SIZE, SIZE))
+    outline = outline or circle["dark"]
     half_widths = [2, 3, 4, 4, 4, 4, 3, 2]
     for row, half_width in enumerate(half_widths):
         y = 4 + row
@@ -229,7 +230,7 @@ def marker(circle, outline):
 
 def switch_side():
     image = plate(PLASTIC, seed=21)
-    image.alpha_composite(marker(COPPER, WHITE))
+    image.alpha_composite(marker(COPPER))
     return image
 
 
@@ -246,6 +247,20 @@ def switch_front(on):
     fill(image, 6, top, 8, top, COPPER["light"])
     fill(image, 6, top + 3, 8, top + 3, COPPER["dark"])
     put(image, 11, 3, (72, 208, 84) if on else (112, 48, 44))
+    return image
+
+
+def wire_end():
+    """The cut end of a cable: a copper core inside of the insulation. Only the 4 pixels in the middle are used."""
+    image = Image.new("RGBA", (SIZE, SIZE), (40, 42, 46, 255))
+    fill(image, 7, 7, 8, 8, COPPER["base"][1])
+    put(image, 7, 7, COPPER["light"])
+    return image
+
+
+def redstone_relay_end():
+    image = plate(STEEL, seed=31)
+    image.alpha_composite(marker(COPPER))
     return image
 
 
@@ -296,7 +311,7 @@ def redstone_converter():
 
 
 def redstone_relay_side(on):
-    """A copper bar from the input at the bottom to the output at the top. It is broken while the relay is off."""
+    """A copper bar from one end to the other. It is broken while the relay is off."""
     image = plate(STEEL, seed=46)
     rivets(image, STEEL["dark"], inset=1)
     fill(image, 6, 0, 9, SIZE - 1, (44, 46, 51))
@@ -336,6 +351,26 @@ def wrench():
             lit = (x - 1, y) not in shape or (x, y - 1) not in shape
             shaded = (x + 1, y) not in shape or (x, y + 1) not in shape
             put(image, x, y, material["light"] if lit else material["dark"] if shaded else material["base"][0])
+    return image
+
+
+def wire_tool():
+    """A spool of copper wire on a dark grip. The end of the wire sticks out at the top right."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for i in range(5):  # The grip
+        for x, y, color in ((1 + i, 13 - i, STEEL["light"]), (2 + i, 14 - i, BLACK), (2 + i, 13 - i, STEEL["dark"])):
+            put(image, x, y, color)
+    for y in range(SIZE):  # The spool
+        for x in range(SIZE):
+            distance = (x - 9) ** 2 + (y - 6) ** 2
+            if distance <= 2:
+                put(image, x, y, STEEL["light"] if distance else BLACK)
+            elif distance <= 26:
+                rim = distance > 18
+                lit = x - 9 + y - 6 < 0
+                put(image, x, y, COPPER["light" if lit else "dark"] if rim else COPPER["base"][1 if (x + y) % 2 else 2])
+    for x, y in ((13, 2), (14, 1), (15, 0)):  # The end of the wire
+        put(image, x, y, COPPER["light"])
     return image
 
 
@@ -639,16 +674,16 @@ def animation(draw, frames):
 
 
 BLOCK_TEXTURES = {
+    "wire_end": wire_end,
+    "marker_copper": lambda: marker(COPPER),
     "marker_copper_black": lambda: marker(COPPER, BLACK),
     "marker_copper_white": lambda: marker(COPPER, WHITE),
-    "marker_gray_white": lambda: marker(STEEL, WHITE),
     "marker_redstone_black": lambda: marker(REDSTONE, BLACK),
     "marker_redstone_black_on": lambda: marker(REDSTONE_ON, BLACK),
     "marker_redstone_white": lambda: marker(REDSTONE, WHITE),
     "marker_redstone_white_on": lambda: marker(REDSTONE_ON, WHITE),
     "redstone_converter": redstone_converter,
-    "redstone_relay_front": lambda: gate_side(outline=WHITE),
-    "redstone_relay_back": lambda: gate_side(outline=BLACK),
+    "redstone_relay_end": redstone_relay_end,
     "redstone_relay_side": lambda: redstone_relay_side(on=False),
     "redstone_relay_side_on": lambda: redstone_relay_side(on=True),
     "creative_power_source": creative_power_source,
@@ -695,6 +730,7 @@ BLOCK_TEXTURES = {
 
 ITEM_TEXTURES = {
     "wrench": wrench,
+    "wire_tool": wire_tool,
     "small_wind_turbine": turbine_icon,
     "washing_detergent": washing_detergent,
     "zombie_jerky": zombie_jerky,

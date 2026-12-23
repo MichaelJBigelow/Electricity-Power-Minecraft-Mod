@@ -19,14 +19,15 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /** Carries power around a corner. */
 public class CornerWiringBlock extends WiringBlock {
-    /** The input and the output side. */
+    /** The two ends. It makes no difference which one comes first. */
     public static final EnumProperty<WireBend> BEND = EnumProperty.create("bend", WireBend.class);
 
     private static final Map<WireBend, NodeDescriptor> NODES = new EnumMap<>(WireBend.class);
 
     static {
         for (WireBend bend : WireBend.values()) {
-            NODES.put(bend, NodeDescriptor.conductor(Faces.mask(bend.input()), Faces.mask(bend.output())));
+            int ends = Faces.mask(bend.first(), bend.second());
+            NODES.put(bend, NodeDescriptor.conductor(ends, ends));
         }
     }
 
@@ -47,29 +48,27 @@ public class CornerWiringBlock extends WiringBlock {
     }
 
     /**
-     * The output is on the side that the player looks at next after the one opposite to the input.
+     * The other end is on the side that the player looks at next after the one opposite to the first end.
      *
-     * <p>If the input has power, the output rather goes where the power is of use: to a block that takes it, or at least
-     * not into a wall or the floor.
+     * <p>If the first end is connected, the other one rather goes where that is of use: to a block that power can flow to or
+     * from, or at least not into a wall or the floor.
      */
     @Override
-    protected BlockState placedWithInput(Direction input, boolean isPowered, BlockPlaceContext context) {
-        List<Direction> sides = Arrays.stream(lookingDirections(context)).filter(side -> side.getAxis() != input.getAxis()).toList();
-        Direction output = sides.getFirst();
-        if (isPowered) {
+    protected BlockState placedWithEnd(Direction end, boolean isConnected, BlockPlaceContext context) {
+        List<Direction> sides = Arrays.stream(lookingDirections(context)).filter(side -> side.getAxis() != end.getAxis()).toList();
+        Direction otherEnd = sides.getFirst();
+        if (isConnected) {
             Level level = context.getLevel();
             BlockPos pos = context.getClickedPos();
-            output = sides.stream().filter(side -> takesPower(level, pos, side)).findFirst()
+            otherEnd = sides.stream().filter(side -> canFlow(level, pos, end, side) || canFlow(level, pos, side, end)).findFirst()
                     .or(() -> sides.stream().filter(side -> isOpen(level, pos, side)).findFirst())
-                    .orElse(output);
+                    .orElse(otherEnd);
         }
-        return defaultBlockState().setValue(BEND, WireBend.of(input, output));
+        return defaultBlockState().setValue(BEND, WireBend.of(end, otherEnd));
     }
 
-    private static boolean takesPower(Level level, BlockPos pos, Direction side) {
-        BlockState neighbor = level.getBlockState(pos.relative(side));
-        return neighbor.getBlock() instanceof PowerNode node
-                && node.describeNode(neighbor).accepts(Faces.face(side.getOpposite()));
+    private static boolean canFlow(Level level, BlockPos pos, Direction from, Direction to) {
+        return canGivePower(level, pos, from) && canTakePower(level, pos, to);
     }
 
     /** Whether the line can go on at this side. */
@@ -82,12 +81,6 @@ public class CornerWiringBlock extends WiringBlock {
     @Override
     protected BlockState moveSides(BlockState state, UnaryOperator<Direction> move) {
         WireBend bend = state.getValue(BEND);
-        return state.setValue(BEND, WireBend.of(move.apply(bend.input()), move.apply(bend.output())));
-    }
-
-    @Override
-    public BlockState reversed(BlockState state) {
-        WireBend bend = state.getValue(BEND);
-        return state.setValue(BEND, WireBend.of(bend.output(), bend.input()));
+        return state.setValue(BEND, WireBend.of(move.apply(bend.first()), move.apply(bend.second())));
     }
 }

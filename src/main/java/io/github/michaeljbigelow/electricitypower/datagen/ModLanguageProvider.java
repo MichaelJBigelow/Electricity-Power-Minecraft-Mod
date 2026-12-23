@@ -7,10 +7,12 @@ import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
 import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
 import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
+import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import io.github.michaeljbigelow.electricitypower.wiring.WirePlan;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
@@ -98,6 +100,24 @@ public class ModLanguageProvider extends LanguageProvider {
         add(FlashlightItem.EMPTY_KEY, "The battery is empty");
         addBlock(ModBlocks.BEAM_LIGHT, "Flashlight Beam");
         addItem(ModItems.WRENCH, "Wrench");
+        addItem(ModItems.WIRE_TOOL, "Wire Tool");
+        add(WireToolItem.STARTED_KEY, "Now right-click the other end. Sneak and right-click to cancel");
+        add(WireToolItem.BUILT_KEY, "Wires placed: %s");
+        add(WireToolItem.CANCELED_KEY, "Canceled");
+        add(WirePlan.READY_KEY, "Wires: %s (you have %s)");
+        add(WirePlan.READY_CREATIVE_KEY, "Wires: %s");
+        for (WirePlan.Problem problem : WirePlan.Problem.values()) {
+            add(problem.key(), switch (problem) {
+                case NO_CONNECTION -> "No wire connects to this side";
+                case NO_ROOM -> "There is no room for a wire";
+                case SAME_SIDE -> "Right-click a different side for the other end";
+                case TOO_FAR -> "Too far away for one line";
+                case NO_WAY -> "There is no way for the wires";
+                case NOT_ALLOWED -> "You cannot build there";
+                case OBSTRUCTED -> "Somebody is standing in the way";
+                case NOT_ENOUGH_WIRES -> "Not enough wires: %s needed, you have %s";
+            });
+        }
         addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
 
         // %s is the name of the vanilla block.

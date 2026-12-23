@@ -52,33 +52,32 @@ final class WireTests {
         return ((WiringBlock) state.getBlock()).describeNode(state);
     }
 
-    private static BlockState corner(Direction input, Direction output) {
-        return ModBlocks.WIRE_CORNER.get().defaultBlockState().setValue(CornerWiringBlock.BEND, WireBend.of(input, output));
+    private static BlockState corner(Direction end, Direction otherEnd) {
+        return ModBlocks.WIRE_CORNER.get().defaultBlockState().setValue(CornerWiringBlock.BEND, WireBend.of(end, otherEnd));
     }
 
-    private static BlockState junction(Direction input) {
-        return ModBlocks.WIRE_JUNCTION.get().defaultBlockState().setValue(JunctionWiringBlock.FACING, input);
+    private static BlockState junction(Direction facing) {
+        return ModBlocks.WIRE_JUNCTION.get().defaultBlockState().setValue(JunctionWiringBlock.FACING, facing);
     }
 
-    static void inputFacesThePlayer(GameTestHelper helper) {
+    static void endFacesThePlayer(GameTestHelper helper) {
         for (Direction look : Direction.values()) {
             for (WiringBlock block : WIRES) {
                 BlockPos pos = new BlockPos(2 + 2 * look.ordinal(), 2, 4 + 3 * WIRES.indexOf(block));
                 placeLooking(helper, new ItemStack(block), pos, look);
                 NodeDescriptor node = node(helper.getBlockState(pos));
-                helper.assertValueEqual(node.inputs(), Faces.mask(look.getOpposite()), "input of " + block + " looking " + look);
-                if (block == ModBlocks.WIRE.get()) {
-                    helper.assertValueEqual(node.outputs(), Faces.mask(look), "output of " + block);
-                } else if (block == ModBlocks.WIRE_JUNCTION.get()) {
-                    helper.assertValueEqual(node.outputs(), Faces.allExcept(look.getOpposite()), "outputs of " + block);
-                }
+                helper.assertValueEqual(node.inputs(), node.outputs(), "sides of " + block + " where power gets in and out");
+                Set<Direction> ends = Faces.directions(node.inputs());
+                helper.assertTrue(ends.contains(look.getOpposite()), block + " looking " + look + " has its ends at " + ends);
+                helper.assertValueEqual(ends.size(), block == ModBlocks.WIRE_JUNCTION.get() ? 6 : 2, "ends of " + block);
+                helper.assertValueEqual(ends.contains(look), block != ModBlocks.WIRE_CORNER.get(), "opposite end of " + block);
             }
         }
         helper.succeed();
     }
 
-    /** The output of a corner is on the side the player looks at second most. */
-    static void cornerOutputFollowsTheSecondDirection(GameTestHelper helper) {
+    /** The other end of a corner is on the side the player looks at second most. */
+    static void cornerFollowsTheSecondDirection(GameTestHelper helper) {
         assertCorner(helper, 2, Direction.NORTH.toYRot() + 30, 0, Direction.SOUTH, Direction.EAST);
         assertCorner(helper, 4, Direction.NORTH.toYRot() - 30, 0, Direction.SOUTH, Direction.WEST);
         assertCorner(helper, 6, Direction.NORTH.toYRot() + 10, 30, Direction.SOUTH, Direction.DOWN);
@@ -88,41 +87,30 @@ final class WireTests {
         helper.succeed();
     }
 
-    private static void assertCorner(GameTestHelper helper, int x, float yRot, float xRot, Direction input, Direction output) {
+    private static void assertCorner(GameTestHelper helper, int x, float yRot, float xRot, Direction end, Direction otherEnd) {
         BlockPos pos = new BlockPos(x, 2, 8);
         placeLooking(helper, new ItemStack(ModBlocks.WIRE_CORNER.get()), pos, yRot, xRot);
-        helper.assertBlockProperty(pos, CornerWiringBlock.BEND, WireBend.of(input, output));
+        helper.assertBlockProperty(pos, CornerWiringBlock.BEND, WireBend.of(end, otherEnd));
     }
 
-    /** For all 24 corners: feeds the input and puts wires that lead away on all other sides. */
+    /** For all 24 corners, which are 12 in both directions: feeds one end and puts wires on all other sides. */
     static void cornerLeadsAroundTheBend(GameTestHelper helper) {
         var sequence = helper.startSequence();
         for (WireBend bend : WireBend.values()) {
-            sequence.thenExecute(() -> surround(helper, corner(bend.input(), bend.output()), bend.input()))
-                    .thenExecuteAfter(NetworkTests.SETTLE, () -> assertPowerLeaves(helper, bend.input(), Set.of(bend.output())));
+            sequence.thenExecute(() -> surround(helper, corner(bend.first(), bend.second()), bend.first()))
+                    .thenExecuteAfter(NetworkTests.SETTLE, () -> assertPowerLeaves(helper, bend.first(), Set.of(bend.second())));
         }
         sequence.thenSucceed();
     }
 
+    /** No matter which side is fed, and what the state of the junction says. */
     static void junctionLeadsToAllSides(GameTestHelper helper) {
         var sequence = helper.startSequence();
-        for (Direction input : Direction.values()) {
-            sequence.thenExecute(() -> surround(helper, junction(input), input))
-                    .thenExecuteAfter(NetworkTests.SETTLE,
-                            () -> assertPowerLeaves(helper, input, Faces.directions(Faces.allExcept(input))));
-        }
-        sequence.thenSucceed();
-    }
-
-    static void junctionIgnoresPowerAtItsOutputs(GameTestHelper helper) {
-        var sequence = helper.startSequence();
-        for (Direction input : Direction.values()) {
-            for (Direction fed : Faces.directions(Faces.allExcept(input))) {
-                sequence.thenExecute(() -> surround(helper, junction(input), fed))
-                        .thenExecuteAfter(NetworkTests.SETTLE, () -> {
-                            NetworkTests.assertEnergized(helper, CENTER, false);
-                            assertPowerLeaves(helper, fed, Set.of());
-                        });
+        for (Direction facing : Direction.values()) {
+            for (Direction fed : Direction.values()) {
+                sequence.thenExecute(() -> surround(helper, junction(facing), fed))
+                        .thenExecuteAfter(NetworkTests.SETTLE,
+                                () -> assertPowerLeaves(helper, fed, Faces.directions(Faces.allExcept(fed))));
             }
         }
         sequence.thenSucceed();

@@ -5,7 +5,7 @@
       "faces": {
         "north": {
           "cullface": "north",
-          "texture": "#input"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -23,7 +23,7 @@
       "faces": {
         "east": {
           "cullface": "east",
-          "texture": "#output"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -39,13 +39,9 @@
     }
   ],
   "textures": {
-    "input": {
+    "marker": {
       "force_translucent": true,
-      "sprite": "electricitypower:block/marker_copper_black"
-    },
-    "output": {
-      "force_translucent": true,
-      "sprite": "electricitypower:block/marker_gray_white"
+      "sprite": "electricitypower:block/marker_copper"
     },
     "particle": {
       "force_translucent": true,

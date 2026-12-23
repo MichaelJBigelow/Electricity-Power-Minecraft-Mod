@@ -7,108 +7,55 @@
     },
     {
       "apply": {
-        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
         "x": 90
       },
       "when": {
-        "facing": "up"
+        "facing": "down|up"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wired_block_part_output_translucent",
-        "x": 90
-      },
-      "when": {
-        "facing": "down"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
         "x": 270
       },
       "when": {
-        "facing": "down"
+        "facing": "down|up"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wired_block_part_output_translucent",
-        "x": 270
+        "model": "electricitypower:block/wired_block_part_marker_translucent"
       },
       "when": {
-        "facing": "up"
+        "facing": "north|south"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wired_block_part_input_translucent"
-      },
-      "when": {
-        "facing": "south"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wired_block_part_output_translucent"
-      },
-      "when": {
-        "facing": "north"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
         "y": 180
       },
       "when": {
-        "facing": "north"
+        "facing": "north|south"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wired_block_part_output_translucent",
-        "y": 180
-      },
-      "when": {
-        "facing": "south"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
         "y": 270
       },
       "when": {
-        "facing": "east"
+        "facing": "east|west"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wired_block_part_output_translucent",
-        "y": 270
-      },
-      "when": {
-        "facing": "west"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wired_block_part_input_translucent",
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
         "y": 90
       },
       "when": {
-        "facing": "west"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wired_block_part_output_translucent",
-        "y": 90
-      },
-      "when": {
-        "facing": "east"
+        "facing": "east|west"
       }
     }
   ]

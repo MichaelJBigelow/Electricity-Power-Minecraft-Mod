@@ -3,7 +3,6 @@ package io.github.michaeljbigelow.electricitypower.gametest;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
-import io.github.michaeljbigelow.electricitypower.block.WireBend;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
@@ -79,6 +78,10 @@ final class WrenchTests {
         return Faces.mask(Faces.directions(faces).stream().map(side -> clockwise(side, seenFrom)).toArray(Direction[]::new));
     }
 
+    private static boolean isJunction(BlockState state) {
+        return Faces.directions(node(state).inputs()).size() == 6;
+    }
+
     static void turnsAroundTheClickedSide(GameTestHelper helper) {
         helper.assertValueEqual(clockwise(Direction.NORTH, Direction.UP), Direction.EAST, "north, seen from above");
         for (WiringBlock block : BLOCKS) {
@@ -88,11 +91,17 @@ final class WrenchTests {
                     BlockState after = click(helper, POS, side, false);
                     int inputs = clockwise(node(before).inputs(), side);
                     int outputs = clockwise(node(before).outputs(), side);
-                    if (inputs == node(before).inputs() && outputs == node(before).outputs()) {
-                        helper.assertTrue(after == block.reversed(before), before + " was not reversed by a click on " + side);
+                    String what = before + " clicked " + side;
+                    if (inputs != node(before).inputs() || outputs != node(before).outputs()) {
+                        helper.assertValueEqual(node(after).inputs(), inputs, "inputs of " + what);
+                        helper.assertValueEqual(node(after).outputs(), outputs, "outputs of " + what);
+                    } else if (block == ModBlocks.BOOSTER.get()) {
+                        assertReversed(helper, before, after);
+                    } else if (isJunction(before)) {
+                        helper.assertTrue(after == before, what + " was changed");
                     } else {
-                        helper.assertValueEqual(node(after).inputs(), inputs, "input of " + before + " clicked " + side);
-                        helper.assertValueEqual(node(after).outputs(), outputs, "outputs of " + before + " clicked " + side);
+                        // The click was on an end of a straight wire, which is somewhere else now.
+                        helper.assertFalse(Faces.directions(node(after).inputs()).contains(side), what + " was not turned");
                     }
                 }
             }
@@ -100,20 +109,27 @@ final class WrenchTests {
         helper.succeed();
     }
 
-    static void reversesWhileSneaking(GameTestHelper helper) {
+    private static void assertReversed(GameTestHelper helper, BlockState before, BlockState after) {
+        helper.assertValueEqual(node(after).inputs(), node(before).outputs(), "input of " + before);
+        helper.assertValueEqual(node(after).outputs(), node(before).inputs(), "output of " + before);
+    }
+
+    /** A click while sneaking undoes one without. Only a Booster has a direction that can be reversed. */
+    static void turnsBackWhileSneaking(GameTestHelper helper) {
         for (WiringBlock block : BLOCKS) {
             for (BlockState before : directions(block)) {
-                helper.setBlock(POS, before);
-                BlockState after = click(helper, POS, Direction.UP, true);
-                if (Integer.bitCount(node(before).outputs()) == 1) {
-                    helper.assertValueEqual(node(after).inputs(), node(before).outputs(), "input of " + before);
-                    helper.assertValueEqual(node(after).outputs(), node(before).inputs(), "output of " + before);
-                } else {
-                    Set<Direction> opposite = Faces.directions(node(before).inputs()).stream()
-                            .map(Direction::getOpposite).collect(Collectors.toSet());
-                    helper.assertValueEqual(Faces.directions(node(after).inputs()), opposite, "input of " + before);
+                for (Direction side : Direction.values()) {
+                    helper.setBlock(POS, before);
+                    BlockState after = click(helper, POS, side, true);
+                    if (block == ModBlocks.BOOSTER.get()) {
+                        assertReversed(helper, before, after);
+                    } else if (isJunction(before)) {
+                        helper.assertTrue(after == before, before + " was changed");
+                    } else if (clockwise(node(before).inputs(), side) != node(before).inputs()) {
+                        helper.assertValueEqual(clockwise(node(after).inputs(), side), node(before).inputs(), before + " clicked " + side);
+                        helper.assertTrue(click(helper, POS, side, false) == before, before + " is not the same after two clicks");
+                    }
                 }
-                helper.assertTrue(click(helper, POS, Direction.UP, true) == before, before + " is not the same after two clicks");
             }
         }
         helper.succeed();
@@ -122,20 +138,21 @@ final class WrenchTests {
     /** Clicks without sneaking are enough to get from any direction to any other. */
     static void reachesEveryDirection(GameTestHelper helper) {
         for (WiringBlock block : BLOCKS) {
-            Set<BlockState> reached = new HashSet<>(Set.of(block.defaultBlockState()));
-            Queue<BlockState> toTry = new ArrayDeque<>(reached);
+            Set<NodeDescriptor> reached = new HashSet<>(Set.of(node(block.defaultBlockState())));
+            Queue<BlockState> toTry = new ArrayDeque<>(List.of(block.defaultBlockState()));
             while (!toTry.isEmpty()) {
                 BlockState state = toTry.remove();
                 for (Direction side : Direction.values()) {
-                    BlockState turned = block.turned(state, side);
-                    if (reached.add(turned)) {
+                    BlockState turned = block.wrenched(state, side, false);
+                    if (reached.add(node(turned))) {
                         toTry.add(turned);
                     }
                 }
             }
-            helper.assertValueEqual(reached.size(), directions(block).size(), "directions of " + block);
+            Set<NodeDescriptor> all = directions(block).stream().map(WrenchTests::node).collect(Collectors.toSet());
+            helper.assertValueEqual(reached, all, "directions of " + block);
         }
-        helper.assertValueEqual(WireBend.values().length, 24, "corners");
+        helper.assertValueEqual(directions(ModBlocks.WIRE_CORNER.get()).stream().map(WrenchTests::node).distinct().count(), 12L, "corners");
         helper.succeed();
     }
 

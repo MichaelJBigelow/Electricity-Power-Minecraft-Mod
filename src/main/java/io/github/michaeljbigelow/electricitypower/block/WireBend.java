@@ -4,7 +4,12 @@ import java.util.Locale;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 
-/** The ways in which a wire can go around a corner: from any side to one of the four sides next to it. */
+/**
+ * The ways in which a wire can go around a corner: between any side and one of the four sides next to it.
+ *
+ * <p>Power flows in both directions, so there are two values for each corner that mean the same. Worlds are saved with their
+ * names, so none of them can be removed.
+ */
 public enum WireBend implements StringRepresentable {
     DOWN_TO_NORTH(Direction.DOWN, Direction.NORTH),
     DOWN_TO_SOUTH(Direction.DOWN, Direction.SOUTH),
@@ -35,35 +40,35 @@ public enum WireBend implements StringRepresentable {
 
     static {
         for (WireBend bend : values()) {
-            BY_SIDES[bend.input.ordinal()][bend.output.ordinal()] = bend;
+            BY_SIDES[bend.first.ordinal()][bend.second.ordinal()] = bend;
         }
     }
 
-    private final Direction input;
-    private final Direction output;
+    private final Direction first;
+    private final Direction second;
     private final String name;
 
-    WireBend(Direction input, Direction output) {
-        this.input = input;
-        this.output = output;
+    WireBend(Direction first, Direction second) {
+        this.first = first;
+        this.second = second;
         this.name = name().toLowerCase(Locale.ROOT);
     }
 
-    /** Returns the bend from one side to another. They must not be the same or opposite sides. */
-    public static WireBend of(Direction input, Direction output) {
-        WireBend bend = BY_SIDES[input.ordinal()][output.ordinal()];
+    /** Returns the bend between two sides. They must not be the same or opposite sides. */
+    public static WireBend of(Direction first, Direction second) {
+        WireBend bend = BY_SIDES[first.ordinal()][second.ordinal()];
         if (bend == null) {
-            throw new IllegalArgumentException("Not a corner: from " + input + " to " + output);
+            throw new IllegalArgumentException("Not a corner: from " + first + " to " + second);
         }
         return bend;
     }
 
-    public Direction input() {
-        return input;
+    public Direction first() {
+        return first;
     }
 
-    public Direction output() {
-        return output;
+    public Direction second() {
+        return second;
     }
 
     @Override

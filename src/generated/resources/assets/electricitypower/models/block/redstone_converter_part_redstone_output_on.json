@@ -5,7 +5,7 @@
       "faces": {
         "north": {
           "cullface": "north",
-          "texture": "#output"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -21,7 +21,7 @@
     }
   ],
   "textures": {
-    "output": "electricitypower:block/marker_redstone_white_on",
+    "marker": "electricitypower:block/marker_redstone_white_on",
     "particle": "electricitypower:block/redstone_converter"
   }
 }

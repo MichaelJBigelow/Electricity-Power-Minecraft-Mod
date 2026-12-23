@@ -3,49 +3,45 @@
   "elements": [
     {
       "faces": {
-        "south": {
-          "cullface": "south",
-          "texture": "#input"
+        "north": {
+          "cullface": "north",
+          "texture": "#marker"
         }
       },
       "from": [
         0,
         0,
-        16
+        0
       ],
       "to": [
         16,
         16,
-        16
+        0
       ]
     },
     {
       "faces": {
-        "north": {
-          "cullface": "north",
-          "texture": "#output"
+        "south": {
+          "cullface": "south",
+          "texture": "#marker"
         }
       },
       "from": [
         0,
         0,
-        0
+        16
       ],
       "to": [
         16,
         16,
-        0
+        16
       ]
     }
   ],
   "textures": {
-    "input": {
+    "marker": {
       "force_translucent": true,
-      "sprite": "electricitypower:block/marker_copper_black"
-    },
-    "output": {
-      "force_translucent": true,
-      "sprite": "electricitypower:block/marker_gray_white"
+      "sprite": "electricitypower:block/marker_copper"
     },
     "particle": {
       "force_translucent": true,

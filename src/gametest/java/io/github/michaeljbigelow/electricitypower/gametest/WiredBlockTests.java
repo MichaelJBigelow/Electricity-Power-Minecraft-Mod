@@ -209,10 +209,8 @@ final class WiredBlockTests {
                     helper.assertTrue(part.getAsJsonObject().has("when"), "a marker of " + name + " has no condition");
                     markers.addAll(models(part.getAsJsonObject().get("apply")));
                 }
-                String output = copy == copies.junction() ? "junction_output" : "output";
                 String suffix = original(copies) instanceof HalfTransparentBlock ? "_translucent" : "";
-                helper.assertValueEqual(markers, Set.of("electricitypower:block/wired_block_part_input" + suffix,
-                        "electricitypower:block/wired_block_part_" + output + suffix), "markers of " + name);
+                helper.assertValueEqual(markers, Set.of("electricitypower:block/wired_block_part_marker" + suffix), "markers of " + name);
                 helper.assertTrue(asset("items/" + name + ".json") != null, "no item definition for " + name);
                 helper.assertTrue(asset("models/block/" + name + ".json") == null, name + " has a model of its own");
                 helper.assertTrue(asset("models/item/" + name + ".json") == null, name + " has a model of its own");
@@ -276,13 +274,13 @@ final class WiredBlockTests {
     }
 
     /** They are placed the same way as the thin wires. */
-    static void inputFacesThePlayer(GameTestHelper helper) {
+    static void endFacesThePlayer(GameTestHelper helper) {
         for (WiredBlocks.Copy<? extends WiringBlock> copy : copiesOf("stone").all()) {
             for (Direction look : Direction.values()) {
                 WireTests.placeLooking(helper, copy.item().toStack(), POS, look);
                 BlockState state = helper.getBlockState(POS);
                 helper.assertValueEqual(state.getBlock(), copy.block().get(), "placed block");
-                helper.assertTrue(Faces.directions(copy.block().get().describeNode(state).inputs()).equals(Set.of(look.getOpposite())), "input when looking " + look);
+                helper.assertTrue(Faces.directions(copy.block().get().describeNode(state).inputs()).contains(look.getOpposite()), "end when looking " + look);
                 helper.setBlock(POS, Blocks.AIR);
             }
         }

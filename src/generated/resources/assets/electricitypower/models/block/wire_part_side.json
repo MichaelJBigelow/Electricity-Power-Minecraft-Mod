@@ -4,24 +4,23 @@
     {
       "faces": {
         "north": {
-          "cullface": "north",
-          "texture": "#output"
+          "texture": "#cable"
         }
       },
       "from": [
-        0,
-        0,
-        0
+        6,
+        6,
+        6
       ],
       "to": [
-        16,
-        16,
-        0
+        10,
+        10,
+        10
       ]
     }
   ],
   "textures": {
-    "output": "electricitypower:block/marker_gray_white",
+    "cable": "minecraft:block/gray_concrete",
     "particle": "minecraft:block/gray_concrete"
   }
 }

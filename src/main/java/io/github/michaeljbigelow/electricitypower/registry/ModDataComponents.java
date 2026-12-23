@@ -2,6 +2,7 @@ package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
+import io.github.michaeljbigelow.electricitypower.wiring.WireEnd;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Unit;
@@ -21,6 +22,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> SWITCHED_ON =
             DATA_COMPONENTS.registerComponentType("switched_on",
                     builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
+    /** The first side that was picked with a Wire Tool. Not saved, because it only matters until the second click. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<WireEnd>> WIRE_START =
+            DATA_COMPONENTS.registerComponentType("wire_start", builder -> builder.networkSynchronized(WireEnd.STREAM_CODEC));
 
     private ModDataComponents() {
     }

@@ -2,113 +2,108 @@
   "multipart": [
     {
       "apply": {
-        "model": "electricitypower:block/wire_part_center"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wire_part_input",
+        "model": "electricitypower:block/wire_part_arm",
         "x": 90
       },
       "when": {
-        "facing": "up"
+        "facing": "down|up"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wire_part_output",
+        "model": "electricitypower:block/wire_part_arm",
+        "x": 270
+      },
+      "when": {
+        "facing": "down|up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wire_part_arm"
+      },
+      "when": {
+        "facing": "north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wire_part_arm",
+        "y": 180
+      },
+      "when": {
+        "facing": "north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wire_part_arm",
+        "y": 270
+      },
+      "when": {
+        "facing": "east|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wire_part_arm",
+        "y": 90
+      },
+      "when": {
+        "facing": "east|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wire_part_side",
         "x": 90
       },
       "when": {
-        "facing": "down"
+        "facing": "east|north|south|west"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wire_part_input",
+        "model": "electricitypower:block/wire_part_side",
         "x": 270
       },
       "when": {
-        "facing": "down"
+        "facing": "east|north|south|west"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wire_part_output",
-        "x": 270
+        "model": "electricitypower:block/wire_part_side"
       },
       "when": {
-        "facing": "up"
+        "facing": "down|east|up|west"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wire_part_input"
-      },
-      "when": {
-        "facing": "south"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wire_part_output"
-      },
-      "when": {
-        "facing": "north"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wire_part_input",
+        "model": "electricitypower:block/wire_part_side",
         "y": 180
       },
       "when": {
-        "facing": "north"
+        "facing": "down|east|up|west"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wire_part_output",
-        "y": 180
-      },
-      "when": {
-        "facing": "south"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wire_part_input",
+        "model": "electricitypower:block/wire_part_side",
         "y": 270
       },
       "when": {
-        "facing": "east"
+        "facing": "down|north|south|up"
       }
     },
     {
       "apply": {
-        "model": "electricitypower:block/wire_part_output",
-        "y": 270
-      },
-      "when": {
-        "facing": "west"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wire_part_input",
+        "model": "electricitypower:block/wire_part_side",
         "y": 90
       },
       "when": {
-        "facing": "west"
-      }
-    },
-    {
-      "apply": {
-        "model": "electricitypower:block/wire_part_output",
-        "y": 90
-      },
-      "when": {
-        "facing": "east"
+        "facing": "down|north|south|up"
       }
     }
   ]

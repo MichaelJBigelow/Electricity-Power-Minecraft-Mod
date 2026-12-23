@@ -3,27 +3,9 @@
   "elements": [
     {
       "faces": {
-        "south": {
-          "cullface": "south",
-          "texture": "#input"
-        }
-      },
-      "from": [
-        0,
-        0,
-        16
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ]
-    },
-    {
-      "faces": {
         "down": {
           "cullface": "down",
-          "texture": "#output"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -41,7 +23,7 @@
       "faces": {
         "up": {
           "cullface": "up",
-          "texture": "#output"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -59,7 +41,7 @@
       "faces": {
         "north": {
           "cullface": "north",
-          "texture": "#output"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -75,9 +57,27 @@
     },
     {
       "faces": {
+        "south": {
+          "cullface": "south",
+          "texture": "#marker"
+        }
+      },
+      "from": [
+        0,
+        0,
+        16
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
         "west": {
           "cullface": "west",
-          "texture": "#output"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -95,7 +95,7 @@
       "faces": {
         "east": {
           "cullface": "east",
-          "texture": "#output"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -111,8 +111,7 @@
     }
   ],
   "textures": {
-    "input": "electricitypower:block/marker_copper_black",
-    "output": "electricitypower:block/marker_copper_white",
+    "marker": "electricitypower:block/marker_copper",
     "particle": "minecraft:block/gray_concrete"
   }
 }

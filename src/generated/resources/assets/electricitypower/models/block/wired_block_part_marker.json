@@ -5,7 +5,7 @@
       "faces": {
         "north": {
           "cullface": "north",
-          "texture": "#output"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -21,13 +21,7 @@
     }
   ],
   "textures": {
-    "output": {
-      "force_translucent": true,
-      "sprite": "electricitypower:block/marker_copper_white"
-    },
-    "particle": {
-      "force_translucent": true,
-      "sprite": "minecraft:block/gray_concrete"
-    }
+    "marker": "electricitypower:block/marker_copper",
+    "particle": "minecraft:block/gray_concrete"
   }
 }

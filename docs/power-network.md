@@ -8,7 +8,7 @@ The rules are implemented in the package `power.core`. It is plain Java without 
 
 ### 1. Nodes
 
-Every electric block is a **node**. A node has a set of **input faces**, where power can get in, and a set of **output faces**, where power leaves. A face can be both. There are three switches on top of that:
+Every electric block is a **node**. A node has a set of **input faces**, where power can get in, and a set of **output faces**, where power leaves. A face can be both: that is how a wire lets power through in both directions. There are three switches on top of that:
 
 - **emitting**: the node pushes power out of its outputs no matter what it receives. A burning generator does this.
 - **conducting**: when power arrives at any input, it leaves through all outputs. A wire does this. An [outlet](#outlets) is the exception: where power leaves depends on where it arrives.
@@ -24,16 +24,19 @@ Power flows from block A into the block B next to it only if
 - the side of B that touches A is an input of B, and
 - both blocks are in loaded chunks.
 
-Two outputs that touch are not connected, and neither are two inputs. Power never flows backwards.
+An output that only touches an output is not connected, and neither is an input that only touches an input. The ends of a **wire** are inputs and outputs at the same time, so power flows through it both ways. So do junctions, switches, Redstone Relays and the wired copies of vanilla blocks. Boosters, logic gates, converters and generators have a direction, and power never flows backwards through them.
 
-In these pictures, a wire `>` takes power in on its left side and lets it out on its right side.
+In these pictures, `-` is a wire that lies in the direction of the line, `|` one that lies across it, and `B>` and `<B` are boosters.
 
 ```text
-[generator] > > > [outlet]      The outlet has power.
+[generator] - - - [outlet]      The outlet has power.
+[outlet] - - - [generator]      So does this one.
 
-[generator] > < > [outlet]      The second wire faces the wrong way: its output
-                                touches the output of the first wire. The line
-                                is dead from there on.
+[generator] - | - [outlet]      The second wire has no end where it touches the
+                                first one. The line is dead from there on.
+
+[generator] - <B - [outlet]     The booster faces the wrong way: its output is at
+                                the first wire. The line is dead from there on.
 ```
 
 #### Outlets
@@ -59,9 +62,9 @@ Every node also knows its **powered inputs**: the input faces that an energized 
 Power is worked out from scratch every time, starting at the emitting nodes. A node is energized only if you can follow connections from an emitting node to it, and every node on the way is energized and within range.
 
 ```text
-> > v
-^   v       A ring of wires without a generator is dead,
-^ < <       even if it had power a moment ago.
++ - +
+|   |       A ring of wires without a generator is dead,
++ - +       even if it had power a moment ago.
 ```
 
 This also holds if there is a booster in the ring: nodes that only feed each other are dead. If several emitting nodes reach the same wire, it stays energized until the last one is gone.
@@ -79,7 +82,7 @@ The result is always the same for the same blocks, no matter in which order they
 Every energized node has a **hop count**. It is 0 for an emitting node and for a booster. For every other node it is one more than the smallest hop count among the nodes that feed it.
 
 ```text
-[generator] >  >  >  [booster] >  >
+[generator] -  -  -  [booster] -  -
      0      1  2  3      0     1  2
 ```
 
@@ -190,7 +193,7 @@ Wires do not show whether they have power. As an operator you can use:
    | The block... | Descriptor |
    |---|---|
    | makes power | `NodeDescriptor.emitter(outputs)`, and `idleEmitter(outputs)` while it is off |
-   | passes power on | `NodeDescriptor.conductor(inputs, outputs)` |
+   | passes power on | `NodeDescriptor.conductor(inputs, outputs)`; with the same faces for both, power flows both ways |
    | passes power on and restarts the range | `NodeDescriptor.booster(inputs, outputs)` |
    | only uses power | `NodeDescriptor.receiver(inputs)` |
 

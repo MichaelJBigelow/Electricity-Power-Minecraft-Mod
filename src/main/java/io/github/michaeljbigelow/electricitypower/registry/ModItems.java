@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.registry;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
+import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
 import io.github.michaeljbigelow.electricitypower.item.WrenchItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -40,6 +41,8 @@ public final class ModItems {
                     .component(ModDataComponents.BATTERY.get(), Battery.full(FlashlightItem.CAPACITY)));
     public static final DeferredItem<WrenchItem> WRENCH =
             ITEMS.registerItem("wrench", WrenchItem::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<WireToolItem> WIRE_TOOL =
+            ITEMS.registerItem("wire_tool", WireToolItem::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> CREATIVE_POWER_SOURCE =
             ITEMS.registerSimpleBlockItem(ModBlocks.CREATIVE_POWER_SOURCE);
 

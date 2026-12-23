@@ -7,8 +7,9 @@ import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.common.NeoForge;
 
-/** Connects dialogs and moving blocks to the classes that draw them. */
+/** Connects dialogs, moving blocks and previews to the classes that draw them. */
 public final class ModScreensAndRenderers {
     private static final DependentDeferredRegister.MenuScreen SCREENS =
             DependentDeferredRegister.createMenuScreens(ElectricityPower.MOD_ID);
@@ -33,5 +34,6 @@ public final class ModScreensAndRenderers {
         RENDERERS.register(modEventBus);
         modEventBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(
                 SmallWindTurbineRenderer.BLADES, SmallWindTurbineRenderer::createBlades));
+        WirePreview.register(NeoForge.EVENT_BUS);
     }
 }

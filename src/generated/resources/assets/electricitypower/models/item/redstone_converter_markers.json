@@ -5,7 +5,7 @@
       "faces": {
         "north": {
           "cullface": "north",
-          "texture": "#input"
+          "texture": "#marker"
         }
       },
       "from": [
@@ -23,7 +23,7 @@
       "faces": {
         "east": {
           "cullface": "east",
-          "texture": "#output"
+          "texture": "#other_marker"
         }
       },
       "from": [
@@ -39,8 +39,8 @@
     }
   ],
   "textures": {
-    "input": "electricitypower:block/marker_copper_black",
-    "output": "electricitypower:block/marker_redstone_white",
+    "marker": "electricitypower:block/marker_copper_black",
+    "other_marker": "electricitypower:block/marker_redstone_white",
     "particle": "electricitypower:block/redstone_converter"
   }
 }
