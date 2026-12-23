@@ -1,0 +1,31 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "north": {
+          "texture": "#needle",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        5.2,
+        10,
+        5.35
+      ],
+      "to": [
+        5.3999996,
+        12.75,
+        5.35
+      ]
+    }
+  ],
+  "textures": {
+    "needle": "electricitypower:block/vintage_radio_needle",
+    "particle": "electricitypower:block/vintage_radio_wood"
+  }
+}

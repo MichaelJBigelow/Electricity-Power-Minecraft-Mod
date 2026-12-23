@@ -480,13 +480,56 @@ P W P
 
 ### In the code
 
-`VintageTvBlock` has the properties `on`, `powered` and `channel`.
+`VintageTvBlock` has the properties `on`, `powered` and `channel`. Everything that the TV has in common with the [Vintage Radio](#vintage-radio) is in `ChannelMachineBlock` and `ChannelMachineBlockEntity`.
 
 The static is an animated texture. `VintageTvRenderer` draws the picture of a video and the number of the channel in front of it.
 
-The videos of the mod are in `TvVideo`. The game has nothing that can play a video file, so `tools/convert_tv_video.py` makes two files that it can read: all pictures as JPEG files, one after the other, and the sound as Ogg Vorbis. The server only knows when the video started, in `VintageTvBlockEntity`. Everything else happens on the client, in the package `client`: `TvPlayers` has a `TvPlayer` for every TV that plays, `TvAudioStream` starts the sound at the right place, and `PlaybackClock` makes the pictures follow the sound.
+The videos of the mod are in `TvVideo`. The game has nothing that can play a video file, so `tools/convert_tv_video.py` makes two files that it can read: all pictures as JPEG files, one after the other, and the sound as Ogg Vorbis. The server only knows when the video started, in `ChannelMachineBlockEntity`. Everything else happens on the client, in the package `client`: `TvPlayers` has a `TvPlayer` for every TV that plays, `LoopingAudioStream` starts the sound at the right place, and `PlaybackClock` makes the pictures follow the sound.
 
 To add another video, run the script and give it an entry with its channel in `TvVideo`. Then run `./gradlew runData`. One minute needs about 5 MB. With `--length`, the script only keeps the first seconds of a video.
+
+## Vintage Radio
+
+A radio in a wooden cabinet, with a dial, three knobs and cloth in front of the speaker. It has ten channels, and each of them plays a recording from the 1920s again and again.
+
+A right-click turns the radio on, and every further one goes to the next channel. After channel 10, the radio is off. The needle of the dial moves with the channel, and the title appears above the hotbar.
+
+| Channel | Recording | Who and what | Published |
+|---|---|---|---|
+| 1 | [Night Hawk Blues](https://archive.org/details/loc-jukebox-69817-night-hawk-blues) | Coon-Sanders Original Nighthawk Orchestra, a dance band known for its radio show | Victor, 1924 |
+| 2 | [Tuning In on the Radio](https://archive.org/details/78_tuning-in-on-the-radio_broadway-comedy-players_gbia0468885a) | Broadway Comedy Players, a sketch about radio stations | Nadsco, 1924 |
+| 3 | [Babe Ruth's Home Run Story](https://archive.org/details/78_babe-ruths-home-run-story_babe-ruth_gbia0293255a) | Babe Ruth, a baseball story | Actuelle, 1920 |
+| 4 | [The Night Before Christmas](https://archive.org/details/78_the-night-before-christmas-part-2_lewis-james-moore-van-vollenhoven_gbia0081159) | Lewis James, a story, both sides of the record | Vocalion, 1923 |
+| 5 | [Rhapsody in Blue](https://archive.org/details/loc-jukebox-70342-rhapsody-in-blue-part-1) | Paul Whiteman and George Gershwin, both sides of the record ([part 2](https://archive.org/details/loc-jukebox-70335-rhapsody-in-blue-part-2)) | Victor, 1924 |
+| 6 | [Americanism](https://archive.org/details/1920-americanism-fdr-nations-forum-series) | Franklin D. Roosevelt, a speech in an election year | Nation's Forum, 1920 |
+| 7 | [The Story of Peter Rabbit](https://archive.org/details/78_the-story-of-peter-rabbit_lewis-james-roberts_gbia0079644a) | Lewis James, a story as a song | Vocalion, 1923 |
+| 8 | [Barney Google](https://archive.org/details/loc-jukebox-670636-barney-google) | Billy Jones and Ernest Hare, who were stars of early radio | 1923 |
+| 9 | [League of Nations](https://archive.org/details/78_league-of-nations_warren-g-harding-united-states-senator_gbia0293119b) | Warren G. Harding, a speech | Nation's Forum, 1920 |
+| 10 | [Turn On Your Radio](https://archive.org/details/78_turn-on-your-radio-you-can-listen-in-on-your-home-town_vernon-dalhart-and-ed-sma_gbia0362447b) | Vernon Dalhart and Ed Smalle | Perfect, 1924 |
+
+- It takes power only at its **back**, like the [Vintage TV](#vintage-tv). An [Outlet](#coal-generator-outlet-and-lamp) has to be directly behind it, and the front of the outlet has to face the radio.
+- It uses 20 W while it is on, and nothing while it is off. One Small Wind Turbine is enough for it.
+- If the power goes out, the same channel comes back with the power.
+- A recording starts from the beginning whenever the radio comes on or somebody changes the channel. All players hear the same part of it, also those who come later.
+- The sound can be heard up to 16 blocks away. The slider **Jukebox/Note Blocks** in the sound settings changes how loud it is.
+
+It is made of five planks, a block of wool, redstone dust, a copper ingot and a wire:
+
+```text
+P P P
+F R C        P = any planks, F = any wool, R = redstone dust, C = copper ingot, W = Wire
+P W P
+```
+
+### Where the recordings come from
+
+These are records, not recordings of broadcasts. In the United States, a recording is in the public domain at the end of the hundredth year after it was published ([17 U.S.C. § 1401](https://www.law.cornell.edu/uscode/text/17/1401)), so since January 1, 2026, that is true for everything that was published until 1925. Hardly any broadcast of that time was recorded, and those recordings were not published. Such recordings can be protected until February 15, 2067. **Other countries have other rules**, for the music and texts as well.
+
+### In the code
+
+`VintageRadioBlock` shares its channels and its power with the TV in `ChannelMachineBlock`. The programs are in `RadioProgram`, in the order of the channels. `RadioPlayers` plays them on the client, with the same `BlockSoundPlayer` as the TV.
+
+To replace a recording, run `tools/convert_radio_recording.py` and change the entry in `RadioProgram`, the title in `ModLanguageProvider` and the table above. Then run `./gradlew runData`. One minute needs about 0.25 MB.
 
 ## Flashlight
 

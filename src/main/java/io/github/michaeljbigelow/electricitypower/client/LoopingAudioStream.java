@@ -9,19 +9,19 @@ import javax.sound.sampled.AudioFormat;
 import net.minecraft.client.sounds.AudioStream;
 
 /**
- * The sound of a video, which can start anywhere and begins again without a gap at the end.
+ * A long sound, which can start anywhere and begins again without a gap at the end.
  *
  * <p>The game asks for the first {@value #BUFFERS} parts before it starts to play, and then for another one whenever one is over.
- * From that, this class knows what can be heard, and tells it to the picture.
+ * From that, this class knows what can be heard, and tells it to the clock.
  */
-final class TvAudioStream implements AudioStream {
+final class LoopingAudioStream implements AudioStream {
     /** The same number as in {@link com.mojang.blaze3d.audio.Channel}. */
     static final int BUFFERS = 4;
 
     private final Source source;
     private final DoubleConsumer heard;
     private final AudioFormat format;
-    /** Where each part begins that the game has, but has not finished yet. In seconds after the start of the video. */
+    /** Where each part begins that the game has, but has not finished yet. In seconds after the start of the sound. */
     private final Deque<Double> waiting = new ArrayDeque<>();
     private AudioStream stream;
     /** What was read, but not used yet. */
@@ -36,7 +36,7 @@ final class TvAudioStream implements AudioStream {
     }
 
     /** @param start where to start, in seconds. @param heard gets the part that can be heard now, in seconds */
-    TvAudioStream(Source source, double start, DoubleConsumer heard) throws IOException {
+    LoopingAudioStream(Source source, double start, DoubleConsumer heard) throws IOException {
         this.source = source;
         this.heard = heard;
         stream = source.open();
@@ -58,7 +58,7 @@ final class TvAudioStream implements AudioStream {
         long bytes = (long) (seconds * format.getSampleRate()) * format.getFrameSize();
         while (position < bytes) {
             if (!rest.hasRemaining() && !readMore()) {
-                // The sound is shorter than the video, so it begins again.
+                // The sound is shorter than the clock says, so it begins again.
                 return;
             }
             int skipped = (int) Math.min(rest.remaining(), bytes - position);

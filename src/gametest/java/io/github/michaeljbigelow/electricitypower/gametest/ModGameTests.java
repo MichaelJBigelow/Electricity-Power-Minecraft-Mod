@@ -292,6 +292,12 @@ public final class ModGameTests {
         add(tests, "tv_keeps_the_start_when_saved", VintageTvTests::keepsTheStartWhenSaved);
         add(tests, "tv_front_faces_the_player", VintageTvTests::frontFacesThePlayer);
         add(tests, "tv_has_recipe", VintageTvTests::hasRecipe);
+        add(tests, "radio_takes_power_only_at_the_back", VintageRadioTests::takesPowerOnlyAtTheBack);
+        add(tests, "radio_right_click_goes_through_the_programs", VintageRadioTests::rightClickGoesThroughThePrograms);
+        add(tests, "radio_remembers_when_the_program_started", VintageRadioTests::remembersWhenTheProgramStarted);
+        add(tests, "radio_runs_on_one_small_wind_turbine", VintageRadioTests::runsOnOneSmallWindTurbine);
+        add(tests, "radio_front_faces_the_player", VintageRadioTests::frontFacesThePlayer);
+        add(tests, "radio_has_recipe", VintageRadioTests::hasRecipe);
         return tests;
     }
 

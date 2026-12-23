@@ -165,6 +165,7 @@ These settings are in the same file as the range (rule 7):
 | `uvLightLoad` | 10 | What a UV Light uses, in watts |
 | `exteriorWallLampLoad` | 10 | What an Exterior Wall Lamp uses, in watts |
 | `vintageTvLoad` | 30 | What a Vintage TV uses while it is on, in watts |
+| `vintageRadioLoad` | 20 | What a Vintage Radio uses while it is on, in watts |
 
 The watts of the lights are for full power.
 

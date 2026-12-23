@@ -96,6 +96,7 @@ public class ModModelProvider extends ModelProvider {
         createFacingMachine(blockModels, ModBlocks.MICROWAVE.get(), "_side", "_side", "_side");
         createChargingStation(blockModels);
         VintageTvModels.create(blockModels);
+        VintageRadioModels.create(blockModels);
         createSolarPanel(blockModels);
         createPowerBank(blockModels);
         // Never seen. The particles are only a reserve.

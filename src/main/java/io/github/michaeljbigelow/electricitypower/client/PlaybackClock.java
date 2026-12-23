@@ -1,7 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.client;
 
 /**
- * Knows which part of a video is on right now. It runs by itself, so that a video also works without sound, but the sound
+ * Knows which part of a video or a radio program is on right now. It runs by itself, so that a video also works without sound, but the sound
  * corrects it: pictures can wait or skip something without anybody noticing, sound cannot.
  *
  * <p>The sound runs in another thread, so everything here is synchronized.
@@ -17,8 +17,8 @@ final class PlaybackClock {
     private boolean paused;
 
     /**
-     * @param length of the video, in seconds
-     * @param position where to start, in seconds. It can be after the end, if the video has already started again
+     * @param length of the whole video or program, in seconds
+     * @param position where to start, in seconds. It can be after the end, if it has already started again
      * @param now the time of {@link System#nanoTime()}
      */
     PlaybackClock(double length, double position, long now) {
@@ -37,7 +37,7 @@ final class PlaybackClock {
         this.paused = paused;
     }
 
-    /** Which part is on, in seconds after the start of the video. */
+    /** Which part is on, in seconds after the start. */
     synchronized double position(long now) {
         if (!paused) {
             position = wrap(position + (now - updated) / NANOS_PER_SECOND);
@@ -46,7 +46,7 @@ final class PlaybackClock {
         return position;
     }
 
-    /** @param heard the part of the video that can be heard right now, in seconds */
+    /** @param heard the part that can be heard right now, in seconds */
     synchronized void follow(double heard, long now) {
         double behind = wrap(heard - position(now) + length / 2) - length / 2;
         if (Math.abs(behind) > TOLERANCE) {

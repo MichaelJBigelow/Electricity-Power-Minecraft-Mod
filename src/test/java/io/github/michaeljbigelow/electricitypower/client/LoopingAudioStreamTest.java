@@ -12,7 +12,7 @@ import javax.sound.sampled.AudioFormat;
 import net.minecraft.client.sounds.AudioStream;
 import org.junit.jupiter.api.Test;
 
-class TvAudioStreamTest {
+class LoopingAudioStreamTest {
     /** Ten samples per second, so one second has 20 bytes. */
     private static final int RATE = 10;
     private static final int SECOND = 2 * RATE;
@@ -52,11 +52,11 @@ class TvAudioStreamTest {
         }
     }
 
-    private TvAudioStream stream(int samples, double start) throws IOException {
-        return new TvAudioStream(() -> new Numbers(samples), start, heard::add);
+    private LoopingAudioStream stream(int samples, double start) throws IOException {
+        return new LoopingAudioStream(() -> new Numbers(samples), start, heard::add);
     }
 
-    private static List<Integer> read(TvAudioStream stream) throws IOException {
+    private static List<Integer> read(LoopingAudioStream stream) throws IOException {
         ByteBuffer part = stream.read(SECOND);
         assertEquals(SECOND, part.remaining());
         List<Integer> samples = new ArrayList<>();
@@ -68,7 +68,7 @@ class TvAudioStreamTest {
 
     @Test
     void beginsAgainWithoutAGap() throws IOException {
-        TvAudioStream stream = stream(25, 0);
+        LoopingAudioStream stream = stream(25, 0);
         assertEquals(List.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9), read(stream));
         read(stream);
         assertEquals(List.of(20, 21, 22, 23, 24, 0, 1, 2, 3, 4), read(stream));
@@ -86,7 +86,7 @@ class TvAudioStreamTest {
     /** The game has four parts in advance. Whenever it asks for another one, it has finished the oldest. */
     @Test
     void knowsWhatCanBeHeard() throws IOException {
-        TvAudioStream stream = stream(60, 1);
+        LoopingAudioStream stream = stream(60, 1);
         for (int i = 0; i < 3; i++) {
             read(stream);
         }
@@ -101,7 +101,7 @@ class TvAudioStreamTest {
 
     @Test
     void rejectsAnEmptySound() throws IOException {
-        TvAudioStream stream = stream(0, 0);
+        LoopingAudioStream stream = stream(0, 0);
         assertThrows(IOException.class, () -> stream.read(SECOND));
     }
 }

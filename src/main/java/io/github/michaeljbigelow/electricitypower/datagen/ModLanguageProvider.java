@@ -1,9 +1,9 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
+import io.github.michaeljbigelow.electricitypower.block.ChannelMachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
-import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
 import io.github.michaeljbigelow.electricitypower.client.DimmerSwitchScreen;
@@ -14,6 +14,7 @@ import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
 import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
+import io.github.michaeljbigelow.electricitypower.radio.RadioProgram;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
@@ -56,6 +57,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("powerBankCapacity", "Power Bank capacity (watt-minutes)",
                 "How much a Power Bank stores. With 1000, it supplies 100 watts for 10 minutes.");
         addSetting("vintageTvLoad", "Vintage TV load (watts)", "How many watts a Vintage TV uses while it is turned on.");
+        addSetting("vintageRadioLoad", "Vintage Radio load (watts)", "How many watts a Vintage Radio uses while it is turned on.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -135,11 +137,25 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ChargingStationScreen.CHARGING_KEY, "Charging: %s%%");
         add(ChargingStationScreen.FULL_KEY, "Fully charged");
         addBlock(ModBlocks.VINTAGE_TV, "Vintage TV");
-        add(VintageTvBlock.CHANNEL_KEY, "Channel %s");
-        add(VintageTvBlock.OFF_KEY, "The TV is off");
-        add(VintageTvBlock.NO_POWER_KEY, "No power. The front of an outlet has to face the back of the TV");
-        add(VintageTvBlock.OVERLOADED_KEY, "Overloaded. The TV needs more power");
+        addChannelMessages(ModBlocks.VINTAGE_TV.get(), "Channel %s", "TV");
         add(ModSoundDefinitionsProvider.TV_SUBTITLE, "TV plays");
+        addBlock(ModBlocks.VINTAGE_RADIO, "Vintage Radio");
+        addChannelMessages(ModBlocks.VINTAGE_RADIO.get(), "Channel %s: %s", "radio");
+        for (RadioProgram program : RadioProgram.values()) {
+            add(program.titleKey(), switch (program) {
+                case NIGHT_HAWK_BLUES -> "Night Hawk Blues (1924)";
+                case TUNING_IN_ON_THE_RADIO -> "Tuning In on the Radio (1924)";
+                case BABE_RUTHS_HOME_RUN_STORY -> "Babe Ruth's Home Run Story (1920)";
+                case NIGHT_BEFORE_CHRISTMAS -> "The Night Before Christmas (1923)";
+                case RHAPSODY_IN_BLUE -> "Rhapsody in Blue (1924)";
+                case AMERICANISM -> "Franklin D. Roosevelt: Americanism (1920)";
+                case STORY_OF_PETER_RABBIT -> "The Story of Peter Rabbit (1923)";
+                case BARNEY_GOOGLE -> "Barney Google (1923)";
+                case LEAGUE_OF_NATIONS -> "Warren G. Harding: League of Nations (1920)";
+                case TURN_ON_YOUR_RADIO -> "Turn On Your Radio (1924)";
+            });
+        }
+        add(ModSoundDefinitionsProvider.RADIO_SUBTITLE, "Radio plays");
         addItem(ModItems.FLASHLIGHT, "Flashlight");
         add(FlashlightItem.EMPTY_KEY, "The battery is empty");
         addBlock(ModBlocks.BEAM_LIGHT, "Flashlight Beam");
@@ -174,6 +190,15 @@ public class ModLanguageProvider extends LanguageProvider {
         add(WiredBlocks.JUNCTION_NAME_KEY, "Wired %s (Junction)");
         add(WiredBlocks.OUTLET_NAME_KEY, "Wired %s (Outlet)");
         add(WiredBlocks.SWITCH_NAME_KEY, "Wired %s (Switch)");
+    }
+
+    /** The messages after a right-click on the TV or the radio. */
+    private void addChannelMessages(ChannelMachineBlock block, String channel, String name) {
+        add(block.getDescriptionId() + ChannelMachineBlock.CHANNEL_SUFFIX, channel);
+        add(block.getDescriptionId() + ChannelMachineBlock.OFF_SUFFIX, "The " + name + " is off");
+        add(block.getDescriptionId() + ChannelMachineBlock.NO_POWER_SUFFIX,
+                "No power. The front of an outlet has to face the back of the " + name);
+        add(block.getDescriptionId() + ChannelMachineBlock.OVERLOADED_SUFFIX, "Overloaded. The " + name + " needs more power");
     }
 
     /** The name of a setting from {@code ServerConfig} and the text that explains it on the settings screen. */
