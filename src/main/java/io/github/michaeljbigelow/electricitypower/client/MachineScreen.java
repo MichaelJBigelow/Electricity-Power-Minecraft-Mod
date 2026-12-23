@@ -10,7 +10,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 /** Draws the dialog of a machine: the background, a bar and a line of text that says how the work is going. */
-abstract class MachineScreen<T extends MachineMenu> extends AbstractContainerScreen<T> {
+public abstract class MachineScreen<T extends MachineMenu> extends AbstractContainerScreen<T> {
+    public static final String OVERLOADED_KEY = "container.electricitypower.machine.overloaded";
     protected static final int BAR_COLOR = 0xFF48D054;
     private static final int TEXT_COLOR = 0xFF404040;
     private static final int WARNING_COLOR = 0xFFA02020;
@@ -24,7 +25,7 @@ abstract class MachineScreen<T extends MachineMenu> extends AbstractContainerScr
         background = ElectricityPower.id("textures/gui/container/" + name + ".png");
     }
 
-    /** What to do if the machine has no power. */
+    /** What to do if no power arrives at the machine. */
     protected abstract Component noPowerText();
 
     /** How the work is going while the machine has power. */
@@ -44,6 +45,8 @@ abstract class MachineScreen<T extends MachineMenu> extends AbstractContainerScr
     protected void extractLabels(GuiGraphicsExtractor graphics) {
         super.extractLabels(graphics);
         boolean powered = menu.isPowered();
-        graphics.text(font, powered ? statusText() : noPowerText(), titleLabelX, STATUS_Y, powered ? TEXT_COLOR : WARNING_COLOR, false);
+        Component text = powered ? statusText()
+                : menu.isOverloaded() ? Component.translatable(OVERLOADED_KEY) : noPowerText();
+        graphics.text(font, text, titleLabelX, STATUS_Y, powered ? TEXT_COLOR : WARNING_COLOR, false);
     }
 }

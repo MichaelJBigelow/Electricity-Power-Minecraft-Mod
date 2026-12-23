@@ -4,8 +4,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Implemented by every block that uses power from an outlet next to it, such as a lamp. Appliances are not part of the
- * network themselves. The outlet notices when one is placed, removed or changes its state.
+ * Implemented by every block that uses power from an outlet, such as a lamp. The front of the outlet has to face it.
+ * Appliances are not part of the network themselves. The outlet notices when one is placed, removed or changes its state.
  */
 public interface Appliance {
     /**
@@ -14,7 +14,7 @@ public interface Appliance {
      */
     int load(BlockState state, PowerSettings settings);
 
-    /** Whether the block takes power from an outlet on this side of it. */
+    /** Whether the block takes power from an outlet on this side of it, if the front of the outlet faces it. */
     default boolean plugsInto(BlockState state, Direction side) {
         return true;
     }

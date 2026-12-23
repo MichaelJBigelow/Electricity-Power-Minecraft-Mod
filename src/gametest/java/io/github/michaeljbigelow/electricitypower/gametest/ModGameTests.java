@@ -79,7 +79,7 @@ public final class ModGameTests {
         add(tests, "generator_right_click_opens_the_dialog", CoalGeneratorTests::rightClickOpensTheDialog);
         add(tests, "generator_drops_itself_and_its_fuel", CoalGeneratorTests::dropsItselfAndItsFuel);
         add(tests, "generator_keeps_its_fuel_when_saved", CoalGeneratorTests::keepsItsFuelWhenSaved);
-        add(tests, "outlet_lights_lamps_on_all_sides", OutletTests::lightsLampsOnAllSides);
+        add(tests, "outlet_lights_only_the_lamp_in_front", OutletTests::lightsOnlyTheLampInFront);
         add(tests, "outlet_takes_power_on_all_sides_but_the_front", 300, OutletTests::takesPowerOnAllSidesButTheFront);
         add(tests, "outlet_passes_power_to_the_opposite_side", 200, OutletTests::passesPowerToTheOppositeSide);
         add(tests, "outlet_changes_direction", OutletTests::changesDirection);
@@ -200,6 +200,8 @@ public final class ModGameTests {
         add(tests, "washing_machine_takes_only_armor_and_detergent", MachineTests::washingMachineTakesOnlyArmorAndDetergent);
         add(tests, "washing_machine_plugs_in_at_the_back", MachineTests::washingMachinePlugsInAtTheBack);
         add(tests, "microwave_plugs_in_everywhere_but_the_front", MachineTests::microwavePlugsInEverywhereButTheFront);
+        add(tests, "microwave_needs_the_front_of_the_outlet", MachineTests::microwaveNeedsTheFrontOfTheOutlet);
+        add(tests, "microwave_tells_about_an_overload", 300, MachineTests::microwaveTellsAboutAnOverload);
         add(tests, "microwave_cooks_what_a_furnace_cooks", MachineTests::microwaveCooksWhatAFurnaceCooks);
         add(tests, "microwave_makes_zombie_jerky", 300, MachineTests::microwaveMakesZombieJerky);
         add(tests, "microwave_waits_for_power_and_room", 500, MachineTests::microwaveWaitsForPowerAndRoom);

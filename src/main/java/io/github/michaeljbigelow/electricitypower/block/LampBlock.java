@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Shines while it is next to an outlet that has power. It is not part of the power network itself. */
+/** Shines while it is in front of an outlet that has power. It is not part of the power network itself. */
 public class LampBlock extends Block implements Appliance {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
@@ -46,26 +46,20 @@ public class LampBlock extends Block implements Appliance {
         return settings.lampLoad();
     }
 
-    /** The rule for when a lamp shines. It does not matter which side of the outlet the lamp is on. */
-    private static boolean isNextToPoweredOutlet(BlockGetter level, BlockPos lamp) {
-        for (Direction direction : Direction.values()) {
-            BlockState neighbor = level.getBlockState(lamp.relative(direction));
-            if (neighbor.getBlock() instanceof OutletBlock && neighbor.getValue(OutletBlock.POWERED)) {
-                return true;
-            }
-        }
-        return false;
+    /** The rule for when a lamp shines. The outlet can be on any side of the lamp, but its front has to face the lamp. */
+    private BlockState withPower(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.setValue(LIT, OutletBlock.isPluggedIn(level, pos, state, this, OutletBlock.POWERED));
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(LIT, isNextToPoweredOutlet(context.getLevel(), context.getClickedPos()));
+        return withPower(defaultBlockState(), context.getLevel(), context.getClickedPos());
     }
 
     /** Called when a block next to the lamp has changed. */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
             Direction directionToNeighbor, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-        return state.setValue(LIT, isNextToPoweredOutlet(level, pos));
+        return withPower(state, level, pos);
     }
 }

@@ -38,6 +38,7 @@ final class PowerMeterTests {
     private static final BlockPos SOURCE = new BlockPos(2, 3, 8);
     private static final BlockPos METER = SOURCE.east(2);
     private static final BlockPos OUTLET = METER.east(2);
+    private static final BlockPos SECOND_OUTLET = OUTLET.east();
     private static final BlockPos CENTER = new BlockPos(7, 4, 7);
 
     private PowerMeterTests() {
@@ -75,7 +76,7 @@ final class PowerMeterTests {
                 expected, "connected sides");
     }
 
-    /** A generator, a wire, the meter, a wire and an outlet. */
+    /** A generator, a wire, the meter, a wire and two outlets with the front in the north. */
     private static void line(GameTestHelper helper) {
         helper.setBlock(SOURCE, ModBlocks.COAL_GENERATOR.get().defaultBlockState().setValue(CoalGeneratorBlock.FACING, Direction.NORTH));
         helper.getBlockEntity(SOURCE, CoalGeneratorBlockEntity.class)
@@ -84,6 +85,7 @@ final class PowerMeterTests {
         meter(helper, METER, Direction.NORTH);
         NetworkTests.wire(helper, METER.east(), Direction.EAST);
         outlet(helper, OUTLET);
+        outlet(helper, SECOND_OUTLET);
     }
 
     /** Lamps before the meter do not count, and the display follows every change. */
@@ -94,18 +96,18 @@ final class PowerMeterTests {
         helper.startSequence()
                 .thenExecuteAfter(SETTLE, () -> {
                     assertShows(helper, METER, "0 W", Status.DELIVERED);
-                    helper.setBlock(OUTLET.above(), ModBlocks.LAMP.get());
+                    helper.setBlock(SECOND_OUTLET.north(), ModBlocks.LAMP.get());
                     helper.setBlock(OUTLET.north(), ModBlocks.LAMP.get());
                 })
                 .thenExecuteAfter(SETTLE, () -> {
                     assertShows(helper, METER, "20 W", Status.DELIVERED);
                     outlet(helper, SOURCE.west());
-                    helper.setBlock(SOURCE.west(2), ModBlocks.LAMP.get());
+                    helper.setBlock(SOURCE.west().north(), ModBlocks.LAMP.get());
                 })
                 .thenExecuteAfter(SETTLE, () -> {
                     helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(METER)).load(), 30L, "load");
                     assertShows(helper, METER, "20 W", Status.DELIVERED);
-                    helper.setBlock(OUTLET.above(), Blocks.AIR);
+                    helper.setBlock(SECOND_OUTLET.north(), Blocks.AIR);
                 })
                 .thenExecuteAfter(SETTLE, () -> {
                     assertShows(helper, METER, "10 W", Status.DELIVERED);
@@ -123,12 +125,12 @@ final class PowerMeterTests {
     static void showsAnOverload(GameTestHelper helper) {
         line(helper);
         NetworkTests.network(helper).useSettings(lampLoad(60));
-        helper.setBlock(OUTLET.above(), ModBlocks.LAMP.get());
+        helper.setBlock(SECOND_OUTLET.north(), ModBlocks.LAMP.get());
         helper.setBlock(OUTLET.north(), ModBlocks.LAMP.get());
         helper.startSequence()
                 .thenExecuteAfter(SETTLE, () -> {
                     assertShows(helper, METER, "0 W", Status.OVERLOAD);
-                    helper.setBlock(OUTLET.above(), Blocks.AIR);
+                    helper.setBlock(SECOND_OUTLET.north(), Blocks.AIR);
                 })
                 .thenExecuteAfter(SETTLE, () -> assertShows(helper, METER, "60 W", Status.DELIVERED))
                 .thenSucceed();
@@ -137,7 +139,7 @@ final class PowerMeterTests {
     static void worksWithoutLimits(GameTestHelper helper) {
         line(helper);
         NetworkTests.network(helper).useSettings(lampLoad(60).withoutLimits());
-        helper.setBlock(OUTLET.above(), ModBlocks.LAMP.get());
+        helper.setBlock(SECOND_OUTLET.north(), ModBlocks.LAMP.get());
         helper.startSequence()
                 .thenExecuteAfter(SETTLE, () -> {
                     assertShows(helper, METER, "60 W", Status.DELIVERED);
@@ -285,7 +287,7 @@ final class PowerMeterTests {
     /** What the game sends to the players is enough to show the same. */
     static void sendsItsDisplay(GameTestHelper helper) {
         line(helper);
-        helper.setBlock(OUTLET.above(), ModBlocks.LAMP.get());
+        helper.setBlock(SECOND_OUTLET.north(), ModBlocks.LAMP.get());
         helper.runAfterDelay(SETTLE, () -> {
             PowerMeterBlockEntity meter = helper.getBlockEntity(METER, PowerMeterBlockEntity.class);
             var registries = helper.getLevel().registryAccess();

@@ -21,13 +21,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** Circuits that need more power than they have. */
 final class PowerLimitTests {
     private static final int SETTLE = NetworkTests.SETTLE;
     private static final BlockPos CENTER = new BlockPos(8, 4, 6);
-    /** The source has a wire and an outlet on each of these sides. */
+    /** The source has a wire and a row of outlets on each of these sides. */
     private static final List<Direction> ARMS = List.of(Direction.EAST, Direction.WEST, Direction.SOUTH);
+
+    private static final int OUTLETS_PER_ARM = 5;
 
     private PowerLimitTests() {
     }
@@ -38,21 +42,22 @@ final class PowerLimitTests {
                 .addFuel(new ItemStack(Items.COAL), helper.makeMockPlayer(GameType.SURVIVAL));
     }
 
+    /** The first outlet of a row. */
     private static BlockPos outlet(BlockPos center, Direction arm) {
         return center.relative(arm, 2);
     }
 
-    /** Builds the three outlets around a source and places lamps next to them. Returns where the lamps are. */
+    /** Builds the three rows of outlets around a source and places lamps on top of them. Returns where the lamps are. */
     private static List<BlockPos> outletsWithLamps(GameTestHelper helper, BlockPos center, int lampCount) {
         List<BlockPos> lamps = new ArrayList<>();
         for (Direction arm : ARMS) {
-            BlockPos outlet = outlet(center, arm);
             NetworkTests.wire(helper, center.relative(arm), arm);
-            helper.setBlock(outlet, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, arm));
-            for (Direction side : Direction.values()) {
-                if (side != arm.getOpposite() && lamps.size() < lampCount) {
-                    lamps.add(outlet.relative(side));
-                    helper.setBlock(outlet.relative(side), ModBlocks.LAMP.get());
+            for (int i = 0; i < OUTLETS_PER_ARM; i++) {
+                BlockPos outlet = outlet(center, arm).relative(arm, i);
+                helper.setBlock(outlet, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.UP));
+                if (lamps.size() < lampCount) {
+                    lamps.add(outlet.above());
+                    helper.setBlock(outlet.above(), ModBlocks.LAMP.get());
                 }
             }
         }
@@ -107,7 +112,7 @@ final class PowerLimitTests {
         helper.startSequence()
                 .thenExecuteAfter(SETTLE, () -> {
                     assertOverloaded(helper, CENTER, true);
-                    burningGenerator(helper, outlet(CENTER, Direction.SOUTH).above());
+                    burningGenerator(helper, outlet(CENTER, Direction.SOUTH).west());
                 })
                 .thenExecuteAfter(SETTLE, () -> {
                     assertOverloaded(helper, CENTER, false);
@@ -226,7 +231,8 @@ final class PowerLimitTests {
                     // A lamp in the hand is placed instead of showing the message.
                     Player player = helper.makeMockPlayer(GameType.SURVIVAL);
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModBlocks.LAMP.get()));
-                    helper.useBlock(outlet, player);
+                    helper.useBlock(outlet, player, new BlockHitResult(
+                            Vec3.atCenterOf(absolute).relative(Direction.UP, 0.5), Direction.UP, absolute, false));
                     helper.assertTrue(player.getMainHandItem().isEmpty(), "the lamp should be placed");
                 })
                 .thenExecuteAfter(SETTLE, () -> {

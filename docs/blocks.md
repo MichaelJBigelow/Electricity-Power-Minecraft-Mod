@@ -191,7 +191,7 @@ W C R        # = iron ingot, W = Wire, C = copper ingot, R = redstone dust
 
 ### Turning a lamp on with a lever
 
-The electricity that comes out of a converter is only a **signal**. It adds 0 W, because a lever would be an endless source of power otherwise. An outlet that gets nothing else is overloaded as soon as a lamp is next to it.
+The electricity that comes out of a converter is only a **signal**. It adds 0 W, because a lever would be an endless source of power otherwise. An outlet that gets nothing else is overloaded as soon as a lamp is in front of it.
 
 The easiest way is a [Redstone Relay](#redstone-relay) in the line from the generator to the lamp, without a converter.
 
@@ -227,12 +227,14 @@ W R W        # = iron ingot, W = Wire, R = redstone dust
 
 A burning **Coal Generator** supplies 100 W, and a **Lamp** uses 10 W, so one generator is enough for ten lamps. If there are more in the same circuit, it is overloaded and all its lamps go dark. [The rule about supply and load](power-network.md#9-supply-and-load) explains what a circuit is and what you can do.
 
-The light on the front of an **Outlet** shows its state:
+An **Outlet** supplies the lamp or machine **in front of it**, where the socket is. A lamp at the back or at one of the four sides stays dark and does not count as load. So every appliance needs an outlet of its own.
+
+The light on the front of the outlet shows its state:
 
 | Light | Meaning |
 |---|---|
 | dark | No power arrives |
-| green | The lamps and machines next to it get power |
+| green | The lamp or machine in front of it gets power |
 | red, with a red bar at the top of the outlet | Overloaded |
 
 A click with a wire or a Charging Station in your hand places it next to the generator. A click with coal, charcoal or a coal block adds it right away. Any other click opens the dialog:
@@ -266,15 +268,15 @@ It supplies 20 W all the time, day and night, and needs no fuel. During a thunde
 
 The Washing Machine, the Microwave Oven and the Charging Station have a few things in common:
 
-- The Washing Machine and the Microwave Oven take power from an **outlet** next to them, like a lamp. The Charging Station takes it straight from the **block below** it.
-- A right-click opens the dialog. It also says if there is no power.
+- The Washing Machine and the Microwave Oven take power from an **outlet** whose front faces them, like a lamp. The Charging Station takes it straight from the **block below** it.
+- A right-click opens the dialog. It also says if there is no power, or if the circuit is overloaded.
 - They use power only while they have something to do. If the power goes out, they pause and continue later. A machine that waits for power still counts as load.
 - Hoppers can fill them and take out what is finished.
 
 | Machine | Where the power comes from | Power |
 |---|---|---|
-| Washing Machine | an outlet behind it | 50 W |
-| Microwave Oven | an outlet on any side except the front | 50 W |
+| Washing Machine | an outlet behind it, with its front to the machine | 50 W |
+| Microwave Oven | an outlet on any side except the one with the door, with its front to the oven | 50 W |
 | Charging Station | any block below it with an output at the top, such as a wire or a generator | 10 W |
 
 ### Washing Machine
@@ -286,6 +288,8 @@ It repairs armor. Put in a damaged helmet, chestplate, leggings or boots and a *
 - If you take the armor out early, it keeps what is repaired so far, but the detergent is gone.
 
 ### Microwave Oven
+
+A Small Wind Turbine alone is too weak for it: it supplies 20 W, and the oven needs 50 W.
 
 It cooks all food that a furnace can cook, with the same result, in half the time: 5 seconds. It starts by itself. Anything that is not food stays out.
 

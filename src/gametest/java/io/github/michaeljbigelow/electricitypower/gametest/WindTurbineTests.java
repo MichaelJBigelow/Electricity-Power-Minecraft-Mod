@@ -21,12 +21,15 @@ final class WindTurbineTests {
     private WindTurbineTests() {
     }
 
-    /** A turbine, a wire that leads down, and an outlet with lamps, which need 10 W each. */
+    /** A turbine, a wire that leads down, and three outlets below each other. Lamps in front of them need 10 W each. */
     private static void turbineWithLamps(GameTestHelper helper, int lamps) {
         NetworkTests.wire(helper, TURBINE.below(), Direction.DOWN);
-        helper.setBlock(OUTLET, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.DOWN));
-        for (int i = 0; i < lamps; i++) {
-            helper.setBlock(OUTLET.relative(Direction.from2DDataValue(i)), ModBlocks.LAMP.get());
+        for (int i = 0; i < 3; i++) {
+            helper.setBlock(OUTLET.below(i),
+                    ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.SOUTH));
+            if (i < lamps) {
+                helper.setBlock(OUTLET.below(i).south(), ModBlocks.LAMP.get());
+            }
         }
         helper.setBlock(TURBINE, ModBlocks.SMALL_WIND_TURBINE.get());
     }
@@ -42,7 +45,7 @@ final class WindTurbineTests {
                 .thenExecuteAfter(SETTLE, () -> {
                     assertCircuit(helper, 20, 20);
                     helper.assertBlockProperty(OUTLET.south(), LampBlock.LIT, true);
-                    helper.setBlock(OUTLET.north(), ModBlocks.LAMP.get());
+                    helper.setBlock(OUTLET.below(2).south(), ModBlocks.LAMP.get());
                 })
                 .thenExecuteAfter(SETTLE, () -> {
                     helper.assertBlockProperty(OUTLET, OutletBlock.OVERLOADED, true);
