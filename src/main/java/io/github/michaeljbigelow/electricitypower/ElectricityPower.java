@@ -6,6 +6,7 @@ import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
+import io.github.michaeljbigelow.electricitypower.registry.ModEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
@@ -32,6 +33,7 @@ public class ElectricityPower {
         WiredBlocks.BLOCKS.register(modEventBus);
         WiredBlocks.ITEMS.register(modEventBus);
         ModBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
+        ModEntityTypes.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);

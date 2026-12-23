@@ -89,6 +89,24 @@
     ],
     "subtitle": "subtitles.electricitypower.vintage_radio"
   },
+  "robot_lawnmower.drive": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.bee.loop"
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.robot_lawnmower"
+  },
+  "robotic_vacuum.drive": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.elytra.flying"
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.robotic_vacuum"
+  },
   "tv.animal_crackers": {
     "sounds": [
       {

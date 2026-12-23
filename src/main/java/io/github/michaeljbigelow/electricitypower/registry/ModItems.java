@@ -5,8 +5,10 @@ import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.item.HandbookItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
+import io.github.michaeljbigelow.electricitypower.item.RobotItem;
 import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
 import io.github.michaeljbigelow.electricitypower.item.WrenchItem;
+import io.github.michaeljbigelow.electricitypower.robot.Robot;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
@@ -61,6 +63,12 @@ public final class ModItems {
     public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.registerItem("flashlight", FlashlightItem::new,
             () -> new Item.Properties().stacksTo(1)
                     .component(ModDataComponents.BATTERY.get(), Battery.full(FlashlightItem.CAPACITY)));
+    public static final DeferredItem<RobotItem> ROBOT_LAWNMOWER = ITEMS.registerItem("robot_lawnmower",
+            properties -> new RobotItem(ModEntityTypes.ROBOT_LAWNMOWER, properties), () -> new Item.Properties().stacksTo(1)
+                    .component(ModDataComponents.BATTERY.get(), Battery.full(Robot.BATTERY_CAPACITY)));
+    public static final DeferredItem<RobotItem> ROBOTIC_VACUUM = ITEMS.registerItem("robotic_vacuum",
+            properties -> new RobotItem(ModEntityTypes.ROBOTIC_VACUUM, properties), () -> new Item.Properties().stacksTo(1)
+                    .component(ModDataComponents.BATTERY.get(), Battery.full(Robot.BATTERY_CAPACITY)));
     public static final DeferredItem<WrenchItem> WRENCH =
             ITEMS.registerItem("wrench", WrenchItem::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<WireToolItem> WIRE_TOOL =

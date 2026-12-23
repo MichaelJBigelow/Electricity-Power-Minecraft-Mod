@@ -3,6 +3,8 @@ package io.github.michaeljbigelow.electricitypower.handbook;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import io.github.michaeljbigelow.electricitypower.robot.RobotLawnmower;
+import io.github.michaeljbigelow.electricitypower.robot.RoboticVacuum;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -120,7 +122,9 @@ public final class Handbook {
                     titled("microwave", ModItems.MICROWAVE, ModItems.ZOMBIE_JERKY)
                             .with(settings -> List.of(settings.microwaveLoad())),
                     titled("charging_station", ModItems.CHARGING_STATION, ModItems.FLASHLIGHT)
-                            .with(settings -> List.of(settings.chargingStationLoad()))),
+                            .with(settings -> List.of(settings.chargingStationLoad())),
+                    topic("robot_lawnmower", ModItems.ROBOT_LAWNMOWER).with(settings -> List.of(RobotLawnmower.STATION_RANGE)),
+                    topic("robotic_vacuum", ModItems.ROBOTIC_VACUUM).with(settings -> List.of(RoboticVacuum.RANGE))),
             chapter("logic",
                     topic("redstone_relay", ModItems.REDSTONE_RELAY),
                     topic("redstone_converter", ModItems.REDSTONE_CONVERTER),

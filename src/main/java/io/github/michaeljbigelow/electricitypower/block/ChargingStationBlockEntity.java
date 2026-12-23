@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
+import io.github.michaeljbigelow.electricitypower.robot.Robot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -12,21 +13,25 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
-/** Charges the one tool that is in it. */
+/** Charges the one tool that is in it, and the robot that stands on it. */
 public class ChargingStationBlockEntity extends MachineBlockEntity {
     public static final int SLOTS = 1;
     /** Game ticks for one unit of charge. An empty flashlight is full after a minute. */
     public static final int TICKS_PER_CHARGE = 2;
+    /** The same for a robot. An empty one is full after a minute as well. */
+    public static final int TICKS_PER_ROBOT_CHARGE = 4;
 
-    /** How long the station has worked on the current unit. It is too short to be worth saving. */
+    /** How long the station has worked. Only the time since the last unit counts, and that is too short to be worth saving. */
     private int ticks;
 
     public ChargingStationBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntityTypes.CHARGING_STATION.get(), pos, state, SLOTS);
     }
 
-    /** Whether the item can be charged. For now, the flashlight is the only item with a battery. */
+    /** Whether the item can be charged: a flashlight or a robot. */
     public static boolean accepts(ItemStack stack) {
         return stack.has(ModDataComponents.BATTERY.get());
     }
@@ -48,26 +53,51 @@ public class ChargingStationBlockEntity extends MachineBlockEntity {
         }
     }
 
-    @Override
-    protected boolean hasWork(ServerLevel level) {
-        Battery battery = getItem(0).get(ModDataComponents.BATTERY.get());
-        return battery != null && !battery.isFull();
+    /** The robot that stands on the station and waits for a charge. */
+    private @Nullable Robot robot() {
+        AABB above = new AABB(getBlockPos()).expandTowards(0, 0.5, 0);
+        return level.getEntitiesOfClass(Robot.class, above,
+                robot -> robot.wantsCharge() && getBlockPos().equals(robot.currentStation())).stream().findFirst().orElse(null);
+    }
+
+    private @Nullable Battery toolBattery() {
+        return getItem(0).get(ModDataComponents.BATTERY.get());
     }
 
     @Override
+    protected boolean hasWork(ServerLevel level) {
+        Battery tool = toolBattery();
+        return tool != null && !tool.isFull() || robot() != null;
+    }
+
+    /** Charges the tool and the robot at the same time. */
+    @Override
     protected void work(ServerLevel level) {
-        Battery battery = getItem(0).get(ModDataComponents.BATTERY.get());
-        if (battery != null && ++ticks >= TICKS_PER_CHARGE) {
-            ticks = 0;
-            getItem(0).set(ModDataComponents.BATTERY.get(), battery.withCharge(battery.charge() + 1));
+        ticks++;
+        Battery tool = toolBattery();
+        if (tool != null && !tool.isFull() && ticks % TICKS_PER_CHARGE == 0) {
+            getItem(0).set(ModDataComponents.BATTERY.get(), tool.withCharge(tool.charge() + 1));
+        }
+        if (ticks % TICKS_PER_ROBOT_CHARGE == 0) {
+            Robot robot = robot();
+            if (robot != null) {
+                robot.setBattery(robot.battery().withCharge(robot.battery().charge() + 1));
+            }
         }
     }
 
-    /** The charge of the tool, also when it was not empty at the beginning. */
+    /**
+     * The charge of the tool, also when it was not empty at the beginning. If there is no tool, or if it is full, it is that of
+     * the robot.
+     */
     @Override
     protected float progress() {
-        Battery battery = getItem(0).get(ModDataComponents.BATTERY.get());
-        return battery == null ? 0 : battery.level();
+        Battery tool = toolBattery();
+        Robot robot = tool == null || tool.isFull() ? robot() : null;
+        if (robot != null) {
+            return robot.battery().level();
+        }
+        return tool == null ? 0 : tool.level();
     }
 
     @Override

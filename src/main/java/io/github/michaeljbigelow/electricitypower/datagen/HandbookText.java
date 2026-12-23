@@ -207,9 +207,22 @@ final class HandbookText {
 
                 The socket of an Outlet has to face it, on any side but the door. It uses %s W while it cooks.""");
         titled("charging_station", "Charging Station and Flashlight", """
-                The Charging Station stands on a wire, an Outlet or a generator and charges a Flashlight. It uses %s W.
+                The Charging Station stands on a wire, an Outlet or a generator and charges a Flashlight or a robot. It uses %s W.
 
                 Right-click with the Flashlight to turn it on. It shines while you hold it in your main hand, for 10 minutes on a full battery.""");
+        topic("robot_lawnmower", """
+                Place it on your lawn. It cuts the grass on the 20 x 20 blocks around that place, and spares flowers and crops.
+
+                Right-click turns it off and on. Sneak and right-click to choose when it works. Hit it to pick it up.
+
+                When its battery is low, it drives to the nearest Charging Station with power within %s blocks, and goes on once it is full.""");
+
+        topic("robotic_vacuum", """
+                Place it in your house. It cleans every floor up to %s blocks away, takes the stairs and closes doors behind it. It never leaves the roof.
+
+                It collects items that lie around in its dust bin. Sneak and right-click to empty it or to choose when it works.
+
+                It charges like the Robot Lawnmower, so put a Charging Station on the floor.""");
 
         chapter("logic", "Redstone and logic");
         topic("redstone_relay", """

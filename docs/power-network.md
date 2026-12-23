@@ -161,7 +161,7 @@ These settings are in the same file as the range (rule 7):
 | `lampLoad` | 10 | What a Lamp or a Floor Lamp uses, in watts |
 | `washingMachineLoad` | 50 | What a Washing Machine uses while it washes, in watts |
 | `microwaveLoad` | 50 | What a Microwave Oven uses while it cooks, in watts |
-| `chargingStationLoad` | 10 | What a Charging Station uses while it charges a tool, in watts |
+| `chargingStationLoad` | 10 | What a Charging Station uses while it charges a tool or a robot, in watts |
 | `uvLightLoad` | 10 | What a UV Light uses, in watts |
 | `exteriorWallLampLoad` | 10 | What an Exterior Wall Lamp uses, in watts |
 | `vintageTvLoad` | 30 | What a Vintage TV uses while it is on, in watts |

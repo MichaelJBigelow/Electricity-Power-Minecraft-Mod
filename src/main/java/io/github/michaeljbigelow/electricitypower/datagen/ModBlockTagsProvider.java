@@ -7,6 +7,7 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.references.BlockItemIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -60,6 +61,15 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         // The light of a flashlight behaves like air: blocks can be placed there, and water flows through it.
         tag(BlockTags.REPLACEABLE).add(ModBlocks.BEAM_LIGHT.unwrapKey().orElseThrow());
         tag(BlockTags.WASHED_AWAY_BY_FLUIDS).add(ModBlocks.BEAM_LIGHT.unwrapKey().orElseThrow());
+
+        // Flowers, saplings and crops are not in it, so a garden next to the lawn is safe.
+        tag(ModBlockTags.MOWABLE).add(
+                BlockItemIds.SHORT_GRASS.block(),
+                BlockItemIds.TALL_GRASS.block(),
+                BlockItemIds.FERN.block(),
+                BlockItemIds.LARGE_FERN.block(),
+                BlockItemIds.SHORT_DRY_GRASS.block(),
+                BlockItemIds.TALL_DRY_GRASS.block());
 
         for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             for (WiredBlocks.Copy<?> copy : copies.all()) {
