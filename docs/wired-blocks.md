@@ -1,23 +1,22 @@
 # Wired blocks
 
-A wired block is a copy of a vanilla block with a wire inside. There are copies of 342 blocks, see the [list](wired-blocks-report.md). It looks like the original, apart from the round markers where power gets in and out, so that wires can run through walls, floors and ceilings.
+A wired block is a copy of a vanilla block with a wire inside. There are copies of 342 blocks, see the [list](wired-blocks-report.md). It looks like the original, apart from the round markers on the sides that the wire leads to, so that wires can run through walls, floors and ceilings.
 
 ![A wall of nine kinds of blocks, half of them wired, and the wired blocks in the creative inventory](images/wired-blocks.png)
 
-Every original has three copies: a straight one, a corner and a junction. They work like the thin wires in [blocks.md](blocks.md): the same markers, the same way to place them, the same range.
+Every original has three copies: a straight one, a corner and a junction. They work like the thin wires in [blocks.md](blocks.md): power flows both ways, they are placed in the same way and have the same range.
 
-| Block | Recipe (no pattern) | Input | Outputs |
-|---|---|---|---|
-| Wired Stone | Stone and Wire | one side | the opposite side |
-| Wired Stone (Corner) | Stone and Corner Wire | one side | one of the four sides next to it |
-| Wired Stone (Junction) | Stone and Wire Junction | one side | all five other sides |
+| Block | Recipe (no pattern) | Ends |
+|---|---|---|
+| Wired Stone | Stone and Wire | two opposite sides |
+| Wired Stone (Corner) | Stone and Corner Wire | two sides next to each other |
+| Wired Stone (Junction) | Stone and Wire Junction | all six sides |
 
 Things to know:
 
 - A copy is as hard as the original, needs the same tool and makes the same sounds. It always drops itself, also where the original drops something else, such as cobblestone from stone.
 - A copy is only a building block. It does nothing else that the original does, and it is not in the item and block tags of the original, except for the ones about tools and about being solid. So it cannot be used in the recipes of the original.
 - It looks like the original in its default state. A log, for example, always stands upright, no matter where the wire goes.
-- A white outline is hard to see on white blocks, and a black one on black blocks. The colour of the circle helps: gray is always an output. On a junction, the one circle that looks different is the input.
 
 ## How it works
 
@@ -27,7 +26,7 @@ There is no code, model or translation for a single block. Everything comes from
 |---|---|
 | Blocks and items | `WiredBlocks` registers three of each per entry, with the properties of the original |
 | Behaviour | the classes of the thin wires, with `WiringBlock.Form.copyOf(original)` |
-| Look | a multipart block state: the vanilla model from the catalog, plus a marker on the sides with a connection. All blocks share the marker models. Blocks that one can see through use a second set, which is drawn after them |
+| Look | a multipart block state: the vanilla model from the catalog, plus a marker on the sides with a connection. All blocks share the marker model. Blocks that one can see through use a second one, which is drawn after them |
 | Item | a composite of the vanilla model and the markers |
 | Name | "Wired %s", "Wired %s (Corner)" or "Wired %s (Junction)" with the translated name of the original |
 | Drops, recipes and tags | generated from the catalog |

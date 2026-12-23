@@ -13,16 +13,17 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-/** Carries power straight through, from the side opposite to {@link #FACING} to that side. */
+/** Carries power straight through, between the {@link #FACING} side and the opposite one. */
 public class StraightWiringBlock extends WiringBlock {
-    /** The output side. */
+    /** One of the two ends. It makes no difference which one, except for a Booster: there it is the output. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     private static final Map<Direction, NodeDescriptor> NODES = new EnumMap<>(Direction.class);
 
     static {
-        for (Direction output : Direction.values()) {
-            NODES.put(output, NodeDescriptor.conductor(Faces.mask(output.getOpposite()), Faces.mask(output)));
+        for (Direction facing : Direction.values()) {
+            int ends = Faces.mask(facing, facing.getOpposite());
+            NODES.put(facing, NodeDescriptor.conductor(ends, ends));
         }
     }
 
@@ -42,17 +43,12 @@ public class StraightWiringBlock extends WiringBlock {
     }
 
     @Override
-    protected BlockState placedWithInput(Direction input, boolean isPowered, BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, input.getOpposite());
+    protected BlockState placedWithEnd(Direction end, boolean isConnected, BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, end.getOpposite());
     }
 
     @Override
     protected BlockState moveSides(BlockState state, UnaryOperator<Direction> move) {
         return state.setValue(FACING, move.apply(state.getValue(FACING)));
-    }
-
-    @Override
-    public BlockState reversed(BlockState state) {
-        return moveSides(state, Direction::getOpposite);
     }
 }

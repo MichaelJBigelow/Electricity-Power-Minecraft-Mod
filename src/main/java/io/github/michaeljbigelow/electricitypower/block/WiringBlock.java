@@ -1,7 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.Faces;
-import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerNode;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.function.UnaryOperator;
@@ -9,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockAndLightGetter;
@@ -25,9 +23,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A block that carries power from one input side to its output sides.
+ * A block that carries power between its ends, in both directions. Only the {@link BoosterBlock} has a direction.
  *
- * <p>The three subclasses decide which sides these are, and how that follows from the way the block is placed. What the
+ * <p>The three subclasses decide on which sides the ends are, and how that follows from the way the block is placed. What the
  * block looks like is independent of that: {@link Form} makes the difference between a thin wire, a full block and a copy of a vanilla block.
  */
 public abstract class WiringBlock extends PowerNodeBlock {
@@ -65,38 +63,38 @@ public abstract class WiringBlock extends PowerNodeBlock {
     public abstract NodeDescriptor describeNode(BlockState state);
 
     /**
-     * If a block next to this one delivers power here right now, the input is on that side. Otherwise it faces the player,
-     * so that power flows the way they look.
+     * One end is at a block that it can connect to, if there is one next to it. Otherwise that end faces the player, so that
+     * the line goes on in the direction they look.
      */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Direction powered = findPoweredSide(context);
-        return powered != null
-                ? placedWithInput(powered, true, context)
-                : placedWithInput(context.getNearestLookingDirection().getOpposite(), false, context);
+        Direction connected = findConnectedSide(context);
+        return connected != null
+                ? placedWithEnd(connected, true, context)
+                : placedWithEnd(context.getNearestLookingDirection().getOpposite(), false, context);
     }
 
     /**
      * The state of a newly placed block.
      *
-     * @param isPowered whether power arrives at the input
+     * @param end one of its ends; if the block has a direction, power gets in there
+     * @param isConnected whether the end is at a block that it connects to
      */
-    protected abstract BlockState placedWithInput(Direction input, boolean isPowered, BlockPlaceContext context);
+    protected abstract BlockState placedWithEnd(Direction end, boolean isConnected, BlockPlaceContext context);
 
     /** The block that the player clicked comes first, and then the sides that face them most. */
-    private static @Nullable Direction findPoweredSide(BlockPlaceContext context) {
+    private @Nullable Direction findConnectedSide(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         if (!context.replacingClickedOnBlock()) {
             Direction clicked = context.getClickedFace().getOpposite();
-            if (deliversPower(level, pos.relative(clicked), clicked.getOpposite())) {
+            if (connectsTo(level, pos, clicked)) {
                 return clicked;
             }
         }
         for (Direction looking : lookingDirections(context)) {
-            Direction side = looking.getOpposite();
-            if (deliversPower(level, pos.relative(side), looking)) {
-                return side;
+            if (connectsTo(level, pos, looking.getOpposite())) {
+                return looking.getOpposite();
             }
         }
         return null;
@@ -109,35 +107,48 @@ public abstract class WiringBlock extends PowerNodeBlock {
         return player != null ? Direction.orderedByNearest(player) : context.getNearestLookingDirections();
     }
 
-    /**
-     * Whether power leaves the block through the given side right now. A client only knows this about blocks that make
-     * power. When it guesses wrong about a wire, the server corrects the placed block right away.
-     */
-    private static boolean deliversPower(Level level, BlockPos pos, Direction side) {
-        BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof PowerNode powerNode)) {
-            return false;
-        }
-        NodeDescriptor node = powerNode.describeNode(state);
-        return (node.outputs() & Faces.mask(side)) != 0
-                && (node.emitting() || level instanceof ServerLevel serverLevel && PowerNetwork.get(serverLevel).poweredOutputs(pos).contains(side));
+    /** Whether a new block at a position puts an end at the given side, because of the block that is next to it there. */
+    protected boolean connectsTo(Level level, BlockPos pos, Direction side) {
+        return canGivePower(level, pos, side) || canTakePower(level, pos, side);
     }
 
-    /** Moves the input and the outputs to other sides. Opposite sides must stay opposite. */
+    /** Whether the block next to the given side has an output there. It does not matter if it has power right now. */
+    protected static boolean canGivePower(Level level, BlockPos pos, Direction side) {
+        BlockState neighbor = level.getBlockState(pos.relative(side));
+        return neighbor.getBlock() instanceof PowerNode node
+                && (node.describeNode(neighbor).outputs() & Faces.mask(side.getOpposite())) != 0;
+    }
+
+    /** Whether the block next to the given side has an input there. */
+    protected static boolean canTakePower(Level level, BlockPos pos, Direction side) {
+        BlockState neighbor = level.getBlockState(pos.relative(side));
+        return neighbor.getBlock() instanceof PowerNode node
+                && node.describeNode(neighbor).accepts(Faces.face(side.getOpposite()));
+    }
+
+    /** Moves the ends to other sides. Opposite sides must stay opposite. */
     protected abstract BlockState moveSides(BlockState state, UnaryOperator<Direction> move);
 
-    /** Lets the power flow the other way. */
-    public abstract BlockState reversed(BlockState state);
+    /** Turns the block by 90 degrees, clockwise for somebody who looks at the given side. */
+    protected final BlockState turned(BlockState state, Direction side) {
+        Direction.Axis axis = side.getAxis();
+        return moveSides(state, side.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                ? direction -> direction.getClockWise(axis) : direction -> direction.getCounterClockWise(axis));
+    }
 
     /**
-     * Turns the block by 90 degrees, clockwise for somebody who looks at the given side. If that changes nothing, because
-     * the input is on that side or opposite to it, the block is reversed instead.
+     * What a click with the Wrench does: it turns the block around the clicked side, clockwise or, while sneaking, the other
+     * way. Around its own ends, a straight wire would stay the same, so it is turned to another side instead.
+     *
+     * @return the same state if the block connects to the same sides no matter how it is turned
      */
-    public BlockState turned(BlockState state, Direction side) {
-        Direction.Axis axis = side.getAxis();
-        BlockState turned = moveSides(state, side.getAxisDirection() == Direction.AxisDirection.POSITIVE
-                ? direction -> direction.getClockWise(axis) : direction -> direction.getCounterClockWise(axis));
-        return turned == state ? reversed(state) : turned;
+    public BlockState wrenched(BlockState state, Direction side, boolean isSneaking) {
+        // Clockwise around one side is counterclockwise around the opposite one.
+        BlockState turned = turned(state, isSneaking ? side.getOpposite() : side);
+        if (describeNode(turned).equals(describeNode(state))) {
+            turned = turned(state, side.getAxis().isVertical() ? Direction.NORTH : Direction.UP);
+        }
+        return describeNode(turned).equals(describeNode(state)) ? state : turned;
     }
 
     @Override

@@ -55,7 +55,9 @@ public class ModModelProvider extends ModelProvider {
         createLogicGate(blockModels, ModBlocks.OR_GATE.get());
         WiringModels.createRedstoneConverter(blockModels, ModBlocks.REDSTONE_CONVERTER.get());
         Block relay = ModBlocks.REDSTONE_RELAY.get();
-        TextureMapping relayOff = TextureMapping.commandBlock(relay);
+        Material relayEnd = TextureMapping.getBlockTexture(relay, "_end");
+        TextureMapping relayOff = TextureMapping.commandBlock(relay)
+                .copyAndUpdate(TextureSlot.FRONT, relayEnd).copyAndUpdate(TextureSlot.BACK, relayEnd);
         TextureMapping relayOn = relayOff.copyAndUpdate(TextureSlot.SIDE, TextureMapping.getBlockTexture(relay, "_side_on"));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(relay)
                 .with(BlockModelGenerators.createBooleanModelDispatch(RedstoneRelayBlock.POWERED,
@@ -83,6 +85,7 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createAirLikeBlock(ModBlocks.BEAM_LIGHT.get(), TextureMapping.getBlockTexture(ModBlocks.LAMP.get(), "_on"));
 
         itemModels.generateFlatItem(ModItems.WRENCH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModels.generateFlatItem(ModItems.WIRE_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.WASHING_DETERGENT.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.ZOMBIE_JERKY.get(), ModelTemplates.FLAT_ITEM);
         Item flashlight = ModItems.FLASHLIGHT.get();

@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Wires connect to a block that delivers power, no matter where the player looks. */
+/** Wires connect to the blocks next to them, no matter where the player looks. */
 final class PlacementTests {
     private static final BlockPos CENTER = new BlockPos(7, 4, 7);
     private static final List<WiringBlock> WIRES = List.of(ModBlocks.WIRE.get(), ModBlocks.WIRE_CORNER.get(),
@@ -52,11 +52,12 @@ final class PlacementTests {
                 look == Direction.UP ? -90 : look == Direction.DOWN ? 90 : 0);
     }
 
-    private static void assertInput(GameTestHelper helper, BlockPos pos, Direction input, String what) {
+    /** Checks where one end is. The input of a Booster has to be there. */
+    private static void assertEnd(GameTestHelper helper, BlockPos pos, Direction end, String what) {
         BlockState state = helper.getBlockState(pos);
         helper.assertTrue(state.getBlock() instanceof WiringBlock, what + ": nothing was placed");
-        helper.assertValueEqual(Faces.directions(((WiringBlock) state.getBlock()).describeNode(state).inputs()),
-                Set.of(input), what);
+        Set<Direction> ends = Faces.directions(((WiringBlock) state.getBlock()).describeNode(state).inputs());
+        helper.assertTrue(ends.contains(end), what + ": the ends are " + ends + " and not " + end);
     }
 
     /** Clicks all sides of a source while looking into all directions. */
@@ -67,7 +68,7 @@ final class PlacementTests {
                 for (Direction look : Direction.values()) {
                     helper.setBlock(CENTER.relative(side), Blocks.AIR);
                     click(helper, wire, CENTER, side, look);
-                    assertInput(helper, CENTER.relative(side), side.getOpposite(), wire + " at " + side + " looking " + look);
+                    assertEnd(helper, CENTER.relative(side), side.getOpposite(), wire + " at " + side + " looking " + look);
                 }
             }
         }
@@ -79,21 +80,19 @@ final class PlacementTests {
         });
     }
 
-    /** Only a burning generator counts, and it lets a wire be placed instead of showing its fuel. */
-    static void connectsToABurningGenerator(GameTestHelper helper) {
+    /** It does not have to burn, and it lets a wire be placed instead of showing its fuel. */
+    static void connectsToAGenerator(GameTestHelper helper) {
         BlockState generator = ModBlocks.COAL_GENERATOR.get().defaultBlockState().setValue(CoalGeneratorBlock.FACING, Direction.SOUTH);
-        BlockPos east = CENTER.east();
-        helper.setBlock(CENTER, generator);
-        click(helper, ModBlocks.WIRE.get(), CENTER, Direction.EAST, Direction.WEST);
-        assertInput(helper, east, Direction.EAST, "next to a cold generator");
-
-        helper.setBlock(east, Blocks.AIR);
-        helper.setBlock(CENTER, generator.setValue(CoalGeneratorBlock.LIT, true));
-        click(helper, ModBlocks.WIRE.get(), CENTER, Direction.EAST, Direction.WEST);
-        assertInput(helper, east, Direction.WEST, "next to a burning generator");
-        // No power comes out at the front.
-        click(helper, ModBlocks.WIRE.get(), CENTER, Direction.SOUTH, Direction.NORTH);
-        assertInput(helper, CENTER.south(), Direction.SOUTH, "at the front of a burning generator");
+        for (boolean isBurning : List.of(false, true)) {
+            helper.setBlock(CENTER.east(), Blocks.AIR);
+            helper.setBlock(CENTER.south(), Blocks.AIR);
+            helper.setBlock(CENTER, generator.setValue(CoalGeneratorBlock.LIT, isBurning));
+            click(helper, ModBlocks.WIRE.get(), CENTER, Direction.EAST, Direction.NORTH);
+            assertEnd(helper, CENTER.east(), Direction.WEST, "next to a generator");
+            // No power comes out at the front.
+            click(helper, ModBlocks.WIRE.get(), CENTER, Direction.SOUTH, Direction.WEST);
+            assertEnd(helper, CENTER.south(), Direction.EAST, "at the front of a generator");
+        }
 
         // A charging station takes its power from the top of the generator.
         click(helper, new ItemStack(ModItems.CHARGING_STATION.get()), CENTER, Direction.UP, 0, 0);
@@ -120,13 +119,14 @@ final class PlacementTests {
         }
         sequence.thenExecuteAfter(NetworkTests.SETTLE, () -> {
             NetworkTests.assertEnergized(helper, source.north(5), true);
-            // The side of a wire delivers nothing, so only the direction of the player counts.
+            // Nothing connects to the side of a wire, so only the direction of the player counts.
             click(helper, ModBlocks.WIRE.get(), source.north(2), Direction.EAST, Direction.SOUTH);
-            assertInput(helper, source.north(2).east(), Direction.NORTH, "beside a line");
+            assertEnd(helper, source.north(2).east(), Direction.NORTH, "beside a line");
         }).thenSucceed();
     }
 
-    static void ignoresALineWithoutPower(GameTestHelper helper) {
+    /** Only a Booster has to know where the power comes from. */
+    static void connectsToALineWithoutPower(GameTestHelper helper) {
         BlockPos toggle = CENTER.south(2);
         NetworkTests.source(helper, CENTER.south(3));
         helper.setBlock(toggle, ModBlocks.SWITCH.get().defaultBlockState().setValue(SwitchBlock.FACING, Direction.UP));
@@ -134,49 +134,49 @@ final class PlacementTests {
         helper.startSequence()
                 .thenExecuteAfter(NetworkTests.SETTLE, () -> {
                     click(helper, ModBlocks.WIRE.get(), CENTER.south(), Direction.NORTH, Direction.EAST);
-                    assertInput(helper, CENTER, Direction.WEST, "at the end of a line without power");
+                    assertEnd(helper, CENTER, Direction.SOUTH, "at the end of a line without power");
+                    helper.setBlock(CENTER, Blocks.AIR);
+                    click(helper, ModBlocks.BOOSTER.get(), CENTER.south(), Direction.NORTH, Direction.EAST);
+                    assertEnd(helper, CENTER, Direction.WEST, "booster at the end of a line without power");
                     helper.setBlock(CENTER, Blocks.AIR);
                     helper.setBlock(toggle, helper.getBlockState(toggle).setValue(SwitchBlock.ON, true));
                 })
                 .thenExecuteAfter(NetworkTests.SETTLE, () -> {
-                    click(helper, ModBlocks.WIRE.get(), CENTER.south(), Direction.NORTH, Direction.EAST);
-                    assertInput(helper, CENTER, Direction.SOUTH, "at the end of a line with power");
+                    click(helper, ModBlocks.BOOSTER.get(), CENTER.south(), Direction.NORTH, Direction.EAST);
+                    assertEnd(helper, CENTER, Direction.SOUTH, "booster at the end of a line with power");
                 })
                 .thenSucceed();
     }
 
     /** The player clicks the floor in front of the end of a line. If they click a source, that one wins. */
-    static void findsPowerNextToTheClickedBlock(GameTestHelper helper) {
+    static void connectsNextToTheClickedBlock(GameTestHelper helper) {
         helper.setBlock(CENTER.below(), Blocks.STONE);
         NetworkTests.source(helper, CENTER.west());
         click(helper, ModBlocks.WIRE.get(), CENTER.below(), Direction.UP, Direction.DOWN);
-        assertInput(helper, CENTER, Direction.WEST, "on the floor next to a source");
+        assertEnd(helper, CENTER, Direction.WEST, "on the floor next to a source");
 
         helper.setBlock(CENTER, Blocks.AIR);
         NetworkTests.source(helper, CENTER.south());
         click(helper, ModBlocks.WIRE.get(), CENTER.below(), Direction.UP, Direction.NORTH);
-        assertInput(helper, CENTER, Direction.SOUTH, "on the floor between two sources, coming from the south");
+        assertEnd(helper, CENTER, Direction.SOUTH, "on the floor between two sources, coming from the south");
 
         helper.setBlock(CENTER, Blocks.AIR);
         click(helper, ModBlocks.WIRE.get(), CENTER.west(), Direction.EAST, Direction.NORTH);
-        assertInput(helper, CENTER, Direction.WEST, "between two sources, clicking the one in the west");
+        assertEnd(helper, CENTER, Direction.WEST, "between two sources, clicking the one in the west");
         helper.succeed();
     }
 
-    /** A wire connects to the sides of an outlet that power leaves through, and not to the others. */
-    static void connectsToTheOutputsOfAnOutlet(GameTestHelper helper) {
+    /** Power can leave an outlet on every side, no matter where it arrives right now. */
+    static void connectsToEverySideOfAnOutlet(GameTestHelper helper) {
         helper.setBlock(CENTER, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.NORTH));
-        NetworkTests.source(helper, CENTER.west());
-        helper.runAfterDelay(NetworkTests.SETTLE, () -> {
-            click(helper, ModBlocks.WIRE.get(), CENTER, Direction.EAST, Direction.NORTH);
-            assertInput(helper, CENTER.east(), Direction.WEST, "at the output");
-            click(helper, ModBlocks.WIRE.get(), CENTER, Direction.UP, Direction.NORTH);
-            assertInput(helper, CENTER.above(), Direction.SOUTH, "at a side without power");
-            helper.succeed();
-        });
+        for (Direction side : Direction.values()) {
+            click(helper, ModBlocks.WIRE.get(), CENTER, side, side.getClockWise(side.getAxis() == Direction.Axis.Y ? Direction.Axis.X : Direction.Axis.Y));
+            assertEnd(helper, CENTER.relative(side), side.getOpposite(), "at side " + side);
+        }
+        helper.succeed();
     }
 
-    /** A corner on the floor does not lead into the floor, and prefers a block that takes the power. */
+    /** A corner on the floor does not lead into the floor, and prefers a block that power can flow to or from. */
     static void cornerLeadsToAUsefulSide(GameTestHelper helper) {
         helper.setBlock(CENTER.below(), Blocks.STONE);
         NetworkTests.source(helper, CENTER.south());
@@ -195,6 +195,14 @@ final class PlacementTests {
         helper.setBlock(CENTER.above(), Blocks.STONE);
         click(helper, new ItemStack(ModBlocks.WIRE_CORNER.get()), CENTER.south(), Direction.NORTH, right, 60);
         helper.assertBlockProperty(CENTER, CornerWiringBlock.BEND, WireBend.SOUTH_TO_DOWN);
+
+        // From an outlet back to a generator that does not burn.
+        helper.setBlock(CENTER, Blocks.AIR);
+        helper.setBlock(CENTER.south(), ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.SOUTH));
+        helper.setBlock(CENTER.east(), Blocks.AIR);
+        helper.setBlock(CENTER.west(), ModBlocks.COAL_GENERATOR.get().defaultBlockState().setValue(CoalGeneratorBlock.FACING, Direction.NORTH));
+        click(helper, new ItemStack(ModBlocks.WIRE_CORNER.get()), CENTER.south(), Direction.NORTH, right, 60);
+        helper.assertBlockProperty(CENTER, CornerWiringBlock.BEND, WireBend.SOUTH_TO_WEST);
         helper.succeed();
     }
 }

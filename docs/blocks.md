@@ -4,57 +4,81 @@ How the blocks look and how they are placed. How power gets from one block to th
 
 ## Wiring
 
-| Block | Power gets in | Power gets out |
-|---|---|---|
-| Wire | one side | the opposite side |
-| Corner Wire | one side | one of the four sides next to it |
-| Wire Junction | one side | all five other sides |
+Wires carry power **in both directions**. A wire has no input or output, only ends, and it does not matter which way round you place it.
+
+| Block | Ends |
+|---|---|
+| Wire | two opposite sides |
+| Corner Wire | two sides next to each other |
+| Wire Junction | all six sides |
 
 ![Wire, Corner Wire and Wire Junction, seen from both sides](images/wires.png)
 
+Two wires are connected if both have an end where they touch. A line of them looks like one long cable. At an open end, you see the copper inside. Lines that lie side by side stay separate, because a wire only connects at its ends.
+
+Power also flows back through a junction. If two lines meet there, each of them feeds the other one. To keep signals apart, combine them with a [logic gate](#logic-gates), or let one of them through a [Booster](#booster), which works in one direction only.
+
 ### Markers
 
-A round marker on a side shows that power gets through there. Its **outline** tells the direction, and that is always the same:
+On full blocks, a round marker shows the sides where power gets through. Its **outline** tells the direction, and that is always the same:
 
+- **no outline**: both directions, for example on a Switch, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
 - **black outline**: input
 - **white outline**: output
-
-The inside of the circle is copper or gray:
-
-| Block | Input | Output |
-|---|---|---|
-| Wire, Corner Wire | copper, black outline | gray, white outline |
-| Wire Junction | copper, black outline | copper, white outline |
-
-When two wires are connected, a white rim touches a black one. Two white or two black rims next to each other mean that no power gets through.
 
 The scheme is defined in one place, `WiringModels.Marker` in the `datagen` package. The pictures are drawn by `tools/generate_textures.py`.
 
 ### Placing them
 
-If there is **power** where you place a wire, the wire connects to it by itself:
+A wire connects to the blocks around it by itself. Whether they have power right now makes no difference:
 
-- When the block that you click delivers power to the new wire, the **input is on that side**, no matter where you look. The block can be a burning generator, a gate with an output, a switch that is on, or the end of a line that has power.
-- When a different block next to the new wire delivers power there, the wire connects to that one. So you can also click the floor in front of the end of a line. If there are several, the one in the direction you come from counts.
-- A **Corner Wire** then leads to a block that takes power, such as an outlet or the start of another wire. If there is none, the output is on the side that you look at most, but not in a wall or the floor.
+- If the block that you click has a connection on that side, one end of the wire is there, no matter where you look. The block can be a generator, an outlet, a gate, a switch or the end of a line.
+- If a different block next to the new wire has a connection there, the wire connects to that one. So you can also click the floor in front of the end of a line. If there are several, the one in the direction you come from counts.
+- The other end of a **Corner Wire** then goes to a block that power can flow to or from. If there is none, it is on the side that you look at most, but not in a wall or the floor.
 
-So the easiest way to build a line is to start the generator first and add one wire after the other. To place something against a switch, sneak, because a normal click turns it on or off.
+So the easiest way to build a line by hand is to add one wire after the other. To place something against a switch, sneak, because a normal click turns it on or off.
 
-**Without power**, the direction depends only on where you look. A generator that is not burning and a line without power do not count:
+If there is **nothing to connect to**, the direction depends on where you look:
 
-- The **input faces you**. Power flows the way you look, so walk from the generator to the outlet while you build.
-- The output of a **Corner Wire** is on the side that you look at second most. Aim a little towards the side where the power should leave: slightly to the right for a bend to the right, slightly up for a bend upwards.
+- One end **faces you**, so a Wire lies in the direction you look.
+- The other end of a **Corner Wire** is on the side that you look at second most. Aim a little towards the side where the line should go on: slightly to the right for a bend to the right, slightly up for a bend upwards.
 - Looking down counts too, and on the floor you nearly always do. If you look steeply down, a wire points into the floor, and a corner on the floor often leads down instead of to the side. Step back, turn further to the side, or place the block against the side of another one.
+
+### Building a line with the Wire Tool
+
+With the **Wire Tool**, you pick the two ends of a line, and it places all the wires between them:
+
+1. Right-click the side of the first block, for example a generator.
+2. Look at the side of the second block, for example an outlet. You see the wires before they are there: **green** if the line can be built, **red** if it cannot. The reason and the number of wires are above the hotbar.
+3. Right-click to build the line.
+
+To start over, sneak and right-click.
+
+- It makes no difference which end you click first.
+- It uses the Wires and Corner Wires in your inventory. It does not matter which of the two you have, because they can be crafted into each other. In creative mode, you need none.
+- You can also click the floor or a wall. The line then connects to a block next to that place, or goes straight on if there is none. A click anywhere on a thin wire means its open end.
+- The line takes the shortest way, with as few corners as possible, and goes around other blocks. It has 64 wires at most, or fewer if the [range](#booster) is shorter.
+- While you hold the tool, a click does not open a generator or turn on a switch.
+
+It is made of two wires, an iron ingot and a copper ingot, and it never breaks:
+
+```text
+W   W
+  #        W = Wire, # = iron ingot, C = copper ingot
+  C
+```
 
 ### Turning them with the Wrench
 
-Use a **Wrench** if a wire points in the wrong direction. It works on all wires, on the Booster, on the [Redstone Relay](#redstone-relay) and on the [wired copies](wired-blocks.md) of vanilla blocks. On a [Redstone Converter](#redstone-converter), it opens a dialog instead.
+Use a **Wrench** if a wire connects to the wrong sides. It works on Wires and Corner Wires, on the Booster, on the [Redstone Relay](#redstone-relay) and on the [wired copies](wired-blocks.md) of vanilla blocks. A junction connects to all sides, so there is nothing to turn. On a [Redstone Converter](#redstone-converter), it opens a dialog instead.
 
 | Click | What it does |
 |---|---|
-| Right-click | Turns the wire by 90 degrees, clockwise around the side that you click |
-| Right-click the input or the opposite side of a Wire, a Booster, a Redstone Relay or a Junction | Lets the power flow the other way, because turning it would change nothing |
-| Sneak and right-click | Lets the power flow the other way: input and output change places. The input of a Junction moves to the opposite side |
+| Right-click | Turns the block by 90 degrees, clockwise around the side that you click |
+| Sneak and right-click | Turns it the other way |
+| Right-click an end of a straight wire | Turns that end to a different side |
+
+A **Booster** is the only one with a direction. To let its power flow the other way, sneak and right-click it, or right-click one of its ends.
 
 It is made of three iron ingots and a copper ingot, and it never breaks:
 
@@ -66,7 +90,7 @@ It is made of three iron ingots and a copper ingot, and it never breaks:
 
 ### In the code
 
-`StraightWiringBlock`, `CornerWiringBlock` and `JunctionWiringBlock` decide where power gets in and out, and which block state has its input or output on a certain side. `WiringBlock` does the rest: it finds the input for a new block and turns placed ones. `WiringBlock.Form` decides whether the block is a thin wire, a full cube or a [copy of a vanilla block](wired-blocks.md). The two are independent of each other:
+`StraightWiringBlock`, `CornerWiringBlock` and `JunctionWiringBlock` decide which sides are connected, and which block state has its ends on certain sides. `WiringBlock` does the rest: it finds the sides for a new block and turns placed ones. `BoosterBlock` is a straight one with a direction. `WirePlan` in the `wiring` package decides where the Wire Tool puts its wires, and `WireRoute` finds the way. The client draws the same plan as a preview. `WiringBlock.Form` decides whether the block is a thin wire, a full cube or a [copy of a vanilla block](wired-blocks.md). The two are independent of each other:
 
 ```java
 properties -> new CornerWiringBlock(WiringBlock.Form.WIRE, properties)         // the Corner Wire
@@ -74,13 +98,15 @@ properties -> new CornerWiringBlock(WiringBlock.Form.FULL_BLOCK, properties)   /
 properties -> new CornerWiringBlock(WiringBlock.Form.copyOf(stone), properties)  // the same inside of stone
 ```
 
+Wires used to have a direction, and worlds are still saved with it: `facing` of a Wire and a Junction, and `bend` of a Corner Wire. That is why several block states mean the same, for example `north_to_east` and `east_to_north`. Do not remove these properties or their values, or placed wires lose their sides.
+
 ## Switch
 
 Right-click it to connect or cut a line. It is off when you place it, and its front faces you. To do the same with redstone, use a [Redstone Relay](#redstone-relay).
 
 - While it is **on**, power that arrives on any side except the front leaves through all the other sides except the front. It works like a junction in every direction.
 - While it is **off**, no power gets through.
-- The five sides have the marker of a junction output, because power can leave through each of them. Power can also get in there.
+- The five sides have the marker without an outline, because power gets in and out through each of them.
 - It ignores redstone.
 
 ## Booster
@@ -92,7 +118,8 @@ Power crosses 64 wires at most. A **Booster** in the line lets it travel the ful
             64 wires              64 wires
 ```
 
-- It is placed like a Wire, and the Wrench turns it like one. Both ends are copper. A black outline is the input, a white one the output.
+- **It has a direction**: a black outline is the input, a white one the output. Power does not flow back through it.
+- If power arrives where you place it, its input is on that side. Otherwise the input faces you, so that power flows the way you look. To reverse it, sneak and right-click it with the [Wrench](#turning-them-with-the-wrench).
 - It needs no fuel and no supply of its own.
 - It works anywhere within the range, also directly behind the 64th wire.
 - Every block that power passes through counts as one wire: corners, junctions, switches, Redstone Relays and outlets too.
@@ -144,7 +171,7 @@ To combine redstone with other signals, use the converter to switch a [logic gat
 
 It is a switch for redstone. Power goes straight through it, but only while there is a **redstone signal**.
 
-- It is placed like a Wire, and the Wrench turns it like one. Both ends are copper. A black outline is the input, a white one the output.
+- It is placed like a Wire, and the Wrench turns it like one. The two ends are copper. Like a wire, it works in both directions.
 - The four sides with a red circle are for the redstone signal. A signal of any strength at any one of them is enough. Redstone at the two ends does nothing.
 - While there is a signal, the red circles are bright and the copper bar behind them is closed.
 - The signal only switches the relay. The watts come from the generators of the line, so a lever and a relay can turn lamps on and off.
@@ -232,7 +259,7 @@ Put it on any block that has an **electricity output at the top**:
 
 - a burning Coal Generator or a Creative Power Source, without any wire,
 - a Switch that is on, unless its front points up (sneak to place the station on a switch),
-- a Wire, a Corner Wire, a Wire Junction, a Booster, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block with an output that points up,
+- a Wire, a Corner Wire, a Wire Junction, a Redstone Relay, a Booster whose output points up or a [wired copy](wired-blocks.md) of a vanilla block with an end at the top,
 - an [Outlet](#coal-generator-outlet-and-lamp) that passes power on to its top, for example one whose front points up.
 
 A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.

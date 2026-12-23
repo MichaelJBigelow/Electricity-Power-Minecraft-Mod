@@ -118,6 +118,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern(" C ")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.TOOLS, ModItems.WIRE_TOOL)
+                .define('W', ModItems.WIRE)
+                .define('#', Items.IRON_INGOT)
+                .define('C', Items.COPPER_INGOT)
+                .pattern("W W")
+                .pattern(" # ")
+                .pattern(" C ")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
     }
 
     private void logicGate(DeferredItem<BlockItem> gate, Item special) {

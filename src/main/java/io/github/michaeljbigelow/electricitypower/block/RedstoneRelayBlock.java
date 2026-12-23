@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Carries power straight through like a wire, but only while a redstone signal arrives at one of the four sides between
- * the input and the output.
+ * its ends.
  */
 public class RedstoneRelayBlock extends StraightWiringBlock {
     /** Whether there is a redstone signal, so that power gets through. */
@@ -29,9 +29,9 @@ public class RedstoneRelayBlock extends StraightWiringBlock {
     private static final Map<Direction, NodeDescriptor> CLOSED = new EnumMap<>(Direction.class);
 
     static {
-        for (Direction output : Direction.values()) {
-            CLOSED.put(output, new NodeDescriptor(
-                    Faces.mask(output.getOpposite()), Faces.mask(output), false, false, false));
+        for (Direction facing : Direction.values()) {
+            int ends = Faces.mask(facing, facing.getOpposite());
+            CLOSED.put(facing, new NodeDescriptor(ends, ends, false, false, false));
         }
     }
 
