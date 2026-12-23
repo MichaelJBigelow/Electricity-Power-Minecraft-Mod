@@ -280,7 +280,7 @@ def uv_light_side():
 
 
 def uv_light_top():
-    """The marker of an input, because this is where the wire usually is."""
+    """The marker of an input, because power only gets in here."""
     image = plate(STEEL, seed=103)
     image.alpha_composite(marker(COPPER, BLACK))
     return image

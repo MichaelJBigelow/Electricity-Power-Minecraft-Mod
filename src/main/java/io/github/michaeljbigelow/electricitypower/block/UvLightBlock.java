@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Makes the crop directly below it grow twice as fast while it has power. It shines weakly, and only downwards. If
  * the power is dimmed, it helps the crop less in the same proportion.
  *
- * <p>It takes its power from a wire or a block with a wire inside, at the top or at one of the four sides.
+ * <p>It takes its power from a wire or a block with a wire inside, and only at the top.
  *
  * <p>Crops grow when the game picks them for a random tick. The game picks every block equally often, so a UV light gets as
  * many random ticks as the crop. At full power, it passes all of them on, no matter how fast the game rule makes them.
@@ -31,8 +31,8 @@ public class UvLightBlock extends WiredLightBlock {
     /** A quarter of a torch, which has 14. */
     public static final int LIGHT = 4;
 
-    /** The tubes are at the bottom, so no power gets in there. */
-    private static final NodeDescriptor NODE = NodeDescriptor.receiver(Faces.allExcept(Direction.DOWN));
+    /** Power only gets in at the top, where the marker is. */
+    private static final NodeDescriptor NODE = NodeDescriptor.receiver(Faces.mask(Direction.UP));
 
     /** The housing. It is only open at the bottom, so the light cannot get out anywhere else. */
     private static final VoxelShape HOUSING =

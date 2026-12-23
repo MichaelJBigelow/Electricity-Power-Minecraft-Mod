@@ -50,13 +50,13 @@ final class UvLightTests {
                 "light at " + pos);
     }
 
-    /** Every kind of wire works at the top and at the four sides, but not at the bottom, where the crop is. */
-    static void needsAWireThatIsNotBelow(GameTestHelper helper) {
+    /** Every kind of wire works at the top, and none at the four sides or at the bottom. */
+    static void needsAWireAtTheTop(GameTestHelper helper) {
         var sequence = helper.startSequence();
         for (Block kind : List.of(ModBlocks.WIRE.get(), ModBlocks.WIRE_JUNCTION.get(),
                 WiredBlocks.ALL.getFirst().junction().block().get())) {
             for (Direction side : Direction.values()) {
-                boolean works = side != Direction.DOWN;
+                boolean works = side == Direction.UP;
                 BlockPos wire = LIGHT.relative(side);
                 sequence.thenExecute(() -> {
                     light(helper, LIGHT);
@@ -98,16 +98,9 @@ final class UvLightTests {
                     for (Direction side : Direction.Plane.HORIZONTAL) {
                         assertBlockLight(helper, LIGHT.relative(side), 0);
                     }
-                    // With a wire at the side, the top is free.
-                    helper.setBlock(LIGHT.above(), Blocks.AIR);
-                    helper.setBlock(LIGHT.above(2), Blocks.AIR);
-                    supply(helper, Direction.EAST);
-                })
-                .thenExecuteAfter(SETTLE_LIGHT, () -> {
-                    assertLit(helper, true);
-                    assertBlockLight(helper, below, 3);
+                    // The thin wire there would let light through.
                     assertBlockLight(helper, LIGHT.above(), 0);
-                    helper.setBlock(LIGHT.east(2), Blocks.AIR);
+                    helper.setBlock(LIGHT.above(2), Blocks.AIR);
                 })
                 .thenExecuteAfter(SETTLE_LIGHT, () -> {
                     assertLit(helper, false);

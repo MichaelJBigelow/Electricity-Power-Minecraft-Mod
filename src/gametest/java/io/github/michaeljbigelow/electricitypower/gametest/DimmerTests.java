@@ -158,7 +158,7 @@ final class DimmerTests {
     }
 
     static void uvLightHelpsLess(GameTestHelper helper) {
-        BlockPos light = OUTLET.north();
+        BlockPos light = OUTLET.below();
         BlockPos crop = light.below();
         line(helper);
         turn(helper, 2);

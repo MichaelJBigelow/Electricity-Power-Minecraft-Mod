@@ -90,7 +90,7 @@ public final class ModGameTests {
         add(tests, "outlet_front_faces_the_player", OutletTests::frontFacesThePlayer);
         add(tests, "lamp_needs_an_outlet", OutletTests::lampNeedsAnOutlet);
         add(tests, "lamp_between_two_outlets", OutletTests::lampBetweenTwoOutlets);
-        add(tests, "uv_light_needs_a_wire_that_is_not_below", 600, UvLightTests::needsAWireThatIsNotBelow);
+        add(tests, "uv_light_needs_a_wire_at_the_top", 600, UvLightTests::needsAWireAtTheTop);
         // No lamp of another test may shine into these.
         addAlone(tests, "uv_light_shines_only_downwards", DEFAULT_MAX_TICKS, UvLightTests::shinesOnlyDownwards);
         addAlone(tests, "uv_light_crops_grow_twice_as_fast", DEFAULT_MAX_TICKS, UvLightTests::cropsGrowTwiceAsFast);
