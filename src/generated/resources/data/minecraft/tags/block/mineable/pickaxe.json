@@ -3,6 +3,7 @@
     "electricitypower:coal_generator",
     "electricitypower:switch",
     "electricitypower:booster",
+    "electricitypower:power_meter",
     "electricitypower:not_gate",
     "electricitypower:and_gate",
     "electricitypower:or_gate",

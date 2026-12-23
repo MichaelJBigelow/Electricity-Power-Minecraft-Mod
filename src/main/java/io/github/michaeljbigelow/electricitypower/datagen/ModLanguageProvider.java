@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
@@ -50,6 +51,14 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.WIRE_JUNCTION, "Wire Junction");
         addBlock(ModBlocks.SWITCH, "Switch");
         addBlock(ModBlocks.BOOSTER, "Booster");
+        addBlock(ModBlocks.POWER_METER, "Power Meter");
+        for (PowerMeterBlockEntity.Status status : PowerMeterBlockEntity.Status.values()) {
+            add(status.key(), switch (status) {
+                case NO_POWER -> "No power";
+                case DELIVERED -> "Delivered";
+                case OVERLOAD -> "Overload";
+            });
+        }
         addBlock(ModBlocks.NOT_GATE, "NOT Gate");
         addBlock(ModBlocks.AND_GATE, "AND Gate");
         addBlock(ModBlocks.OR_GATE, "OR Gate");

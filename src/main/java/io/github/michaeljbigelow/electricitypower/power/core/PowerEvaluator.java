@@ -2,12 +2,14 @@ package io.github.michaeljbigelow.electricitypower.power.core;
 
 import it.unimi.dsi.fastutil.ints.IntHeapPriorityQueue;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongCollection;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongList;
+import it.unimi.dsi.fastutil.longs.LongLists;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -122,13 +124,24 @@ public final class PowerEvaluator {
      *     nodes have power
      */
     public static Evaluation evaluate(NodeLookup lookup, LongCollection emitters, int maxRange, @Nullable LoadLookup loads) {
+        return evaluate(lookup, emitters, maxRange, loads, LongLists.emptyList());
+    }
+
+    /**
+     * The same, and also works out how much power flows through some of the nodes.
+     *
+     * @param meters where to find out the {@linkplain Evaluation#flow flow}; positions without power are ignored. Such a
+     *     node must not have more than two connections. Without {@code loads}, nothing flows.
+     */
+    public static Evaluation evaluate(NodeLookup lookup, LongCollection emitters, int maxRange, @Nullable LoadLookup loads,
+            LongCollection meters) {
         if (maxRange < 0) {
             throw new IllegalArgumentException("Negative range: " + maxRange);
         }
-        return new PowerEvaluator(lookup, maxRange, loads).run(emitters);
+        return new PowerEvaluator(lookup, maxRange, loads).run(emitters, meters);
     }
 
-    private Evaluation run(LongCollection emitters) {
+    private Evaluation run(LongCollection emitters, LongCollection meters) {
         LongList sources = new LongArrayList();
         for (LongIterator it = emitters.iterator(); it.hasNext(); ) {
             long pos = it.nextLong();
@@ -145,21 +158,45 @@ public final class PowerEvaluator {
         }
         spread(sources);
         CircuitBuilder circuits = loads == null ? null : new CircuitBuilder();
-        Long2IntOpenHashMap poweredInputs = findPoweredInputs(circuits);
+        FlowTracer flows = circuits == null || meters.isEmpty() ? null : new FlowTracer();
+        Long2IntOpenHashMap poweredInputs = findPoweredInputs(circuits, flows);
         if (circuits == null) {
-            return new Evaluation(hops, poweredInputs, unloadedFrontier, new Long2ObjectOpenHashMap<>());
+            return new Evaluation(hops, poweredInputs, unloadedFrontier, new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap());
         }
         emitting.forEach(pos -> {
             Node node = nodeAt(pos);
-            circuits.addSupply(node.number, loads.supply(pos), node.descriptor().circuitInputs() == 0);
+            long supply = loads.supply(pos);
+            boolean isSource = node.descriptor().circuitInputs() == 0;
+            circuits.addSupply(node.number, supply, isSource);
+            if (flows != null && isSource) {
+                flows.addSource(circuits.circuitOf(node.number), node.number, supply);
+            }
         });
         poweredInputs.keySet().forEach(pos -> {
             Node node = nodeAt(pos);
             if ((node.descriptor().outputs() == 0 || node.descriptor().isOutlet()) && node.number != Node.NO_NUMBER) {
-                circuits.addLoad(node.number, loads);
+                loads.findAppliances(pos, (appliance, load) -> {
+                    circuits.addLoad(node.number, appliance, load);
+                    if (flows != null) {
+                        flows.addLoad(circuits.circuitOf(node.number), node.number, appliance, load);
+                    }
+                });
             }
         });
-        return new Evaluation(hops, poweredInputs, unloadedFrontier, circuits.build());
+        return new Evaluation(hops, poweredInputs, unloadedFrontier, circuits.build(),
+                flows == null ? new Long2LongOpenHashMap() : traceFlows(meters, circuits, flows));
+    }
+
+    private Long2LongOpenHashMap traceFlows(LongCollection meters, CircuitBuilder circuits, FlowTracer flows) {
+        meters.forEach(pos -> {
+            if (hops.containsKey(pos)) {
+                int number = nodeAt(pos).number;
+                flows.addMeter(circuits.circuitOf(number), number);
+            }
+        });
+        Long2LongOpenHashMap result = new Long2LongOpenHashMap();
+        flows.trace(circuits.size(), (number, watts) -> result.put(circuits.position(number), watts));
+        return result;
     }
 
     private LongList findReachableBoosters(LongList sources) {
@@ -282,8 +319,8 @@ public final class PowerEvaluator {
         }
     }
 
-    /** Also puts the nodes into circuits if {@code circuits} is not null. */
-    private Long2IntOpenHashMap findPoweredInputs(@Nullable CircuitBuilder circuits) {
+    /** Also puts the nodes into circuits if {@code circuits} is not null, and notes the connections for {@code flows}. */
+    private Long2IntOpenHashMap findPoweredInputs(@Nullable CircuitBuilder circuits, @Nullable FlowTracer flows) {
         Long2IntOpenHashMap poweredInputs = new Long2IntOpenHashMap();
         for (LongIterator it = hops.keySet().iterator(); it.hasNext(); ) {
             long pos = it.nextLong();
@@ -307,7 +344,12 @@ public final class PowerEvaluator {
                     // supplies its appliances then.
                     if (circuits != null && (descriptor.circuitInputs() & input) != 0
                             && (!descriptor.conducting() || descriptor.isOutlet() || maxRange == UNLIMITED_RANGE || hops.containsKey(next))) {
-                        circuits.connect(numberOf(circuits, pos, node), numberOf(circuits, next, nextNode));
+                        int from = numberOf(circuits, pos, node);
+                        int to = numberOf(circuits, next, nextNode);
+                        circuits.connect(from, to);
+                        if (flows != null) {
+                            flows.connect(from, to);
+                        }
                     }
                 } else if (nextNode == Node.NOT_LOADED) {
                     unloadedFrontier.add(next);

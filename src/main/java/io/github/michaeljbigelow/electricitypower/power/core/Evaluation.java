@@ -3,6 +3,9 @@ package io.github.michaeljbigelow.electricitypower.power.core;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMaps;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
+import it.unimi.dsi.fastutil.longs.Long2LongMaps;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -17,20 +20,23 @@ public final class Evaluation {
     public static final int NOT_ENERGIZED = -1;
     /** The result for a network without any emitter. */
     public static final Evaluation EMPTY =
-            new Evaluation(new Long2IntOpenHashMap(), new Long2IntOpenHashMap(), new LongOpenHashSet(), new Long2ObjectOpenHashMap<>());
+            new Evaluation(new Long2IntOpenHashMap(), new Long2IntOpenHashMap(), new LongOpenHashSet(),
+                    new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap());
 
     private final Long2IntMap hops;
     private final Long2IntMap poweredInputs;
     private final LongSet unloadedFrontier;
     private final Long2ObjectMap<Circuit> circuits;
+    private final Long2LongMap flows;
 
     Evaluation(Long2IntOpenHashMap hops, Long2IntOpenHashMap poweredInputs, LongOpenHashSet unloadedFrontier,
-            Long2ObjectOpenHashMap<Circuit> circuits) {
+            Long2ObjectOpenHashMap<Circuit> circuits, Long2LongOpenHashMap flows) {
         hops.defaultReturnValue(NOT_ENERGIZED);
         this.hops = Long2IntMaps.unmodifiable(hops);
         this.poweredInputs = Long2IntMaps.unmodifiable(poweredInputs);
         this.unloadedFrontier = LongSets.unmodifiable(unloadedFrontier);
         this.circuits = Long2ObjectMaps.unmodifiable(circuits);
+        this.flows = Long2LongMaps.unmodifiable(flows);
     }
 
     /** Whether the node emits power or passes it on. Always false for a pure receiver, and for an outlet out of range. */
@@ -72,11 +78,20 @@ public final class Evaluation {
         return circuits.get(pos);
     }
 
+    /**
+     * The watts that the appliances of the circuit draw through a meter. That is also the answer if the circuit is
+     * overloaded. 0 for all positions that are not a meter, and if the evaluation was made without circuits.
+     */
+    public long flow(long meter) {
+        return flows.get(meter);
+    }
+
     /** Two evaluations are equal if they say the same about every position. */
     @Override
     public boolean equals(Object other) {
         return other instanceof Evaluation that && hops.equals(that.hops) && poweredInputs.equals(that.poweredInputs)
-                && unloadedFrontier.equals(that.unloadedFrontier) && circuits.equals(that.circuits);
+                && unloadedFrontier.equals(that.unloadedFrontier) && circuits.equals(that.circuits)
+                && flows.equals(that.flows);
     }
 
     @Override

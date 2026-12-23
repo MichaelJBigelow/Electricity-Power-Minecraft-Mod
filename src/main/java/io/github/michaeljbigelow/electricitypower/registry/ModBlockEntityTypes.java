@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
@@ -21,6 +22,10 @@ public final class ModBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerNodeBlockEntity>> POWER_NODE =
             BLOCK_ENTITY_TYPES.register("power_node",
                     () -> new BlockEntityType<>(PowerNodeBlockEntity::new, ModBlocks.withPowerNodeBlockEntity()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerMeterBlockEntity>> POWER_METER =
+            BLOCK_ENTITY_TYPES.register("power_meter",
+                    () -> new BlockEntityType<>(PowerMeterBlockEntity::new, Set.of(ModBlocks.POWER_METER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoalGeneratorBlockEntity>> COAL_GENERATOR =
             BLOCK_ENTITY_TYPES.register("coal_generator",

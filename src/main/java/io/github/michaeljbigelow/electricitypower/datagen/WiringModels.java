@@ -176,7 +176,7 @@ final class WiringModels {
     }
 
     /** Turns a model that is made for the north side. */
-    private static MultiVariant onSide(MultiVariant model, Direction side) {
+    static MultiVariant onSide(MultiVariant model, Direction side) {
         VariantMutator rotation = FROM_NORTH.get(side);
         return rotation == null ? model : model.with(rotation);
     }
@@ -293,7 +293,7 @@ final class WiringModels {
     }
 
     /** Sets the size of an element from its distance to one side of the block, and the size across and along that side. */
-    private static ElementBuilder box(ElementBuilder element, Direction side, int near, int far,
+    static ElementBuilder box(ElementBuilder element, Direction side, int near, int far,
             int across0, int across1, int along0, int along1) {
         boolean positive = side.getAxisDirection() == Direction.AxisDirection.POSITIVE;
         int depth0 = positive ? 16 - far : near;

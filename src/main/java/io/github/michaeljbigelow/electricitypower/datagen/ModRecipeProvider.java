@@ -62,6 +62,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("C")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.POWER_METER)
+                .define('#', Items.IRON_INGOT)
+                .define('G', Items.GLASS)
+                .define('W', ModItems.WIRE)
+                .define('R', Items.REDSTONE)
+                .pattern("#G#")
+                .pattern("WRW")
+                .pattern("###")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         logicGate(ModItems.NOT_GATE, Items.IRON_INGOT);
         logicGate(ModItems.AND_GATE, Items.GOLD_INGOT);
         logicGate(ModItems.OR_GATE, Items.COPPER_INGOT);

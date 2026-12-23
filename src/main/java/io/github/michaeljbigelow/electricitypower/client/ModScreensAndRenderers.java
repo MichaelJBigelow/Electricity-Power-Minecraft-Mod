@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.client;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
@@ -9,7 +10,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Connects dialogs, moving blocks and previews to the classes that draw them. */
+/** Connects dialogs, moving blocks, displays and previews to the classes that draw them. */
 public final class ModScreensAndRenderers {
     private static final DependentDeferredRegister.MenuScreen SCREENS =
             DependentDeferredRegister.createMenuScreens(ElectricityPower.MOD_ID);
@@ -24,6 +25,8 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.COAL_GENERATOR, CoalGeneratorScreen::new);
         RENDERERS.<SmallWindTurbineBlockEntity, SmallWindTurbineRenderer.State>registerRenderer(
                 ModBlockEntityTypes.SMALL_WIND_TURBINE, SmallWindTurbineRenderer::new);
+        RENDERERS.<PowerMeterBlockEntity, PowerMeterRenderer.State>registerRenderer(
+                ModBlockEntityTypes.POWER_METER, PowerMeterRenderer::new);
     }
 
     private ModScreensAndRenderers() {

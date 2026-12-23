@@ -98,6 +98,15 @@ final class TestNetwork implements NodeLookup, LoadLookup {
     }
 
     Evaluation evaluate(int maxRange, LoadLookup loads) {
+        return evaluate(maxRange, loads, LongList.of());
+    }
+
+    /** Also works out what flows through the nodes at the given positions. */
+    Evaluation evaluateFlows(long... meters) {
+        return evaluate(PowerEvaluator.UNLIMITED_RANGE, this, LongList.of(meters));
+    }
+
+    private Evaluation evaluate(int maxRange, LoadLookup loads, LongList meters) {
         LongList emitters = new LongArrayList();
         nodes.forEach((pos, node) -> {
             if (node.emitting()) {
@@ -105,7 +114,7 @@ final class TestNetwork implements NodeLookup, LoadLookup {
             }
         });
         lookups = 0;
-        return PowerEvaluator.evaluate(this, emitters, maxRange, loads);
+        return PowerEvaluator.evaluate(this, emitters, maxRange, loads, meters);
     }
 
     @Override

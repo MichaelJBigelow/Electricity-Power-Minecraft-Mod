@@ -28,6 +28,8 @@ ENAMEL = {"base": [(232, 235, 238), (236, 239, 242), (228, 231, 235)],
           "light": (250, 251, 252), "dark": (166, 172, 180)}
 WALNUT = {"base": [(74, 48, 34), (80, 53, 38), (69, 44, 31)],
           "light": (104, 71, 50), "dark": (50, 32, 23)}
+ZINC = {"base": [(166, 171, 176), (171, 176, 181), (161, 166, 171)],
+        "light": (202, 206, 210), "dark": (118, 123, 129)}
 REDSTONE = {"base": [(150, 24, 18), (158, 28, 20), (142, 20, 15)],
             "light": (194, 62, 50), "dark": (98, 12, 8)}
 REDSTONE_ON = {"base": [(238, 42, 28), (246, 50, 34), (230, 34, 22)],
@@ -320,6 +322,79 @@ def booster_side():
         put(image, i, 4, COPPER["light"])
         put(image, i, 11, COPPER["dark"])
     rivets(image, STEEL["dark"], inset=1)
+    return image
+
+
+def power_meter_box():
+    """Galvanized sheet metal. The box is smaller than a block, so its edges are 2 pixels away from those of the texture."""
+    image = plate(ZINC, seed=71)
+    fill(image, 2, 2, 13, 2, ZINC["light"])
+    fill(image, 2, 2, 2, 13, ZINC["light"])
+    fill(image, 2, 13, 13, 13, ZINC["dark"])
+    fill(image, 13, 2, 13, 13, ZINC["dark"])
+    return image
+
+
+METER_WHITE, METER_SILVER = (232, 234, 236), (190, 195, 201)
+
+
+def power_meter_parts():
+    """Two plain colors: white plastic on the left, and silver metal on the right."""
+    image = Image.new("RGBA", (SIZE, SIZE), METER_WHITE + (255,))
+    fill(image, SIZE // 2, 0, SIZE - 1, SIZE - 1, METER_SILVER)
+    return image
+
+
+METER_SIZE = 64  # The front of the meter has 4 pixels for each one of a normal texture.
+
+
+def meter_disc(radius, color):
+    """The pixels of a round picture in the middle of a block. The color depends on the distance from the middle."""
+    image = Image.new("RGBA", (METER_SIZE, METER_SIZE))
+    middle = (METER_SIZE - 1) / 2
+    for y in range(METER_SIZE):
+        for x in range(METER_SIZE):
+            distance = math.hypot(x - middle, y - middle)
+            if distance <= radius:
+                image.putpixel((x, y), color(x, y, distance))
+    return image
+
+
+def power_meter_face():
+    """The front of a residential power meter, without the writing on its display."""
+    image = meter_disc(19.5, lambda x, y, distance: (METER_WHITE if distance < 18.5 else (196, 200, 205)) + (255,))
+    # The display is 7 x 4 pixels of a normal texture. PowerMeterRenderer writes on it.
+    fill(image, 17, 19, 46, 36, (150, 154, 158))
+    fill(image, 17, 36, 46, 36, (250, 251, 252))
+    fill(image, 18, 20, 45, 35, (158, 186, 172))
+    fill(image, 18, 20, 45, 20, (122, 148, 136))
+    fill(image, 18, 20, 18, 35, (122, 148, 136))
+    # The light sensor, a screw, and the socket for the reading device of the power company
+    fill(image, 40, 15, 41, 16, (70, 73, 78))
+    fill(image, 22, 41, 23, 43, (58, 61, 66))
+    for row, inset in enumerate((3, 2, 1, 1, 0, 0, 0)):
+        fill(image, 35 + inset, 39 + row, 43 - inset, 39 + row, (104, 108, 114))
+    for x, y in ((39, 40), (37, 43), (41, 43)):
+        fill(image, x, y, x, y + 1, (30, 31, 34))
+    return image
+
+
+def power_meter_glass_front():
+    """Clear glass with a bright edge and a reflection at the top left."""
+    def color(x, y, distance):
+        if distance > 20.5:
+            return (226, 236, 246, 150)
+        reflects = 16.5 < distance < 18.5 and x + y < 46 and abs(x - y) < 18
+        return (255, 255, 255, 120) if reflects else (222, 234, 246, 14)
+    return meter_disc(22, color)
+
+
+def power_meter_glass():
+    """The side of the glass, from the front at the top to the back at the bottom."""
+    image = Image.new("RGBA", (SIZE, SIZE), (214, 226, 238, 88))
+    for x in range(SIZE):
+        for y in (0, 1, 2):
+            image.putpixel((x, y), (236, 243, 250, 160))
     return image
 
 
@@ -683,6 +758,11 @@ BLOCK_TEXTURES = {
     "booster_side": booster_side,
     "booster_front": lambda: gate_side(outline=WHITE),
     "booster_back": lambda: gate_side(outline=BLACK),
+    "power_meter_box": power_meter_box,
+    "power_meter_parts": power_meter_parts,
+    "power_meter_face": power_meter_face,
+    "power_meter_glass": power_meter_glass,
+    "power_meter_glass_front": power_meter_glass_front,
     "gate_front": lambda: gate_side(outline=WHITE),
     "gate_side": lambda: gate_side(outline=BLACK),
     "gate_bottom": lambda: gate_side(outline=None),

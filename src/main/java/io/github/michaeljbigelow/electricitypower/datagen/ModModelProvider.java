@@ -78,6 +78,7 @@ public class ModModelProvider extends ModelProvider {
 
         createLamp(blockModels);
         createSmallWindTurbine(blockModels);
+        PowerMeterModels.create(blockModels);
         createFacingMachine(blockModels, ModBlocks.WASHING_MACHINE.get(), "_side", "_back", "_top");
         createFacingMachine(blockModels, ModBlocks.MICROWAVE.get(), "_side", "_side", "_side");
         createChargingStation(blockModels);
