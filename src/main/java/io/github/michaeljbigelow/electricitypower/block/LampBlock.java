@@ -14,10 +14,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Shines while it is next to an outlet that has power. It is not part of the power network itself. */
 public class LampBlock extends Block implements Appliance {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
+    /** The foot, the neck, the shade and its lid. */
+    private static final VoxelShape SHAPE = Shapes.or(Block.column(10, 0, 2), Block.column(6, 2, 3), Block.column(2, 3, 5),
+            Block.column(8, 5, 14), Block.column(10, 14, 15), Block.column(2, 15, 16));
 
     public LampBlock(Properties properties) {
         super(properties);
@@ -27,6 +34,11 @@ public class LampBlock extends Block implements Appliance {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
     }
 
     @Override

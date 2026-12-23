@@ -26,6 +26,8 @@ PLASTIC = {"base": [(226, 223, 213), (230, 227, 218), (222, 219, 208)],
            "light": (246, 244, 237), "dark": (170, 166, 154)}
 ENAMEL = {"base": [(232, 235, 238), (236, 239, 242), (228, 231, 235)],
           "light": (250, 251, 252), "dark": (166, 172, 180)}
+WALNUT = {"base": [(74, 48, 34), (80, 53, 38), (69, 44, 31)],
+          "light": (104, 71, 50), "dark": (50, 32, 23)}
 REDSTONE = {"base": [(150, 24, 18), (158, 28, 20), (142, 20, 15)],
             "light": (194, 62, 50), "dark": (98, 12, 8)}
 REDSTONE_ON = {"base": [(238, 42, 28), (246, 50, 34), (230, 34, 22)],
@@ -154,35 +156,57 @@ def outlet_side():
 
 
 def outlet_front(powered=False, overloaded=False):
+    """A small wall outlet close to the floor."""
     image = plate(PLASTIC, seed=12)
-    # The cover plate
-    fill(image, 3, 2, 12, 13, PLASTIC["dark"])
-    fill(image, 3, 2, 11, 12, (244, 242, 234))
+    # The cover plate with its shadow
+    fill(image, 5, 7, 10, 13, PLASTIC["dark"])
+    fill(image, 5, 7, 9, 12, (250, 249, 244))
     # Two slots, the earth hole and an indicator
-    fill(image, 5, 5, 5, 8, (48, 46, 44))
-    fill(image, 9, 5, 9, 7, (48, 46, 44))
-    fill(image, 7, 9, 8, 10, (48, 46, 44))
+    fill(image, 6, 8, 6, 9, (48, 46, 44))
+    fill(image, 8, 8, 8, 9, (48, 46, 44))
+    put(image, 7, 11, (48, 46, 44))
     if overloaded:
         # A second light at the top, so that the difference does not depend on the colour alone
-        fill(image, 4, 3, 10, 3, (232, 40, 32))
-        put(image, 10, 11, (232, 40, 32))
+        fill(image, 5, 7, 9, 7, (232, 40, 32))
+        put(image, 9, 12, (232, 40, 32))
     else:
-        put(image, 10, 11, (72, 208, 84) if powered else (112, 48, 44))
+        put(image, 9, 12, (72, 208, 84) if powered else (112, 48, 44))
+    return image
+
+
+def lamp_base():
+    """The wood of the lamp, seen from above. The copper in the middle is the top of the knob."""
+    rng = random.Random(14)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        shade = rng.choice(WALNUT["base"])
+        for x in range(SIZE):
+            put(image, x, y, rng.choice(WALNUT["base"]) if rng.random() < 0.3 else shade)
+    fill(image, 7, 7, 8, 8, COPPER["base"][1])
+    put(image, 7, 7, COPPER["light"])
     return image
 
 
 def lamp(lit):
-    glass = [(255, 233, 150), (255, 240, 172), (255, 226, 132)] if lit else [(118, 104, 84), (126, 112, 91), (110, 97, 78)]
-    image = plate({"base": glass, "light": COPPER["light"], "dark": COPPER["dark"]}, seed=13)
-    # A copper frame, a glint on the glass and the filament
-    for i in range(1, SIZE - 1):
-        for x, y in ((i, 1), (1, i), (i, SIZE - 2), (SIZE - 2, i)):
-            put(image, x, y, COPPER["base"][(x + y) % 4])
-    fill(image, 3, 3, 5, 3, (255, 252, 228) if lit else (150, 136, 114))
-    fill(image, 3, 3, 3, 5, (255, 252, 228) if lit else (150, 136, 114))
-    filament = (255, 255, 246) if lit else (66, 54, 42)
-    for x, y in ((5, 10), (6, 9), (6, 8), (7, 7), (8, 7), (9, 8), (9, 9), (10, 10), (5, 11), (10, 11)):
-        put(image, x, y, filament)
+    """The whole lamp, seen from the side. Every part of the model shows the pixels at its own place."""
+    image = lamp_base()
+    # From the outside of the pattern to its middle
+    glass = ([(196, 92, 30), (232, 134, 40), (250, 178, 66), (255, 214, 110), (255, 242, 178)] if lit else
+             [(84, 48, 32), (104, 62, 38), (124, 78, 46), (142, 96, 58), (158, 114, 74)])
+    fill(image, 4, 2, 11, 10, WALNUT["dark"])  # The frame of the shade
+    fill(image, 4, 2, 4, 10, WALNUT["light"])
+    for y in range(8):  # The panes form a stepped diamond, with darker panes in between
+        for x in range(6):
+            distance = int(abs(x - 2.5) + abs(y - 3.5)) - 1
+            tone = 4 - max(0, distance) - (x + y) % 2
+            put(image, 5 + x, 2 + y, glass[max(0, tone)])
+    fill(image, 3, 1, 12, 1, WALNUT["light"])  # The lid
+    for row in (0, 11, 12):  # The knob and the neck
+        put(image, 7, row, COPPER["light"])
+        put(image, 8, row, COPPER["dark"])
+    fill(image, 5, 13, 10, 13, WALNUT["light"])  # The foot
+    fill(image, 3, 14, 12, 14, WALNUT["light"])
+    fill(image, 3, 15, 12, 15, WALNUT["dark"])
     return image
 
 
@@ -651,6 +675,7 @@ BLOCK_TEXTURES = {
     "outlet_front": outlet_front,
     "outlet_front_on": lambda: outlet_front(powered=True),
     "outlet_front_overloaded": lambda: outlet_front(overloaded=True),
+    "lamp_base": lamp_base,
     "lamp": lambda: lamp(lit=False),
     "lamp_on": lambda: lamp(lit=True),
     "washing_machine_front": washing_machine_front,
