@@ -1,0 +1,11 @@
+{
+  "tv.potato_jetpacks": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/potato_jetpacks",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  }
+}

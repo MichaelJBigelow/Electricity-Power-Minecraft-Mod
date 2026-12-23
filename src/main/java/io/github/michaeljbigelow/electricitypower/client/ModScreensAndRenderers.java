@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
 import net.neoforged.bus.api.IEventBus;
@@ -32,6 +33,8 @@ public final class ModScreensAndRenderers {
                 ModBlockEntityTypes.POWER_METER, PowerMeterRenderer::new);
         RENDERERS.<PowerBankBlockEntity, PowerBankRenderer.State>registerRenderer(
                 ModBlockEntityTypes.POWER_BANK, PowerBankRenderer::new);
+        RENDERERS.<VintageTvBlockEntity, VintageTvRenderer.State>registerRenderer(
+                ModBlockEntityTypes.VINTAGE_TV, VintageTvRenderer::new);
     }
 
     private ModScreensAndRenderers() {

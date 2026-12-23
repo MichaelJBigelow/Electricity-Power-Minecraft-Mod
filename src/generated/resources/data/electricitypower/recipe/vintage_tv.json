@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:glass",
+    "P": "#minecraft:planks",
+    "R": "minecraft:redstone",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "PPP",
+    "GRC",
+    "PWP"
+  ],
+  "result": {
+    "id": "electricitypower:vintage_tv"
+  }
+}

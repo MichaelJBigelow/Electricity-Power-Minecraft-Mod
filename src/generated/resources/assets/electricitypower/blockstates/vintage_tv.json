@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=east,on=false,powered=false": {
+      "model": "electricitypower:block/vintage_tv",
+      "y": 90
+    },
+    "facing=east,on=false,powered=true": {
+      "model": "electricitypower:block/vintage_tv",
+      "y": 90
+    },
+    "facing=east,on=true,powered=false": {
+      "model": "electricitypower:block/vintage_tv",
+      "y": 90
+    },
+    "facing=east,on=true,powered=true": {
+      "model": "electricitypower:block/vintage_tv_on",
+      "y": 90
+    },
+    "facing=north,on=false,powered=false": {
+      "model": "electricitypower:block/vintage_tv"
+    },
+    "facing=north,on=false,powered=true": {
+      "model": "electricitypower:block/vintage_tv"
+    },
+    "facing=north,on=true,powered=false": {
+      "model": "electricitypower:block/vintage_tv"
+    },
+    "facing=north,on=true,powered=true": {
+      "model": "electricitypower:block/vintage_tv_on"
+    },
+    "facing=south,on=false,powered=false": {
+      "model": "electricitypower:block/vintage_tv",
+      "y": 180
+    },
+    "facing=south,on=false,powered=true": {
+      "model": "electricitypower:block/vintage_tv",
+      "y": 180
+    },
+    "facing=south,on=true,powered=false": {
+      "model": "electricitypower:block/vintage_tv",
+      "y": 180
+    },
+    "facing=south,on=true,powered=true": {
+      "model": "electricitypower:block/vintage_tv_on",
+      "y": 180
+    },
+    "facing=west,on=false,powered=false": {
+      "model": "electricitypower:block/vintage_tv",
+      "y": 270
+    },
+    "facing=west,on=false,powered=true": {
+      "model": "electricitypower:block/vintage_tv",
+      "y": 270
+    },
+    "facing=west,on=true,powered=false": {
+      "model": "electricitypower:block/vintage_tv",
+      "y": 270
+    },
+    "facing=west,on=true,powered=true": {
+      "model": "electricitypower:block/vintage_tv_on",
+      "y": 270
+    }
+  }
+}

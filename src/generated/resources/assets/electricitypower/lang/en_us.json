@@ -33,6 +33,11 @@
   "block.electricitypower.solar_panel": "Solar Panel",
   "block.electricitypower.switch": "Switch",
   "block.electricitypower.uv_light": "UV Light",
+  "block.electricitypower.vintage_tv": "Vintage TV",
+  "block.electricitypower.vintage_tv.channel": "Channel %s",
+  "block.electricitypower.vintage_tv.no_power": "No power. The front of an outlet has to face the back of the TV",
+  "block.electricitypower.vintage_tv.off": "The TV is off",
+  "block.electricitypower.vintage_tv.overloaded": "Overloaded. The TV needs more power",
   "block.electricitypower.washing_machine": "Washing Machine",
   "block.electricitypower.wire": "Wire",
   "block.electricitypower.wire_corner": "Corner Wire",
@@ -98,6 +103,8 @@
   "electricitypower.configuration.title": "Electricity Power Settings",
   "electricitypower.configuration.uvLightLoad": "UV Light load (watts)",
   "electricitypower.configuration.uvLightLoad.tooltip": "How many watts a UV Light uses.",
+  "electricitypower.configuration.vintageTvLoad": "Vintage TV load (watts)",
+  "electricitypower.configuration.vintageTvLoad.tooltip": "How many watts a Vintage TV uses while it is turned on.",
   "electricitypower.configuration.washTicksPerDurability": "Washing time (ticks)",
   "electricitypower.configuration.washTicksPerDurability.tooltip": "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.",
   "electricitypower.configuration.washingMachineLoad": "Washing Machine load (watts)",
@@ -125,5 +132,6 @@
   "item.electricitypower.wrench": "Wrench",
   "item.electricitypower.zombie_jerky": "Zombie Jerky",
   "itemGroup.electricitypower.main": "Electricity Power",
-  "itemGroup.electricitypower.wired_blocks": "Electricity Power: Wired Blocks"
+  "itemGroup.electricitypower.wired_blocks": "Electricity Power: Wired Blocks",
+  "subtitles.electricitypower.vintage_tv": "TV plays"
 }

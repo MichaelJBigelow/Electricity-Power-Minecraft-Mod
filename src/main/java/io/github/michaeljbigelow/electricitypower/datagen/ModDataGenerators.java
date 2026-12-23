@@ -25,6 +25,7 @@ public final class ModDataGenerators {
     static void gatherData(GatherDataEvent.Client event) {
         event.addProvider(ModModelProvider::new);
         event.addProvider(ModLanguageProvider::new);
+        event.addProvider(ModSoundDefinitionsProvider::new);
         event.addProvider(ModBlockTagsProvider::new);
         event.addProvider(ModItemTagsProvider::new);
     }

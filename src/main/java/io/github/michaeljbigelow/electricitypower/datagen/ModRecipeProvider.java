@@ -189,6 +189,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern(" C ")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.VINTAGE_TV)
+                .define('P', ItemTags.PLANKS)
+                .define('G', Items.GLASS)
+                .define('R', Items.REDSTONE)
+                .define('C', Items.COPPER_INGOT)
+                .define('W', ModItems.WIRE)
+                .pattern("PPP")
+                .pattern("GRC")
+                .pattern("PWP")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.TOOLS, ModItems.PAINTBRUSH)
                 .define('W', ItemTags.WOOL)
                 .define('C', Items.COPPER_INGOT)

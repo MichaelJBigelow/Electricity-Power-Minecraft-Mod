@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
 import io.github.michaeljbigelow.electricitypower.client.DimmerSwitchScreen;
@@ -54,6 +55,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 "How many watts a Power Bank supplies at most. It also charges with this many watts at most.");
         addSetting("powerBankCapacity", "Power Bank capacity (watt-minutes)",
                 "How much a Power Bank stores. With 1000, it supplies 100 watts for 10 minutes.");
+        addSetting("vintageTvLoad", "Vintage TV load (watts)", "How many watts a Vintage TV uses while it is turned on.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -132,6 +134,12 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ChargingStationScreen.READY_KEY, "Add a tool to charge");
         add(ChargingStationScreen.CHARGING_KEY, "Charging: %s%%");
         add(ChargingStationScreen.FULL_KEY, "Fully charged");
+        addBlock(ModBlocks.VINTAGE_TV, "Vintage TV");
+        add(VintageTvBlock.CHANNEL_KEY, "Channel %s");
+        add(VintageTvBlock.OFF_KEY, "The TV is off");
+        add(VintageTvBlock.NO_POWER_KEY, "No power. The front of an outlet has to face the back of the TV");
+        add(VintageTvBlock.OVERLOADED_KEY, "Overloaded. The TV needs more power");
+        add(ModSoundDefinitionsProvider.TV_SUBTITLE, "TV plays");
         addItem(ModItems.FLASHLIGHT, "Flashlight");
         add(FlashlightItem.EMPTY_KEY, "The battery is empty");
         addBlock(ModBlocks.BEAM_LIGHT, "Flashlight Beam");

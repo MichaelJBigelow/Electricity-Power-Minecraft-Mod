@@ -123,7 +123,7 @@ It lets only a part of the power through, from 100 % down to 0 %, so that the li
 - It is at 100 % when you place it, and its front faces you. The knob on the front shows how it is set.
 - Power gets in and out through all five sides except the front, in both directions, as in a [Switch](#switch). At **0 %**, no power gets through.
 - [Lamps](#coal-generator-outlet-and-lamp), [Exterior Wall Lamps](#exterior-wall-lamp) and [UV Lights](#uv-light) get darker and use fewer watts. At 50 %, a Lamp uses 5 W instead of 10 W, so a generator can supply more of them.
-- [Machines](#machines) and logic gates cannot be dimmed. They work as usual at every position except 0 %.
+- [Machines](#machines), the [Vintage TV](#vintage-tv) and logic gates cannot be dimmed. They work as usual at every position except 0 %.
 - Two dimmers in a line multiply: 50 % behind 50 % is 25 %. [The rule about dimmed power](power-network.md#11-dimmed-power) has the details.
 
 It is made of a copper ingot, redstone dust and a Wire Junction:
@@ -453,6 +453,40 @@ Put it on any block that has an **electricity output at the top**:
 A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.
 
 Every item with the component `battery` can be charged. For now, that is only the Flashlight.
+
+## Vintage TV
+
+A wooden TV from the time when a remote control was still a luxury. It has ten channels.
+
+- **Channel 2 plays a video** with picture and sound, again and again until you change the channel or turn the TV off. The video is a part of the mod.
+- **All other channels only show static** and their number.
+
+A right-click turns the TV on, and every further one goes to the next channel. After channel 10, the TV is off.
+
+- It takes power only at its **back**, where the plug is. An [Outlet](#coal-generator-outlet-and-lamp) has to be directly behind it, and the front of the outlet has to face the TV. The front of the TV faces you when you place it.
+- It uses 30 W while it is on, and nothing while it is off. A Small Wind Turbine alone is too weak for it.
+- If the power goes out, the screen goes dark, and the same channel comes back with the power. In the meantime, a right-click turns the TV off or on.
+- The video starts from the beginning whenever the TV comes on or somebody goes to channel 2. All players see the same part of it, also those who come later.
+- The sound comes from the TV and can be heard up to 16 blocks away. The slider **Jukebox/Note Blocks** in the sound settings changes how loud it is.
+- A new TV starts on channel 1.
+
+It is made of five planks, a block of glass, redstone dust, a copper ingot and a wire:
+
+```text
+P P P
+G R C        P = any planks, G = glass, R = redstone dust, C = copper ingot, W = Wire
+P W P
+```
+
+### In the code
+
+`VintageTvBlock` has the properties `on`, `powered` and `channel`.
+
+The static is an animated texture. `VintageTvRenderer` draws the picture of a video and the number of the channel in front of it.
+
+The videos of the mod are in `TvVideo`. The game has nothing that can play a video file, so `tools/convert_tv_video.py` makes two files that it can read: all pictures as JPEG files, one after the other, and the sound as Ogg Vorbis. The server only knows when the video started, in `VintageTvBlockEntity`. Everything else happens on the client, in the package `client`: `TvPlayers` has a `TvPlayer` for every TV that plays, `TvAudioStream` starts the sound at the right place, and `PlaybackClock` makes the pictures follow the sound.
+
+To add another video, run the script and give it an entry with its channel in `TvVideo`. Then run `./gradlew runData`. One minute needs about 5 MB. With `--length`, the script only keeps the first seconds of a video.
 
 ## Flashlight
 

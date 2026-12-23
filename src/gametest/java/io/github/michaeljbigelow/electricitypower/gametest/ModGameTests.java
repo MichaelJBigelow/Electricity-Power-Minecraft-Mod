@@ -280,6 +280,18 @@ public final class ModGameTests {
         add(tests, "bank_front_faces_the_player", PowerBankTests::frontFacesThePlayer);
         add(tests, "bank_keeps_its_power_when_saved", PowerBankTests::keepsItsPowerWhenSaved);
         add(tests, "bank_has_recipe", PowerBankTests::hasRecipe);
+        add(tests, "tv_takes_power_only_at_the_back", VintageTvTests::takesPowerOnlyAtTheBack);
+        add(tests, "tv_needs_the_front_of_an_outlet", VintageTvTests::needsTheFrontOfAnOutlet);
+        add(tests, "tv_right_click_goes_through_the_channels", VintageTvTests::rightClickGoesThroughTheChannels);
+        add(tests, "tv_keeps_the_channel_without_power", VintageTvTests::keepsTheChannelWithoutPower);
+        add(tests, "tv_plays_the_video_only_on_channel_two", VintageTvTests::playsTheVideoOnlyOnChannelTwo);
+        add(tests, "tv_remembers_when_the_video_started", VintageTvTests::remembersWhenTheVideoStarted);
+        add(tests, "tv_uses_power_only_while_it_is_on", VintageTvTests::usesPowerOnlyWhileItIsOn);
+        add(tests, "tv_overload_turns_the_screen_off", VintageTvTests::overloadTurnsTheScreenOff);
+        add(tests, "tv_sneaking_changes_the_channel_too", VintageTvTests::sneakingChangesTheChannelToo);
+        add(tests, "tv_keeps_the_start_when_saved", VintageTvTests::keepsTheStartWhenSaved);
+        add(tests, "tv_front_faces_the_player", VintageTvTests::frontFacesThePlayer);
+        add(tests, "tv_has_recipe", VintageTvTests::hasRecipe);
         return tests;
     }
 

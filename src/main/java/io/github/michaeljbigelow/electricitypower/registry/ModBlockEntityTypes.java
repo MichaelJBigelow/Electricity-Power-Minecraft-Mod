@@ -7,6 +7,7 @@ import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import java.util.Set;
@@ -51,6 +52,10 @@ public final class ModBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerBankBlockEntity>> POWER_BANK =
             BLOCK_ENTITY_TYPES.register("power_bank",
                     () -> new BlockEntityType<>(PowerBankBlockEntity::new, Set.of(ModBlocks.POWER_BANK.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VintageTvBlockEntity>> VINTAGE_TV =
+            BLOCK_ENTITY_TYPES.register("vintage_tv",
+                    () -> new BlockEntityType<>(VintageTvBlockEntity::new, Set.of(ModBlocks.VINTAGE_TV.get())));
 
     private ModBlockEntityTypes() {
     }
