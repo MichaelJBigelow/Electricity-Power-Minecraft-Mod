@@ -37,13 +37,22 @@ public interface PowerNode extends IBlockExtension {
         return 0;
     }
 
+    /**
+     * Returns the most watts that the block can store right now, or 0 if it is full. Only counts for a {@linkplain
+     * NodeDescriptor#storage storage}, whose {@link #supply} is the most that it can give.
+     */
+    default long intake(BlockState state, PowerSettings settings) {
+        return 0;
+    }
+
     @Override
     default void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState, BlockState newState) {
         if (level instanceof ServerLevel serverLevel) {
             PowerNetwork network = PowerNetwork.get(serverLevel);
             boolean sameNode = oldState.is(newState.getBlock()) && describeNode(oldState).equals(describeNode(newState))
                     && supply(oldState, network.settings()) == supply(newState, network.settings())
-                    && load(oldState, network.settings()) == load(newState, network.settings());
+                    && load(oldState, network.settings()) == load(newState, network.settings())
+                    && intake(oldState, network.settings()) == intake(newState, network.settings());
             if (!sameNode) {
                 network.markDirty();
             }

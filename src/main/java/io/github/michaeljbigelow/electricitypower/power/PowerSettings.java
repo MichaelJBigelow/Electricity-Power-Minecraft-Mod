@@ -15,17 +15,22 @@ import io.github.michaeljbigelow.electricitypower.ServerConfig;
  * @param chargingStationLoad the watts that a charging station uses while it is on
  * @param uvLightLoad the watts that a UV light uses
  * @param exteriorWallLampLoad the watts that an exterior wall lamp uses
+ * @param solarPanelSupply the watts that a solar panel supplies while the sun shines on it
+ * @param powerBankSupply the most watts that a power bank supplies, and also the most that it charges with
+ * @param powerBankCapacity how much a power bank stores, in watt-minutes
  */
 public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSupply, int lampLoad,
         int smallWindTurbineSupply, int washingMachineLoad, int microwaveLoad, int chargingStationLoad, int uvLightLoad,
-        int exteriorWallLampLoad) {
+        int exteriorWallLampLoad, int solarPanelSupply, int powerBankSupply, int powerBankCapacity) {
     /** The settings of somebody who has not changed anything. */
     public static PowerSettings defaults() {
         return new PowerSettings(ServerConfig.MAX_WIRE_RANGE.getDefault(), ServerConfig.ENABLE_POWER_LIMITS.getDefault(),
                 ServerConfig.COAL_GENERATOR_SUPPLY.getDefault(), ServerConfig.LAMP_LOAD.getDefault(),
                 ServerConfig.SMALL_WIND_TURBINE_SUPPLY.getDefault(), ServerConfig.WASHING_MACHINE_LOAD.getDefault(),
                 ServerConfig.MICROWAVE_LOAD.getDefault(), ServerConfig.CHARGING_STATION_LOAD.getDefault(),
-                ServerConfig.UV_LIGHT_LOAD.getDefault(), ServerConfig.EXTERIOR_WALL_LAMP_LOAD.getDefault());
+                ServerConfig.UV_LIGHT_LOAD.getDefault(), ServerConfig.EXTERIOR_WALL_LAMP_LOAD.getDefault(),
+                ServerConfig.SOLAR_PANEL_SUPPLY.getDefault(), ServerConfig.POWER_BANK_SUPPLY.getDefault(),
+                ServerConfig.POWER_BANK_CAPACITY.getDefault());
     }
 
     /** The current settings of the server. */
@@ -34,16 +39,20 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 ServerConfig.COAL_GENERATOR_SUPPLY.get(), ServerConfig.LAMP_LOAD.get(),
                 ServerConfig.SMALL_WIND_TURBINE_SUPPLY.get(), ServerConfig.WASHING_MACHINE_LOAD.get(),
                 ServerConfig.MICROWAVE_LOAD.get(), ServerConfig.CHARGING_STATION_LOAD.get(),
-                ServerConfig.UV_LIGHT_LOAD.get(), ServerConfig.EXTERIOR_WALL_LAMP_LOAD.get());
+                ServerConfig.UV_LIGHT_LOAD.get(), ServerConfig.EXTERIOR_WALL_LAMP_LOAD.get(),
+                ServerConfig.SOLAR_PANEL_SUPPLY.get(), ServerConfig.POWER_BANK_SUPPLY.get(),
+                ServerConfig.POWER_BANK_CAPACITY.get());
     }
 
     public PowerSettings withMaxRange(int maxRange) {
         return new PowerSettings(maxRange, limits, coalGeneratorSupply, lampLoad, smallWindTurbineSupply, washingMachineLoad,
-                microwaveLoad, chargingStationLoad, uvLightLoad, exteriorWallLampLoad);
+                microwaveLoad, chargingStationLoad, uvLightLoad, exteriorWallLampLoad,
+                solarPanelSupply, powerBankSupply, powerBankCapacity);
     }
 
     public PowerSettings withoutLimits() {
         return new PowerSettings(maxRange, false, coalGeneratorSupply, lampLoad, smallWindTurbineSupply, washingMachineLoad,
-                microwaveLoad, chargingStationLoad, uvLightLoad, exteriorWallLampLoad);
+                microwaveLoad, chargingStationLoad, uvLightLoad, exteriorWallLampLoad,
+                solarPanelSupply, powerBankSupply, powerBankCapacity);
     }
 }

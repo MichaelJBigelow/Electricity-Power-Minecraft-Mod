@@ -6,6 +6,7 @@ import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
@@ -94,6 +95,8 @@ public class ModModelProvider extends ModelProvider {
         createFacingMachine(blockModels, ModBlocks.WASHING_MACHINE.get(), "_side", "_back", "_top");
         createFacingMachine(blockModels, ModBlocks.MICROWAVE.get(), "_side", "_side", "_side");
         createChargingStation(blockModels);
+        createSolarPanel(blockModels);
+        createPowerBank(blockModels);
         // Never seen. The particles are only a reserve.
         blockModels.createAirLikeBlock(ModBlocks.BEAM_LIGHT.get(), TextureMapping.getBlockTexture(ModBlocks.LAMP.get(), "_on"));
 
@@ -276,6 +279,27 @@ public class ModModelProvider extends ModelProvider {
                 BlockModelGenerators.plainVariant(
                         ModelTemplates.SLAB_BOTTOM.createWithSuffix(station, "_on", charging, blockModels.modelOutput)),
                 BlockModelGenerators.plainVariant(ModelTemplates.SLAB_BOTTOM.create(station, idle, blockModels.modelOutput)))));
+    }
+
+    /** Looks the same all the time. SolarPanelBlock has the same shape: a slab. */
+    private static void createSolarPanel(BlockModelGenerators blockModels) {
+        Block panel = ModBlocks.SOLAR_PANEL.get();
+        TextureMapping textures = new TextureMapping()
+                .put(TextureSlot.TOP, TextureMapping.getBlockTexture(panel, "_top"))
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(panel, "_side"))
+                .put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(panel, "_bottom"));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(panel, BlockModelGenerators.plainVariant(
+                ModelTemplates.SLAB_BOTTOM.create(panel, textures, blockModels.modelOutput))));
+    }
+
+    /** The front has a bar for every tenth of the charge, and PowerBankRenderer writes above them. The icon shows all bars. */
+    private static void createPowerBank(BlockModelGenerators blockModels) {
+        Block bank = ModBlocks.POWER_BANK.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(bank)
+                .with(PropertyDispatch.initial(PowerBankBlock.BARS)
+                        .generate(bars -> withFront(blockModels, bank, "_" + bars)))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blockModels.registerSimpleItemModel(bank, ModelLocationUtils.getModelLocation(bank, "_" + PowerBankBlock.FULL));
     }
 
     private static PropertyDispatch<MultiVariant> whileRunning(MultiVariant running, MultiVariant idle) {

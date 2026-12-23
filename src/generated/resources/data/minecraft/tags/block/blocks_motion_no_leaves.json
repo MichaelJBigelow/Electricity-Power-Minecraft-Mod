@@ -18,6 +18,8 @@
     "electricitypower:exterior_wall_lamp",
     "electricitypower:uv_light",
     "electricitypower:small_wind_turbine",
+    "electricitypower:solar_panel",
+    "electricitypower:power_bank",
     "electricitypower:washing_machine",
     "electricitypower:microwave",
     "electricitypower:charging_station",

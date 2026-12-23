@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
@@ -48,6 +49,11 @@ public class ModLanguageProvider extends LanguageProvider {
                 "How many watts a Charging Station uses while it charges a tool.");
         addSetting("uvLightLoad", "UV Light load (watts)", "How many watts a UV Light uses.");
         addSetting("exteriorWallLampLoad", "Exterior Wall Lamp load (watts)", "How many watts an Exterior Wall Lamp uses.");
+        addSetting("solarPanelSupply", "Solar Panel supply (watts)", "How many watts a Solar Panel supplies while the sun shines on it.");
+        addSetting("powerBankSupply", "Power Bank supply (watts)",
+                "How many watts a Power Bank supplies at most. It also charges with this many watts at most.");
+        addSetting("powerBankCapacity", "Power Bank capacity (watt-minutes)",
+                "How much a Power Bank stores. With 1000, it supplies 100 watts for 10 minutes.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -97,6 +103,17 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.EXTERIOR_WALL_LAMP, "Exterior Wall Lamp");
         addBlock(ModBlocks.UV_LIGHT, "UV Light");
         addBlock(ModBlocks.SMALL_WIND_TURBINE, "Small Wind Turbine");
+        addBlock(ModBlocks.SOLAR_PANEL, "Solar Panel");
+        addBlock(ModBlocks.POWER_BANK, "Power Bank");
+        for (PowerBankBlockEntity.Status status : PowerBankBlockEntity.Status.values()) {
+            add(status.key(), switch (status) {
+                case EMPTY -> "Empty";
+                case CHARGING -> "Charging";
+                case IN_USE -> "In use";
+                case STANDBY -> "Standby";
+                case FULL -> "Full";
+            });
+        }
         add(MachineScreen.OVERLOADED_KEY, "Overloaded. Needs more power");
         addBlock(ModBlocks.WASHING_MACHINE, "Washing Machine");
         add(WashingMachineScreen.START_KEY, "Start");

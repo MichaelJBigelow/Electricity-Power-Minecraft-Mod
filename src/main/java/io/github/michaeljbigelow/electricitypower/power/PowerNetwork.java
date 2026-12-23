@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.power;
 
+import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
 import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.Evaluation;
@@ -60,7 +61,7 @@ public final class PowerNetwork {
     /** The settings that the network was last worked out with. */
     private PowerSettings settings = PowerSettings.defaults();
     private Evaluation evaluation = Evaluation.EMPTY;
-    /** Whether supply and load were worked out: for the limits, for a Power Meter or for both. */
+    /** Whether supply and load were worked out: for the limits, for a Power Meter or for a Power Bank. */
     private boolean measured;
     /** The appliances at outlets with power, and the watts they use. Empty if they were not {@link #measured}. */
     private Long2IntMap applianceLoads = new Long2IntOpenHashMap();
@@ -188,7 +189,9 @@ public final class PowerNetwork {
                 meters.add(pos);
             }
         });
-        measured = settings.limits() || !meters.isEmpty();
+        boolean hasBanks = tracked.values().stream()
+                .anyMatch(blockEntity -> blockEntity.getBlockState().getBlock() instanceof PowerBankBlock);
+        measured = settings.limits() || !meters.isEmpty() || hasBanks;
         evaluation = PowerEvaluator.evaluate(lookup, tracked.keySet(), settings.maxRange(), measured ? lookup : null, meters);
         applianceLoads = lookup.applianceLoads();
         lastEvaluationNanos = System.nanoTime() - start;
@@ -321,8 +324,21 @@ public final class PowerNetwork {
     }
 
     private long flow(long pos) {
+        return isRunning(pos) ? evaluation.flow(pos) : 0;
+    }
+
+    /** Whether the appliances in the circuit of this block, if there are any, get what they need. */
+    private boolean isRunning(long pos) {
         Circuit circuit = circuit(pos);
-        return circuit == null || circuit.isSufficient() ? evaluation.flow(pos) : 0;
+        return circuit == null || circuit.isSufficient();
+    }
+
+    /**
+     * The watts that a Power Bank charges with right now, or that it supplies if the number is negative. 0 for every other
+     * block, and in an overloaded circuit.
+     */
+    public double storedWatts(BlockPos pos) {
+        return isRunning(pos.asLong()) ? evaluation.storedWatts(pos.asLong()) : 0;
     }
 
     /** Whether power arrives at the block, and its circuit has enough of it for all appliances. */

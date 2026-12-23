@@ -1,5 +1,8 @@
 package io.github.michaeljbigelow.electricitypower.power.core;
 
+import it.unimi.dsi.fastutil.longs.Long2DoubleMap;
+import it.unimi.dsi.fastutil.longs.Long2DoubleMaps;
+import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMaps;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
@@ -21,7 +24,7 @@ public final class Evaluation {
     /** The result for a network without any emitter. */
     public static final Evaluation EMPTY =
             new Evaluation(new Long2IntOpenHashMap(), new Long2IntOpenHashMap(), new LongOpenHashSet(),
-                    new Long2IntOpenHashMap(), new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap());
+                    new Long2IntOpenHashMap(), new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap(), new Long2DoubleOpenHashMap());
 
     private final Long2IntMap hops;
     private final Long2IntMap poweredInputs;
@@ -30,9 +33,11 @@ public final class Evaluation {
     private final Long2IntMap dimmedLevels;
     private final Long2ObjectMap<Circuit> circuits;
     private final Long2LongMap flows;
+    private final Long2DoubleMap storedWatts;
 
     Evaluation(Long2IntOpenHashMap hops, Long2IntOpenHashMap poweredInputs, LongOpenHashSet unloadedFrontier,
-            Long2IntOpenHashMap dimmedLevels, Long2ObjectOpenHashMap<Circuit> circuits, Long2LongOpenHashMap flows) {
+            Long2IntOpenHashMap dimmedLevels, Long2ObjectOpenHashMap<Circuit> circuits, Long2LongOpenHashMap flows,
+            Long2DoubleOpenHashMap storedWatts) {
         hops.defaultReturnValue(NOT_ENERGIZED);
         this.hops = Long2IntMaps.unmodifiable(hops);
         this.poweredInputs = Long2IntMaps.unmodifiable(poweredInputs);
@@ -41,6 +46,7 @@ public final class Evaluation {
         this.dimmedLevels = Long2IntMaps.unmodifiable(dimmedLevels);
         this.circuits = Long2ObjectMaps.unmodifiable(circuits);
         this.flows = Long2LongMaps.unmodifiable(flows);
+        this.storedWatts = Long2DoubleMaps.unmodifiable(storedWatts);
     }
 
     /** Whether the node emits power or passes it on. Always false for a pure receiver, and for an outlet out of range. */
@@ -98,12 +104,20 @@ public final class Evaluation {
         return flows.get(meter);
     }
 
+    /**
+     * The watts that a storage takes in, or that it gives if the number is negative. That is also the answer if the circuit is
+     * overloaded. 0 for all positions that are not a storage, and if the evaluation was made without circuits.
+     */
+    public double storedWatts(long storage) {
+        return storedWatts.get(storage);
+    }
+
     /** Two evaluations are equal if they say the same about every position. */
     @Override
     public boolean equals(Object other) {
         return other instanceof Evaluation that && hops.equals(that.hops) && poweredInputs.equals(that.poweredInputs)
                 && unloadedFrontier.equals(that.unloadedFrontier) && dimmedLevels.equals(that.dimmedLevels) && circuits.equals(that.circuits)
-                && flows.equals(that.flows);
+                && flows.equals(that.flows) && storedWatts.equals(that.storedWatts);
     }
 
     @Override

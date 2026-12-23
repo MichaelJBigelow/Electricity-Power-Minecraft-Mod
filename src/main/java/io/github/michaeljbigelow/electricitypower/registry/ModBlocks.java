@@ -15,10 +15,12 @@ import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneConverterBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlock;
+import io.github.michaeljbigelow.electricitypower.block.SolarPanelBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.UvLightBlock;
@@ -102,6 +104,13 @@ public final class ModBlocks {
             "small_wind_turbine", SmallWindTurbineBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ).strength(2.0F).sound(BlockSoundSets.METAL).noOcclusion());
 
+    public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = BLOCKS.registerBlock("solar_panel", SolarPanelBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.5F).sound(BlockSoundSets.METAL));
+
+    public static final DeferredBlock<PowerBankBlock> POWER_BANK = BLOCKS.registerBlock("power_bank", PowerBankBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5F).requiresCorrectToolForDrops()
+                    .sound(BlockSoundSets.METAL));
+
     public static final DeferredBlock<WashingMachineBlock> WASHING_MACHINE = BLOCKS.registerBlock(
             "washing_machine", WashingMachineBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).sound(BlockSoundSets.METAL));
@@ -134,7 +143,7 @@ public final class ModBlocks {
      */
     static Set<Block> withPowerNodeBlockEntity() {
         Set<Block> blocks = new HashSet<>(Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(),
-                OUTLET.get(), EXTERIOR_WALL_LAMP.get(), UV_LIGHT.get(), CREATIVE_POWER_SOURCE.get()));
+                OUTLET.get(), EXTERIOR_WALL_LAMP.get(), UV_LIGHT.get(), SOLAR_PANEL.get(), CREATIVE_POWER_SOURCE.get()));
         WiredBlocks.ALL.forEach(copies -> blocks.add(copies.outlet().block().get()));
         return blocks;
     }

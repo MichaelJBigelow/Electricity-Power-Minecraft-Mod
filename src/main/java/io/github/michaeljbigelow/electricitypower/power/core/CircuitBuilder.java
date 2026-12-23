@@ -21,8 +21,13 @@ final class CircuitBuilder {
 
     private static final class Totals {
         long supply;
+        /** The part of the supply that does not come from storages. */
+        long generated;
         long load;
         boolean hasSource;
+        /** How many storages supply power if it is needed, and how many take in what is left over. */
+        int suppliers;
+        int takers;
         /** What each appliance was counted with, because one can be next to several receivers of the circuit. */
         final Long2LongOpenHashMap appliances = new Long2LongOpenHashMap();
     }
@@ -59,7 +64,25 @@ final class CircuitBuilder {
     void addSupply(int number, long supply, boolean isSource) {
         Totals circuit = totalsOf(number);
         circuit.hasSource |= isSource;
-        circuit.supply = supply > Circuit.UNLIMITED - circuit.supply ? Circuit.UNLIMITED : circuit.supply + supply;
+        circuit.supply = add(circuit.supply, supply);
+        circuit.generated = add(circuit.generated, supply);
+    }
+
+    private static long add(long supply, long more) {
+        return more > Circuit.UNLIMITED - supply ? Circuit.UNLIMITED : supply + more;
+    }
+
+    /** Adds a storage that has power. It supplies as much as the generators of the circuit are short of. */
+    void addSupplier(int number, long supply) {
+        Totals circuit = totalsOf(number);
+        circuit.hasSource = true;
+        circuit.supply = add(circuit.supply, supply);
+        circuit.suppliers++;
+    }
+
+    /** Adds a storage that is not full and that the power of a generator reaches. */
+    void addTaker(int number) {
+        totalsOf(number).takers++;
     }
 
     /** Adds what an appliance at a receiver uses. If it uses more at a different one, only the bigger number counts. */
@@ -70,6 +93,20 @@ final class CircuitBuilder {
             circuit.appliances.put(appliance, load);
             circuit.load += load - counted;
         }
+    }
+
+    // The two methods below need the totals, so call them last. All storages share the watts equally.
+
+    /** The watts that a {@linkplain #addSupplier supplying} storage adds, at most {@code supply}. */
+    double drawnFrom(int number, long supply) {
+        Totals circuit = totalsOf(number);
+        return circuit.load <= circuit.generated ? 0 : Math.min(supply, (double) (circuit.load - circuit.generated) / circuit.suppliers);
+    }
+
+    /** The watts that are left over for a storage that {@linkplain #addTaker takes them in}, at most {@code intake}. */
+    double leftOverFor(int number, long intake) {
+        Totals circuit = totalsOf(number);
+        return circuit.load >= circuit.generated ? 0 : Math.min(intake, (double) (circuit.generated - circuit.load) / circuit.takers);
     }
 
     /** Returns a number that is the same for all nodes of a circuit, and different for other circuits. */

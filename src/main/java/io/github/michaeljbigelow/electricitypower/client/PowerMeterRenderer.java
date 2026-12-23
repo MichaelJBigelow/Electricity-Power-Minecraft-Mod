@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -36,10 +35,10 @@ public class PowerMeterRenderer implements BlockEntityRenderer<PowerMeterBlockEn
         private Component status = Component.empty();
     }
 
-    private final Font font;
+    private final DisplayWriter writer;
 
     public PowerMeterRenderer(BlockEntityRendererProvider.Context context) {
-        font = context.font();
+        writer = new DisplayWriter(context.font(), MAX_WIDTH, TEXT_COLOR);
     }
 
     @Override
@@ -62,21 +61,8 @@ public class PowerMeterRenderer implements BlockEntityRenderer<PowerMeterBlockEn
         poseStack.translate(0.5F, 0.5F, 0.5F);
         poseStack.rotateDegrees(Axis.YP, -state.facing);
         poseStack.translate(0, 0, DISTANCE);
-        write(state, state.reading, READING_TOP, READING_SCALE, poseStack, collector);
-        write(state, state.status, STATUS_TOP, STATUS_SCALE, poseStack, collector);
-        poseStack.popPose();
-    }
-
-    /** Writes a line in the middle of the display. It gets smaller if there is not enough room. */
-    private void write(State state, Component text, float top, float maxScale, PoseStack poseStack, SubmitNodeCollector collector) {
-        // The last column of pixels of every letter is empty.
-        int width = font.width(text) - 1;
-        float scale = Math.min(maxScale, MAX_WIDTH / width);
-        poseStack.pushPose();
-        poseStack.translate(0, top, 0);
-        poseStack.scale(scale, -scale, scale);
-        collector.submitText(poseStack, -width / 2F, 0, text.getVisualOrderText(), false, Font.DisplayMode.POLYGON_OFFSET,
-                state.lightCoords, TEXT_COLOR, 0, 0);
+        writer.write(state.reading, READING_TOP, READING_SCALE, state.lightCoords, poseStack, collector);
+        writer.write(state.status, STATUS_TOP, STATUS_SCALE, state.lightCoords, poseStack, collector);
         poseStack.popPose();
     }
 }
