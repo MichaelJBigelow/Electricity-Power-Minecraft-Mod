@@ -95,6 +95,7 @@ public class ModModelProvider extends ModelProvider {
         createFacingMachine(blockModels, ModBlocks.WASHING_MACHINE.get(), "_side", "_back", "_top");
         createFacingMachine(blockModels, ModBlocks.MICROWAVE.get(), "_side", "_side", "_side");
         createChargingStation(blockModels);
+        VintageTvModels.create(blockModels);
         createSolarPanel(blockModels);
         createPowerBank(blockModels);
         // Never seen. The particles are only a reserve.
@@ -302,7 +303,7 @@ public class ModModelProvider extends ModelProvider {
         blockModels.registerSimpleItemModel(bank, ModelLocationUtils.getModelLocation(bank, "_" + PowerBankBlock.FULL));
     }
 
-    private static PropertyDispatch<MultiVariant> whileRunning(MultiVariant running, MultiVariant idle) {
+    static PropertyDispatch<MultiVariant> whileRunning(MultiVariant running, MultiVariant idle) {
         return PropertyDispatch.initial(MachineBlock.POWERED, MachineBlock.ON)
                 .generate((powered, on) -> powered && on ? running : idle);
     }

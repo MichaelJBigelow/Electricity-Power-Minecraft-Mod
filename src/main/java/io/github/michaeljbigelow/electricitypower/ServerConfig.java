@@ -61,6 +61,10 @@ public final class ServerConfig {
             .comment("How much a power bank stores, in watt-minutes. With 1000, it supplies 100 watts for 10 minutes.")
             .defineInRange("powerBankCapacity", 1000, 1, 1_000_000);
 
+    public static final ModConfigSpec.IntValue VINTAGE_TV_LOAD = BUILDER
+            .comment("How many watts a vintage TV uses while it is turned on.")
+            .defineInRange("vintageTvLoad", 30, 0, 1_000_000);
+
     public static final ModConfigSpec.IntValue WASH_TICKS_PER_DURABILITY = BUILDER
             .comment("How many game ticks a washing machine needs to repair one point of durability. 20 ticks are a second.")
             .defineInRange("washTicksPerDurability", 2, 1, 1200);

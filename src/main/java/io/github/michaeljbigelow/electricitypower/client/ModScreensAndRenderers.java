@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
 import net.neoforged.bus.api.IEventBus;
@@ -26,12 +27,15 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.DIMMER_SWITCH, DimmerSwitchScreen::new);
         SCREENS.registerScreen(ModMenuTypes.COAL_GENERATOR, CoalGeneratorScreen::new);
         SCREENS.registerScreen(ModMenuTypes.PAINTBRUSH, PaintbrushScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.VINTAGE_TV, VintageTvScreen::new);
         RENDERERS.<SmallWindTurbineBlockEntity, SmallWindTurbineRenderer.State>registerRenderer(
                 ModBlockEntityTypes.SMALL_WIND_TURBINE, SmallWindTurbineRenderer::new);
         RENDERERS.<PowerMeterBlockEntity, PowerMeterRenderer.State>registerRenderer(
                 ModBlockEntityTypes.POWER_METER, PowerMeterRenderer::new);
         RENDERERS.<PowerBankBlockEntity, PowerBankRenderer.State>registerRenderer(
                 ModBlockEntityTypes.POWER_BANK, PowerBankRenderer::new);
+        RENDERERS.<VintageTvBlockEntity, VintageTvRenderer.State>registerRenderer(
+                ModBlockEntityTypes.VINTAGE_TV, VintageTvRenderer::new);
     }
 
     private ModScreensAndRenderers() {

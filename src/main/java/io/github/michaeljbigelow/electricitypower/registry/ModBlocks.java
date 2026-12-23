@@ -24,6 +24,7 @@ import io.github.michaeljbigelow.electricitypower.block.SolarPanelBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.UvLightBlock;
+import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
@@ -122,6 +123,10 @@ public final class ModBlocks {
     public static final DeferredBlock<ChargingStationBlock> CHARGING_STATION = BLOCKS.registerBlock(
             "charging_station", ChargingStationBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL));
+
+    public static final DeferredBlock<VintageTvBlock> VINTAGE_TV = BLOCKS.registerBlock("vintage_tv", VintageTvBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion()
+                    .lightLevel(state -> VintageTvBlock.isRunning(state) ? VintageTvBlock.LIGHT : 0));
 
     /** Endless power for testing. It has no recipe. */
     public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(

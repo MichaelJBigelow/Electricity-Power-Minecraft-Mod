@@ -28,6 +28,10 @@ ENAMEL = {"base": [(232, 235, 238), (236, 239, 242), (228, 231, 235)],
           "light": (250, 251, 252), "dark": (166, 172, 180)}
 WALNUT = {"base": [(74, 48, 34), (80, 53, 38), (69, 44, 31)],
           "light": (104, 71, 50), "dark": (50, 32, 23)}
+HONEY = {"base": [(168, 98, 46), (175, 104, 50), (161, 92, 42), (171, 101, 48)],
+         "light": (208, 140, 78), "dark": (108, 58, 28)}
+CREAM = {"base": [(222, 212, 184)], "light": (240, 232, 208), "dark": (158, 146, 116)}
+BRASS = {"base": [(200, 158, 74)], "light": (244, 214, 138), "dark": (124, 90, 34)}
 ZINC = {"base": [(166, 171, 176), (171, 176, 181), (161, 166, 171)],
         "light": (202, 206, 210), "dark": (118, 123, 129)}
 REDSTONE = {"base": [(150, 24, 18), (158, 28, 20), (142, 20, 15)],
@@ -756,6 +760,116 @@ def power_bank_front(bars):
     return image
 
 
+TV_SIZE = 32
+
+
+def tv_wood(seed=121):
+    """The wood of the cabinet. The grain runs from left to right, and some lines of it are darker."""
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (TV_SIZE, TV_SIZE))
+    for y in range(TV_SIZE):
+        x = 0
+        while x < TV_SIZE:
+            shade = rng.choice(HONEY["base"])
+            length = rng.randint(5, 14)
+            fill(image, x, y, min(TV_SIZE - 1, x + length), y, shade)
+            x += length
+    for _ in range(9):  # The dark lines of the grain
+        x, y = rng.randint(0, 22), rng.randint(1, TV_SIZE - 2)
+        fill(image, x, y, min(TV_SIZE - 1, x + rng.randint(4, 12)), y, (142, 79, 36))
+    return image
+
+
+def tv_front():
+    """The whole front. A pixel is half as wide as those of other blocks, and the legs are below row 25."""
+    image = tv_wood(seed=122)
+    fill(image, 0, 0, 31, 0, HONEY["light"])
+    fill(image, 0, 25, 31, 25, HONEY["dark"])
+    # The recess inside the edge: slats of dark wood below, and the panel with the knobs on the right
+    fill(image, 2, 2, 29, 23, WALNUT["dark"])
+    for x in range(2, 30, 2):
+        fill(image, x, 20, x, 23, WALNUT["light"])
+    fill(image, 23, 2, 29, 19, (92, 78, 66))
+    fill(image, 23, 2, 29, 2, (62, 52, 44))
+    fill(image, 23, 2, 23, 19, (62, 52, 44))
+    # A row of small buttons below the knobs
+    for x in (24, 26, 28):
+        fill(image, x, 16, x, 17, CREAM["light"])
+        put(image, x, 18, (52, 44, 38))
+    # The cream frame, with a dark rim around the screen
+    fill(image, 2, 2, 22, 19, CREAM["base"][0])
+    fill(image, 2, 2, 22, 2, CREAM["light"])
+    fill(image, 2, 19, 22, 19, CREAM["dark"])
+    fill(image, 22, 3, 22, 19, CREAM["dark"])
+    fill(image, 3, 4, 21, 17, (70, 62, 52))
+    for x, y in ((3, 4), (21, 4), (3, 17), (21, 17)):
+        put(image, x, y, CREAM["base"][0])
+    return image
+
+
+def tv_back():
+    """The back is a dark board with slots for the air, in a frame of wood. The plug shows that power gets in here."""
+    image = tv_wood(seed=123)
+    fill(image, 2, 2, 29, 23, (74, 58, 46))
+    fill(image, 2, 2, 29, 2, (48, 37, 29))
+    for y in (4, 6, 19, 21):
+        for x in range(5, 27, 6):
+            fill(image, x, y, x + 3, y, (34, 27, 22))
+    fill(image, 11, 8, 20, 17, STEEL["dark"])
+    fill(image, 12, 9, 19, 16, (44, 46, 51))
+    for x in (13, 17):
+        fill(image, x, 10, x + 1, 13, COPPER["light"])
+    fill(image, 15, 14, 16, 15, COPPER["base"][1])
+    return image
+
+
+def tv_screen(turn=None):
+    """The picture tube with its round corners. While the TV is on, it shows static with a brighter band that moves down."""
+    image = Image.new("RGBA", (TV_SIZE, TV_SIZE))
+    rng = random.Random(124 if turn is None else 125 + round(turn * 1000))
+    middle = (TV_SIZE - 1) / 2
+    for y in range(TV_SIZE):
+        for x in range(TV_SIZE):
+            # The distance from the middle in a shape between a rectangle and an ellipse
+            distance = (abs(x - middle) / 16.2) ** 7 + (abs(y - middle) / 16.2) ** 7
+            if distance > 1:
+                continue
+            if turn is None:
+                shine = max(0, 1 - math.hypot(x - 9, y - 8) / 13)
+                put(image, x, y, tuple(round(tone + 46 * shine) for tone in (54, 62, 58)))
+                continue
+            band = max(0, 1 - abs((y / TV_SIZE - turn + 0.5) % 1 - 0.5) * 7)
+            tone = rng.randint(28, 150) + 45 * band
+            tone *= (0.78 if y % 2 else 1) * (1 - 0.35 * distance)
+            put(image, x, y, (round(tone * 0.93), round(tone * 0.98), min(255, round(tone * 1.08))))
+    return image
+
+
+def tv_knob():
+    """A brass knob from the front, with a dark line that shows how it is turned. The first rows are also its narrow side."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 0, 0, 15, 15, BRASS["base"][0])
+    fill(image, 0, 0, 15, 1, BRASS["dark"])
+    fill(image, 0, 14, 15, 15, BRASS["dark"])
+    fill(image, 0, 0, 1, 15, BRASS["dark"])
+    fill(image, 14, 0, 15, 15, BRASS["dark"])
+    fill(image, 4, 4, 11, 11, BRASS["light"])
+    fill(image, 7, 2, 8, 8, (70, 50, 22))
+    return image
+
+
+def tv_leg():
+    """Dark wood with a brass tip."""
+    rng = random.Random(126)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for x in range(SIZE):
+        shade = rng.choice(HONEY["base"][:3])
+        fill(image, x, 0, x, 15, tuple(round(tone * 0.72) for tone in shade))
+    fill(image, 0, 12, 15, 15, BRASS["base"][0])
+    fill(image, 0, 12, 15, 12, BRASS["light"])
+    return image
+
+
 def turbine_blades():
     """One sheet for the moving parts: the hub in the first six rows, a blade below it."""
     image = Image.new("RGBA", (32, 32))
@@ -954,9 +1068,9 @@ def dialog(slots, bar=None):
     return image
 
 
-def panel():
+def panel(height=166):
     """An empty dialog: 176 x 166 pixels in a picture of 256 x 256, like those of the game."""
-    width, height = 176, 166
+    width = 176
     image = Image.new("RGBA", (256, 256))
     fill(image, 2, 0, width - 3, height - 1, BLACK)
     fill(image, 0, 2, width - 1, height - 3, BLACK)
@@ -979,11 +1093,11 @@ def sunken(image, x0, y0, x1, y1, color):
     fill(image, x0, y0, x1, y1, color)
 
 
-def animation(draw, frames):
+def animation(draw, frames, size=SIZE):
     """All frames of an animated texture below each other. The game needs an .mcmeta file as well."""
-    image = Image.new("RGBA", (SIZE, SIZE * frames))
+    image = Image.new("RGBA", (size, size * frames))
     for frame in range(frames):
-        image.paste(draw(frame / frames), (0, SIZE * frame))
+        image.paste(draw(frame / frames), (0, size * frame))
     return image
 
 
@@ -1060,6 +1174,13 @@ BLOCK_TEXTURES = {
     "charging_station_top_on": lambda: charging_station_top(charging=True),
     "charging_station_side": charging_station_side,
     "charging_station_bottom": lambda: gate_side(outline=BLACK),
+    "vintage_tv_wood": tv_wood,
+    "vintage_tv_front": tv_front,
+    "vintage_tv_back": tv_back,
+    "vintage_tv_screen": tv_screen,
+    "vintage_tv_screen_on": lambda: animation(tv_screen, frames=16, size=TV_SIZE),
+    "vintage_tv_knob": tv_knob,
+    "vintage_tv_leg": tv_leg,
     "solar_panel_top": solar_panel_top,
     "solar_panel_side": solar_panel_side,
     "solar_panel_bottom": solar_panel_bottom,
@@ -1094,6 +1215,7 @@ DIALOG_TEXTURES = {
     "paintbrush": paintbrush_dialog,
     "dimmer_switch": dimmer_switch_dialog,
     "coal_generator": coal_generator_dialog,
+    "vintage_tv": lambda: panel(height=230),
 }
 
 
@@ -1127,6 +1249,7 @@ FRAME_TIMES = {
     "coal_generator_front_on": 2,
     "washing_machine_front_on": 2,
     "microwave_front_on": 4,
+    "vintage_tv_screen_on": 2,
 }
 
 

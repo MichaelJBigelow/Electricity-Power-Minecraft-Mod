@@ -23,6 +23,7 @@
     "electricitypower:washing_machine",
     "electricitypower:microwave",
     "electricitypower:charging_station",
+    "electricitypower:vintage_tv",
     "electricitypower:creative_power_source",
     "#electricitypower:wired_blocks"
   ]

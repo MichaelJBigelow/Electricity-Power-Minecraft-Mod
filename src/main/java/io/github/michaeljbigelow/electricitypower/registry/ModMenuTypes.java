@@ -7,11 +7,13 @@ import io.github.michaeljbigelow.electricitypower.menu.DimmerSwitchMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
 import io.github.michaeljbigelow.electricitypower.menu.PaintbrushMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
+import io.github.michaeljbigelow.electricitypower.menu.VintageTvMenu;
 import io.github.michaeljbigelow.electricitypower.menu.WashingMachineMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -37,6 +39,10 @@ public final class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<PaintbrushMenu>> PAINTBRUSH =
             register("paintbrush", PaintbrushMenu::new);
+
+    /** The server sends the channels along with it. */
+    public static final DeferredHolder<MenuType<?>, MenuType<VintageTvMenu>> VINTAGE_TV =
+            MENU_TYPES.register("vintage_tv", () -> IMenuTypeExtension.create(VintageTvMenu::new));
 
     private static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>, MenuType<T>> register(
             String name, MenuType.MenuSupplier<T> constructor) {

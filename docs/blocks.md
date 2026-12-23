@@ -123,7 +123,7 @@ It lets only a part of the power through, from 100 % down to 0 %, so that the li
 - It is at 100 % when you place it, and its front faces you. The knob on the front shows how it is set.
 - Power gets in and out through all five sides except the front, in both directions, as in a [Switch](#switch). At **0 %**, no power gets through.
 - [Lamps](#coal-generator-outlet-and-lamp), [Exterior Wall Lamps](#exterior-wall-lamp) and [UV Lights](#uv-light) get darker and use fewer watts. At 50 %, a Lamp uses 5 W instead of 10 W, so a generator can supply more of them.
-- [Machines](#machines) and logic gates cannot be dimmed. They work as usual at every position except 0 %.
+- [Machines](#machines), the [Vintage TV](#vintage-tv) and logic gates cannot be dimmed. They work as usual at every position except 0 %.
 - Two dimmers in a line multiply: 50 % behind 50 % is 25 %. [The rule about dimmed power](power-network.md#11-dimmed-power) has the details.
 
 It is made of a copper ingot, redstone dust and a Wire Junction:
@@ -453,6 +453,37 @@ Put it on any block that has an **electricity output at the top**:
 A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.
 
 Every item with the component `battery` can be charged. For now, that is only the Flashlight.
+
+## Vintage TV
+
+A wooden TV from the time when a remote control was still a luxury. It has ten channels, and each of them can have a YouTube video.
+
+**It does not play the videos yet.** Minecraft cannot do that by itself. For now, the screen shows static and the number of the channel, and the TV remembers the videos for later.
+
+| Click | What it does |
+|---|---|
+| Right-click | Turns the TV on, then goes to the next channel. After channel 10, the TV is off |
+| Sneak and right-click, with empty hands | Opens the dialog with the videos |
+
+- It takes power only at its **back**, where the plug is. An [Outlet](#coal-generator-outlet-and-lamp) has to be directly behind it, and the front of the outlet has to face the TV. The front of the TV faces you when you place it.
+- It uses 30 W while it is on, and nothing while it is off. A Small Wind Turbine alone is too weak for it.
+- If the power goes out, the screen goes dark, and the same channel comes back with the power. In the meantime, a right-click turns the TV off or on.
+- In the **dialog**, every channel has a field for a link to YouTube. All common kinds of links work, also those of Shorts. A field with anything else is red, and nothing can be saved until it is corrected. A channel without a link shows NO SIGNAL.
+- A new TV has the same video on all channels. **If you break a TV, its videos are lost.**
+
+It is made of five planks, a block of glass, redstone dust, a copper ingot and a wire:
+
+```text
+P P P
+G R C        P = any planks, G = glass, R = redstone dust, C = copper ingot, W = Wire
+P W P
+```
+
+### In the code
+
+`VintageTvBlock` has the properties `on`, `powered` and `channel`, and `VintageTvBlockEntity` has the videos. They are in the package `tv`: `YouTubeLink` finds the id of the video in a link, and `TvChannels` keeps the ids. The text that somebody typed is never saved or sent, so a TV on a server cannot lead other players to any other website. `SaveTvChannels` is the message from the dialog to the server.
+
+The static is an animated texture. `VintageTvRenderer` writes on it, and is also the place where a player would draw the picture of a video.
 
 ## Flashlight
 
