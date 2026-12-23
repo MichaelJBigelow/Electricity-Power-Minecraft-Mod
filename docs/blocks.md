@@ -458,15 +458,27 @@ Every item with the component `battery` can be charged. For now, that is only th
 
 A wooden TV from the time when a remote control was still a luxury. It has ten channels.
 
-- **Channel 2 plays a video** with picture and sound, again and again until you change the channel or turn the TV off. The video is a part of the mod.
-- **All other channels only show static** and their number.
+- **Channel 1 only shows static** and its number.
+- **All other channels play a video** with picture and sound, again and again until you change the channel or turn the TV off. The videos are a part of the mod. Channels 3 to 10 show scenes from movies of the 1930s.
+
+| Channel | Video | Scene | Published |
+|---|---|---|---|
+| 2 | Potato Jetpacks | The whole video | |
+| 3 | [Fiddlesticks](https://archive.org/details/FLIP_FROG-FIDDLESTICKS) | Flip the Frog hops across a pond, a cartoon by Ub Iwerks in color | 1930 |
+| 4 | [Animal Crackers](https://archive.org/details/animal-crackers-1930) | Groucho Marx tells how he shot an elephant in his pajamas | 1930 |
+| 5 | [Hog Wild](https://archive.org/details/hog-wild_1930) | Laurel and Hardy put a radio antenna on a roof | 1930 |
+| 6 | [The Big Trail](https://archive.org/details/the-big-trail) | A wagon train crosses a river | 1930 |
+| 7 | [White Zombie](https://archive.org/details/white_zombie) | A coach meets Bela Lugosi and his zombies at night | 1932 |
+| 8 | [Disorder in the Court](https://archive.org/details/disorder_in_the_court) | Curly of the Three Stooges is sworn in as a witness | 1936 |
+| 9 | [The Little Princess](https://archive.org/details/the-little-princess-1939) | Shirley Temple and Arthur Treacher sing and dance, in color | 1939 |
+| 10 | [Gulliver's Travels](https://archive.org/details/gullivers_travels1939) | Gulliver wakes up tied to a wagon, a cartoon by Fleischer Studios in color | 1939 |
 
 A right-click turns the TV on, and every further one goes to the next channel. After channel 10, the TV is off.
 
 - It takes power only at its **back**, where the plug is. An [Outlet](#coal-generator-outlet-and-lamp) has to be directly behind it, and the front of the outlet has to face the TV. The front of the TV faces you when you place it.
 - It uses 30 W while it is on, and nothing while it is off. A Small Wind Turbine alone is too weak for it.
 - If the power goes out, the screen goes dark, and the same channel comes back with the power. In the meantime, a right-click turns the TV off or on.
-- The video starts from the beginning whenever the TV comes on or somebody goes to channel 2. All players see the same part of it, also those who come later.
+- A video starts from the beginning whenever the TV comes on or somebody changes the channel. All players see the same part of it, also those who come later.
 - The sound comes from the TV and can be heard up to 16 blocks away. The slider **Jukebox/Note Blocks** in the sound settings changes how loud it is.
 - A new TV starts on channel 1.
 
@@ -478,6 +490,15 @@ G R C        P = any planks, G = glass, R = redstone dust, C = copper ingot, W =
 P W P
 ```
 
+### Where the movies come from
+
+All eight movies are in the public domain in the United States, for one of two reasons:
+
+- **Published in 1930:** Fiddlesticks, Animal Crackers, Hog Wild and The Big Trail. Their copyright ended after 95 years ([17 U.S.C. § 304](https://www.law.cornell.edu/uscode/text/17/304)), so they are free since January 1, 2026.
+- **Copyright not renewed:** [White Zombie](https://en.wikipedia.org/wiki/White_Zombie_(film)), [Disorder in the Court](https://en.wikipedia.org/wiki/Disorder_in_the_Court), [The Little Princess](https://en.wikipedia.org/wiki/The_Little_Princess_(1939_film)) and [Gulliver's Travels](https://en.wikipedia.org/wiki/Gulliver%27s_Travels_(1939_film)). At that time, the owner had to renew the copyright after 28 years, and nobody did.
+
+A song in a movie can have a copyright of its own that was renewed. The scenes were therefore chosen without the songs that were written for the later movies. The song in The Little Princess, "Knocked 'em in the Old Kent Road", is from 1891. **Other countries have other rules.**
+
 ### In the code
 
 `VintageTvBlock` has the properties `on`, `powered` and `channel`. Everything that the TV has in common with the [Vintage Radio](#vintage-radio) is in `ChannelMachineBlock` and `ChannelMachineBlockEntity`.
@@ -486,7 +507,18 @@ The static is an animated texture. `VintageTvRenderer` draws the picture of a vi
 
 The videos of the mod are in `TvVideo`. The game has nothing that can play a video file, so `tools/convert_tv_video.py` makes two files that it can read: all pictures as JPEG files, one after the other, and the sound as Ogg Vorbis. The server only knows when the video started, in `ChannelMachineBlockEntity`. Everything else happens on the client, in the package `client`: `TvPlayers` has a `TvPlayer` for every TV that plays, `LoopingAudioStream` starts the sound at the right place, and `PlaybackClock` makes the pictures follow the sound.
 
-To add another video, run the script and give it an entry with its channel in `TvVideo`. Then run `./gradlew runData`. One minute needs about 5 MB. With `--length`, the script only keeps the first seconds of a video.
+To add another video, run the script and give it an entry with its channel in `TvVideo`. Then run `./gradlew runData`. One minute needs about 5 MB. With `--start` and `--length`, the script only keeps a part of a video, and `--louder` adds decibels to the sound. These commands made the files of the movies:
+
+```bash
+python3 tools/convert_tv_video.py https://archive.org/download/FLIP_FROG-FIDDLESTICKS/FLIP_FROG-FIDDLESTICKS_DVD.mpeg fiddlesticks --start 1.5 --length 68.6
+python3 tools/convert_tv_video.py https://archive.org/download/animal-crackers-1930/Animal%20Crackers%201930.mp4 animal_crackers --start 2972.1 --length 81.7 --louder 9
+python3 tools/convert_tv_video.py https://archive.org/download/hog-wild_1930/hog-wild_1930.ia.mp4 hog_wild --start 716.5 --length 74.1 --louder 6
+python3 tools/convert_tv_video.py https://archive.org/download/the-big-trail/THE%20BIG%20TRAIL.mp4 the_big_trail --start 2688.2 --length 82.6 --louder 5
+python3 tools/convert_tv_video.py https://archive.org/download/white_zombie/white_zombie.mp4 white_zombie --start 155.8 --length 99.3 --louder 5
+python3 tools/convert_tv_video.py https://archive.org/download/disorder_in_the_court/disorder_in_the_court.mp4 disorder_in_the_court --start 194.9 --length 106.1 --louder 6
+python3 tools/convert_tv_video.py https://archive.org/download/the-little-princess-1939/The%20Little%20Princess%20%281939%29.mp4 the_little_princess --start 3488.4 --length 65.2
+python3 tools/convert_tv_video.py https://archive.org/download/gullivers_travels1939/gullivers_travels1939.mp4 gullivers_travels --start 2100.8 --length 73.3 --louder 9
+```
 
 ## Vintage Radio
 

@@ -89,10 +89,82 @@
     ],
     "subtitle": "subtitles.electricitypower.vintage_radio"
   },
+  "tv.animal_crackers": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/animal_crackers",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.disorder_in_the_court": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/disorder_in_the_court",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.fiddlesticks": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/fiddlesticks",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.gullivers_travels": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/gullivers_travels",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.hog_wild": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/hog_wild",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
   "tv.potato_jetpacks": {
     "sounds": [
       {
         "name": "electricitypower:tv/potato_jetpacks",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.the_big_trail": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/the_big_trail",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.the_little_princess": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/the_little_princess",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.white_zombie": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/white_zombie",
         "stream": true
       }
     ],

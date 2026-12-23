@@ -23,7 +23,7 @@ import org.slf4j.Logger;
 public final class TvPlayers {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<VintageTvBlockEntity, TvPlayer> PLAYERS = new IdentityHashMap<>();
-    /** The pictures need about as much memory as their file has, so they only stay as long as there is a TV that plays. */
+    /** The pictures need about as much memory as their file has, so they only stay as long as a TV plays them. */
     private static final Map<TvVideo, CompletableFuture<MotionJpeg>> PICTURES = new EnumMap<>(TvVideo.class);
 
     private TvPlayers() {
@@ -48,7 +48,7 @@ public final class TvPlayers {
     }
 
     private static void tick(Minecraft minecraft) {
-        PLAYERS.values().removeIf(player -> {
+        boolean ended = PLAYERS.values().removeIf(player -> {
             if (player.isCurrent(minecraft)) {
                 player.tick(minecraft);
                 return false;
@@ -56,8 +56,8 @@ public final class TvPlayers {
             player.close();
             return true;
         });
-        if (PLAYERS.isEmpty()) {
-            PICTURES.clear();
+        if (ended) {
+            PICTURES.keySet().removeIf(video -> PLAYERS.values().stream().noneMatch(player -> player.video() == video));
         }
     }
 

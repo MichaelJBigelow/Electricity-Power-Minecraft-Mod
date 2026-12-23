@@ -11,6 +11,9 @@ Run it from the root of the project. It needs ffmpeg and oggenc (on a Mac: brew 
 
 With --length, the rest of the video is cut off. The last 15 seconds of this one are only a grey screen without sound.
 
+Instead of a file, it can also be a link. Together with --start, only the part that is needed is downloaded, and --louder
+helps with the quiet sound of old movies. docs/blocks.md has the commands for all movies on the TV.
+
 Every video also needs an entry in TvVideo.java. Afterwards, run ./gradlew runData. Commit the two files, but not the
 original video.
 """
@@ -37,19 +40,21 @@ def run(*command):
     subprocess.run([str(part) for part in command], check=True)
 
 
-def convert_pictures(video, length, output):
-    """Returns how many pictures there are. The length is in seconds, or None for the whole video."""
+def convert_pictures(video, start, length, output):
+    """Returns how many pictures there are. The length is in seconds, or None for everything after the start."""
     end = [] if length is None else ["-t", str(length)]
     result = subprocess.run(
-        ["ffmpeg", "-v", "error", "-stats", "-y", "-i", str(video), "-an",
-         "-vf", f"fps={FRAMES_PER_SECOND},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease:flags=lanczos,"
+        ["ffmpeg", "-v", "error", "-stats", "-y", "-ss", str(start), "-i", video, "-an",
+         # Videos from a DVD can have half pictures and pixels that are not square.
+         "-vf", f"yadif=deint=interlaced,fps={FRAMES_PER_SECOND},scale=iw*sar:ih,setsar=1,"
+                f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease:flags=lanczos,"
                 f"pad={WIDTH}:{HEIGHT}:-1:-1",
          "-c:v", "mjpeg", "-q:v", str(JPEG_QUALITY), *end, "-f", "mjpeg", str(output)],
         check=True, capture_output=True, text=True)
     return int(re.findall(r"frame=\s*(\d+)", result.stderr)[-1])
 
 
-def convert_sound(video, frames, output):
+def convert_sound(video, start, louder, frames, output):
     """The sound is exactly as long as the pictures, so that both start again at the same time.
 
     It has only one channel: the game cannot make stereo sound quieter for players who are farther away.
@@ -57,20 +62,26 @@ def convert_sound(video, frames, output):
     samples = frames * SOUND_RATE // FRAMES_PER_SECOND
     with tempfile.TemporaryDirectory() as folder:
         wave = Path(folder) / "sound.wav"
-        run("ffmpeg", "-v", "error", "-y", "-i", video, "-vn", "-ac", 1, "-ar", SOUND_RATE,
-            "-af", f"apad=whole_len={samples},atrim=end_sample={samples}", "-map_metadata", -1, "-c:a", "pcm_s16le", wave)
+        run("ffmpeg", "-v", "error", "-y", "-ss", start, "-t", samples / SOUND_RATE + 1, "-i", video, "-vn", "-ac", 1,
+            # The length is counted in samples, so the sound needs its new rate before that.
+            "-af", f"volume={louder}dB,aresample={SOUND_RATE},apad=whole_len={samples},atrim=end_sample={samples}",
+            "-map_metadata", -1, "-c:a", "pcm_s16le", wave)
         # The serial number is random otherwise, and the file would be different every time.
         run("oggenc", "--quiet", "--quality", 4, "--serial", 1, "--output", output, wave)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Converts a video for the Vintage TV.")
-    parser.add_argument("video", type=Path)
+    parser.add_argument("video", help="a file or a link")
     parser.add_argument("name", help="small letters, digits and _, for example potato_jetpacks")
-    parser.add_argument("--length", type=float, help="how many seconds to keep, for example 150.7. Otherwise the whole video")
+    parser.add_argument("--start", type=float, default=0, help="the second of the video where it begins, for example 95.5")
+    parser.add_argument("--length", type=float, help="how many seconds to keep, for example 150.7. Otherwise everything after the start")
+    parser.add_argument("--louder", type=float, default=0, help="how many decibels to add to the sound, for example 6")
     arguments = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9_]+", arguments.name):
         parser.error("the name can only have small letters, digits and _")
+    if arguments.start < 0:
+        parser.error("the start cannot be before the beginning of the video")
     if arguments.length is not None and arguments.length <= 0:
         parser.error("the length has to be more than 0 seconds")
 
@@ -78,8 +89,8 @@ def main():
     sound = ASSETS / "sounds" / "tv" / f"{arguments.name}.ogg"
     pictures.parent.mkdir(parents=True, exist_ok=True)
     sound.parent.mkdir(parents=True, exist_ok=True)
-    frames = convert_pictures(arguments.video, arguments.length, pictures)
-    convert_sound(arguments.video, frames, sound)
+    frames = convert_pictures(arguments.video, arguments.start, arguments.length, pictures)
+    convert_sound(arguments.video, arguments.start, arguments.louder, frames, sound)
     print(f"{frames} pictures, {frames / FRAMES_PER_SECOND:.1f} seconds")
     for file in (pictures, sound):
         print(f"{file}: {file.stat().st_size / 1e6:.1f} MB")

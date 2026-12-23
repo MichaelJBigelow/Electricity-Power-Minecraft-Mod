@@ -7,13 +7,16 @@ import org.junit.jupiter.api.Test;
 
 class TvVideoTest {
     @Test
-    void onlyChannelTwoHasAVideo() {
-        for (int channel = 1; channel <= 10; channel++) {
-            if (channel == 2) {
-                assertEquals(TvVideo.POTATO_JETPACKS, TvVideo.onChannel(channel));
-            } else {
-                assertNull(TvVideo.onChannel(channel));
-            }
+    void channelOneIsStatic() {
+        assertNull(TvVideo.onChannel(1));
+    }
+
+    @Test
+    void allOtherChannelsHaveTheirOwnVideo() {
+        TvVideo[] videos = TvVideo.values();
+        assertEquals(9, videos.length);
+        for (int channel = 2; channel <= 10; channel++) {
+            assertEquals(videos[channel - 2], TvVideo.onChannel(channel));
         }
     }
 }

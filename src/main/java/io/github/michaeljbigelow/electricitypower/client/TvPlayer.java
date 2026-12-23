@@ -48,6 +48,10 @@ final class TvPlayer {
         textureId = ElectricityPower.id("tv_screen/" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ());
     }
 
+    TvVideo video() {
+        return video;
+    }
+
     /** Whether this is still what the TV shows. */
     boolean isCurrent(Minecraft minecraft) {
         return !tv.isRemoved() && tv.getLevel() == minecraft.level && VintageTvBlock.playing(tv.getBlockState()) == video
