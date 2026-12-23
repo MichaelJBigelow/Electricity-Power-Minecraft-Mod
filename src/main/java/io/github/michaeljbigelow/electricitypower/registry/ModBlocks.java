@@ -21,6 +21,7 @@ import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
+import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -116,8 +117,10 @@ public final class ModBlocks {
      * See {@link PowerNodeBlockEntity}.
      */
     static Set<Block> withPowerNodeBlockEntity() {
-        return Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(), OUTLET.get(),
-                CREATIVE_POWER_SOURCE.get());
+        Set<Block> blocks = new HashSet<>(Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(),
+                OUTLET.get(), CREATIVE_POWER_SOURCE.get()));
+        WiredBlocks.ALL.forEach(copies -> blocks.add(copies.outlet().block().get()));
+        return blocks;
     }
 
     private static DeferredBlock<LogicGateBlock> logicGate(String name, LogicGateBlock.Rule rule) {

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_cracked_deepslate_bricks",
+  "ingredients": [
+    "minecraft:cracked_deepslate_bricks",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_cracked_deepslate_bricks_switch"
+  }
+}

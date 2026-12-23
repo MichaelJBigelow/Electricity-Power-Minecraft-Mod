@@ -1,0 +1,180 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "minecraft:block/purple_stained_glass"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "x": 90
+      },
+      "when": {
+        "facing": "east|north|south|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "x": 270
+      },
+      "when": {
+        "facing": "down|east|north|south|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent"
+      },
+      "when": {
+        "facing": "down|east|south|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "y": 180
+      },
+      "when": {
+        "facing": "down|east|north|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "y": 270
+      },
+      "when": {
+        "facing": "down|east|north|south|up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "y": 90
+      },
+      "when": {
+        "facing": "down|north|south|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_translucent",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_on_translucent",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_translucent",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_on_translucent",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_translucent"
+      },
+      "when": {
+        "facing": "north",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_on_translucent"
+      },
+      "when": {
+        "facing": "north",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_translucent",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_on_translucent",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_translucent",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_on_translucent",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_translucent",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_switch_cover_on_translucent",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "true"
+      }
+    }
+  ]
+}

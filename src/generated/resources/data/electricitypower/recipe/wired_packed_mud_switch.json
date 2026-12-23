@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_packed_mud",
+  "ingredients": [
+    "minecraft:packed_mud",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_packed_mud_switch"
+  }
+}

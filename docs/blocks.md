@@ -88,6 +88,10 @@ It is made of three iron ingots and a copper ingot, and it never breaks:
   C
 ```
 
+### Painting them with the Paintbrush
+
+With the **Paintbrush**, you change which vanilla block a [wired copy](wired-blocks.md#changing-the-look-with-the-paintbrush) looks like. It also works on Outlets and Switches, but not on thin wires.
+
 ### In the code
 
 `StraightWiringBlock`, `CornerWiringBlock` and `JunctionWiringBlock` decide which sides are connected, and which block state has its ends on certain sides. `WiringBlock` does the rest: it finds the sides for a new block and turns placed ones. `BoosterBlock` is a straight one with a direction. `WirePlan` in the `wiring` package decides where the Wire Tool puts its wires, and `WireRoute` finds the way. The client draws the same plan as a preview. `WiringBlock.Form` decides whether the block is a thin wire, a full cube or a [copy of a vanilla block](wired-blocks.md). The two are independent of each other:
@@ -102,7 +106,7 @@ Wires used to have a direction, and worlds are still saved with it: `facing` of 
 
 ## Switch
 
-Right-click it to connect or cut a line. It is off when you place it, and its front faces you. To do the same with redstone, use a [Redstone Relay](#redstone-relay).
+Right-click it to connect or cut a line. It is off when you place it, and its front faces you. To do the same with redstone, use a [Redstone Relay](#redstone-relay). There are also switches that [look like vanilla blocks](wired-blocks.md).
 
 - While it is **on**, power that arrives on any side except the front leaves through all the other sides except the front. It works like a junction in every direction.
 - While it is **off**, no power gets through.
@@ -248,6 +252,8 @@ An outlet also passes power on, so you can put several of them in a line:
 An outlet counts as one wire for the [range](power-network.md#7-range). When it is overloaded, it still passes power on, but everything behind it is in the same circuit and overloaded too.
 
 Right-click an outlet with empty hands to see the supply and the load of its circuit.
+
+There are also outlets that [look like vanilla blocks](wired-blocks.md). They work in the same way.
 
 ## Small Wind Turbine
 

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_lime_stained_glass",
+  "ingredients": [
+    "minecraft:lime_stained_glass",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_lime_stained_glass_outlet"
+  }
+}

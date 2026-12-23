@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_ancient_debris",
+  "ingredients": [
+    "minecraft:ancient_debris",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_ancient_debris_outlet"
+  }
+}

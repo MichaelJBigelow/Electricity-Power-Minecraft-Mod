@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_verdant_froglight",
+  "ingredients": [
+    "minecraft:verdant_froglight",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_verdant_froglight_outlet"
+  }
+}

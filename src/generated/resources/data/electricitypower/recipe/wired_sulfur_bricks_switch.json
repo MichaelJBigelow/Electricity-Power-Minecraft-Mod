@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_sulfur_bricks",
+  "ingredients": [
+    "minecraft:sulfur_bricks",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_sulfur_bricks_switch"
+  }
+}

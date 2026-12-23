@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -27,6 +28,8 @@ public class ModRecipeProvider extends RecipeProvider {
             putWireInside(source, ModItems.WIRE, copies.straight());
             putWireInside(source, ModItems.WIRE_CORNER, copies.corner());
             putWireInside(source, ModItems.WIRE_JUNCTION, copies.junction());
+            putWireInside(source, ModItems.OUTLET, copies.outlet());
+            putWireInside(source, ModItems.SWITCH, copies.toggle());
         }
 
         shaped(RecipeCategory.REDSTONE, ModItems.WIRE, 6)
@@ -137,6 +140,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern(" C ")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.TOOLS, ModItems.PAINTBRUSH)
+                .define('W', ItemTags.WOOL)
+                .define('C', Items.COPPER_INGOT)
+                .define('S', Items.STICK)
+                .pattern("W")
+                .pattern("C")
+                .pattern("S")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
     }
 
     private void logicGate(DeferredItem<BlockItem> gate, Item special) {
@@ -155,7 +167,7 @@ public class ModRecipeProvider extends RecipeProvider {
         shapeless(RecipeCategory.REDSTONE, copy.item().get())
                 .requires(source)
                 .requires(wire)
-                // The recipe book shows one entry for the three copies of a block.
+                // The recipe book shows one entry for all copies of a block.
                 .group("wired_" + BuiltInRegistries.ITEM.getKey(source).getPath())
                 .unlockedBy(getHasName(wire), has(wire.get()))
                 .save(output);

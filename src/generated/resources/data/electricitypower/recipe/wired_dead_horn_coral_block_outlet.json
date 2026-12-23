@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_dead_horn_coral_block",
+  "ingredients": [
+    "minecraft:dead_horn_coral_block",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_dead_horn_coral_block_outlet"
+  }
+}

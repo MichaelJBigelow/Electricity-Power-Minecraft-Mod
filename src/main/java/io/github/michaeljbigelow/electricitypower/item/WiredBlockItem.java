@@ -1,6 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.item;
 
-import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.FacadeBlock;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.BlockItem;
@@ -22,7 +22,7 @@ public class WiredBlockItem extends BlockItem {
     /** Whatever cannot destroy the original item cannot destroy the copy either, for example lava and netherite. */
     @Override
     public boolean canBeHurtBy(ItemStack stack, DamageSource source) {
-        BlockState original = ((WiringBlock) getBlock()).form().original();
+        BlockState original = ((FacadeBlock) getBlock()).original();
         return original == null || new ItemStack(original.getBlock()).canBeHurtBy(source);
     }
 }

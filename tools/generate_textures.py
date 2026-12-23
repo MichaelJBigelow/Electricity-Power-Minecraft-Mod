@@ -34,6 +34,8 @@ REDSTONE = {"base": [(150, 24, 18), (158, 28, 20), (142, 20, 15)],
             "light": (194, 62, 50), "dark": (98, 12, 8)}
 REDSTONE_ON = {"base": [(238, 42, 28), (246, 50, 34), (230, 34, 22)],
                "light": (255, 158, 138), "dark": (184, 20, 12)}
+BRISTLES = {"base": [(214, 190, 142)], "light": (236, 216, 172), "dark": (168, 142, 98)}
+PAINT = {"base": [(64, 126, 214)], "light": (112, 170, 240), "dark": (40, 86, 158)}
 BLACK = (20, 20, 22)
 WHITE = (240, 240, 240)
 
@@ -156,8 +158,14 @@ def outlet_side():
 
 
 def outlet_front(powered=False, overloaded=False):
-    """A small wall outlet close to the floor."""
     image = plate(PLASTIC, seed=12)
+    image.alpha_composite(outlet_cover(powered, overloaded))
+    return image
+
+
+def outlet_cover(powered=False, overloaded=False):
+    """A small wall outlet close to the floor. In a wired copy, the vanilla block is around it."""
+    image = Image.new("RGBA", (SIZE, SIZE))
     # The cover plate with its shadow
     fill(image, 5, 7, 10, 13, PLASTIC["dark"])
     fill(image, 5, 7, 9, 12, (250, 249, 244))
@@ -227,6 +235,13 @@ def switch_side():
 
 def switch_front(on):
     image = plate(PLASTIC, seed=22)
+    image.alpha_composite(switch_cover(on))
+    return image
+
+
+def switch_cover(on):
+    """Only the switch itself. In a wired copy, the vanilla block is around it."""
+    image = Image.new("RGBA", (SIZE, SIZE))
     # The cover plate and the frame of the toggle
     fill(image, 3, 2, 12, 13, PLASTIC["dark"])
     fill(image, 3, 2, 11, 12, (244, 242, 234))
@@ -435,6 +450,23 @@ def wire_tool():
                 put(image, x, y, COPPER["light" if lit else "dark"] if rim else COPPER["base"][1 if (x + y) % 2 else 2])
     for x, y in ((13, 2), (14, 1), (15, 0)):  # The end of the wire
         put(image, x, y, COPPER["light"])
+    return image
+
+
+def paintbrush():
+    """A flat brush that points to the top right, with a copper band and wet paint at its tip."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    parts = {}
+    for y in range(SIZE):
+        for x in range(SIZE):
+            along, across = (x - y + 15) / 2, (x + y - 15) / 2  # From the bottom left corner towards the tip
+            width = 0.5 if along < 7 else 1.5 if along < 8 else 2.5 if along < 13.5 else 1.5
+            if 1 <= along <= 14.5 and abs(across) <= width:
+                parts[x, y] = (WALNUT if along < 8 else COPPER if along < 10 else BRISTLES if along < 12 else PAINT)
+    for (x, y), material in parts.items():
+        lit = (x - 1, y) not in parts or (x, y - 1) not in parts
+        shaded = (x + 1, y) not in parts or (x, y + 1) not in parts
+        put(image, x, y, material["light"] if lit else material["dark"] if shaded else material["base"][0])
     return image
 
 
@@ -689,6 +721,14 @@ def coal_generator_dialog():
     return image
 
 
+def paintbrush_dialog():
+    """A field for the list of facades and one for its scrollbar."""
+    image = panel()
+    sunken(image, 8, 18, 151, 143, (139, 139, 139))
+    sunken(image, 156, 18, 167, 143, (139, 139, 139))
+    return image
+
+
 GUI_LIGHT, GUI_GRAY, GUI_DARK = (255, 255, 255), (198, 198, 198), (85, 85, 85)
 
 
@@ -775,10 +815,15 @@ BLOCK_TEXTURES = {
     "switch_side": switch_side,
     "switch_front": lambda: switch_front(on=False),
     "switch_front_on": lambda: switch_front(on=True),
+    "switch_cover": lambda: switch_cover(on=False),
+    "switch_cover_on": lambda: switch_cover(on=True),
     "outlet_side": outlet_side,
     "outlet_front": outlet_front,
     "outlet_front_on": lambda: outlet_front(powered=True),
     "outlet_front_overloaded": lambda: outlet_front(overloaded=True),
+    "outlet_cover": outlet_cover,
+    "outlet_cover_on": lambda: outlet_cover(powered=True),
+    "outlet_cover_overloaded": lambda: outlet_cover(overloaded=True),
     "lamp_base": lamp_base,
     "lamp": lambda: lamp(lit=False),
     "lamp_on": lambda: lamp(lit=True),
@@ -800,6 +845,7 @@ BLOCK_TEXTURES = {
 ITEM_TEXTURES = {
     "wrench": wrench,
     "wire_tool": wire_tool,
+    "paintbrush": paintbrush,
     "small_wind_turbine": turbine_icon,
     "washing_detergent": washing_detergent,
     "zombie_jerky": zombie_jerky,
@@ -819,6 +865,7 @@ DIALOG_TEXTURES = {
     "microwave": lambda: dialog(slots=[(44, 28), (116, 28)], bar=(69, 33, 106, 38)),
     "charging_station": lambda: dialog(slots=[(80, 28)], bar=(105, 18, 110, 53)),
     "redstone_converter": panel,
+    "paintbrush": paintbrush_dialog,
     "coal_generator": coal_generator_dialog,
 }
 

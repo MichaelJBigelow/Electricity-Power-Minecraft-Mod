@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_deepslate",
+  "ingredients": [
+    "minecraft:deepslate",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_deepslate_outlet"
+  }
+}

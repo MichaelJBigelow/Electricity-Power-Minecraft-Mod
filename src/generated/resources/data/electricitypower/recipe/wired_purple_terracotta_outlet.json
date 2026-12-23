@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_purple_terracotta",
+  "ingredients": [
+    "minecraft:purple_terracotta",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_purple_terracotta_outlet"
+  }
+}

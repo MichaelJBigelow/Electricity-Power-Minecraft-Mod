@@ -3,14 +3,19 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 import com.google.common.collect.Iterables;
 import com.mojang.math.Quadrant;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.FacadeBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneConverterBlock;
+import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.core.Face;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlockEntry;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -43,7 +48,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Looks of the wiring blocks. A thin wire is a cable from the centre to every connected side, so a line of them looks like
- * one long cable. A copy of a vanilla block is the model of that block with a square marker on every connected side.
+ * one long cable. A copy of a vanilla block is the model of that block with a square marker on every connected side. Outlets and
+ * switches also have their cover plate at the front.
  */
 final class WiringModels {
     /**
@@ -67,6 +73,13 @@ final class WiringModels {
     private static final TextureSlot CABLE_END = TextureSlot.create("cable_end");
     private static final TextureSlot MARKER = TextureSlot.create("marker");
     private static final TextureSlot OTHER_MARKER = TextureSlot.create("other_marker");
+
+    // The textures of the front of an outlet and a switch, without the block around them.
+    private static final String OUTLET_COVER = "outlet_cover";
+    private static final String OUTLET_COVER_ON = "outlet_cover_on";
+    private static final String OUTLET_COVER_OVERLOADED = "outlet_cover_overloaded";
+    private static final String SWITCH_COVER = "switch_cover";
+    private static final String SWITCH_COVER_ON = "switch_cover_on";
 
     private static final Map<Direction, VariantMutator> FROM_NORTH = Map.of(
             Direction.DOWN, BlockModelGenerators.X_ROT_90,
@@ -100,30 +113,95 @@ final class WiringModels {
      * comes from the game, so no copy needs a model of its own.
      */
     static void createWiredCopies(BlockModelGenerators blockModels, List<WiredBlocks.Copies> allCopies) {
-        ModelTemplate oneMarker = markers(Faces.mask(Direction.NORTH), 0);
-        Identifier id = ElectricityPower.id("block/wired_block_part_marker");
-        MultiVariant normalMarker = BlockModelGenerators.plainVariant(
-                oneMarker.create(id, copyTextures(false), blockModels.modelOutput));
-        MultiVariant translucentMarker = BlockModelGenerators.plainVariant(
-                oneMarker.create(id.withSuffix("_translucent"), copyTextures(true), blockModels.modelOutput));
-        // All copies of one shape have the same default state, so their items have the markers on the same sides.
-        Map<String, Identifier> itemMarkers = new HashMap<>();
+        CopyParts normal = CopyParts.create(blockModels, false);
+        // The game draws translucent faces last, so ice would cover a normal marker.
+        CopyParts translucent = CopyParts.create(blockModels, true);
         for (WiredBlocks.Copies copies : allCopies) {
-            for (WiredBlocks.Copy<?> copy : copies.all()) {
-                WiringBlock block = copy.block().get();
-                // The game draws translucent faces last, so ice would cover a normal marker.
-                boolean isTranslucent = block.form().original().getBlock() instanceof HalfTransparentBlock;
-                MultiPartGenerator parts = MultiPartGenerator.multiPart(block).with(baseModel(copies.entry()));
-                addToSides(parts, block, isTranslucent ? translucentMarker : normalMarker, true);
+            CopyParts looks = copies.original() instanceof HalfTransparentBlock ? translucent : normal;
+            for (WiredBlocks.Kind kind : WiredBlocks.Kind.values()) {
+                WiredBlocks.Copy<?> copy = copies.get(kind);
+                MultiPartGenerator parts = MultiPartGenerator.multiPart(copy.block().get()).with(baseModel(copies.entry()));
+                switch (copy.block().get()) {
+                    case WiringBlock wire -> addToSides(parts, wire, looks.marker, true);
+                    case OutletBlock outlet -> addOutlet(parts, looks);
+                    case SwitchBlock toggle -> addSwitch(parts, looks);
+                    default -> throw new IllegalStateException("No look for " + copy.block().getId());
+                }
                 blockModels.blockStateOutput.accept(parts);
-
-                String shape = block.getClass().getSimpleName().replace("WiringBlock", "").toLowerCase(Locale.ROOT);
-                Identifier markers = itemMarkers.computeIfAbsent(shape + (isTranslucent ? "_translucent" : ""), name ->
-                        markers(ends(block.describeNode(block.defaultBlockState())), 0).create(
-                                ElectricityPower.id("item/wired_block_markers_" + name), copyTextures(isTranslucent), blockModels.modelOutput));
                 blockModels.itemModelOutput.accept(copy.item().get(), ItemModelUtils.composite(
-                        ItemModelUtils.plainModel(itemBaseModel(copies.entry())), ItemModelUtils.plainModel(markers)));
+                        ItemModelUtils.plainModel(itemBaseModel(copies.entry())), ItemModelUtils.plainModel(looks.items.get(kind))));
             }
+        }
+    }
+
+    /**
+     * What is drawn on top of the vanilla models. The models for blocks are made for the north side.
+     *
+     * @param covers the cover plates of outlets and switches, by the names of their textures
+     * @param items everything that an item has on its sides. All copies of one kind have the same default state
+     */
+    private record CopyParts(MultiVariant marker, Map<String, MultiVariant> covers, Map<WiredBlocks.Kind, Identifier> items) {
+        static CopyParts create(BlockModelGenerators blockModels, boolean isTranslucent) {
+            String suffix = isTranslucent ? "_translucent" : "";
+            ModelTemplate north = markers(Faces.mask(Direction.NORTH), 0);
+            MultiVariant marker = BlockModelGenerators.plainVariant(north.create(
+                    ElectricityPower.id("block/wired_block_part_marker" + suffix),
+                    copyTextures(Marker.BOTH_WAYS.texture, null, isTranslucent), blockModels.modelOutput));
+            Map<String, MultiVariant> covers = new HashMap<>();
+            for (String cover : List.of(OUTLET_COVER, OUTLET_COVER_ON, OUTLET_COVER_OVERLOADED, SWITCH_COVER, SWITCH_COVER_ON)) {
+                covers.put(cover, BlockModelGenerators.plainVariant(north.create(
+                        ElectricityPower.id("block/wired_block_part_" + cover + suffix),
+                        copyTextures(coverTexture(cover), null, isTranslucent), blockModels.modelOutput)));
+            }
+            Map<WiredBlocks.Kind, Identifier> items = new EnumMap<>(WiredBlocks.Kind.class);
+            for (WiredBlocks.Kind kind : WiredBlocks.Kind.values()) {
+                FacadeBlock block = WiredBlocks.ALL.getFirst().get(kind).block().get();
+                int ends = ends(block.describeNode(block.defaultBlockState()));
+                Material cover = switch (kind) {
+                    case STRAIGHT, CORNER, JUNCTION -> null;
+                    case OUTLET -> coverTexture(OUTLET_COVER);
+                    case SWITCH -> coverTexture(SWITCH_COVER);
+                };
+                int front = cover == null ? 0 : Faces.mask(Direction.NORTH);
+                items.put(kind, markers(ends & ~front, front).create(
+                        ElectricityPower.id("item/wired_block_markers_" + kind.name().toLowerCase(Locale.ROOT) + suffix),
+                        copyTextures(Marker.BOTH_WAYS.texture, cover, isTranslucent), blockModels.modelOutput));
+            }
+            return new CopyParts(marker, covers, items);
+        }
+    }
+
+    private static Material coverTexture(String cover) {
+        return new Material(ElectricityPower.id("block/" + cover));
+    }
+
+    private static void addOutlet(MultiPartGenerator parts, CopyParts looks) {
+        addMarkersExceptFront(parts, OutletBlock.FACING, looks.marker);
+        for (Direction front : Direction.values()) {
+            parts.with(BlockModelGenerators.condition().term(OutletBlock.FACING, front)
+                    .term(OutletBlock.OVERLOADED, false).term(OutletBlock.POWERED, false), onSide(looks.covers.get(OUTLET_COVER), front));
+            parts.with(BlockModelGenerators.condition().term(OutletBlock.FACING, front)
+                    .term(OutletBlock.OVERLOADED, false).term(OutletBlock.POWERED, true), onSide(looks.covers.get(OUTLET_COVER_ON), front));
+            parts.with(BlockModelGenerators.condition().term(OutletBlock.FACING, front)
+                    .term(OutletBlock.OVERLOADED, true), onSide(looks.covers.get(OUTLET_COVER_OVERLOADED), front));
+        }
+    }
+
+    private static void addSwitch(MultiPartGenerator parts, CopyParts looks) {
+        addMarkersExceptFront(parts, SwitchBlock.FACING, looks.marker);
+        for (Direction front : Direction.values()) {
+            parts.with(BlockModelGenerators.condition().term(SwitchBlock.FACING, front).term(SwitchBlock.ON, false),
+                    onSide(looks.covers.get(SWITCH_COVER), front));
+            parts.with(BlockModelGenerators.condition().term(SwitchBlock.FACING, front).term(SwitchBlock.ON, true),
+                    onSide(looks.covers.get(SWITCH_COVER_ON), front));
+        }
+    }
+
+    private static void addMarkersExceptFront(MultiPartGenerator parts, Property<Direction> facing, MultiVariant marker) {
+        for (Direction side : Direction.values()) {
+            Direction[] fronts = Arrays.stream(Direction.values()).filter(front -> front != side).toArray(Direction[]::new);
+            parts.with(BlockModelGenerators.condition().term(facing, fronts[0], Arrays.copyOfRange(fronts, 1, fronts.length)),
+                    onSide(marker, side));
         }
     }
 
@@ -231,10 +309,13 @@ final class WiringModels {
                 .put(CABLE_END, new Material(ElectricityPower.id("block/wire_end")));
     }
 
-    private static TextureMapping copyTextures(boolean isTranslucent) {
+    private static TextureMapping copyTextures(Material marker, @Nullable Material otherMarker, boolean isTranslucent) {
         TextureMapping textures = new TextureMapping()
                 .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(Blocks.CONCRETE.gray()))
-                .put(MARKER, Marker.BOTH_WAYS.texture);
+                .put(MARKER, marker);
+        if (otherMarker != null) {
+            textures.put(OTHER_MARKER, otherMarker);
+        }
         return isTranslucent ? textures.forceAllTranslucent() : textures;
     }
 

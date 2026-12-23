@@ -22,12 +22,13 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Connects or cuts a line by hand. While it is on, power that arrives on any side except the front leaves through all
  * of these sides. It ignores redstone.
  */
-public class SwitchBlock extends PowerNodeBlock {
+public class SwitchBlock extends FacadeBlock {
     /** The side with the toggle. Power neither gets in nor out there. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty ON = BooleanProperty.create("on");
@@ -43,8 +44,13 @@ public class SwitchBlock extends PowerNodeBlock {
         }
     }
 
+    /** The one with a look of its own. */
     public SwitchBlock(Properties properties) {
-        super(properties);
+        this(null, properties);
+    }
+
+    public SwitchBlock(@Nullable BlockState original, Properties properties) {
+        super(original, properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ON, false));
     }
 

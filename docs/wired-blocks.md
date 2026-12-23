@@ -1,16 +1,20 @@
 # Wired blocks
 
-A wired block is a copy of a vanilla block with a wire inside. There are copies of 342 blocks, see the [list](wired-blocks-report.md). It looks like the original, apart from the square markers on the sides that the wire leads to, so that wires can run through walls, floors and ceilings.
+A wired block is a copy of a vanilla block with a wire, an outlet or a switch inside. There are copies of 342 blocks, see the [list](wired-blocks-report.md). It looks like the original, apart from the square markers on the sides that the wire leads to, so that wires can run through walls, floors and ceilings.
 
 ![A wall of nine kinds of blocks, half of them wired, and the wired blocks in the creative inventory](images/wired-blocks.png)
 
-Every original has three copies: a straight one, a corner and a junction. They work like the thin wires in [blocks.md](blocks.md): power flows both ways, they are placed in the same way and have the same range.
+Every original has five copies: a straight one, a corner, a junction, an outlet and a switch. The first three work like the thin wires in [blocks.md](blocks.md): power flows both ways, they are placed in the same way and have the same range. The other two work like the [Outlet](blocks.md#coal-generator-outlet-and-lamp) and the [Switch](blocks.md#switch).
 
 | Block | Recipe (no pattern) | Ends |
 |---|---|---|
 | Wired Stone | Stone and Wire | two opposite sides |
 | Wired Stone (Corner) | Stone and Corner Wire | two sides next to each other |
 | Wired Stone (Junction) | Stone and Wire Junction | all six sides |
+| Wired Stone (Outlet) | Stone and Outlet | like the Outlet |
+| Wired Stone (Switch) | Stone and Switch | like the Switch |
+
+![Switches and outlets with the look of stone, an oak log, glass, ice, a diamond block and bricks, and the plain ones](images/facades.png)
 
 Things to know:
 
@@ -18,18 +22,44 @@ Things to know:
 - A copy is only a building block. It does nothing else that the original does, and it is not in the item and block tags of the original, except for the ones about tools and about being solid. So it cannot be used in the recipes of the original.
 - It looks like the original in its default state. A log, for example, always stands upright, no matter where the wire goes.
 
+## Changing the look with the Paintbrush
+
+The look of a wired block is its **facade**. With the **Paintbrush**, you give a placed block a different one:
+
+1. Sneak and right-click to open the list of all facades.
+2. Scroll to the one that you want and click it. The brush keeps it until you choose another one.
+3. Right-click the blocks that you want to paint.
+
+![The dialog of the Paintbrush, with Bricks as the chosen facade](images/paintbrush.png)
+
+- A painted block stays what it is: a corner stays a corner with the same ends, an outlet keeps its front, and a switch stays on or off. Its power is not interrupted.
+- It works on all wired blocks and on the plain Outlet and Switch. Thin wires, the Booster and the Redstone Relay have no facade.
+- Painting costs nothing. A painted block drops itself with its new facade.
+- The brush cannot bring back the look of the plain Outlet and Switch.
+- While you hold the brush, a click does not turn on a switch.
+
+It is made of any wool, a copper ingot and a stick, and it never breaks:
+
+```text
+W
+C        W = any wool, C = copper ingot, S = stick
+S
+```
+
 ## How it works
 
 There is no code, model or translation for a single block. Everything comes from the catalog [wired_blocks.json](../src/main/resources/electricitypower/wired_blocks.json):
 
 | Part | Where it comes from |
 |---|---|
-| Blocks and items | `WiredBlocks` registers three of each per entry, with the properties of the original |
-| Behaviour | the classes of the thin wires, with `WiringBlock.Form.copyOf(original)` |
-| Look | a multipart block state: the vanilla model from the catalog, plus a marker on the sides with a connection. All blocks share the marker model. Blocks that one can see through use a second one, which is drawn after them |
+| Blocks and items | `WiredBlocks` registers five of each per entry, with the properties of the original |
+| Behaviour | the classes of the thin wires, with `WiringBlock.Form.copyOf(original)`, and `OutletBlock` and `SwitchBlock` with the original. What they share is in `FacadeBlock` |
+| Look | a multipart block state: the vanilla model from the catalog, plus a marker on the sides with a connection. Outlets and switches also have a cover plate on the front. All blocks share the marker model. Blocks that one can see through use a second one, which is drawn after them |
 | Item | a composite of the vanilla model and the markers |
-| Name | "Wired %s", "Wired %s (Corner)" or "Wired %s (Junction)" with the translated name of the original |
+| Name | "Wired %s", "Wired %s (Corner)", "Wired %s (Junction)", "Wired %s (Outlet)" or "Wired %s (Switch)" with the translated name of the original |
 | Drops, recipes and tags | generated from the catalog |
+
+`WiredBlocks.Kind` is what a block is, no matter how it looks. `PaintbrushItem` finds the copy of the same kind with the chosen facade, and `WiredBlocks.Copies.applyTo` takes over all properties of the old block state. The brush stores the id of the vanilla block in the data component `facade`.
 
 ## The catalog
 
@@ -46,7 +76,7 @@ The mod reads the file while the game registers its blocks, so it is part of the
 }
 ```
 
-- `source`: the id of the vanilla block. The ids of the copies are made from it: `electricitypower:wired_stone`, `wired_stone_corner` and `wired_stone_junction`. **Never remove an entry that was in a release**, or these blocks disappear from the worlds of players.
+- `source`: the id of the vanilla block. The ids of the copies are made from it: `electricitypower:wired_stone`, `wired_stone_corner`, `wired_stone_junction`, `wired_stone_outlet` and `wired_stone_switch`. **Never remove an entry that was in a release**, or these blocks disappear from the worlds of players.
 - `base_model`: what the block looks like in its default state, copied from its vanilla block state file. If there are several models, the game picks one at random for each position. Only `model` is required.
   - `x`, `y`, `z`: the rotation, 0, 90, 180 or 270
   - `uvlock`: whether the texture stays in place when the model is rotated

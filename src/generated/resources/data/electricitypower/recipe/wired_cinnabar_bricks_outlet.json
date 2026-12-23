@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_cinnabar_bricks",
+  "ingredients": [
+    "minecraft:cinnabar_bricks",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_cinnabar_bricks_outlet"
+  }
+}

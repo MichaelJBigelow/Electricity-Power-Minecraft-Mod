@@ -2,13 +2,19 @@ package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.FacadeBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.item.WiredBlockItem;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -17,16 +23,18 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Copies of vanilla blocks with a wire inside: a straight one, a corner and a junction for each block in the catalog
- * {@code wired_blocks.json}. The mod never looks at the block registry to find out which blocks to copy, so the ids stay
+ * Copies of vanilla blocks with a wire inside: a straight one, a corner, a junction, an outlet and a switch for each block in
+ * the catalog {@code wired_blocks.json}. The mod never looks at the block registry to find out which blocks to copy, so the ids stay
  * the same no matter which other mods there are.
  */
 public final class WiredBlocks {
@@ -37,37 +45,100 @@ public final class WiredBlocks {
     public static final String STRAIGHT_NAME_KEY = "block.electricitypower.wired_straight";
     public static final String CORNER_NAME_KEY = "block.electricitypower.wired_corner";
     public static final String JUNCTION_NAME_KEY = "block.electricitypower.wired_junction";
+    public static final String OUTLET_NAME_KEY = "block.electricitypower.wired_outlet";
+    public static final String SWITCH_NAME_KEY = "block.electricitypower.wired_switch";
 
-    /** A wired copy and the item that places it. */
-    public record Copy<B extends WiringBlock>(DeferredBlock<B> block, DeferredItem<BlockItem> item) {
+    /** What a wired copy does. */
+    public enum Kind {
+        STRAIGHT, CORNER, JUNCTION, OUTLET, SWITCH;
+
+        /** The kind of a block that can get a different facade, or null for all other blocks. */
+        public static @Nullable Kind of(Block block) {
+            // These two can get one even if they are not a copy yet, because they are full blocks anyway.
+            if (block instanceof OutletBlock) {
+                return OUTLET;
+            }
+            if (block instanceof SwitchBlock) {
+                return SWITCH;
+            }
+            if (!(block instanceof WiringBlock wire) || wire.original() == null) {
+                return null;
+            }
+            return wire instanceof CornerWiringBlock ? CORNER : wire instanceof JunctionWiringBlock ? JUNCTION : STRAIGHT;
+        }
     }
 
-    /** The three wired copies of one vanilla block. */
-    public record Copies(
-            WiredBlockEntry entry, Copy<StraightWiringBlock> straight, Copy<CornerWiringBlock> corner, Copy<JunctionWiringBlock> junction) {
-        public List<Copy<? extends WiringBlock>> all() {
-            return List.of(straight, corner, junction);
+    /** A wired copy and the item that places it. */
+    public record Copy<B extends FacadeBlock>(DeferredBlock<B> block, DeferredItem<BlockItem> item) {
+    }
+
+    /** The wired copies of one vanilla block. */
+    public record Copies(WiredBlockEntry entry, Copy<StraightWiringBlock> straight, Copy<CornerWiringBlock> corner,
+            Copy<JunctionWiringBlock> junction, Copy<OutletBlock> outlet, Copy<SwitchBlock> toggle) {
+        public List<Copy<? extends FacadeBlock>> all() {
+            return List.of(straight, corner, junction, outlet, toggle);
+        }
+
+        public Copy<? extends FacadeBlock> get(Kind kind) {
+            return switch (kind) {
+                case STRAIGHT -> straight;
+                case CORNER -> corner;
+                case JUNCTION -> junction;
+                case OUTLET -> outlet;
+                case SWITCH -> toggle;
+            };
+        }
+
+        /** The vanilla block that they look like. */
+        public Block original() {
+            return WiredBlocks.original(entry.source()).getBlock();
+        }
+
+        /**
+         * A placed block with this facade instead of its own. It stays the same kind of block and keeps its state, such as the
+         * sides that it connects.
+         *
+         * @return null if the block cannot have a facade
+         */
+        public @Nullable BlockState applyTo(BlockState state) {
+            Kind kind = Kind.of(state.getBlock());
+            return kind == null ? null : get(kind).block().get().withPropertiesOf(state);
         }
     }
 
     /** All wired copies, in the order of the catalog. */
     public static final List<Copies> ALL = WiredBlockEntry.readCatalog().stream().map(WiredBlocks::register).toList();
 
+    private static final Map<Identifier, Copies> BY_SOURCE =
+            ALL.stream().collect(Collectors.toMap(copies -> copies.entry().source(), Function.identity()));
+
     private WiredBlocks() {
+    }
+
+    /** The copies of a vanilla block, or null if there are none. */
+    public static @Nullable Copies of(Identifier source) {
+        return BY_SOURCE.get(source);
     }
 
     private static Copies register(WiredBlockEntry entry) {
         String name = "wired_" + entry.source().getPath();
         return new Copies(entry,
-                register(entry.source(), name, STRAIGHT_NAME_KEY, StraightWiringBlock::new),
-                register(entry.source(), name + "_corner", CORNER_NAME_KEY, CornerWiringBlock::new),
-                register(entry.source(), name + "_junction", JUNCTION_NAME_KEY, JunctionWiringBlock::new));
+                register(entry.source(), name, STRAIGHT_NAME_KEY, wiring(StraightWiringBlock::new)),
+                register(entry.source(), name + "_corner", CORNER_NAME_KEY, wiring(CornerWiringBlock::new)),
+                register(entry.source(), name + "_junction", JUNCTION_NAME_KEY, wiring(JunctionWiringBlock::new)),
+                register(entry.source(), name + "_outlet", OUTLET_NAME_KEY, OutletBlock::new),
+                register(entry.source(), name + "_switch", SWITCH_NAME_KEY, SwitchBlock::new));
     }
 
-    private static <B extends WiringBlock> Copy<B> register(
-            Identifier source, String name, String nameKey, BiFunction<WiringBlock.Form, BlockBehaviour.Properties, B> factory) {
+    private static <B extends WiringBlock> BiFunction<BlockState, BlockBehaviour.Properties, B> wiring(
+            BiFunction<WiringBlock.Form, BlockBehaviour.Properties, B> factory) {
+        return (original, properties) -> factory.apply(WiringBlock.Form.copyOf(original), properties);
+    }
+
+    private static <B extends FacadeBlock> Copy<B> register(
+            Identifier source, String name, String nameKey, BiFunction<BlockState, BlockBehaviour.Properties, B> factory) {
         DeferredBlock<B> block = BLOCKS.registerBlock(name,
-                properties -> factory.apply(WiringBlock.Form.copyOf(original(source)), properties),
+                properties -> factory.apply(original(source), properties),
                 () -> copyProperties(original(source))
                         .overrideDescription(nameKey)
                         // The copy has its own loot table, not the one of the original.

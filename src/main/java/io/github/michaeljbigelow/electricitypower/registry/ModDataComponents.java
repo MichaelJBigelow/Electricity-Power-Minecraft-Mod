@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.wiring.WireEnd;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -26,6 +27,11 @@ public final class ModDataComponents {
     /** The first side that was picked with a Wire Tool. Not saved, because it only matters until the second click. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<WireEnd>> WIRE_START =
             DATA_COMPONENTS.registerComponentType("wire_start", builder -> builder.networkSynchronized(WireEnd.STREAM_CODEC));
+
+    /** The vanilla block whose look a Paintbrush applies. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> FACADE =
+            DATA_COMPONENTS.registerComponentType("facade",
+                    builder -> builder.persistent(Identifier.CODEC).networkSynchronized(Identifier.STREAM_CODEC));
 
     private ModDataComponents() {
     }

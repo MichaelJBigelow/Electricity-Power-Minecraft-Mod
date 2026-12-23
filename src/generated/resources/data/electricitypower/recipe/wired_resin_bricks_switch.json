@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_resin_bricks",
+  "ingredients": [
+    "minecraft:resin_bricks",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_resin_bricks_switch"
+  }
+}

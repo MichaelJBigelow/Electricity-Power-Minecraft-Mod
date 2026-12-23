@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_gold_block",
+  "ingredients": [
+    "minecraft:gold_block",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_gold_block_switch"
+  }
+}

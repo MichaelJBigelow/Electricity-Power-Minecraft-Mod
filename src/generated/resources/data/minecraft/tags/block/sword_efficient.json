@@ -3,8 +3,12 @@
     "electricitypower:wired_melon",
     "electricitypower:wired_melon_corner",
     "electricitypower:wired_melon_junction",
+    "electricitypower:wired_melon_outlet",
+    "electricitypower:wired_melon_switch",
     "electricitypower:wired_pumpkin",
     "electricitypower:wired_pumpkin_corner",
-    "electricitypower:wired_pumpkin_junction"
+    "electricitypower:wired_pumpkin_junction",
+    "electricitypower:wired_pumpkin_outlet",
+    "electricitypower:wired_pumpkin_switch"
   ]
 }

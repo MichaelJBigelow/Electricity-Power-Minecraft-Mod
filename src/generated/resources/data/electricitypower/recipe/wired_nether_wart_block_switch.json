@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_nether_wart_block",
+  "ingredients": [
+    "minecraft:nether_wart_block",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_nether_wart_block_switch"
+  }
+}
