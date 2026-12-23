@@ -1,6 +1,6 @@
 # Wired blocks
 
-A wired block is a copy of a vanilla block with a wire inside. There are copies of 342 blocks, see the [list](wired-blocks-report.md). It looks like the original, apart from the round markers on the sides that the wire leads to, so that wires can run through walls, floors and ceilings.
+A wired block is a copy of a vanilla block with a wire inside. There are copies of 342 blocks, see the [list](wired-blocks-report.md). It looks like the original, apart from the square markers on the sides that the wire leads to, so that wires can run through walls, floors and ceilings.
 
 ![A wall of nine kinds of blocks, half of them wired, and the wired blocks in the creative inventory](images/wired-blocks.png)
 

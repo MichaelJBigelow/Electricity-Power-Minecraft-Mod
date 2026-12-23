@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Looks of the wiring blocks. A thin wire is a cable from the centre to every connected side, so a line of them looks like
- * one long cable. A copy of a vanilla block is the model of that block with a round marker on every connected side.
+ * one long cable. A copy of a vanilla block is the model of that block with a square marker on every connected side.
  */
 final class WiringModels {
     /**
@@ -128,7 +128,7 @@ final class WiringModels {
     }
 
     /**
-     * The same metal on all sides, with a round marker for electricity and one for redstone. The outlines follow the
+     * The same metal on all sides, with a square marker for electricity and one for redstone. The outlines follow the
      * scheme of {@link Marker}. The one for redstone shines while there is a signal.
      */
     static void createRedstoneConverter(BlockModelGenerators blockModels, Block block) {

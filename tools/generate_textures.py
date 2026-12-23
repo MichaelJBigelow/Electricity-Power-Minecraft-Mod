@@ -149,9 +149,7 @@ def generator_front(turn=None):
 
 def outlet_side():
     image = plate(PLASTIC, seed=11)
-    fill(image, 5, 5, 10, 10, COPPER["dark"])
-    fill(image, 6, 6, 9, 9, COPPER["base"][1])
-    fill(image, 6, 6, 9, 6, COPPER["light"])
+    image.alpha_composite(marker(COPPER))
     return image
 
 
@@ -210,21 +208,12 @@ def lamp(lit):
     return image
 
 
-def marker(circle, outline=None):
-    """The circle on the sides where power gets in or out: black outline in, white outline out, no outline both ways."""
+def marker(square, outline=None):
+    """The square on the sides where power gets in or out: black outline in, white outline out, no outline both ways."""
     image = Image.new("RGBA", (SIZE, SIZE))
-    outline = outline or circle["dark"]
-    half_widths = [2, 3, 4, 4, 4, 4, 3, 2]
-    for row, half_width in enumerate(half_widths):
-        y = 4 + row
-        fill(image, 8 - half_width, y, 7 + half_width, y, outline)
-        if 0 < row < 7:
-            inner = min(half_width - 1, half_widths[row - 1], half_widths[row + 1])
-            fill(image, 8 - inner, y, 7 + inner, y, circle["base"][row % 3])
-    fill(image, 6, 5, 7, 5, circle["light"])
-    put(image, 5, 6, circle["light"])
-    fill(image, 8, 10, 9, 10, circle["dark"])
-    put(image, 10, 9, circle["dark"])
+    fill(image, 5, 5, 10, 10, outline or square["dark"])
+    fill(image, 6, 6, 9, 9, square["base"][1])
+    fill(image, 6, 6, 9, 6, square["light"])
     return image
 
 
