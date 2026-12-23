@@ -1,7 +1,9 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.client.TvPlayers;
 import io.github.michaeljbigelow.electricitypower.tv.TvChannels;
+import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -30,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  * A TV that is plugged in at the back. A right-click goes to the next channel, and after the last one the TV is off. Sneak and
  * right-click opens the dialog with the videos of the channels.
  *
- * <p>There is no player for the videos yet, so the screen only shows static and the number of the channel.
+ * <p>A channel with a {@link TvVideo} plays it. There is no player for videos from YouTube yet, so all other channels only show
+ * static and their number.
  */
 public class VintageTvBlock extends FacingMachineBlock {
     /** The channel that is on, or that comes on when somebody turns on the TV. */
@@ -123,10 +126,23 @@ public class VintageTvBlock extends FacingMachineBlock {
         return new VintageTvBlockEntity(pos, state);
     }
 
-    /** Nothing happens in a TV by itself. */
+    /** The video that somebody in front of the TV sees at the moment, or null if there is none. */
+    public static @Nullable TvVideo playing(BlockState state) {
+        return isRunning(state) ? TvVideo.onChannel(state.getValue(CHANNEL)) : null;
+    }
+
+    /** Nothing happens in the TV on the server. The client plays the video, also while nobody looks at the screen. */
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state,
             BlockEntityType<T> type) {
-        return null;
+        if (!level.isClientSide() || playing(state) == null) {
+            return null;
+        }
+        // A server never gets here, so it never loads the class TvPlayers, which only exists on the client.
+        return (tickLevel, pos, tickState, blockEntity) -> {
+            if (blockEntity instanceof VintageTvBlockEntity tv) {
+                TvPlayers.play(tv);
+            }
+        };
     }
 }

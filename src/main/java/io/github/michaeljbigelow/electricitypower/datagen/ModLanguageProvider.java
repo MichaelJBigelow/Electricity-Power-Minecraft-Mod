@@ -20,6 +20,7 @@ import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import io.github.michaeljbigelow.electricitypower.wiring.WirePlan;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -145,7 +146,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add(VintageTvScreen.FIELD_KEY, "YouTube link for channel %s");
         add(VintageTvScreen.EMPTY_KEY, "No video");
         add(VintageTvScreen.INVALID_KEY, "Not a link to a YouTube video");
+        add(VintageTvScreen.INCLUDED_KEY, "This video is a part of the mod");
         add(VintageTvScreen.SAVE_KEY, "Save");
+        add(TvVideo.POTATO_JETPACKS.titleKey(), "Potato Jetpacks");
+        add(ModSoundDefinitionsProvider.TV_SUBTITLE, "TV plays");
         addItem(ModItems.FLASHLIGHT, "Flashlight");
         add(FlashlightItem.EMPTY_KEY, "The battery is empty");
         addBlock(ModBlocks.BEAM_LIGHT, "Flashlight Beam");

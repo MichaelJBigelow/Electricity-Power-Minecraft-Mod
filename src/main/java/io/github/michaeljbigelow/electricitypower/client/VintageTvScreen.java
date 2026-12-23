@@ -4,9 +4,11 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.menu.VintageTvMenu;
 import io.github.michaeljbigelow.electricitypower.tv.SaveTvChannels;
 import io.github.michaeljbigelow.electricitypower.tv.TvChannels;
+import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import io.github.michaeljbigelow.electricitypower.tv.YouTubeLink;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
@@ -19,11 +21,15 @@ import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
-/** The dialog of the Vintage TV: a text field with a link to YouTube for every channel. */
+/**
+ * The dialog of the Vintage TV: a text field with a link to YouTube for every channel. A channel with a video of the mod only
+ * shows its title.
+ */
 public class VintageTvScreen extends AbstractContainerScreen<VintageTvMenu> {
     public static final String FIELD_KEY = "container.electricitypower.vintage_tv.field";
     public static final String EMPTY_KEY = "container.electricitypower.vintage_tv.empty";
     public static final String INVALID_KEY = "container.electricitypower.vintage_tv.invalid";
+    public static final String INCLUDED_KEY = "container.electricitypower.vintage_tv.included";
     public static final String SAVE_KEY = "container.electricitypower.vintage_tv.save";
 
     private static final Identifier BACKGROUND = ElectricityPower.id("textures/gui/container/vintage_tv.png");
@@ -72,6 +78,13 @@ public class VintageTvScreen extends AbstractContainerScreen<VintageTvMenu> {
     private EditBox addField(int channel, String text) {
         EditBox field = new EditBox(font, leftPos + FIELD_X, topPos + rowY(channel), FIELD_WIDTH, FIELD_HEIGHT,
                 Component.translatable(FIELD_KEY, channel));
+        TvVideo included = TvVideo.onChannel(channel);
+        if (included != null) {
+            field.setValue(Component.translatable(included.titleKey()).getString());
+            field.setEditable(false);
+            field.setTooltip(Tooltip.create(Component.translatable(INCLUDED_KEY)));
+            return addRenderableWidget(field);
+        }
         field.setMaxLength(YouTubeLink.MAX_LENGTH);
         field.setHint(Component.translatable(EMPTY_KEY).withStyle(EditBox.DEFAULT_HINT_STYLE));
         field.setValue(text);
@@ -84,16 +97,27 @@ public class VintageTvScreen extends AbstractContainerScreen<VintageTvMenu> {
         return FIELDS_Y + (channel - 1) * ROW_HEIGHT;
     }
 
-    /** The id of the video that a field leads to, {@link TvChannels#NOTHING} if it is empty, or null if it is wrong. */
-    private static @Nullable String video(EditBox field) {
+    /**
+     * The id of the video that the field of a channel leads to, {@link TvChannels#NOTHING} if it is empty, or null if it is wrong.
+     * The id of a channel with a video of the mod stays as it is.
+     */
+    private @Nullable String video(int channel) {
+        if (TvVideo.onChannel(channel) != null) {
+            return menu.channels().video(channel);
+        }
+        EditBox field = fields.get(channel - 1);
         return field.getValue().isBlank() ? TvChannels.NOTHING : YouTubeLink.videoId(field.getValue());
     }
 
     /** Marks the fields that are wrong. As long as there is one, nothing can be saved. */
     private void check() {
         boolean allValid = true;
-        for (EditBox field : fields) {
-            boolean valid = video(field) != null;
+        for (int channel = 1; channel <= TvChannels.COUNT; channel++) {
+            if (TvVideo.onChannel(channel) != null) {
+                continue;
+            }
+            EditBox field = fields.get(channel - 1);
+            boolean valid = video(channel) != null;
             field.setTextColor(valid ? EditBox.DEFAULT_TEXT_COLOR : INVALID_COLOR);
             field.setTooltip(valid ? null : Tooltip.create(Component.translatable(INVALID_KEY)));
             allValid &= valid;
@@ -103,7 +127,7 @@ public class VintageTvScreen extends AbstractContainerScreen<VintageTvMenu> {
 
     private void save() {
         ClientPacketDistributor.sendToServer(new SaveTvChannels(menu.containerId,
-                new TvChannels(fields.stream().map(VintageTvScreen::video).toList())));
+                new TvChannels(IntStream.rangeClosed(1, TvChannels.COUNT).mapToObj(this::video).toList())));
         onClose();
     }
 

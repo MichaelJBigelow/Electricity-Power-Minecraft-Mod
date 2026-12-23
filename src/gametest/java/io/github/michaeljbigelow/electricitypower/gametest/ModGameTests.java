@@ -284,6 +284,8 @@ public final class ModGameTests {
         add(tests, "tv_needs_the_front_of_an_outlet", VintageTvTests::needsTheFrontOfAnOutlet);
         add(tests, "tv_right_click_goes_through_the_channels", VintageTvTests::rightClickGoesThroughTheChannels);
         add(tests, "tv_keeps_the_channel_without_power", VintageTvTests::keepsTheChannelWithoutPower);
+        add(tests, "tv_plays_the_video_only_on_channel_two", VintageTvTests::playsTheVideoOnlyOnChannelTwo);
+        add(tests, "tv_remembers_when_the_video_started", VintageTvTests::remembersWhenTheVideoStarted);
         add(tests, "tv_uses_power_only_while_it_is_on", VintageTvTests::usesPowerOnlyWhileItIsOn);
         add(tests, "tv_overload_turns_the_screen_off", VintageTvTests::overloadTurnsTheScreenOff);
         add(tests, "tv_sneaking_does_not_change_the_channel", VintageTvTests::sneakingDoesNotChangeTheChannel);

@@ -22,9 +22,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/** Keeps the channels of a Vintage TV, and sends them to the players nearby. */
+/** Keeps the channels of a Vintage TV and the time when its video started, and sends both to the players nearby. */
 public class VintageTvBlockEntity extends BlockEntity implements MenuProvider {
     private TvChannels channels = TvChannels.DEFAULT;
+    /** The game time when the screen came on or went to another channel. All players see the same part of a video. */
+    private long startedAt;
 
     public VintageTvBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntityTypes.VINTAGE_TV.get(), pos, state);
@@ -42,6 +44,22 @@ public class VintageTvBlockEntity extends BlockEntity implements MenuProvider {
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    public long startedAt() {
+        return startedAt;
+    }
+
+    /** The game sends the time to the players nearby together with the new state. */
+    @Override
+    public void setBlockState(BlockState state) {
+        BlockState old = getBlockState();
+        super.setBlockState(state);
+        if (level != null && !level.isClientSide() && (VintageTvBlock.isRunning(state) != VintageTvBlock.isRunning(old)
+                || !state.getValue(VintageTvBlock.CHANNEL).equals(old.getValue(VintageTvBlock.CHANNEL)))) {
+            startedAt = level.getGameTime();
+            setChanged();
         }
     }
 
@@ -65,12 +83,14 @@ public class VintageTvBlockEntity extends BlockEntity implements MenuProvider {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.store("channels", TvChannels.CODEC, channels);
+        output.putLong("started_at", startedAt);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         channels = input.read("channels", TvChannels.CODEC).orElse(TvChannels.DEFAULT);
+        startedAt = input.getLongOr("started_at", 0);
     }
 
     @Override

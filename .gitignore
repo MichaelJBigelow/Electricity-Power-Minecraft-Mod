@@ -35,6 +35,8 @@ bin/
 ### Minecraft Modding ###
 run*/
 !**/src/**/run*/
+# The unit tests leave an empty log here.
+/logs/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/

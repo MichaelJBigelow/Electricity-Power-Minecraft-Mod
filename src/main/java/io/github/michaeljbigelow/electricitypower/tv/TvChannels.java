@@ -9,7 +9,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * What is on the channels of a TV.
+ * The videos from YouTube on the channels of a TV. A channel with a {@link TvVideo} shows that instead.
  *
  * @param videos the id of the YouTube video of every channel, or {@link #NOTHING}. The first one belongs to channel 1
  */

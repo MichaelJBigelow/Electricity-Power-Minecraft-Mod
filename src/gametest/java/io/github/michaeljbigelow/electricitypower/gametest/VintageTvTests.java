@@ -7,6 +7,7 @@ import io.github.michaeljbigelow.electricitypower.menu.VintageTvMenu;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.tv.TvChannels;
+import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** The Vintage TV: its power, its channels and its dialog. */
 final class VintageTvTests {
@@ -138,6 +140,55 @@ final class VintageTvTests {
                 .thenSucceed();
     }
 
+    static void playsTheVideoOnlyOnChannelTwo(GameTestHelper helper) {
+        tv(helper, false);
+        outlet(helper, Direction.SOUTH);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPlaying(helper, null, "while it is off");
+                    for (int channel = 1; channel <= TvChannels.COUNT; channel++) {
+                        helper.useBlock(TV, player);
+                        assertPlaying(helper, channel == 2 ? TvVideo.POTATO_JETPACKS : null, "on channel " + channel);
+                    }
+                    helper.setBlock(TV, helper.getBlockState(TV).setValue(VintageTvBlock.CHANNEL, 2));
+                    helper.setBlock(TV.south(2), Blocks.AIR);
+                })
+                .thenExecuteAfter(SETTLE, () -> assertPlaying(helper, null, "without power"))
+                .thenSucceed();
+    }
+
+    private static void assertPlaying(GameTestHelper helper, @Nullable TvVideo video, String when) {
+        helper.assertTrue(VintageTvBlock.playing(helper.getBlockState(TV)) == video, "wrong video " + when);
+    }
+
+    /** The video starts from the beginning after every change of the channel and when the power comes back, but not in between. */
+    static void remembersWhenTheVideoStarted(GameTestHelper helper) {
+        tv(helper, false);
+        outlet(helper, Direction.SOUTH);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        VintageTvBlockEntity tv = helper.getBlockEntity(TV, VintageTvBlockEntity.class);
+        long[] started = new long[1];
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    helper.useBlock(TV, player);
+                    helper.useBlock(TV, player);
+                    started[0] = helper.getLevel().getGameTime();
+                    helper.assertValueEqual(tv.startedAt(), started[0], "start on channel 2");
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    tv.setChannels(OTHER_CHANNELS);
+                    helper.assertValueEqual(tv.startedAt(), started[0], "start after a while");
+                    helper.setBlock(TV.south(2), Blocks.AIR);
+                })
+                .thenExecuteAfter(SETTLE, () -> NetworkTests.source(helper, TV.south(2)))
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPlaying(helper, TvVideo.POTATO_JETPACKS, "when the power is back");
+                    helper.assertTrue(tv.startedAt() >= started[0] + 2 * SETTLE, "The video goes on after a power cut");
+                })
+                .thenSucceed();
+    }
+
     static void usesPowerOnlyWhileItIsOn(GameTestHelper helper) {
         tv(helper, false);
         outlet(helper, Direction.SOUTH);
@@ -203,7 +254,12 @@ final class VintageTvTests {
     }
 
     static void keepsItsChannelsWhenSaved(GameTestHelper helper) {
-        tv(helper, false);
+        tv(helper, true);
+        outlet(helper, Direction.SOUTH);
+        helper.runAfterDelay(SETTLE, () -> checkSavedData(helper));
+    }
+
+    private static void checkSavedData(GameTestHelper helper) {
         VintageTvBlockEntity tv = helper.getBlockEntity(TV, VintageTvBlockEntity.class);
         tv.setChannels(OTHER_CHANNELS);
         var registries = helper.getLevel().registryAccess();
@@ -211,6 +267,8 @@ final class VintageTvTests {
         var loaded = new VintageTvBlockEntity(tv.getBlockPos(), tv.getBlockState());
         loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, tv.getUpdateTag(registries)));
         helper.assertValueEqual(loaded.channels(), OTHER_CHANNELS, "channels");
+        helper.assertTrue(tv.startedAt() > 0, "The TV did not notice that it was turned on");
+        helper.assertValueEqual(loaded.startedAt(), tv.startedAt(), "start");
         helper.succeed();
     }
 

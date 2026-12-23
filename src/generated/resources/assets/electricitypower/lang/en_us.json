@@ -74,6 +74,7 @@
   "container.electricitypower.redstone_converter.swap": "Swap input and output",
   "container.electricitypower.vintage_tv.empty": "No video",
   "container.electricitypower.vintage_tv.field": "YouTube link for channel %s",
+  "container.electricitypower.vintage_tv.included": "This video is a part of the mod",
   "container.electricitypower.vintage_tv.invalid": "Not a link to a YouTube video",
   "container.electricitypower.vintage_tv.save": "Save",
   "container.electricitypower.washing_machine.needs": "Add damaged armor, detergent",
@@ -137,5 +138,7 @@
   "item.electricitypower.wrench": "Wrench",
   "item.electricitypower.zombie_jerky": "Zombie Jerky",
   "itemGroup.electricitypower.main": "Electricity Power",
-  "itemGroup.electricitypower.wired_blocks": "Electricity Power: Wired Blocks"
+  "itemGroup.electricitypower.wired_blocks": "Electricity Power: Wired Blocks",
+  "subtitles.electricitypower.vintage_tv": "TV plays",
+  "tv.electricitypower.potato_jetpacks": "Potato Jetpacks"
 }
