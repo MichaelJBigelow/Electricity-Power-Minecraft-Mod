@@ -8,7 +8,7 @@ import io.github.michaeljbigelow.electricitypower.ServerConfig;
  * @param maxRange how many wires power can cross before it needs a booster, or 0 for any number
  * @param limits whether outlets turn off when their circuit is overloaded
  * @param coalGeneratorSupply the watts that a burning coal generator supplies
- * @param lampLoad the watts that a lamp uses
+ * @param lampLoad the watts that a lamp or a floor lamp uses
  * @param smallWindTurbineSupply the watts that a small wind turbine supplies in normal weather
  * @param washingMachineLoad the watts that a washing machine uses while it is on
  * @param microwaveLoad the watts that a microwave oven uses while it is on
@@ -20,11 +20,14 @@ import io.github.michaeljbigelow.electricitypower.ServerConfig;
  * @param powerBankCapacity how much a power bank stores, in watt-minutes
  * @param vintageTvLoad the watts that a vintage TV uses while it is on
  * @param vintageRadioLoad the watts that a vintage radio uses while it is on
+ * @param electricFireplaceLoad the watts that an electric fireplace uses at full power
+ * @param ceilingFanLoad the watts that a ceiling fan uses at full power
+ * @param chandelierLoad the watts that a chandelier uses
  */
 public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSupply, int lampLoad,
         int smallWindTurbineSupply, int washingMachineLoad, int microwaveLoad, int chargingStationLoad, int uvLightLoad,
         int exteriorWallLampLoad, int solarPanelSupply, int powerBankSupply, int powerBankCapacity, int vintageTvLoad,
-        int vintageRadioLoad) {
+        int vintageRadioLoad, int electricFireplaceLoad, int ceilingFanLoad, int chandelierLoad) {
     /** The settings of somebody who has not changed anything. */
     public static PowerSettings defaults() {
         return new PowerSettings(ServerConfig.MAX_WIRE_RANGE.getDefault(), ServerConfig.ENABLE_POWER_LIMITS.getDefault(),
@@ -34,11 +37,12 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 ServerConfig.UV_LIGHT_LOAD.getDefault(), ServerConfig.EXTERIOR_WALL_LAMP_LOAD.getDefault(),
                 ServerConfig.SOLAR_PANEL_SUPPLY.getDefault(), ServerConfig.POWER_BANK_SUPPLY.getDefault(),
                 ServerConfig.POWER_BANK_CAPACITY.getDefault(), ServerConfig.VINTAGE_TV_LOAD.getDefault(),
-                ServerConfig.VINTAGE_RADIO_LOAD.getDefault());
+                ServerConfig.VINTAGE_RADIO_LOAD.getDefault(), ServerConfig.ELECTRIC_FIREPLACE_LOAD.getDefault(),
+                ServerConfig.CEILING_FAN_LOAD.getDefault(), ServerConfig.CHANDELIER_LOAD.getDefault());
     }
 
-    /** The current settings of the server. */
-    static PowerSettings configured() {
+    /** The current settings of the server. A client knows them too while it is in a world. */
+    public static PowerSettings configured() {
         return new PowerSettings(ServerConfig.MAX_WIRE_RANGE.get(), ServerConfig.ENABLE_POWER_LIMITS.get(),
                 ServerConfig.COAL_GENERATOR_SUPPLY.get(), ServerConfig.LAMP_LOAD.get(),
                 ServerConfig.SMALL_WIND_TURBINE_SUPPLY.get(), ServerConfig.WASHING_MACHINE_LOAD.get(),
@@ -46,18 +50,21 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 ServerConfig.UV_LIGHT_LOAD.get(), ServerConfig.EXTERIOR_WALL_LAMP_LOAD.get(),
                 ServerConfig.SOLAR_PANEL_SUPPLY.get(), ServerConfig.POWER_BANK_SUPPLY.get(),
                 ServerConfig.POWER_BANK_CAPACITY.get(), ServerConfig.VINTAGE_TV_LOAD.get(),
-                ServerConfig.VINTAGE_RADIO_LOAD.get());
+                ServerConfig.VINTAGE_RADIO_LOAD.get(), ServerConfig.ELECTRIC_FIREPLACE_LOAD.get(),
+                ServerConfig.CEILING_FAN_LOAD.get(), ServerConfig.CHANDELIER_LOAD.get());
     }
 
     public PowerSettings withMaxRange(int maxRange) {
         return new PowerSettings(maxRange, limits, coalGeneratorSupply, lampLoad, smallWindTurbineSupply, washingMachineLoad,
                 microwaveLoad, chargingStationLoad, uvLightLoad, exteriorWallLampLoad,
-                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vintageRadioLoad);
+                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vintageRadioLoad,
+                electricFireplaceLoad, ceilingFanLoad, chandelierLoad);
     }
 
     public PowerSettings withoutLimits() {
         return new PowerSettings(maxRange, false, coalGeneratorSupply, lampLoad, smallWindTurbineSupply, washingMachineLoad,
                 microwaveLoad, chargingStationLoad, uvLightLoad, exteriorWallLampLoad,
-                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vintageRadioLoad);
+                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vintageRadioLoad,
+                electricFireplaceLoad, ceilingFanLoad, chandelierLoad);
     }
 }

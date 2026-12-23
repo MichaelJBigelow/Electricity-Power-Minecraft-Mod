@@ -1,12 +1,16 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.block.ChannelMachineBlock;
+import io.github.michaeljbigelow.electricitypower.block.FireplaceStyle;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
+import io.github.michaeljbigelow.electricitypower.client.AutomaticTimerScreen;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
+import io.github.michaeljbigelow.electricitypower.client.DaylightSensorScreen;
 import io.github.michaeljbigelow.electricitypower.client.DimmerSwitchScreen;
+import io.github.michaeljbigelow.electricitypower.client.ElectricFireplaceScreen;
 import io.github.michaeljbigelow.electricitypower.client.MachineScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
 import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
@@ -42,7 +46,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("enablePowerLimits", "Power limits",
                 "Whether outlets turn off when the appliances of a circuit use more power than its generators supply.");
         addSetting("coalGeneratorSupply", "Coal Generator supply (watts)", "How many watts a burning Coal Generator supplies.");
-        addSetting("lampLoad", "Lamp load (watts)", "How many watts a Lamp uses.");
+        addSetting("lampLoad", "Lamp load (watts)", "How many watts a Lamp or a Floor Lamp uses.");
         addSetting("smallWindTurbineSupply", "Small Wind Turbine supply (watts)",
                 "How many watts a Small Wind Turbine supplies. It supplies twice as much during a thunderstorm.");
         addSetting("washingMachineLoad", "Washing Machine load (watts)", "How many watts a Washing Machine uses while it washes.");
@@ -58,6 +62,10 @@ public class ModLanguageProvider extends LanguageProvider {
                 "How much a Power Bank stores. With 1000, it supplies 100 watts for 10 minutes.");
         addSetting("vintageTvLoad", "Vintage TV load (watts)", "How many watts a Vintage TV uses while it is turned on.");
         addSetting("vintageRadioLoad", "Vintage Radio load (watts)", "How many watts a Vintage Radio uses while it is turned on.");
+        addSetting("electricFireplaceLoad", "Electric Fireplace load (watts)",
+                "How many watts an Electric Fireplace uses at full power.");
+        addSetting("ceilingFanLoad", "Ceiling Fan load (watts)", "How many watts a Ceiling Fan uses at full power.");
+        addSetting("chandelierLoad", "Chandelier load (watts)", "How many watts a Chandelier uses.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -67,6 +75,28 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.SWITCH, "Switch");
         addBlock(ModBlocks.DIMMER_SWITCH, "Dimmer Switch");
         add(DimmerSwitchScreen.OUTPUT_KEY, "Output: %s%%");
+        addBlock(ModBlocks.AUTOMATIC_TIMER, "Automatic Timer");
+        add(AutomaticTimerScreen.TURNS_ON_KEY, "Turns on at");
+        add(AutomaticTimerScreen.TURNS_OFF_KEY, "Turns off at");
+        // %1$s is the hour and %2$s the minute.
+        add(AutomaticTimerScreen.AM_KEY, "%1$s:%2$s AM");
+        add(AutomaticTimerScreen.PM_KEY, "%1$s:%2$s PM");
+        add(AutomaticTimerScreen.HOUR_AM_KEY, "%s AM");
+        add(AutomaticTimerScreen.HOUR_PM_KEY, "%s PM");
+        add(AutomaticTimerScreen.EARLIER_KEY, "%s: 15 minutes earlier");
+        add(AutomaticTimerScreen.LATER_KEY, "%s: 15 minutes later");
+        add(AutomaticTimerScreen.NOW_KEY, "It is %s now");
+        add(AutomaticTimerScreen.ON_KEY, "On until %s");
+        add(AutomaticTimerScreen.OFF_KEY, "Off until %s");
+        add(AutomaticTimerScreen.NEVER_ON_KEY, "Same times: always off");
+        addBlock(ModBlocks.DAYLIGHT_SENSOR, "Daylight Sensor");
+        add(DaylightSensorScreen.QUESTION_KEY, "Power flows while there is");
+        add(DaylightSensorScreen.SUNLIGHT_KEY, "Sunlight");
+        add(DaylightSensorScreen.NO_SUNLIGHT_KEY, "No sunlight");
+        add(DaylightSensorScreen.DETECTED_KEY, "Sunlight detected");
+        add(DaylightSensorScreen.NOT_DETECTED_KEY, "No sunlight detected");
+        add(DaylightSensorScreen.OPEN_KEY, "Power can flow");
+        add(DaylightSensorScreen.CLOSED_KEY, "Power cannot flow");
         addBlock(ModBlocks.BOOSTER, "Booster");
         addBlock(ModBlocks.POWER_METER, "Power Meter");
         for (PowerMeterBlockEntity.Status status : PowerMeterBlockEntity.Status.values()) {
@@ -104,6 +134,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add(OutletBlock.CIRCUIT_KEY, "Supply: %s W, load: %s W");
         add(OutletBlock.OVERLOADED_KEY, "Overloaded! Supply: %s W, load: %s W");
         addBlock(ModBlocks.LAMP, "Lamp");
+        addBlock(ModBlocks.FLOOR_LAMP, "Floor Lamp");
+        addBlock(ModBlocks.CHANDELIER, "Chandelier");
+        addBlock(ModBlocks.CEILING_FAN, "Ceiling Fan");
         addBlock(ModBlocks.EXTERIOR_WALL_LAMP, "Exterior Wall Lamp");
         addBlock(ModBlocks.UV_LIGHT, "UV Light");
         addBlock(ModBlocks.SMALL_WIND_TURBINE, "Small Wind Turbine");
@@ -156,6 +189,16 @@ public class ModLanguageProvider extends LanguageProvider {
             });
         }
         add(ModSoundDefinitionsProvider.RADIO_SUBTITLE, "Radio plays");
+        addBlock(ModBlocks.ELECTRIC_FIREPLACE, "Electric Fireplace");
+        add(ElectricFireplaceScreen.CHOOSE_KEY, "Choose the look of the fire");
+        for (FireplaceStyle style : FireplaceStyle.values()) {
+            add(ElectricFireplaceScreen.nameKey(style), switch (style) {
+                case FLAMES -> "Flames";
+                case GRID -> "Red grid";
+            });
+        }
+        add(ElectricFireplaceScreen.POWER_KEY, "Heat and light: %s%%");
+        add(ElectricFireplaceScreen.NO_POWER_KEY, "No power. Wire goes behind or below");
         addItem(ModItems.FLASHLIGHT, "Flashlight");
         add(FlashlightItem.EMPTY_KEY, "The battery is empty");
         addBlock(ModBlocks.BEAM_LIGHT, "Flashlight Beam");
@@ -181,6 +224,8 @@ public class ModLanguageProvider extends LanguageProvider {
         addItem(ModItems.PAINTBRUSH, "Paintbrush");
         add(PaintbrushItem.FACADE_KEY, "Facade: %s");
         add(PaintbrushItem.NO_FACADE_KEY, "Sneak and right-click to choose a facade");
+        addItem(ModItems.HANDBOOK, "Electricity Power Handbook");
+        HandbookText.addTo(this::add);
         addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
 
         // %s is the name of the vanilla block.

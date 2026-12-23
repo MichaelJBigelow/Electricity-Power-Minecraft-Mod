@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=down,on=false": {
+      "model": "electricitypower:block/automatic_timer",
+      "x": 90
+    },
+    "facing=down,on=true": {
+      "model": "electricitypower:block/automatic_timer_on",
+      "x": 90
+    },
+    "facing=east,on=false": {
+      "model": "electricitypower:block/automatic_timer",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "electricitypower:block/automatic_timer_on",
+      "y": 90
+    },
+    "facing=north,on=false": {
+      "model": "electricitypower:block/automatic_timer"
+    },
+    "facing=north,on=true": {
+      "model": "electricitypower:block/automatic_timer_on"
+    },
+    "facing=south,on=false": {
+      "model": "electricitypower:block/automatic_timer",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "electricitypower:block/automatic_timer_on",
+      "y": 180
+    },
+    "facing=up,on=false": {
+      "model": "electricitypower:block/automatic_timer",
+      "x": 270
+    },
+    "facing=up,on=true": {
+      "model": "electricitypower:block/automatic_timer_on",
+      "x": 270
+    },
+    "facing=west,on=false": {
+      "model": "electricitypower:block/automatic_timer",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "electricitypower:block/automatic_timer_on",
+      "y": 270
+    }
+  }
+}

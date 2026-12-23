@@ -202,12 +202,15 @@ def lamp_base():
     return image
 
 
+LAMP_GLASS = [(84, 48, 32), (104, 62, 38), (124, 78, 46), (142, 96, 58), (158, 114, 74)]
+LAMP_GLASS_ON = [(196, 92, 30), (232, 134, 40), (250, 178, 66), (255, 214, 110), (255, 242, 178)]
+
+
 def lamp(lit):
     """The whole lamp, seen from the side. Every part of the model shows the pixels at its own place."""
     image = lamp_base()
     # From the outside of the pattern to its middle
-    glass = ([(196, 92, 30), (232, 134, 40), (250, 178, 66), (255, 214, 110), (255, 242, 178)] if lit else
-             [(84, 48, 32), (104, 62, 38), (124, 78, 46), (142, 96, 58), (158, 114, 74)])
+    glass = LAMP_GLASS_ON if lit else LAMP_GLASS
     fill(image, 4, 2, 11, 10, WALNUT["dark"])  # The frame of the shade
     fill(image, 4, 2, 4, 10, WALNUT["light"])
     for y in range(8):  # The panes form a stepped diamond, with darker panes in between
@@ -222,6 +225,154 @@ def lamp(lit):
     fill(image, 5, 13, 10, 13, WALNUT["light"])  # The foot
     fill(image, 3, 14, 12, 14, WALNUT["light"])
     fill(image, 3, 15, 12, 15, WALNUT["dark"])
+    return image
+
+
+def floor_lamp_top(lit):
+    """The upper half of the floor lamp, seen from the side: the shade of the lamp, only bigger."""
+    image = lamp_base()
+    glass = LAMP_GLASS_ON if lit else LAMP_GLASS
+    fill(image, 3, 2, 12, 11, WALNUT["dark"])  # The frame of the shade
+    fill(image, 3, 2, 3, 11, WALNUT["light"])
+    for y in range(9):
+        for x in range(8):
+            distance = int((abs(x - 3.5) + abs(y - 4)) * 0.75) - 1
+            tone = 4 - max(0, distance) - (x + y) % 2
+            put(image, 4 + x, 2 + y, glass[max(0, tone)])
+    fill(image, 2, 1, 13, 1, WALNUT["light"])  # The lid
+    for row in (0, 12, 13, 14, 15):  # The knob and the pole
+        put(image, 7, row, COPPER["light"])
+        put(image, 8, row, COPPER["dark"])
+    return image
+
+
+def floor_lamp_bottom():
+    """The lower half: the pole and the foot."""
+    image = lamp_base()
+    for row in range(13):
+        put(image, 7, row, COPPER["light"])
+        put(image, 8, row, COPPER["dark"])
+    fill(image, 4, 13, 11, 13, WALNUT["light"])
+    fill(image, 2, 14, 13, 14, WALNUT["light"])
+    fill(image, 2, 15, 13, 15, WALNUT["dark"])
+    return image
+
+
+def floor_lamp_icon():
+    image = Image.new("RGBA", (SIZE, SIZE))
+    put(image, 7, 0, COPPER["light"])
+    put(image, 8, 0, COPPER["dark"])
+    fill(image, 4, 1, 11, 1, WALNUT["light"])  # The lid
+    fill(image, 5, 2, 10, 7, WALNUT["dark"])  # The shade
+    fill(image, 5, 2, 5, 7, WALNUT["light"])
+    for y in range(5):
+        for x in range(4):
+            distance = int(abs(x - 1.5) + abs(y - 2))
+            put(image, 6 + x, 2 + y, LAMP_GLASS_ON[max(0, 4 - distance - (x + y) % 2)])
+    for row in range(8, 14):  # The pole
+        put(image, 7, row, COPPER["light"])
+        put(image, 8, row, COPPER["dark"])
+    fill(image, 6, 14, 9, 14, WALNUT["light"])  # The foot
+    fill(image, 4, 15, 11, 15, WALNUT["dark"])
+    return image
+
+
+def chandelier_metal():
+    """Copper without an edge. The model cuts all metal parts out of it, and so does the one of the ceiling fan."""
+    rng = random.Random(161)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            put(image, x, y, rng.choice(COPPER["base"]))
+    return image
+
+
+def chandelier_top():
+    """The plate at the ceiling with the marker of an input."""
+    image = chandelier_metal()
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
+def chandelier_candle():
+    """The candle is in the top left corner, two pixels wide and high."""
+    image = plate(CREAM, seed=162)
+    fill(image, 0, 0, 0, 1, CREAM["light"])
+    fill(image, 1, 0, 1, 1, CREAM["base"][0])
+    return image
+
+
+def chandelier_glass(lit):
+    """A bulb is in the top left corner, three pixels wide and four high. Next to it is the drop below the hub."""
+    glass = LAMP_GLASS_ON if lit else LAMP_GLASS
+    image = Image.new("RGBA", (SIZE, SIZE), glass[2] + (255,))
+    for y, tones in enumerate(("121", "242", "343", "121")):
+        for x, tone in enumerate(tones):
+            put(image, x, y, glass[int(tone)])
+    for x, y, tone in ((4, 0, 3), (5, 0, 2), (4, 1, 2), (5, 1, 1)):
+        put(image, x, y, glass[tone])
+    return image
+
+
+def ceiling_fan_top():
+    image = plate(ENAMEL, seed=171)
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
+def ceiling_fan_side():
+    """Only the upper half of the block is there. A copper strip goes around it."""
+    image = plate(ENAMEL, seed=172)
+    fill(image, 0, 5, 15, 5, COPPER["base"][1])
+    fill(image, 0, 6, 15, 6, COPPER["dark"])
+    fill(image, 0, 7, 15, 7, ENAMEL["dark"])
+    return image
+
+
+def ceiling_fan_bottom():
+    """A copper ring around the motor."""
+    image = plate(ENAMEL, seed=173)
+    fill(image, 3, 3, 12, 12, COPPER["dark"])
+    fill(image, 3, 3, 11, 11, COPPER["light"])
+    fill(image, 4, 4, 11, 11, COPPER["base"][0])
+    return image
+
+
+def ceiling_fan_blades():
+    """One sheet for the moving parts: the hub in the first eight rows, a blade below it."""
+    rng = random.Random(174)
+    image = Image.new("RGBA", (32, 32))
+    fill(image, 0, 0, 23, 7, COPPER["base"][1])
+    fill(image, 0, 6, 23, 6, COPPER["light"])
+    fill(image, 0, 7, 23, 7, COPPER["dark"])
+    for y in range(8, 13):  # The grain goes along the blade
+        for x in range(32):
+            put(image, x, y, rng.choice(WALNUT["base"]))
+    fill(image, 0, 12, 31, 12, WALNUT["light"])  # The narrow sides
+    for x0 in (4, 16):  # The top and the bottom, with a copper bracket at the hub
+        fill(image, x0, 8, x0 + 11, 8, WALNUT["light"])
+        fill(image, x0, 11, x0 + 11, 11, WALNUT["dark"])
+        fill(image, x0, 9, x0 + 2, 10, COPPER["base"][0])
+    return image
+
+
+def ceiling_fan_icon():
+    """The fan from the side: the base above, the blades below."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 3, 3, 12, 6, ENAMEL["base"][0])
+    fill(image, 3, 3, 12, 3, ENAMEL["light"])
+    fill(image, 3, 6, 12, 6, COPPER["base"][1])
+    fill(image, 6, 7, 9, 9, COPPER["base"][0])
+    fill(image, 6, 7, 6, 9, COPPER["light"])
+    fill(image, 9, 7, 9, 9, COPPER["dark"])
+    fill(image, 0, 9, 5, 9, WALNUT["light"])
+    fill(image, 0, 10, 5, 10, WALNUT["dark"])
+    fill(image, 10, 9, 15, 9, WALNUT["light"])
+    fill(image, 10, 10, 15, 10, WALNUT["dark"])
+    fill(image, 4, 11, 7, 11, WALNUT["light"])  # A blade that points to the viewer
+    fill(image, 3, 12, 6, 12, WALNUT["base"][1])
+    fill(image, 3, 13, 5, 13, WALNUT["dark"])
+    fill(image, 7, 10, 8, 10, COPPER["dark"])
     return image
 
 
@@ -580,6 +731,26 @@ def wire_tool():
                 put(image, x, y, COPPER["light" if lit else "dark"] if rim else COPPER["base"][1 if (x + y) % 2 else 2])
     for x, y in ((13, 2), (14, 1), (15, 0)):  # The end of the wire
         put(image, x, y, COPPER["light"])
+    return image
+
+
+def handbook():
+    """A closed book, seen like the one of the game, with a copper cover, dark corners and a yellow bolt."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 2, 1, 13, 14, WALNUT["dark"])
+    fill(image, 4, 12, 13, 13, CREAM["base"][0])  # The pages
+    fill(image, 4, 13, 13, 13, CREAM["dark"])
+    fill(image, 4, 1, 13, 11, COPPER["base"][0])  # The cover
+    fill(image, 4, 1, 13, 1, COPPER["light"])
+    fill(image, 13, 2, 13, 11, COPPER["dark"])
+    fill(image, 4, 11, 13, 11, COPPER["dark"])
+    fill(image, 3, 2, 3, 13, WALNUT["light"])  # The spine
+    for x, y in ((12, 2), (13, 1), (12, 10), (13, 11)):
+        put(image, x, y, WALNUT["base"][0])
+    for y, row in enumerate(("..##", ".##.", "####", "..##", ".##.", ".#..")):
+        for x, cell in enumerate(row):
+            if cell == "#":
+                put(image, 6 + x, 3 + y, (255, 214, 64))
     return image
 
 
@@ -978,6 +1149,246 @@ def radio_needle():
     return image
 
 
+def automatic_timer_front(on):
+    """A clock for the whole day, with noon at the top and midnight at the bottom. It has 2 pixels for each one of a normal
+    texture. While power gets through, the button in the middle shines, and so does the light in the corner."""
+    image = plate(PLASTIC, seed=24).resize((32, 32), Image.Resampling.NEAREST)
+    fill(image, 3, 3, 28, 28, PLASTIC["dark"])
+    fill(image, 3, 3, 27, 27, (244, 242, 234))
+    middle = 15.5
+    for y in range(32):
+        for x in range(32):
+            distance = math.hypot(x - middle, y - middle)
+            if distance <= 11.5:
+                day = y < middle
+                put(image, x, y, (62, 60, 56) if distance > 10.5 else (120, 184, 236) if day else (34, 42, 84))
+            if distance <= 7:
+                put(image, x, y, PLASTIC["light"] if distance <= 6 else PLASTIC["dark"])
+    for hour in range(0, 24, 3):
+        angle = 2 * math.pi * hour / 24
+        x, y = round(middle + 9 * math.sin(angle)), round(middle - 9 * math.cos(angle))
+        put(image, x, y, WHITE)
+    fill(image, 15, 5, 16, 6, (255, 220, 84))  # The sun at noon
+    fill(image, 15, 25, 16, 26, (216, 222, 240))  # The moon at midnight
+    fill(image, 14, 14, 17, 17, (240, 124, 40) if on else (120, 116, 108))
+    fill(image, 14, 14, 17, 14, (255, 190, 110) if on else (150, 146, 136))
+    fill(image, 15, 9, 16, 12, COPPER["base"][1])  # The hand
+    fill(image, 25, 25, 26, 26, (72, 208, 84) if on else (112, 48, 44))
+    return image
+
+
+SENSOR_SUN = ["#..##..#", "........", "...##...", "#.####.#", "#.####.#", "...##...", "........", "#..##..#"]
+SENSOR_MOON = ["..###..", ".###...", "###....", "###....", "###...#", ".#####.", "..###.."]
+
+
+def daylight_sensor_side():
+    image = plate(PLASTIC, seed=25)
+    image.alpha_composite(marker(COPPER))
+    return image
+
+
+def daylight_sensor_front(inverted, on):
+    """The front shows what the sensor waits for: the sun or the moon. The housing has no rows 0 to 3."""
+    image = plate(PLASTIC, seed=26)
+    fill(image, 0, 4, 15, 4, PLASTIC["light"])
+    fill(image, 3, 5, 11, 13, PLASTIC["dark"])
+    fill(image, 4, 6, 11, 13, (52, 56, 68))
+    symbol = SENSOR_MOON if inverted else SENSOR_SUN
+    color = (176, 190, 232) if inverted else (255, 206, 72)
+    for y, row in enumerate(symbol):
+        for x, pixel in enumerate(row):
+            if pixel == "#":
+                put(image, 4 + x, 6 + y, color)
+    put(image, 13, 6, (72, 208, 84) if on else (112, 48, 44))
+    return image
+
+
+def daylight_sensor_top():
+    """The ring that holds the dome."""
+    image = plate(PLASTIC, seed=27)
+    fill(image, 0, 2, 15, 2, PLASTIC["light"])
+    fill(image, 0, 13, 15, 13, PLASTIC["dark"])
+    fill(image, 4, 4, 11, 11, STEEL["dark"])
+    return image
+
+
+def daylight_sensor_dome():
+    """The side of the dome: pale glass with a reflection."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        shade = 226 - 5 * y
+        fill(image, 0, y, 15, y, (shade - 40, shade - 10, shade))
+    fill(image, 2, 2, 4, 9, (240, 250, 255))
+    fill(image, 0, 14, 15, 15, STEEL["dark"])
+    return image
+
+
+def daylight_sensor_cell():
+    """The top of the dome, with the winding track of a light sensor below the glass."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 0, 0, 15, 15, (186, 216, 226))
+    fill(image, 2, 2, 13, 13, (206, 120, 62))
+    for row, y in enumerate(range(3, 13, 3)):
+        fill(image, 3 if row % 2 else 2, y, 13 if row % 2 else 12, y, (74, 40, 30))
+    fill(image, 1, 1, 4, 1, (240, 250, 255))
+    fill(image, 1, 1, 1, 4, (240, 250, 255))
+    return image
+
+
+MANTEL = {"base": [(232, 226, 212), (236, 230, 217), (228, 222, 207)], "light": (250, 246, 236), "dark": (176, 166, 146)}
+SLATE = {"base": [(52, 54, 60), (57, 59, 65), (47, 49, 55)], "light": (78, 81, 88), "dark": (32, 33, 38)}
+
+
+def fireplace_wood(seed=151):
+    """Wood with white paint. Only a little of its grain can be seen."""
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        x = 0
+        while x < SIZE:
+            length = rng.randint(3, 8)
+            fill(image, x, y, min(SIZE - 1, x + length), y, rng.choice(MANTEL["base"]))
+            x += length
+    return image
+
+
+def fireplace_front():
+    """The whole front: the mantel, the pillars, the beam above the fire and the foot. The fire is in the middle."""
+    image = fireplace_wood(seed=152)
+    fill(image, 0, 0, 15, 0, MANTEL["light"])
+    fill(image, 0, 1, 15, 1, MANTEL["dark"])
+    for x in (0, 14):  # A groove in each pillar
+        fill(image, x, 2, x, 13, MANTEL["light"])
+        fill(image, x + 1, 2, x + 1, 13, MANTEL["dark"])
+    fill(image, 2, 2, 13, 2, MANTEL["base"][0])
+    fill(image, 2, 3, 13, 3, SLATE["dark"])  # A dark rim above the fire
+    fill(image, 0, 14, 15, 14, SLATE["light"])
+    fill(image, 0, 15, 15, 15, SLATE["base"][0])
+    return image
+
+
+def fireplace_input(seed):
+    """The back and the bottom, where power gets in."""
+    image = plate(SLATE, seed)
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
+def fireplace_slate():
+    image = plate(SLATE, seed=155)
+    for i in range(SIZE):  # No edges, because small parts show it as well
+        for x, y in ((i, 0), (0, i), (i, 15), (15, i)):
+            put(image, x, y, SLATE["base"][(i * 7 + x + y) % 3])
+    return image
+
+
+def fireplace_hearth():
+    """Dark bricks around the fire."""
+    rng = random.Random(156)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 0, 0, 15, 15, (22, 20, 21))
+    for row in range(4):
+        for column in range(-1, 3):
+            x0 = column * 8 + (4 if row % 2 else 0)
+            shade = rng.choice([(48, 40, 38), (54, 45, 42), (42, 35, 34)])
+            fill(image, max(0, x0), row * 4, min(15, x0 + 6), row * 4 + 2, shade) if x0 + 6 >= 0 and x0 <= 15 else None
+    return image
+
+
+def fireplace_logs(lit):
+    """Bark. While the fire is on, embers glow in its cracks. The last four columns show the cut end of a log."""
+    rng = random.Random(157)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        x = 0
+        while x < SIZE:
+            length = rng.randint(2, 5)
+            fill(image, x, y, min(SIZE - 1, x + length), y, rng.choice([(70, 50, 38), (82, 60, 45), (58, 41, 32), (92, 68, 50)]))
+            x += length
+    for _ in range(14):
+        x, y = rng.randint(0, 10), rng.randint(0, 15)
+        color = rng.choice([(236, 96, 24), (255, 150, 46), (196, 58, 16)]) if lit else (38, 27, 22)
+        fill(image, x, y, min(11, x + rng.randint(1, 3)), y, color)
+    fill(image, 12, 0, 15, 15, (150, 112, 74))
+    for y in range(0, 16, 4):
+        fill(image, 13, y + 1, 14, y + 2, (182, 142, 98))
+    return image
+
+
+FLAME_COLORS = [(196, 52, 14), (240, 116, 22), (255, 184, 52), (255, 236, 150)]
+
+
+def fireplace_flames(turn):
+    """Flames that rise. The noise is the same after 16 rows and after 16 columns, so there is no jump at the end of a round."""
+    rng = random.Random(158)
+    coarse = [[rng.random() for _ in range(4)] for _ in range(4)]
+    fine = [[rng.random() for _ in range(8)] for _ in range(4)]
+
+    def noise(table, x, y):
+        rows, columns = len(table), len(table[0])
+        x, y = x * columns / SIZE, y * rows / SIZE
+        column, row = math.floor(x), math.floor(y)
+        right, down = x - column, y - row
+        right, down = right * right * (3 - 2 * right), down * down * (3 - 2 * down)
+        def at(r, c):
+            return table[r % rows][c % columns]
+        upper = at(row, column) * (1 - right) + at(row, column + 1) * right
+        lower = at(row + 1, column) * (1 - right) + at(row + 1, column + 1) * right
+        return upper * (1 - down) + lower * down
+
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for x in range(SIZE):
+        # Four tongues of different heights
+        tongue = 0.5 + 0.3 * math.cos(2 * math.pi * (x * 3 / SIZE + 0.1)) + 0.2 * math.cos(2 * math.pi * (x / SIZE + 0.45))
+        for y in range(SIZE):
+            height = 1 - (y + 0.5) / SIZE
+            flicker = 0.6 * noise(coarse, x, y + SIZE * turn) + 0.4 * noise(fine, x, y + 2 * SIZE * turn)
+            heat = 0.55 + 0.5 * tongue + 1.1 * (flicker - 0.5) - 1.25 * height
+            if heat > 0.1:
+                put(image, x, y, FLAME_COLORS[min(3, int((heat - 0.1) / 0.24))])
+    return image
+
+
+def fireplace_element(power):
+    """The hot metal behind the grid. It goes from dark metal over a deep red to a bright one, in as many steps as the power."""
+    share = power / DIAL_STEPS
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        # The heating rods are brighter than what is between them.
+        rod = (1.0, 0.8, 0.55, 0.8)[y % 4]
+        if power == 0:
+            color = tuple(round(channel * (0.7 + 0.3 * rod)) for channel in (62, 48, 48))
+        else:
+            heat = (0.12 + 0.88 * share) * rod
+            color = (round(60 + 195 * heat), round(10 + 130 * max(0, heat - 0.35) ** 1.3), round(8 + 50 * max(0, heat - 0.55)))
+        fill(image, 0, y, 15, y, color)
+    return image
+
+
+def fireplace_grid():
+    """Black bars with holes between them, 2 pixels for each one of a normal texture."""
+    image = Image.new("RGBA", (32, 32))
+    for start in range(0, 32, 6):
+        fill(image, start, 0, start + 1, 31, (16, 16, 18))
+        fill(image, 0, start, 31, start + 1, (16, 16, 18))
+        fill(image, 0, start, 31, start, (34, 34, 38))
+    return image
+
+
+def fireplace_picture(style):
+    """A picture of the fire for the dialog, 64 x 64 pixels."""
+    if style == "grid":
+        image = fireplace_element(DIAL_STEPS).resize((32, 32), Image.Resampling.NEAREST)
+        image.alpha_composite(fireplace_grid())
+        return image.resize((64, 64), Image.Resampling.NEAREST)
+    image = fireplace_hearth()
+    logs = fireplace_logs(lit=True)
+    image.alpha_composite(fireplace_flames(turn=0.25), (0, 1))
+    image.paste(logs.crop((0, 0, 12, 3)), (2, 13))
+    image.paste(logs.crop((12, 0, 15, 3)), (12, 13))
+    return image.resize((64, 64), Image.Resampling.NEAREST)
+
+
 def turbine_blades():
     """One sheet for the moving parts: the hub in the first six rows, a blade below it."""
     image = Image.new("RGBA", (32, 32))
@@ -1201,6 +1612,86 @@ def sunken(image, x0, y0, x1, y1, color):
     fill(image, x0, y0, x1, y1, color)
 
 
+def automatic_timer_dialog():
+    """The sky of a whole day from midnight to midnight, and a dark strip below it. AutomaticTimerScreen draws the rest."""
+    image = panel()
+    sunken(image, 8, 92, 167, 105, (74, 76, 82))
+    night, dawn, day = (22, 26, 62), (238, 146, 84), (122, 186, 240)
+    for x in range(160):
+        hour = x * 24 / 160
+        from_noon = abs(hour - 12)
+        # Light from 6 to 18 o'clock, with an hour of dawn on both sides
+        if from_noon < 5:
+            color = day
+        elif from_noon < 6:
+            color = tuple(round(a + (b - a) * (from_noon - 5)) for a, b in zip(day, dawn))
+        elif from_noon < 7:
+            color = tuple(round(a + (b - a) * (from_noon - 6)) for a, b in zip(dawn, night))
+        else:
+            color = night
+        fill(image, 8 + x, 92, 8 + x, 100, color)
+    rng = random.Random(161)
+    for _ in range(22):
+        x = rng.choice([rng.randint(2, 30), rng.randint(129, 157)])
+        put(image, 8 + x, 93 + rng.randint(0, 6), rng.choice([WHITE, (150, 156, 196)]))
+    for y in range(9):
+        for x in range(9):
+            if math.hypot(x - 4, y - 4) <= 3.6:
+                put(image, 84 + x, 92 + y, (255, 224, 92))
+    return image
+
+
+def toggle_track():
+    """The groove of a toggle switch, 48 x 24 pixels: the color of the day on the left, that of the night on the right."""
+    image = Image.new("RGBA", (48, 24))
+    for y in range(24):
+        for x in range(48):
+            distance = math.hypot(x - min(max(x, 11.5), 35.5), y - 11.5)
+            if distance <= 11.8:
+                color = tuple(round(a + (b - a) * x / 47) for a, b in zip((122, 186, 240), (34, 42, 84)))
+                put(image, x, y, ((55, 55, 55) if y < 12 else GUI_LIGHT) if distance > 10.6 else color)
+    return image
+
+
+def toggle_knob(highlighted):
+    size = 24
+    image = Image.new("RGBA", (size, size))
+    middle = (size - 1) / 2
+    for y in range(size):
+        for x in range(size):
+            distance = math.hypot(x - middle, y - middle)
+            if distance <= 10.6:
+                upper = x + y < size - 1
+                put(image, x, y, (GUI_LIGHT if highlighted else (40, 40, 42)) if distance > 9.4
+                    else (250, 250, 250) if distance > 8.2 and upper else (150, 150, 150) if distance > 8.2 else (214, 214, 214))
+    return image
+
+
+def sun_icon():
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            distance = math.hypot(x - 7.5, y - 7.5)
+            if distance <= 4.2:
+                put(image, x, y, (255, 214, 64) if distance <= 3.2 else (226, 146, 28))
+    for near, far in ((1, 1), (14, 14)):
+        fill(image, 7, near, 8, far, (226, 146, 28))
+        fill(image, near, 7, far, 8, (226, 146, 28))
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        put(image, x, y, (226, 146, 28))
+    return image
+
+
+def moon_icon():
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if math.hypot(x - 7.5, y - 7.5) <= 6.6 and math.hypot(x - 10.5, y - 5.5) > 5.4:
+                edge = math.hypot(x - 7.5, y - 7.5) > 5.6 or math.hypot(x - 10.5, y - 5.5) <= 6.3
+                put(image, x, y, (74, 84, 132) if edge else (196, 206, 238))
+    return image
+
+
 def animation(draw, frames, size=SIZE):
     """All frames of an animated texture below each other. The game needs an .mcmeta file as well."""
     image = Image.new("RGBA", (size, size * frames))
@@ -1261,6 +1752,17 @@ BLOCK_TEXTURES = {
     "lamp_base": lamp_base,
     "lamp": lambda: lamp(lit=False),
     "lamp_on": lambda: lamp(lit=True),
+    "floor_lamp_top": lambda: floor_lamp_top(lit=False),
+    "floor_lamp_top_on": lambda: floor_lamp_top(lit=True),
+    "floor_lamp_bottom": floor_lamp_bottom,
+    "chandelier_metal": chandelier_metal,
+    "chandelier_top": chandelier_top,
+    "chandelier_candle": chandelier_candle,
+    "chandelier_glass": lambda: chandelier_glass(lit=False),
+    "chandelier_glass_on": lambda: chandelier_glass(lit=True),
+    "ceiling_fan_top": ceiling_fan_top,
+    "ceiling_fan_side": ceiling_fan_side,
+    "ceiling_fan_bottom": ceiling_fan_bottom,
     "exterior_wall_lamp_metal": wall_lamp_metal,
     "exterior_wall_lamp_glass": lambda: wall_lamp_glass(lit=False),
     "exterior_wall_lamp_glass_on": lambda: wall_lamp_glass(lit=True),
@@ -1297,6 +1799,30 @@ BLOCK_TEXTURES = {
     "vintage_radio_dial_on": lambda: radio_dial(lit=True),
     "vintage_radio_knob": radio_knob,
     "vintage_radio_needle": radio_needle,
+    "automatic_timer_side": switch_side,
+    "automatic_timer_front": lambda: automatic_timer_front(on=False),
+    "automatic_timer_front_on": lambda: automatic_timer_front(on=True),
+    "daylight_sensor_side": daylight_sensor_side,
+    "daylight_sensor_front": lambda: daylight_sensor_front(inverted=False, on=False),
+    "daylight_sensor_front_on": lambda: daylight_sensor_front(inverted=False, on=True),
+    "daylight_sensor_front_inverted": lambda: daylight_sensor_front(inverted=True, on=False),
+    "daylight_sensor_front_inverted_on": lambda: daylight_sensor_front(inverted=True, on=True),
+    "daylight_sensor_back": lambda: plate(PLASTIC, seed=28),
+    "daylight_sensor_top": daylight_sensor_top,
+    "daylight_sensor_dome": daylight_sensor_dome,
+    "daylight_sensor_cell": daylight_sensor_cell,
+    "electric_fireplace_wood": fireplace_wood,
+    "electric_fireplace_front": fireplace_front,
+    "electric_fireplace_back": lambda: fireplace_input(seed=153),
+    "electric_fireplace_bottom": lambda: fireplace_input(seed=154),
+    "electric_fireplace_slate": fireplace_slate,
+    "electric_fireplace_hearth": fireplace_hearth,
+    "electric_fireplace_logs": lambda: fireplace_logs(lit=False),
+    "electric_fireplace_logs_on": lambda: fireplace_logs(lit=True),
+    "electric_fireplace_flames": lambda: animation(fireplace_flames, frames=20),
+    "electric_fireplace_grid": fireplace_grid,
+    "electric_fireplace_element": lambda: fireplace_element(power=0),
+    **{f"electric_fireplace_element_{power}": lambda power=power: fireplace_element(power) for power in range(1, 11)},
     "solar_panel_top": solar_panel_top,
     "solar_panel_side": solar_panel_side,
     "solar_panel_bottom": solar_panel_bottom,
@@ -1309,7 +1835,10 @@ ITEM_TEXTURES = {
     "wrench": wrench,
     "wire_tool": wire_tool,
     "paintbrush": paintbrush,
+    "handbook": handbook,
     "small_wind_turbine": turbine_icon,
+    "floor_lamp": floor_lamp_icon,
+    "ceiling_fan": ceiling_fan_icon,
     "washing_detergent": washing_detergent,
     "zombie_jerky": zombie_jerky,
     "flashlight": lambda: flashlight(on=False),
@@ -1319,6 +1848,7 @@ ITEM_TEXTURES = {
 
 ENTITY_TEXTURES = {
     "small_wind_turbine_blades": turbine_blades,
+    "ceiling_fan_blades": ceiling_fan_blades,
 }
 
 
@@ -1331,6 +1861,9 @@ DIALOG_TEXTURES = {
     "paintbrush": paintbrush_dialog,
     "dimmer_switch": dimmer_switch_dialog,
     "coal_generator": coal_generator_dialog,
+    "automatic_timer": automatic_timer_dialog,
+    "daylight_sensor": panel,
+    "electric_fireplace": panel,
 }
 
 
@@ -1349,6 +1882,21 @@ DIMMER_SWITCH_TEXTURES = {
 }
 
 
+DAYLIGHT_SENSOR_TEXTURES = {
+    "track": toggle_track,
+    "knob": lambda: toggle_knob(highlighted=False),
+    "knob_highlighted": lambda: toggle_knob(highlighted=True),
+    "sun": sun_icon,
+    "moon": moon_icon,
+}
+
+
+ELECTRIC_FIREPLACE_TEXTURES = {
+    "flames": lambda: fireplace_picture("flames"),
+    "grid": lambda: fireplace_picture("grid"),
+}
+
+
 FOLDERS = {
     "block": BLOCK_TEXTURES,
     "item": ITEM_TEXTURES,
@@ -1357,6 +1905,8 @@ FOLDERS = {
     "gui/sprites/container/slot": SLOT_TEXTURES,
     "gui/sprites/container/coal_generator": COAL_GENERATOR_TEXTURES,
     "gui/sprites/container/dimmer_switch": DIMMER_SWITCH_TEXTURES,
+    "gui/sprites/container/daylight_sensor": DAYLIGHT_SENSOR_TEXTURES,
+    "gui/sprites/container/electric_fireplace": ELECTRIC_FIREPLACE_TEXTURES,
 }
 
 # Animated block textures, and for how many game ticks every frame is shown.
@@ -1365,6 +1915,7 @@ FRAME_TIMES = {
     "washing_machine_front_on": 2,
     "microwave_front_on": 4,
     "vintage_tv_screen_on": 2,
+    "electric_fireplace_flames": 2,
 }
 
 

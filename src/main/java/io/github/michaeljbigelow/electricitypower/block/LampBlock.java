@@ -54,7 +54,7 @@ public class LampBlock extends Block implements Appliance, DimmableLight {
     }
 
     /** The rule for when a lamp shines. The outlet can be on any side of the lamp, but its front has to face the lamp. */
-    private BlockState withPower(BlockState state, BlockGetter level, BlockPos pos) {
+    protected BlockState withPower(BlockState state, BlockGetter level, BlockPos pos) {
         if (!OutletBlock.isPluggedIn(level, pos, state, this, OutletBlock.POWERED)) {
             return state.setValue(LIT, false).setValue(POWER, PowerLevel.STEPS);
         }

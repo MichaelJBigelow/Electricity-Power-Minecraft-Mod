@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower;
 
 import com.mojang.logging.LogUtils;
+import io.github.michaeljbigelow.electricitypower.registry.ModAttachments;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
@@ -26,6 +27,7 @@ public class ElectricityPower {
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlocks.TECHNICAL_BLOCKS.register(modEventBus);
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
+        ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         WiredBlocks.BLOCKS.register(modEventBus);
         WiredBlocks.ITEMS.register(modEventBus);

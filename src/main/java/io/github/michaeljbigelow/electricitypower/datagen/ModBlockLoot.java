@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
+import io.github.michaeljbigelow.electricitypower.block.FloorLampBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import java.util.Set;
@@ -17,7 +18,14 @@ public class ModBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        getKnownBlocks().forEach(this::dropSelf);
+        for (Block block : getKnownBlocks()) {
+            if (block instanceof FloorLampBlock) {
+                // One lamp for both halves
+                add(block, this::createDoorTable);
+            } else {
+                dropSelf(block);
+            }
+        }
     }
 
     @Override

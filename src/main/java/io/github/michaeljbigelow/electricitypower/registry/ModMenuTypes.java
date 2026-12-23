@@ -1,9 +1,12 @@
 package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.menu.AutomaticTimerMenu;
 import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
 import io.github.michaeljbigelow.electricitypower.menu.CoalGeneratorMenu;
+import io.github.michaeljbigelow.electricitypower.menu.DaylightSensorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DimmerSwitchMenu;
+import io.github.michaeljbigelow.electricitypower.menu.ElectricFireplaceMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
 import io.github.michaeljbigelow.electricitypower.menu.PaintbrushMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
@@ -31,6 +34,15 @@ public final class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<DimmerSwitchMenu>> DIMMER_SWITCH =
             register("dimmer_switch", DimmerSwitchMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AutomaticTimerMenu>> AUTOMATIC_TIMER =
+            register("automatic_timer", AutomaticTimerMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<DaylightSensorMenu>> DAYLIGHT_SENSOR =
+            register("daylight_sensor", DaylightSensorMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ElectricFireplaceMenu>> ELECTRIC_FIREPLACE =
+            register("electric_fireplace", ElectricFireplaceMenu::new);
 
     public static final DeferredHolder<MenuType<?>, MenuType<CoalGeneratorMenu>> COAL_GENERATOR =
             register("coal_generator", CoalGeneratorMenu::new);

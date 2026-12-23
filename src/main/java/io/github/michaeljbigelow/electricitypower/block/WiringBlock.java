@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.block;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerNode;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
+import io.github.michaeljbigelow.electricitypower.registry.ModBlockTags;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -106,6 +107,11 @@ public abstract class WiringBlock extends FacadeBlock {
     /** Whether a new block at a position puts an end at the given side, because of the block that is next to it there. */
     protected boolean connectsTo(Level level, BlockPos pos, Direction side) {
         return canGivePower(level, pos, side) || canTakePower(level, pos, side);
+    }
+
+    /** Whether a block is a wire of any kind, or a wired copy of a vanilla block. Some blocks only connect to these. */
+    protected static boolean isWire(BlockState state) {
+        return state.getBlock() instanceof WiringBlock || state.is(ModBlockTags.WIRED_BLOCKS);
     }
 
     /** Whether the block next to the given side has an output there. It does not matter if it has power right now. */

@@ -1,0 +1,236 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#wood"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#wood"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#wood"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#wood"
+        }
+      },
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#bottom"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#slate"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#slate"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#slate"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#hearth"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#wood"
+        }
+      },
+      "from": [
+        0,
+        2,
+        1
+      ],
+      "to": [
+        2,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "cullface": "east",
+          "texture": "#wood"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        },
+        "west": {
+          "texture": "#hearth"
+        }
+      },
+      "from": [
+        14,
+        2,
+        1
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hearth"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        }
+      },
+      "from": [
+        2,
+        12,
+        1
+      ],
+      "to": [
+        14,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#hearth"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        }
+      },
+      "from": [
+        2,
+        2,
+        8
+      ],
+      "to": [
+        14,
+        12,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#element"
+        }
+      },
+      "from": [
+        2,
+        2,
+        6
+      ],
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "shade_direction_override": "up",
+      "to": [
+        14,
+        12,
+        6
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#grid",
+          "uv": [
+            2.0,
+            0.0,
+            14.0,
+            10.0
+          ]
+        }
+      },
+      "from": [
+        2,
+        2,
+        4.5
+      ],
+      "to": [
+        14,
+        12,
+        4.5
+      ]
+    }
+  ],
+  "textures": {
+    "back": "electricitypower:block/electric_fireplace_back",
+    "bottom": "electricitypower:block/electric_fireplace_bottom",
+    "element": "electricitypower:block/electric_fireplace_element_3",
+    "front": "electricitypower:block/electric_fireplace_front",
+    "grid": "electricitypower:block/electric_fireplace_grid",
+    "hearth": "electricitypower:block/electric_fireplace_hearth",
+    "particle": "electricitypower:block/electric_fireplace_wood",
+    "slate": "electricitypower:block/electric_fireplace_slate",
+    "wood": "electricitypower:block/electric_fireplace_wood"
+  }
+}

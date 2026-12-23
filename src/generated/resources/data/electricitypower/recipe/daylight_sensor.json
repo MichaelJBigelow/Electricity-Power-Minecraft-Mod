@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "L": "minecraft:lapis_lazuli",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    " G ",
+    "WLW",
+    "###"
+  ],
+  "result": {
+    "id": "electricitypower:daylight_sensor"
+  }
+}

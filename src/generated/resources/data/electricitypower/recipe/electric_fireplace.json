@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "D": "minecraft:glowstone_dust",
+    "P": "#minecraft:planks",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "PPP",
+    "CDC",
+    "#W#"
+  ],
+  "result": {
+    "id": "electricitypower:electric_fireplace"
+  }
+}

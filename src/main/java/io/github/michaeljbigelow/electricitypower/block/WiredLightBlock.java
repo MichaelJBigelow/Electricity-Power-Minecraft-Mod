@@ -8,6 +8,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -18,12 +19,22 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 /**
  * Base class for the lights that take their power directly from a wire next to them, and do not need an outlet like {@link
  * LampBlock}. They are therefore a part of the power network. Subclasses must be receivers with {@link #LIT} and {@link #POWER}.
+ * The {@link CeilingFanBlock} is one too, although it does not shine.
  */
 public abstract class WiredLightBlock extends PowerNodeBlock implements PowerListener, EntityBlock, DimmableLight {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     protected WiredLightBlock(Properties properties) {
         super(properties);
+    }
+
+    /**
+     * For lights that only take power from wires and wired copies of vanilla blocks: whether power can get in at a side. That is
+     * only not possible while there is a block that gives power but is not a wire. Without any block, it is, so that a new wire
+     * finds the light. The answer has to be a part of the block state, because a node may only depend on that.
+     */
+    protected static boolean isOpenForWires(Level level, BlockPos pos, Direction side) {
+        return WiringBlock.isWire(level.getBlockState(pos.relative(side))) || !WiringBlock.canGivePower(level, pos, side);
     }
 
     @Override

@@ -1,0 +1,464 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#wood"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#wood"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#wood"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#wood"
+        }
+      },
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#bottom"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#slate"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#slate"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#slate"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#hearth"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#wood"
+        }
+      },
+      "from": [
+        0,
+        2,
+        1
+      ],
+      "to": [
+        2,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "cullface": "east",
+          "texture": "#wood"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        },
+        "west": {
+          "texture": "#hearth"
+        }
+      },
+      "from": [
+        14,
+        2,
+        1
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hearth"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        }
+      },
+      "from": [
+        2,
+        12,
+        1
+      ],
+      "to": [
+        14,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#hearth"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#back"
+        }
+      },
+      "from": [
+        2,
+        2,
+        8
+      ],
+      "to": [
+        14,
+        12,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#logs",
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        },
+        "north": {
+          "texture": "#logs",
+          "uv": [
+            0.0,
+            6.0,
+            10.0,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#logs",
+          "uv": [
+            0.0,
+            6.0,
+            10.0,
+            8.0
+          ]
+        },
+        "up": {
+          "texture": "#logs",
+          "uv": [
+            0.0,
+            8.0,
+            10.0,
+            10.0
+          ]
+        },
+        "west": {
+          "texture": "#logs",
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        }
+      },
+      "from": [
+        3,
+        2,
+        3
+      ],
+      "light_emission": 4,
+      "to": [
+        13,
+        4,
+        5
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#logs",
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        },
+        "north": {
+          "texture": "#logs",
+          "uv": [
+            0.0,
+            3.0,
+            9.0,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#logs",
+          "uv": [
+            0.0,
+            3.0,
+            9.0,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#logs",
+          "uv": [
+            0.0,
+            8.0,
+            9.0,
+            10.0
+          ]
+        },
+        "west": {
+          "texture": "#logs",
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        }
+      },
+      "from": [
+        3.5,
+        2,
+        5.5
+      ],
+      "light_emission": 4,
+      "to": [
+        12.5,
+        4.5,
+        7.5
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#logs",
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        },
+        "north": {
+          "texture": "#logs",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            1.5
+          ]
+        },
+        "south": {
+          "texture": "#logs",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#logs",
+          "uv": [
+            0.0,
+            8.0,
+            8.0,
+            9.5
+          ]
+        },
+        "west": {
+          "texture": "#logs",
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        }
+      },
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "light_emission": 4,
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          4,
+          4.75
+        ]
+      },
+      "to": [
+        12,
+        5.5,
+        5.5
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#flames",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        2.5,
+        2.5,
+        3.5
+      ],
+      "light_emission": 9,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "shade_direction_override": "up",
+      "to": [
+        13.5,
+        5.35,
+        3.5
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#flames",
+          "uv": [
+            16.0,
+            0.0,
+            0.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        2.5,
+        2.5,
+        5.25
+      ],
+      "light_emission": 9,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "shade_direction_override": "up",
+      "to": [
+        13.5,
+        6.3,
+        5.25
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#flames",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        2.5,
+        2.5,
+        7.25
+      ],
+      "light_emission": 9,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "shade_direction_override": "up",
+      "to": [
+        13.5,
+        5.92,
+        7.25
+      ]
+    }
+  ],
+  "textures": {
+    "back": "electricitypower:block/electric_fireplace_back",
+    "bottom": "electricitypower:block/electric_fireplace_bottom",
+    "flames": "electricitypower:block/electric_fireplace_flames",
+    "front": "electricitypower:block/electric_fireplace_front",
+    "hearth": "electricitypower:block/electric_fireplace_hearth",
+    "logs": "electricitypower:block/electric_fireplace_logs_on",
+    "particle": "electricitypower:block/electric_fireplace_wood",
+    "slate": "electricitypower:block/electric_fireplace_slate",
+    "wood": "electricitypower:block/electric_fireplace_wood"
+  }
+}

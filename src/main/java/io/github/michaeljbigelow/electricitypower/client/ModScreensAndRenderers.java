@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.client;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.CeilingFanBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
@@ -25,10 +26,15 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.CHARGING_STATION, ChargingStationScreen::new);
         SCREENS.registerScreen(ModMenuTypes.REDSTONE_CONVERTER, RedstoneConverterScreen::new);
         SCREENS.registerScreen(ModMenuTypes.DIMMER_SWITCH, DimmerSwitchScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.AUTOMATIC_TIMER, AutomaticTimerScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.DAYLIGHT_SENSOR, DaylightSensorScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.ELECTRIC_FIREPLACE, ElectricFireplaceScreen::new);
         SCREENS.registerScreen(ModMenuTypes.COAL_GENERATOR, CoalGeneratorScreen::new);
         SCREENS.registerScreen(ModMenuTypes.PAINTBRUSH, PaintbrushScreen::new);
         RENDERERS.<SmallWindTurbineBlockEntity, SmallWindTurbineRenderer.State>registerRenderer(
                 ModBlockEntityTypes.SMALL_WIND_TURBINE, SmallWindTurbineRenderer::new);
+        RENDERERS.<CeilingFanBlockEntity, CeilingFanRenderer.State>registerRenderer(
+                ModBlockEntityTypes.CEILING_FAN, CeilingFanRenderer::new);
         RENDERERS.<PowerMeterBlockEntity, PowerMeterRenderer.State>registerRenderer(
                 ModBlockEntityTypes.POWER_METER, PowerMeterRenderer::new);
         RENDERERS.<PowerBankBlockEntity, PowerBankRenderer.State>registerRenderer(
@@ -43,8 +49,10 @@ public final class ModScreensAndRenderers {
     public static void register(IEventBus modEventBus) {
         SCREENS.register(modEventBus);
         RENDERERS.register(modEventBus);
-        modEventBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(
-                SmallWindTurbineRenderer.BLADES, SmallWindTurbineRenderer::createBlades));
+        modEventBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> {
+            event.registerLayerDefinition(SmallWindTurbineRenderer.BLADES, SmallWindTurbineRenderer::createBlades);
+            event.registerLayerDefinition(CeilingFanRenderer.BLADES, CeilingFanRenderer::createBlades);
+        });
         WirePreview.register(NeoForge.EVENT_BUS);
     }
 }

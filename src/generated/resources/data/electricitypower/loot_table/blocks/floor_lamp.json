@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "electricitypower:floor_lamp",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "electricitypower:floor_lamp"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "electricitypower:blocks/floor_lamp"
+}

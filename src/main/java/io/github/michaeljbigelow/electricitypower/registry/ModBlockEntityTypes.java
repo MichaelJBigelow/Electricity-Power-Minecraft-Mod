@@ -1,6 +1,8 @@
 package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.AutomaticTimerBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.CeilingFanBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
@@ -29,6 +31,14 @@ public final class ModBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerMeterBlockEntity>> POWER_METER =
             BLOCK_ENTITY_TYPES.register("power_meter",
                     () -> new BlockEntityType<>(PowerMeterBlockEntity::new, Set.of(ModBlocks.POWER_METER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AutomaticTimerBlockEntity>> AUTOMATIC_TIMER =
+            BLOCK_ENTITY_TYPES.register("automatic_timer",
+                    () -> new BlockEntityType<>(AutomaticTimerBlockEntity::new, Set.of(ModBlocks.AUTOMATIC_TIMER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CeilingFanBlockEntity>> CEILING_FAN =
+            BLOCK_ENTITY_TYPES.register("ceiling_fan",
+                    () -> new BlockEntityType<>(CeilingFanBlockEntity::new, Set.of(ModBlocks.CEILING_FAN.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoalGeneratorBlockEntity>> COAL_GENERATOR =
             BLOCK_ENTITY_TYPES.register("coal_generator",
