@@ -75,6 +75,9 @@ public final class ModGameTests {
         add(tests, "generator_burns_two_pieces_without_a_gap", CoalGeneratorTests::burnsTwoPiecesWithoutAGap);
         add(tests, "generator_accepts_only_its_fuels", CoalGeneratorTests::acceptsOnlyItsFuels);
         add(tests, "generator_runs_out_of_fuel", CoalGeneratorTests::wiresGoDeadWhenTheFuelRunsOut);
+        add(tests, "generator_dialog_holds_fuel", CoalGeneratorTests::dialogHoldsFuel);
+        add(tests, "generator_dialog_shows_a_big_output", CoalGeneratorTests::dialogShowsABigOutput);
+        add(tests, "generator_right_click_opens_the_dialog", CoalGeneratorTests::rightClickOpensTheDialog);
         add(tests, "generator_drops_itself_and_its_fuel", CoalGeneratorTests::dropsItselfAndItsFuel);
         add(tests, "generator_keeps_its_fuel_when_saved", CoalGeneratorTests::keepsItsFuelWhenSaved);
         add(tests, "outlet_lights_lamps_on_all_sides", OutletTests::lightsLampsOnAllSides);

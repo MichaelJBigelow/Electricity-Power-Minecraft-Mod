@@ -20,6 +20,7 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.MICROWAVE, MicrowaveScreen::new);
         SCREENS.registerScreen(ModMenuTypes.CHARGING_STATION, ChargingStationScreen::new);
         SCREENS.registerScreen(ModMenuTypes.REDSTONE_CONVERTER, RedstoneConverterScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.COAL_GENERATOR, CoalGeneratorScreen::new);
         RENDERERS.<SmallWindTurbineBlockEntity, SmallWindTurbineRenderer.State>registerRenderer(
                 ModBlockEntityTypes.SMALL_WIND_TURBINE, SmallWindTurbineRenderer::new);
     }

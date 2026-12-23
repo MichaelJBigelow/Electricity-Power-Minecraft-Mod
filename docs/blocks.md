@@ -170,7 +170,13 @@ The light on the front of an **Outlet** shows its state:
 | green | The lamps and machines next to it get power |
 | red, with a red bar at the top | Overloaded |
 
-A click with a wire or a Charging Station in your hand places it next to the generator. Any other click that adds no fuel shows how much fuel is left.
+A click with a wire or a Charging Station in your hand places it next to the generator. A click with coal, charcoal or a coal block adds it right away. Any other click opens the dialog:
+
+- The slot holds the **fuel**. You can add some and take it out again. The piece that is already burning cannot be taken out.
+- The **flame** burns down with the current piece, like in a furnace, and the time that it still lasts is next to it.
+- The **output** is what the generator supplies right now: 100 W while it burns, and 0 W while it does not.
+
+A burning generator crackles like a furnace.
 
 An outlet also passes power on, so you can put several of them in a line:
 

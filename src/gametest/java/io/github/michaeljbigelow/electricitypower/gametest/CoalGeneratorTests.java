@@ -2,6 +2,7 @@ package io.github.michaeljbigelow.electricitypower.gametest;
 
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
+import io.github.michaeljbigelow.electricitypower.menu.CoalGeneratorMenu;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
@@ -11,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -22,6 +24,8 @@ import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 final class CoalGeneratorTests {
     private static final BlockPos GENERATOR = new BlockPos(8, 4, 8);
@@ -144,6 +148,81 @@ final class CoalGeneratorTests {
                 })
                 .thenExecuteAfter(NetworkTests.SETTLE, () -> NetworkTests.assertRow(helper, GENERATOR, Direction.EAST, 0, 3, false))
                 .thenSucceed();
+    }
+
+    private static void assertDialog(GameTestHelper helper, CoalGeneratorMenu menu, int seconds, int output, String when) {
+        helper.assertValueEqual(menu.secondsLeft(), seconds, "seconds left " + when);
+        helper.assertTrue(menu.isBurning() == seconds > 0, "burning " + when);
+        helper.assertValueEqual(menu.output(), output, "output " + when);
+    }
+
+    /** Moves fuel in and out with shift-clicks and checks the numbers that the dialog shows. */
+    static void dialogHoldsFuel(GameTestHelper helper) {
+        CoalGeneratorBlockEntity generator = place(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        CoalGeneratorMenu menu = (CoalGeneratorMenu) generator.createMenu(1, player.getInventory(), player);
+        int hotbar = menu.slots.size() - 9;
+        assertDialog(helper, menu, 0, 0, "without fuel");
+
+        player.getInventory().setItem(0, new ItemStack(Items.STICK));
+        menu.quickMoveStack(player, hotbar);
+        helper.assertTrue(generator.getFuel().isEmpty(), "the stick was taken");
+        player.getInventory().setItem(0, new ItemStack(Items.COAL, 5));
+        menu.quickMoveStack(player, hotbar);
+        helper.assertTrue(player.getInventory().getItem(0).isEmpty(), "the coal was not taken");
+        helper.assertValueEqual(generator.getFuel().getCount(), 5, "stored coal");
+
+        generator.tick(helper.getLevel());
+        assertDialog(helper, menu, 80, 100, "at the start");
+        helper.assertValueEqual(menu.fuelLeft(), 1F, "fuel left at the start");
+        for (int i = 0; i < 400; i++) {
+            generator.tick(helper.getLevel());
+        }
+        assertDialog(helper, menu, 60, 100, "after 20 seconds");
+        helper.assertValueEqual(menu.fuelLeft(), 0.75F, "fuel left after 20 seconds");
+
+        // The piece that is burning stays in the generator.
+        menu.quickMoveStack(player, 0);
+        helper.assertTrue(generator.getFuel().isEmpty(), "the coal is still in the generator");
+        helper.assertValueEqual(player.getInventory().countItem(Items.COAL), 4, "coal that was taken out");
+        helper.assertValueEqual(ticksUntilUnlit(helper, generator), 1199, "ticks that the last piece still burns");
+        assertDialog(helper, menu, 0, 0, "after the fire went out");
+        helper.succeed();
+    }
+
+    /** The output can be bigger than the numbers that the game sends to a dialog. */
+    static void dialogShowsABigOutput(GameTestHelper helper) {
+        CoalGeneratorMenu menu = new CoalGeneratorMenu(1, helper.makeMockPlayer(GameType.SURVIVAL).getInventory());
+        int output = 1_000_000;
+        menu.setData(CoalGeneratorBlockEntity.DATA_OUTPUT_LOW, output & (1 << CoalGeneratorBlockEntity.OUTPUT_LOW_BITS) - 1);
+        menu.setData(CoalGeneratorBlockEntity.DATA_OUTPUT_HIGH, output >> CoalGeneratorBlockEntity.OUTPUT_LOW_BITS);
+        helper.assertValueEqual(menu.output(), output, "output");
+        helper.succeed();
+    }
+
+    /** Coal in the hand goes in directly. Every other click opens the dialog, also with coal that does not fit. */
+    static void rightClickOpensTheDialog(GameTestHelper helper) {
+        CoalGeneratorBlockEntity generator = place(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(GENERATOR);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).relative(Direction.UP, 0.5), Direction.UP, pos, false);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            player.setPos(Vec3.atCenterOf(pos.above()));
+            for (ItemStack stack : List.of(new ItemStack(Items.COAL, 64), ItemStack.EMPTY, new ItemStack(Items.COAL, 3))) {
+                boolean opens = !generator.getFuel().isEmpty();
+                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND, hit);
+                helper.assertTrue(player.containerMenu instanceof CoalGeneratorMenu == opens, "wrong dialog after a click with " + stack);
+                helper.assertTrue(!opens || player.containerMenu.stillValid(player), "the dialog closes again");
+                player.closeContainer();
+            }
+            helper.assertValueEqual(generator.getFuel().getCount(), 64, "stored coal");
+        } finally {
+            level.getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
     }
 
     static void dropsItselfAndItsFuel(GameTestHelper helper) {

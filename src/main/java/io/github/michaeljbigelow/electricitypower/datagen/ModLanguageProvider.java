@@ -1,8 +1,8 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
-import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
+import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
 import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
 import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
@@ -66,7 +66,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add(RedstoneConverterScreen.HINT_KEY, "Front: the side facing you");
         addBlock(ModBlocks.REDSTONE_RELAY, "Redstone Relay");
         addBlock(ModBlocks.COAL_GENERATOR, "Coal Generator");
-        add(CoalGeneratorBlockEntity.STATUS_KEY, "Stored fuel: %s. The current piece burns for %s seconds");
+        add(CoalGeneratorScreen.OUTPUT_KEY, "Output: %s W");
+        add(CoalGeneratorScreen.TIME_LEFT_KEY, "Burn time left: %s");
+        add(CoalGeneratorScreen.NOT_BURNING_KEY, "Add coal to burn");
         addBlock(ModBlocks.OUTLET, "Outlet");
         add(OutletBlock.NO_POWER_KEY, "No power arrives here");
         add(OutletBlock.NO_LIMITS_KEY, "Power arrives here. Power limits are turned off");
