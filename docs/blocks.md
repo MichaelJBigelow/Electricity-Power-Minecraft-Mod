@@ -321,8 +321,8 @@ The crop **directly below it** grows twice as fast while the light is on. If the
 
 ![A row of UV Lights above crops with a row of outlets on top, and a lit and a dark one from below](images/uv-light.png)
 
-- It takes power from an [Outlet](#coal-generator-outlet-and-lamp) whose front faces it, like a Lamp, and uses 10 W. The outlet can be at the top or at one of the four sides, but not at the bottom.
-- For a row of crops, put a row of UV Lights above them and a row of outlets on top, with their fronts down. The outlets pass the power on to each other.
+- It needs **no outlet**. It takes power directly from a wire that ends at it, a [wired copy](wired-blocks.md) of a vanilla block, or anything else that power comes out of. That can be at the top or at one of the four sides, but not at the bottom. It uses 10 W, like a Lamp.
+- It does not pass power on to the next light. For a row of crops, put a row of UV Lights above them and a row of Wire Junctions or wired junction blocks on top. A straight Wire only gives power at its two ends, so it does not feed the lights below it.
 - It works on wheat, carrots, potatoes, beetroots, melon and pumpkin stems, torchflowers and pitcher plants: everything in the block tag `minecraft:crops`. A crop from another mod counts too if it has that tag.
 - There must be no gap between the light and the crop. A pitcher plant gets two blocks high in the end, so it cannot finish growing directly below a light.
 

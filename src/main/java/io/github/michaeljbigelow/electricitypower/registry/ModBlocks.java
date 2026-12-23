@@ -134,7 +134,7 @@ public final class ModBlocks {
      */
     static Set<Block> withPowerNodeBlockEntity() {
         Set<Block> blocks = new HashSet<>(Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(),
-                OUTLET.get(), EXTERIOR_WALL_LAMP.get(), CREATIVE_POWER_SOURCE.get()));
+                OUTLET.get(), EXTERIOR_WALL_LAMP.get(), UV_LIGHT.get(), CREATIVE_POWER_SOURCE.get()));
         WiredBlocks.ALL.forEach(copies -> blocks.add(copies.outlet().block().get()));
         return blocks;
     }

@@ -14,7 +14,7 @@ Every electric block is a **node**. A node has a set of **input faces**, where p
 - **conducting**: when power arrives at any input, it leaves through all outputs. A wire does this, and so does an [outlet](#outlets).
 - **boosting**: the node restarts the range counter (rule 7). Only a conducting node can boost.
 
-A node with inputs that neither emits nor conducts is a **receiver**, such as a Charging Station or an Exterior Wall Lamp.
+A node with inputs that neither emits nor conducts is a **receiver**, such as a Charging Station, an Exterior Wall Lamp or a UV Light.
 
 ### 2. Connections have a direction
 
@@ -96,15 +96,15 @@ A block can decide what it emits depending on its own powered inputs. Logic gate
 
 ### 9. Supply and load
 
-Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets, Charging Stations and Exterior Wall Lamps that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
+Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets, Charging Stations, Exterior Wall Lamps and UV Lights that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
 
 - The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, and a Small Wind Turbine 20 W, or 40 W during a thunderstorm. A Creative Power Source is unlimited. A [Redstone Converter](blocks.md#redstone-converter) that turns redstone into electricity supplies 0 W, so its power can switch a gate but not run a lamp.
-- The **load** is what the appliances in front of its outlets use together. A Lamp uses 10 W, and so does a [UV Light](blocks.md#uv-light). It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both. An [Exterior Wall Lamp](blocks.md#exterior-wall-lamp) uses 10 W too, but takes them directly from the block behind it.
+- The **load** is what the appliances in front of its outlets use together. A Lamp uses 10 W. It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both. An [Exterior Wall Lamp](blocks.md#exterior-wall-lamp) and a [UV Light](blocks.md#uv-light) use 10 W too, but take them directly from a block next to them.
 - A light that is [dimmed](#11-dimmed-power) counts with fewer watts.
 - A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station is not plugged in and counts in the circuit of the block below it. It pauses during an overload, like everything at the outlets.
 - Wires, junctions, switches, Dimmer Switches, Power Meters, boosters, logic gates, Redstone Converters and Redstone Relays use nothing.
 
-If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light, and its Exterior Wall Lamps go dark. The wires keep their power, also behind an outlet, and the generators keep burning.
+If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light, and its Exterior Wall Lamps and UV Lights go dark. The wires keep their power, also behind an outlet, and the generators keep burning.
 
 An example with one generator and eleven lamps:
 
@@ -254,10 +254,10 @@ Wires do not show whether they have power. As an operator you can use:
 
 6. If the block emits power, override `supply(state, settings)` to say how many watts it adds. It may depend on the block state, as in `SmallWindTurbineBlock`. Without that, it is unlimited. A block that takes the power it emits from another circuit, such as a logic gate, adds 0 and uses `NodeDescriptor.relay(inputs, supplyInputs, outputs)`. `RedstoneConverterBlock` also adds 0, but it is an emitter, because its input is redstone and not a circuit.
 
-A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. `ExteriorWallLampBlock` is an example, and so is `ChargingStationBlock`. That one has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
+A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. A light extends `WiredLightBlock`, like `ExteriorWallLampBlock` and `UvLightBlock`. `ChargingStationBlock` is another example. That one has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
 
 A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet that faces it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `FacingMachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `MicrowaveBlock` is an example.
 
-A light that can be dimmed also implements `DimmableLight` and has its properties `lit` and `power`. It then uses fewer watts behind a dimmer without any more code. A receiver reads the level from `PowerNetwork.powerLevel(pos)` in `onPowerChanged`. A lamp at an outlet extends `LampBlock`, which the outlet tells about a new level.
+A light that can be dimmed also implements `DimmableLight` and has its properties `lit` and `power`. It then uses fewer watts behind a dimmer without any more code. A light that is a receiver extends `WiredLightBlock`, which reads the level from `PowerNetwork.powerLevel(pos)` in `onPowerChanged`. A lamp at an outlet extends `LampBlock`, which the outlet tells about a new level.
 
 You do not have to tell the network about changes: it notices when one of these blocks is placed, removed or changes its state. Commands and structure blocks in `strict` mode are the exception, because they skip all reactions to a change.
