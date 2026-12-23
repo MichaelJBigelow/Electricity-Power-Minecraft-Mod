@@ -107,7 +107,7 @@ A block can decide what it emits depending on its own powered inputs. Logic gate
 Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets and Charging Stations that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
 
 - The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, and a Small Wind Turbine 20 W, or 40 W during a thunderstorm. A Creative Power Source is unlimited. A [Redstone Converter](blocks.md#redstone-converter) that turns redstone into electricity supplies 0 W, so its power can switch a gate but not run a lamp.
-- The **load** is what the appliances in front of its outlets use together. A Lamp uses 10 W. It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both.
+- The **load** is what the appliances in front of its outlets use together. A Lamp uses 10 W, and so does a [UV Light](blocks.md#uv-light). It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both.
 - A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station is not plugged in and counts in the circuit of the block below it. It pauses during an overload, like everything at the outlets.
 - Wires, junctions, switches, Power Meters, boosters, logic gates, Redstone Converters and Redstone Relays use nothing.
 
@@ -143,6 +143,7 @@ These settings are in the same file as the range (rule 7):
 | `washingMachineLoad` | 50 | What a Washing Machine uses while it washes, in watts |
 | `microwaveLoad` | 50 | What a Microwave Oven uses while it cooks, in watts |
 | `chargingStationLoad` | 10 | What a Charging Station uses while it charges a tool, in watts |
+| `uvLightLoad` | 10 | What a UV Light uses, in watts |
 
 ### 10. Power flow
 
