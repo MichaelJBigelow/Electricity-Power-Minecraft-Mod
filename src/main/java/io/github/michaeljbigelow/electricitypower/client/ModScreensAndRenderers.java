@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.client;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
@@ -29,6 +30,8 @@ public final class ModScreensAndRenderers {
                 ModBlockEntityTypes.SMALL_WIND_TURBINE, SmallWindTurbineRenderer::new);
         RENDERERS.<PowerMeterBlockEntity, PowerMeterRenderer.State>registerRenderer(
                 ModBlockEntityTypes.POWER_METER, PowerMeterRenderer::new);
+        RENDERERS.<PowerBankBlockEntity, PowerBankRenderer.State>registerRenderer(
+                ModBlockEntityTypes.POWER_BANK, PowerBankRenderer::new);
     }
 
     private ModScreensAndRenderers() {

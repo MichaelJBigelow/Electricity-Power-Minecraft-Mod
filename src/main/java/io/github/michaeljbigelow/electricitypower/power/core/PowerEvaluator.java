@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.power.core;
 
 import it.unimi.dsi.fastutil.ints.IntHeapPriorityQueue;
+import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -33,6 +34,8 @@ public final class PowerEvaluator {
     private final @Nullable LoadLookup loads;
     /** Whether there is a node that lets only a part of the power through. */
     private boolean hasDimmers;
+    /** Every storage that was seen, with or without power. */
+    private final LongList storages = new LongArrayList();
 
     /** Either a node, or one of the two reasons why there is none. */
     private static final class Node {
@@ -118,12 +121,17 @@ public final class PowerEvaluator {
         Long2IntOpenHashMap poweredInputs = findPoweredInputs(circuits, flows);
         Long2IntOpenHashMap dimmedLevels = findDimmedLevels(emitting, poweredInputs);
         if (circuits == null) {
-            return new Evaluation(hops, poweredInputs, unloadedFrontier, dimmedLevels, new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap());
+            return new Evaluation(hops, poweredInputs, unloadedFrontier, dimmedLevels, new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap(),
+                    new Long2DoubleOpenHashMap());
         }
         emitting.forEach(pos -> {
             Node node = nodeAt(pos);
             long supply = loads.supply(pos);
-            boolean isSource = node.descriptor().circuitInputs() == 0;
+            if (node.descriptor().isStorage()) {
+                circuits.addSupplier(node.number, supply);
+                return;
+            }
+            boolean isSource = node.descriptor().isSource();
             circuits.addSupply(node.number, supply, isSource);
             if (flows != null && isSource) {
                 flows.addSource(circuits.circuitOf(node.number), node.number, supply);
@@ -140,8 +148,83 @@ public final class PowerEvaluator {
                 });
             }
         });
+        Long2DoubleOpenHashMap storedWatts = findStoredWatts(emitting, circuits, flows);
         return new Evaluation(hops, poweredInputs, unloadedFrontier, dimmedLevels, circuits.build(),
-                flows == null ? new Long2LongOpenHashMap() : traceFlows(meters, circuits, flows));
+                flows == null ? new Long2LongOpenHashMap() : traceFlows(meters, circuits, flows), storedWatts);
+    }
+
+    /** What the storages take in or give. Storages without power are left out, and so are those where nothing changes. */
+    private Long2DoubleOpenHashMap findStoredWatts(LongList emitting, CircuitBuilder circuits, @Nullable FlowTracer flows) {
+        Long2DoubleOpenHashMap storedWatts = new Long2DoubleOpenHashMap();
+        storages.removeIf(pos -> !hops.containsKey(pos));
+        if (storages.isEmpty()) {
+            return storedWatts;
+        }
+        LongList suppliers = new LongArrayList(storages);
+        suppliers.removeIf(pos -> !nodeAt(pos).descriptor().emitting());
+        LongOpenHashSet generated = findGeneratedPower(emitting);
+        LongList takers = new LongArrayList(storages);
+        takers.removeIf(pos -> !generated.contains(pos) || loads.intake(pos) == 0);
+        takers.forEach(pos -> circuits.addTaker(nodeAt(pos).number));
+
+        suppliers.forEach(pos -> {
+            int number = nodeAt(pos).number;
+            double watts = circuits.drawnFrom(number, loads.supply(pos));
+            if (watts > 0) {
+                storedWatts.put(pos, -watts);
+            }
+            if (flows != null) {
+                flows.addSupplier(circuits.circuitOf(number), number, watts);
+            }
+        });
+        takers.forEach(pos -> {
+            int number = nodeAt(pos).number;
+            double watts = circuits.leftOverFor(number, loads.intake(pos));
+            if (watts > 0) {
+                storedWatts.put(pos, watts);
+                if (flows != null) {
+                    flows.addLoad(circuits.circuitOf(number), number, pos, watts);
+                }
+            }
+        });
+        return storedWatts;
+    }
+
+    /**
+     * The nodes that the power of a generator gets to. A storage at the input of a booster, for example, is in the same
+     * circuit as a generator at its output, but gets nothing from it.
+     */
+    private LongOpenHashSet findGeneratedPower(LongList emitting) {
+        LongOpenHashSet reached = new LongOpenHashSet();
+        LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+        emitting.forEach(pos -> {
+            NodeDescriptor node = nodeAt(pos).descriptor();
+            if (node.isSource() && !node.isStorage() && reached.add(pos)) {
+                queue.enqueue(pos);
+            }
+        });
+        while (!queue.isEmpty()) {
+            long pos = queue.dequeueLong();
+            int outputs = nodeAt(pos).descriptor().outputs();
+            for (int i = 0; i < Face.COUNT; i++) {
+                Face face = Face.byIndex(i);
+                if ((outputs & face.bit()) == 0) {
+                    continue;
+                }
+                long next = PackedPos.offset(pos, face);
+                NodeDescriptor node = connectedNode(next, face);
+                if (node != null && passesOn(next, node, face.opposite()) && reached.add(next)) {
+                    queue.enqueue(next);
+                }
+            }
+        }
+        return reached;
+    }
+
+    /** Whether power that gets into a node through {@code input} also gets out of it. */
+    private boolean passesOn(long pos, NodeDescriptor node, Face input) {
+        boolean isRelay = node.emitting() && (node.circuitInputs() & input.bit()) != 0;
+        return isRelay || node.conducting() && hops.containsKey(pos);
     }
 
     /** The levels that arrive at the nodes with powered inputs, but only those that are not {@link PowerLevel#FULL}. */
@@ -152,7 +235,7 @@ public final class PowerEvaluator {
         }
         LongList sources = new LongArrayList();
         LongList relays = new LongArrayList();
-        emitting.forEach(pos -> (nodeAt(pos).descriptor().circuitInputs() == 0 ? sources : relays).add(pos));
+        emitting.forEach(pos -> (nodeAt(pos).descriptor().isSource() ? sources : relays).add(pos));
         spreadLevels(sources);
         // A relay passes on what arrives at its supply. If that is gone, it still emits power until it turns off.
         relays.removeIf(pos -> nodeAt(pos).leavingLevel != 0);
@@ -203,8 +286,7 @@ public final class PowerEvaluator {
             }
             Node node = nodeAt(next);
             node.arrivingLevel = Math.max(node.arrivingLevel, level);
-            boolean isRelay = descriptor.emitting() && (descriptor.circuitInputs() & input.bit()) != 0;
-            if (!isRelay && (!descriptor.conducting() || !hops.containsKey(next))) {
+            if (!passesOn(next, descriptor, input)) {
                 continue;
             }
             int leaving = PowerLevel.behind(level, descriptor.percent());
@@ -394,6 +476,9 @@ public final class PowerEvaluator {
                 NodeDescriptor descriptor = lookup.node(pos);
                 node = descriptor == null ? Node.NONE : new Node(descriptor);
                 hasDimmers |= descriptor != null && descriptor.percent() < NodeDescriptor.ALL_POWER;
+                if (descriptor != null && descriptor.isStorage()) {
+                    storages.add(pos);
+                }
             }
             nodes.put(pos, node);
         }

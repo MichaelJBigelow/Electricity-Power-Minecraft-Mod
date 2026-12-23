@@ -34,6 +34,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> EXTERIOR_WALL_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.EXTERIOR_WALL_LAMP);
     public static final DeferredItem<BlockItem> UV_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.UV_LIGHT);
     public static final DeferredItem<BlockItem> SMALL_WIND_TURBINE = ITEMS.registerSimpleBlockItem(ModBlocks.SMALL_WIND_TURBINE);
+    public static final DeferredItem<BlockItem> SOLAR_PANEL = ITEMS.registerSimpleBlockItem(ModBlocks.SOLAR_PANEL);
+    public static final DeferredItem<BlockItem> POWER_BANK = ITEMS.registerSimpleBlockItem(ModBlocks.POWER_BANK);
     public static final DeferredItem<BlockItem> WASHING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.WASHING_MACHINE);
     public static final DeferredItem<Item> WASHING_DETERGENT = ITEMS.registerSimpleItem("washing_detergent");
     public static final DeferredItem<BlockItem> MICROWAVE = ITEMS.registerSimpleBlockItem(ModBlocks.MICROWAVE);

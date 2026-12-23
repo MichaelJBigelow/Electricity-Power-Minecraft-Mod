@@ -158,7 +158,8 @@ final class PowerMeterTests {
         return new PowerSettings(settings.maxRange(), settings.limits(), settings.coalGeneratorSupply(), watts,
                 settings.smallWindTurbineSupply(), settings.washingMachineLoad(), settings.microwaveLoad(),
                 settings.chargingStationLoad(), settings.uvLightLoad(),
-                settings.exteriorWallLampLoad());
+                settings.exteriorWallLampLoad(), settings.solarPanelSupply(), settings.powerBankSupply(),
+                settings.powerBankCapacity());
     }
 
     /** For each pair of sides: power gets from one to the other, unless one of them is the front. */

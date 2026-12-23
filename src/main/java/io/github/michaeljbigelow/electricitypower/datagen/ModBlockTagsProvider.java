@@ -36,6 +36,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.EXTERIOR_WALL_LAMP.unwrapKey().orElseThrow(),
                 ModBlocks.UV_LIGHT.unwrapKey().orElseThrow(),
                 ModBlocks.SMALL_WIND_TURBINE.unwrapKey().orElseThrow(),
+                ModBlocks.SOLAR_PANEL.unwrapKey().orElseThrow(),
+                ModBlocks.POWER_BANK.unwrapKey().orElseThrow(),
                 ModBlocks.WASHING_MACHINE.unwrapKey().orElseThrow(),
                 ModBlocks.MICROWAVE.unwrapKey().orElseThrow(),
                 ModBlocks.CHARGING_STATION.unwrapKey().orElseThrow(),

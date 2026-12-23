@@ -260,6 +260,26 @@ public final class ModGameTests {
         add(tests, "turbine_turns_only_while_connected", WindTurbineTests::turnsOnlyWhileConnected);
         addAlone(tests, "turbine_supplies_twice_as_much_in_a_thunderstorm", DEFAULT_MAX_TICKS,
                 WindTurbineTests::suppliesTwiceAsMuchInAThunderstorm);
+        // These change the time and the weather.
+        addAlone(tests, "solar_panel_works_by_day", 300, SolarPanelTests::worksByDay);
+        addAlone(tests, "solar_panel_needs_a_clear_sky", 20_000, SolarPanelTests::needsAClearSky);
+        addAlone(tests, "solar_panel_charges_a_bank_for_the_night", 300, SolarPanelTests::chargesABankForTheNight);
+        addAlone(tests, "solar_panel_power_comes_out_at_the_bottom", DEFAULT_MAX_TICKS, SolarPanelTests::powerComesOutAtTheBottom);
+        addAlone(tests, "solar_panel_powers_only_wires_and_wired_blocks", 200, SolarPanelTests::powersOnlyWiresAndWiredBlocks);
+        add(tests, "solar_panel_is_as_big_as_a_slab", SolarPanelTests::isAsBigAsASlab);
+        add(tests, "solar_panel_has_recipe", SolarPanelTests::hasRecipe);
+        add(tests, "bank_takes_over_from_the_generator", PowerBankTests::takesOverFromTheGenerator);
+        add(tests, "bank_helps_a_weak_generator", PowerBankTests::helpsAWeakGenerator);
+        add(tests, "bank_stores_what_is_left_over", 200, PowerBankTests::storesWhatIsLeftOver);
+        add(tests, "bank_fills_up_and_stops", 200, PowerBankTests::fillsUpAndStops);
+        add(tests, "bank_runs_out_of_power", 200, PowerBankTests::runsOutOfPower);
+        add(tests, "bank_empty_one_starts_late", 200, PowerBankTests::emptyOneStartsLate);
+        add(tests, "bank_can_be_overloaded", PowerBankTests::canBeOverloaded);
+        addAlone(tests, "bank_works_without_limits", DEFAULT_MAX_TICKS, PowerBankTests::worksWithoutLimits);
+        add(tests, "bank_connects_on_all_sides_but_the_front", PowerBankTests::connectsOnAllSidesButTheFront);
+        add(tests, "bank_front_faces_the_player", PowerBankTests::frontFacesThePlayer);
+        add(tests, "bank_keeps_its_power_when_saved", PowerBankTests::keepsItsPowerWhenSaved);
+        add(tests, "bank_has_recipe", PowerBankTests::hasRecipe);
         return tests;
     }
 

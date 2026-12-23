@@ -39,7 +39,7 @@ final class FlowTracer {
 
     private static final class Appliance {
         /** The biggest one, if it is dimmed differently at its receivers. */
-        long load;
+        double load;
         final IntList receivers = new IntArrayList(1);
     }
 
@@ -64,11 +64,18 @@ final class FlowTracer {
     void addSource(int circuit, int number, long supply) {
         CircuitParts parts = partsOf(circuit);
         parts.sources.add(number);
-        parts.supplies.add(supply == Circuit.UNLIMITED ? Double.POSITIVE_INFINITY : supply);
+        parts.supplies.add(supply == Circuit.UNLIMITED ? Double.POSITIVE_INFINITY : (double) supply);
         parts.isUnlimited |= supply == Circuit.UNLIMITED;
     }
 
-    void addLoad(int circuit, int receiver, long appliance, long load) {
+    /** Adds a storage that supplies some of the power. Unlike a generator, it only gives what the others are short of. */
+    void addSupplier(int circuit, int number, double watts) {
+        CircuitParts parts = partsOf(circuit);
+        parts.sources.add(number);
+        parts.supplies.add(watts);
+    }
+
+    void addLoad(int circuit, int receiver, long appliance, double load) {
         if (load != 0) {
             Appliance known = partsOf(circuit).appliances.computeIfAbsent(appliance, key -> new Appliance());
             known.load = Math.max(known.load, load);
@@ -125,7 +132,7 @@ final class FlowTracer {
         void run(CircuitParts circuit, FlowConsumer result) {
             for (Appliance appliance : circuit.appliances.values()) {
                 for (int receiver : appliance.receivers) {
-                    loads[receiver] += (double) appliance.load / appliance.receivers.size();
+                    loads[receiver] += appliance.load / appliance.receivers.size();
                 }
             }
             if (!circuit.appliances.isEmpty()) {

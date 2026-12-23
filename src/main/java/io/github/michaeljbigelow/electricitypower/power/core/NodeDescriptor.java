@@ -12,9 +12,10 @@ package io.github.michaeljbigelow.electricitypower.power.core;
  *     {@link Face#bit() bits}; see the rule about supply and load in {@code docs/power-network.md}
  * @param isOutlet whether the block supplies an appliance, which it does even if it is too far away to pass power on
  * @param percent how much of the power gets through a conducting block; less than {@link #ALL_POWER} only in a dimmer
+ * @param isStorage whether the block stores the power that is left over in its circuit
  */
 public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean conducting, boolean boosting, int circuitInputs,
-        boolean isOutlet, int percent) {
+        boolean isOutlet, int percent, boolean isStorage) {
     /** The percentage of a block that does not lower the power. */
     public static final int ALL_POWER = 100;
 
@@ -33,7 +34,13 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
         }
     }
 
-    /** Every block but an outlet and a dimmer. */
+    /** Every block that does not store power. */
+    public NodeDescriptor(int inputs, int outputs, boolean emitting, boolean conducting, boolean boosting, int circuitInputs,
+            boolean isOutlet, int percent) {
+        this(inputs, outputs, emitting, conducting, boosting, circuitInputs, isOutlet, percent, false);
+    }
+
+    /** Every block but an outlet, a dimmer and a storage. */
     public NodeDescriptor(int inputs, int outputs, boolean emitting, boolean conducting, boolean boosting, int circuitInputs) {
         this(inputs, outputs, emitting, conducting, boosting, circuitInputs, false, ALL_POWER);
     }
@@ -87,6 +94,20 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
     public static NodeDescriptor outlet(Face front) {
         int inputs = Face.allExcept(front);
         return new NodeDescriptor(inputs, Face.ALL, false, true, false, inputs, true, ALL_POWER);
+    }
+
+    /**
+     * Stores the power that is left over in its circuit, and passes power on in all directions between the given faces. While
+     * it has power, it is a source as well. The range starts again behind it in both cases, so that running out of power does
+     * not change how far that of the generators gets.
+     */
+    public static NodeDescriptor storage(int sides, boolean hasPower) {
+        return new NodeDescriptor(sides, sides, hasPower, true, true, sides, false, ALL_POWER, true);
+    }
+
+    /** Whether the block emits power of its own, and not that of the circuit in front of it as a {@link #relay} does. */
+    public boolean isSource() {
+        return emitting && (circuitInputs == 0 || isStorage);
     }
 
     /** Whether power can get in through the given face. */

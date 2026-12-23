@@ -49,6 +49,18 @@ public final class ServerConfig {
             .comment("How many watts an exterior wall lamp uses.")
             .defineInRange("exteriorWallLampLoad", 10, 0, 1_000_000);
 
+    public static final ModConfigSpec.IntValue SOLAR_PANEL_SUPPLY = BUILDER
+            .comment("How many watts a solar panel supplies while the sun shines on it.")
+            .defineInRange("solarPanelSupply", 40, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue POWER_BANK_SUPPLY = BUILDER
+            .comment("How many watts a power bank supplies at most. It also charges with this many watts at most.")
+            .defineInRange("powerBankSupply", 100, 1, 1_000_000);
+
+    public static final ModConfigSpec.IntValue POWER_BANK_CAPACITY = BUILDER
+            .comment("How much a power bank stores, in watt-minutes. With 1000, it supplies 100 watts for 10 minutes.")
+            .defineInRange("powerBankCapacity", 1000, 1, 1_000_000);
+
     public static final ModConfigSpec.IntValue WASH_TICKS_PER_DURABILITY = BUILDER
             .comment("How many game ticks a washing machine needs to repair one point of durability. 20 ticks are a second.")
             .defineInRange("washTicksPerDurability", 2, 1, 1200);

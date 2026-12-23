@@ -56,12 +56,27 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
 
     @Override
     public long supply(long emitter) {
-        LevelChunk chunk = chunkAt(emitter);
+        return watts(emitter, PowerNode::supply);
+    }
+
+    @Override
+    public long intake(long storage) {
+        return watts(storage, PowerNode::intake);
+    }
+
+    /** One of the two methods of a {@link PowerNode} that are used above. */
+    @FunctionalInterface
+    private interface Watts {
+        long of(PowerNode node, BlockState state, PowerSettings settings);
+    }
+
+    private long watts(long pos, Watts watts) {
+        LevelChunk chunk = chunkAt(pos);
         if (chunk == null) {
             return 0;
         }
-        BlockState state = chunk.getBlockState(blockPos.set(emitter));
-        return state.getBlock() instanceof PowerNode node ? node.supply(state, settings) : 0;
+        BlockState state = chunk.getBlockState(blockPos.set(pos));
+        return state.getBlock() instanceof PowerNode node ? watts.of(node, state, settings) : 0;
     }
 
     /** An outlet supplies the block in front of it. Every other receiver only uses power itself. */

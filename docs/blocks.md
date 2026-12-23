@@ -22,7 +22,7 @@ Power also flows back through a junction. If two lines meet there, each of them 
 
 On full blocks, a square marker shows the sides where power gets through. Its **outline** tells the direction, and that is always the same:
 
-- **no outline**: both directions, for example on a Switch, a Power Meter, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
+- **no outline**: both directions, for example on a Switch, a Power Meter, a Power Bank, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
 - **black outline**: input
 - **white outline**: output
 
@@ -152,7 +152,7 @@ Power crosses 64 wires at most. A **Booster** in the line lets it travel the ful
 - It needs no fuel and no supply of its own.
 - It works anywhere within the range, also directly behind the 64th wire.
 - Every block that power passes through counts as one wire: corners, junctions, switches, Power Meters, Redstone Relays and outlets too.
-- Generators, logic gates and Redstone Converters start a new line, so the count begins there as well.
+- Generators, Power Banks, logic gates and Redstone Converters start a new line, so the count begins there as well.
 
 If a line goes dead for no obvious reason, `/electricitypower probe <position>` shows how far the power has travelled there. The maximum range is a setting, see [the rule about the range](power-network.md#7-range).
 
@@ -348,6 +348,65 @@ It supplies 20 W all the time, day and night, and needs no fuel. During a thunde
 
 - The power comes out at the **bottom** only, so put it on a wire or on an outlet.
 - The blades turn while the block below takes the power, and twice as fast during a thunderstorm. If they stand still, the turbine is not connected.
+
+## Solar Panel
+
+It supplies 40 W while the sun shines on it, enough for four lamps, and needs no fuel. It is as big as a slab.
+
+- **The sun is out** during the day, when it does not rain and there is no thunderstorm. The sky above the panel must be free. Glass does not matter, but any block that casts a shadow does. The panel looks at the sky once a second.
+- The power comes out at the **bottom** only, and only into a **wire**: a Wire, a Corner Wire, a Wire Junction or a Booster that takes power at its top, or a [wired copy](wired-blocks.md) of a vanilla block. A straight Wire has to stand upright. An Outlet, a Switch or a machine directly below the panel gets nothing, so put a wire in between.
+
+At night it supplies nothing. A [Power Bank](#power-bank) in the same circuit bridges the time until morning.
+
+It is made of three blocks of glass, three pieces of lapis lazuli, two iron ingots and a wire:
+
+```text
+G G G
+L L L        # = iron ingot, G = glass, L = lapis lazuli, W = Wire
+# W #
+```
+
+### In the code
+
+`SolarPanelBlock` has two properties: `sunny`, and `connected` if a suitable wire is below it. It only emits power if both are true. Commands place a block without looking at the one below, so the check of the sky corrects both.
+
+## Power Bank
+
+It stores the power that nobody uses, and gives it back when the generators are too weak, run out of fuel or are gone.
+
+![A Solar Panel, a Power Bank and a lamp: the bank charges during the day and supplies the lamp at night](images/power-bank.png)
+
+- Put it anywhere into the circuit. Power gets in and out on **all sides except the front**, and passes through like in a [Wire Junction](#wiring). The front faces you when you place the bank.
+- It **charges** with what the generators of its circuit have left over, up to 100 W. The lamps and machines always come first.
+- It **supplies** what the generators are short of, up to 100 W. That happens without a gap: the lamps do not even flicker when a generator goes out.
+- A full bank holds 1000 watt-minutes. That is 100 W for 10 minutes, or five lamps for 20 minutes.
+- It takes over at any time, not just after a failure. Six lamps on one Solar Panel use 60 W, so the bank adds 20 W all day, and never charges.
+
+The front shows how much is left, as a number and as ten bars, and what the bank does right now:
+
+| Display | Meaning |
+|---|---|
+| Charging | More power goes in than out |
+| In use | It supplies power |
+| Standby | It has power, but none goes in or out, for example because the circuit is [overloaded](power-network.md#9-supply-and-load) |
+| Full | Nothing more fits in |
+| Empty | It supplies nothing |
+
+An empty bank first stores 1 % before it supplies power again. Otherwise the lamps would blink if the generators are too weak.
+
+Several banks in a circuit share the work equally. The [rule about stored power](power-network.md#stored-power) has the details. A bank also restarts the [range](power-network.md#7-range), like a Booster. **If you break a bank, the power in it is lost.**
+
+It is made of five iron ingots, two copper ingots, a wire and a block of redstone:
+
+```text
+# W #
+C R C        # = iron ingot, W = Wire, C = copper ingot, R = block of redstone
+# # #
+```
+
+### In the code
+
+The block state only has the number of bars, from 0 to 10, because the network is worked out again whenever it changes. 0 means that the bank emits nothing, and 10 that it takes nothing in. `PowerBankBlockEntity` has the exact amount. `PowerBankRenderer` writes the number and the text on the front, with the help of `DisplayWriter`, which the Power Meter uses too.
 
 ## Machines
 

@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.power;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
 import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
@@ -65,7 +66,8 @@ final class PowerCommand {
                 + ", inputs " + names(Faces.directions(node.inputs()))
                 + ", outputs " + names(Faces.directions(node.outputs()))
                 + describe(network.circuit(pos))
-                + (block instanceof PowerMeterBlock ? ", flow " + network.flow(pos) + " W" : "");
+                + (block instanceof PowerMeterBlock ? ", flow " + network.flow(pos) + " W" : "")
+                + (block instanceof PowerBankBlock ? String.format(Locale.ROOT, ", charging with %.1f W", network.storedWatts(pos)) : "");
         source.sendSuccess(() -> Component.empty().append(state.getBlock().getName()).append(text), false);
         return energized || !poweredInputs.isEmpty() ? 1 : 0;
     }

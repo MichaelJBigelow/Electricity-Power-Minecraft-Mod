@@ -701,6 +701,61 @@ def charging_station_top(charging):
     return image
 
 
+def solar_panel_top():
+    """Four dark blue cells in a metal frame. The thin lines are the wires on them, and the light falls in from the top left."""
+    image = plate(ZINC, seed=91)
+    for left, top in ((1, 1), (8, 1), (1, 8), (8, 8)):
+        for y in range(7 if top == 8 else 6):
+            for x in range(7 if left == 8 else 6):
+                shine = x + y in (3, 4)
+                color = (62, 96, 168) if shine else (34, 56, 118) if (x + y) % 2 else (30, 50, 108)
+                if y % 3 == 2:
+                    color = (92, 118, 170) if shine else (62, 82, 136)
+                put(image, left + x, top + y, color)
+    fill(image, 7, 1, 7, 14, ZINC["base"][0])
+    fill(image, 1, 7, 14, 7, ZINC["base"][0])
+    return image
+
+
+def solar_panel_side():
+    """Only the lower half can be seen, because the block is as high as a slab."""
+    image = plate(ZINC, seed=92)
+    fill(image, 0, 8, 15, 8, ZINC["light"])
+    fill(image, 1, 9, 14, 9, (34, 56, 118))
+    fill(image, 1, 10, 14, 10, ZINC["dark"])
+    return image
+
+
+def solar_panel_bottom():
+    """Power comes out here."""
+    image = plate(ZINC, seed=93)
+    image.alpha_composite(marker(COPPER, WHITE))
+    return image
+
+
+def power_bank_side():
+    """Power gets in and out on all sides but the front."""
+    image = plate(STEEL, seed=94)
+    for y in (2, 13):  # The edges of the battery cells inside
+        fill(image, 2, y, 13, y, STEEL["dark"])
+    image.alpha_composite(marker(COPPER))
+    return image
+
+
+def power_bank_front(bars):
+    """The display. PowerBankRenderer writes on its upper part, and every tenth of the charge is a bar below that."""
+    image = plate(STEEL, seed=95)
+    rivets(image, STEEL["dark"], inset=1)
+    fill(image, 2, 2, 13, 13, STEEL["dark"])
+    fill(image, 2, 13, 13, 13, STEEL["light"])
+    fill(image, 3, 3, 12, 12, (18, 28, 30))
+    color = (214, 62, 46) if bars <= 2 else (236, 178, 48) if bars <= 5 else (72, 208, 84)
+    for bar in range(10):
+        shade = tuple(value * 4 // 5 for value in color) if bar % 2 else color
+        fill(image, 3 + bar, 10, 3 + bar, 11, shade if bar < bars else (40, 56, 58))
+    return image
+
+
 def turbine_blades():
     """One sheet for the moving parts: the hub in the first six rows, a blade below it."""
     image = Image.new("RGBA", (32, 32))
@@ -1005,6 +1060,11 @@ BLOCK_TEXTURES = {
     "charging_station_top_on": lambda: charging_station_top(charging=True),
     "charging_station_side": charging_station_side,
     "charging_station_bottom": lambda: gate_side(outline=BLACK),
+    "solar_panel_top": solar_panel_top,
+    "solar_panel_side": solar_panel_side,
+    "solar_panel_bottom": solar_panel_bottom,
+    "power_bank_side": power_bank_side,
+    **{f"power_bank_front_{bars}": lambda bars=bars: power_bank_front(bars) for bars in range(11)},
 }
 
 
