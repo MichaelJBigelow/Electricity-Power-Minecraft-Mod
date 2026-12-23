@@ -270,11 +270,13 @@ A click with a wire or a Charging Station in your hand places it next to the gen
 
 A burning generator crackles like a furnace.
 
-An outlet also passes power on, so you can put several of them in a line:
+An outlet also passes power on, like a [Wire Junction](#wiring), so you can put several of them in a line or lead the power around a corner:
 
-- Power that arrives on one of the four sides leaves on the **opposite side**: from left to right, from the top to the bottom, or the other way round.
-- The **back** is an input if a power source is connected to it, and that power only goes to the front. Otherwise, the back is an output for power from the sides.
+- Power that arrives at the back or on one of the four sides leaves on **all other sides**. If it arrives on the right, for example, it leaves on the left, at the top, at the bottom, at the back and at the front.
+- What the appliance in front does not use is left for everything behind the outlet.
 - The **front** is always an output, never an input.
+
+Outlets next to each other are connected, unless one faces the other with its front, and belong to the same circuit. To keep two lines apart, leave a gap between their outlets.
 
 An outlet counts as one wire for the [range](power-network.md#7-range). When it is overloaded, it still passes power on, but everything behind it is in the same circuit and overloaded too.
 
@@ -387,7 +389,7 @@ Put it on any block that has an **electricity output at the top**:
 - a burning Coal Generator or a Creative Power Source, without any wire,
 - a Switch that is on, or a Dimmer Switch, unless its front points up (sneak to place the station on one of them),
 - a Wire, a Corner Wire, a Wire Junction, a Redstone Relay, a Booster whose output points up or a [wired copy](wired-blocks.md) of a vanilla block with an end at the top,
-- an [Outlet](#coal-generator-outlet-and-lamp) that passes power on to its top, for example one whose front points up.
+- an [Outlet](#coal-generator-outlet-and-lamp) with power.
 
 A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.
 

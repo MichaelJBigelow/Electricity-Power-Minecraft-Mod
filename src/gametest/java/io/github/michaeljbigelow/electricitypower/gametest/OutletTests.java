@@ -1,7 +1,9 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
+import io.github.michaeljbigelow.electricitypower.block.ExteriorWallLampBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import java.util.List;
 import java.util.stream.Stream;
@@ -98,7 +100,7 @@ final class OutletTests {
     }
 
     /** For each front and each side with power: which of the wires around the outlet get power. */
-    static void passesPowerToTheOppositeSide(GameTestHelper helper) {
+    static void passesPowerToAllOtherSides(GameTestHelper helper) {
         var sequence = helper.startSequence();
         for (Direction front : Direction.values()) {
             for (Direction side : Direction.values()) {
@@ -110,17 +112,46 @@ final class OutletTests {
                     NetworkTests.source(helper, OUTLET.relative(side));
                 }).thenExecuteAfter(SETTLE, () -> {
                     for (Direction output : Direction.values()) {
-                        boolean isBack = output == front.getOpposite();
-                        boolean expected = side != front && output != side
-                                && (output == front || side != front.getOpposite() && (isBack || output == side.getOpposite()));
                         if (output != side) {
-                            NetworkTests.assertEnergized(helper, OUTLET.relative(output), expected);
+                            NetworkTests.assertEnergized(helper, OUTLET.relative(output), side != front);
                         }
                     }
                 });
             }
         }
         sequence.thenSucceed();
+    }
+
+    /** Power from the right side runs the lamp in front, and what is left also runs a lamp at the wires above the outlet. */
+    static void passesTheRemainingPowerUp(GameTestHelper helper) {
+        BlockPos right = OUTLET.north();
+        BlockPos above = OUTLET.above();
+        BlockPos lampInFront = OUTLET.east();
+        BlockPos lampAbove = above.above().east();
+        outlet(helper, OUTLET, Direction.EAST);
+        PowerLimitTests.burningGenerator(helper, right.north(2));
+        NetworkTests.row(helper, right.north(2), Direction.SOUTH, 1);
+        NetworkTests.wire(helper, right, Direction.SOUTH);
+        helper.setBlock(above, ModBlocks.WIRE_JUNCTION.get());
+        helper.setBlock(above.above(), ModBlocks.WIRE_JUNCTION.get());
+        helper.setBlock(lampAbove, ModBlocks.EXTERIOR_WALL_LAMP.get().defaultBlockState()
+                .setValue(ExteriorWallLampBlock.FACING, Direction.EAST));
+        lamp(helper, lampInFront);
+        helper.startSequence()
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, true);
+                    assertLit(helper, lampInFront, true);
+                    helper.assertBlockProperty(lampAbove, ExteriorWallLampBlock.LIT, true);
+                    helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(above)),
+                            new Circuit(100, 20, true), "circuit");
+                    helper.setBlock(right, Blocks.AIR);
+                })
+                .thenExecuteAfter(SETTLE, () -> {
+                    assertPowered(helper, false);
+                    assertLit(helper, lampInFront, false);
+                    helper.assertBlockProperty(lampAbove, ExteriorWallLampBlock.LIT, false);
+                })
+                .thenSucceed();
     }
 
     /** The direction follows the supply when that moves to the other side. */

@@ -74,7 +74,7 @@ class PowerLevelTest {
     }
 
     @Test
-    void outletPassesTheLevelOnSeparatelyForEachOutput() {
+    void outletPassesOnTheHighestLevel() {
         // Half of the power arrives in the west, and all of it at the back in the south.
         TestNetwork network = new TestNetwork().source(at(0)).put(at(1), dimmer(50)).passingOutlet(at(2), Face.NORTH)
                 .outlet(at(3)).outlet(at(2, 0, -1));
@@ -83,7 +83,7 @@ class PowerLevelTest {
         network.source(at(2, 0, 1));
         Evaluation both = network.evaluate();
         assertEquals(PowerLevel.FULL, both.level(at(2)));
-        assertEquals(HALF, both.level(at(3)), "power from the back only goes to the front");
+        assertEquals(PowerLevel.FULL, both.level(at(3)));
         assertEquals(PowerLevel.FULL, both.level(at(2, 0, -1)));
     }
 
@@ -128,7 +128,7 @@ class PowerLevelTest {
     void onlyConductingNodesCanDim() {
         assertThrows(IllegalArgumentException.class, () -> dimmer(0));
         assertThrows(IllegalArgumentException.class, () -> dimmer(101));
-        assertThrows(IllegalArgumentException.class, () -> new NodeDescriptor(0, Face.ALL, true, false, false, 0, null, 50));
+        assertThrows(IllegalArgumentException.class, () -> new NodeDescriptor(0, Face.ALL, true, false, false, 0, false, 50));
     }
 
     /** Compares with a simple version that applies the rules over and over until nothing changes. */
@@ -158,18 +158,17 @@ class PowerLevelTest {
             for (int range : new int[] {0, 2, 5}) {
                 Evaluation result = PowerEvaluator.evaluate(network, LongList.of(
                         emitters.stream().mapToLong(Long::longValue).toArray()), range);
-                Map<Long, Integer> expected = referenceLevels(network, emitters, result, range);
+                Map<Long, Integer> expected = referenceLevels(network, emitters, result);
                 positions.forEach(pos -> assertEquals(expected.getOrDefault(pos, 0), result.level(pos), "at " + pos));
             }
         }
     }
 
-    private static Map<Long, Integer> referenceLevels(TestNetwork network, List<Long> emitters, Evaluation result, int range) {
+    private static Map<Long, Integer> referenceLevels(TestNetwork network, List<Long> emitters, Evaluation result) {
         Map<Long, Integer> arriving = new HashMap<>();
         // The level at each output, by position and face.
         Map<Long, int[]> leaving = new HashMap<>();
         emitters.forEach(pos -> leaving.put(pos, levels(Face.ALL, PowerLevel.FULL)));
-        Map<Long, Integer> inRange = ReferenceEvaluator.poweredOutputs(network, emitters, range);
         boolean changed = true;
         while (changed) {
             changed = false;
@@ -185,8 +184,7 @@ class PowerLevelTest {
                     if (!node.conducting() || !result.isEnergized(next)) {
                         continue;
                     }
-                    int outputs = node.outputsFor(face.opposite()) & inRange.getOrDefault(next, 0);
-                    int[] behind = levels(outputs, PowerLevel.behind(level, node.percent()));
+                    int[] behind = levels(node.outputs(), PowerLevel.behind(level, node.percent()));
                     int[] known = leaving.computeIfAbsent(next, key -> new int[Face.COUNT]);
                     for (int i = 0; i < Face.COUNT; i++) {
                         if (behind[i] > known[i]) {

@@ -1,23 +1,20 @@
 package io.github.michaeljbigelow.electricitypower.power.core;
 
-import org.jspecify.annotations.Nullable;
-
 /**
  * What a block does in the power network. Immutable, so blocks should create their descriptors once and reuse them.
  *
  * @param inputs the faces that accept power, as {@link Face#bit() bits}
  * @param outputs the faces that power leaves through, as {@link Face#bit() bits}; a face may be both
  * @param emitting whether the block pushes power out of its outputs no matter what it receives
- * @param conducting whether power received on any input leaves through all outputs, except in
- *     an outlet, see {@link #outputsFor}
+ * @param conducting whether power received on any input leaves through all outputs
  * @param boosting whether the block restarts the range counter; only useful on a conducting block
  * @param circuitInputs the inputs through which the block belongs to the same circuit as the block that feeds it, as
  *     {@link Face#bit() bits}; see the rule about supply and load in {@code docs/power-network.md}
- * @param outletFront the front of an outlet, or null for every other block
+ * @param isOutlet whether the block supplies an appliance, which it does even if it is too far away to pass power on
  * @param percent how much of the power gets through a conducting block; less than {@link #ALL_POWER} only in a dimmer
  */
 public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean conducting, boolean boosting, int circuitInputs,
-        @Nullable Face outletFront, int percent) {
+        boolean isOutlet, int percent) {
     /** The percentage of a block that does not lower the power. */
     public static final int ALL_POWER = 100;
 
@@ -31,14 +28,14 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
         if (boosting && !conducting) {
             throw new IllegalArgumentException("Only a conducting node can boost");
         }
-        if (percent < 1 || percent > ALL_POWER || percent < ALL_POWER && (!conducting || outletFront != null)) {
+        if (percent < 1 || percent > ALL_POWER || percent < ALL_POWER && (!conducting || isOutlet)) {
             throw new IllegalArgumentException("Not a percentage of this node: " + percent);
         }
     }
 
     /** Every block but an outlet and a dimmer. */
     public NodeDescriptor(int inputs, int outputs, boolean emitting, boolean conducting, boolean boosting, int circuitInputs) {
-        this(inputs, outputs, emitting, conducting, boosting, circuitInputs, null, ALL_POWER);
+        this(inputs, outputs, emitting, conducting, boosting, circuitInputs, false, ALL_POWER);
     }
 
     /** A block belongs to the circuit that feeds it if it passes the power on, or if it is where the power ends. */
@@ -63,7 +60,7 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
 
     /** Passes power on in all directions between the given faces, but only a part of it: from 1 to 100 percent. */
     public static NodeDescriptor dimmer(int sides, int percent) {
-        return new NodeDescriptor(sides, sides, false, true, false, sides, null, percent);
+        return new NodeDescriptor(sides, sides, false, true, false, sides, false, percent);
     }
 
     /** Passes power on and restarts the range counter. */
@@ -85,42 +82,11 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
     }
 
     /**
-     * Supplies the appliance in front of it, and passes power on to the side opposite to the one where it arrives. See
-     * {@link #outputsFor}.
+     * Supplies the appliance in front of it, and passes power on in all directions. Only the front is not an input.
      */
     public static NodeDescriptor outlet(Face front) {
         int inputs = Face.allExcept(front);
-        return new NodeDescriptor(inputs, Face.ALL, false, true, false, inputs, front, ALL_POWER);
-    }
-
-    public boolean isOutlet() {
-        return outletFront != null;
-    }
-
-    /**
-     * The outputs that power leaves through if it arrives at the given input of a conducting block.
-     *
-     * <p>In an outlet, that is always the front. Power from one of the four sides also leaves on the opposite side and at
-     * the back.
-     */
-    public int outputsFor(Face input) {
-        if (outletFront == null) {
-            return outputs;
-        }
-        Face back = outletFront.opposite();
-        return input == back ? outletFront.bit() : Face.mask(input.opposite(), outletFront, back);
-    }
-
-    /** The same for a set of inputs. */
-    public int outputsFor(int poweredInputs) {
-        int result = 0;
-        for (int i = 0; i < Face.COUNT; i++) {
-            Face input = Face.byIndex(i);
-            if ((poweredInputs & input.bit()) != 0) {
-                result |= outputsFor(input);
-            }
-        }
-        return result;
+        return new NodeDescriptor(inputs, Face.ALL, false, true, false, inputs, true, ALL_POWER);
     }
 
     /** Whether power can get in through the given face. */

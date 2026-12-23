@@ -64,7 +64,6 @@ final class PowerCommand {
                 + (poweredInputs.isEmpty() ? "" : ", power level " + network.powerLevel(pos) * 100 / PowerLevel.STEPS + " %")
                 + ", inputs " + names(Faces.directions(node.inputs()))
                 + ", outputs " + names(Faces.directions(node.outputs()))
-                + (node.isOutlet() ? ", powered outputs " + names(network.poweredOutputs(pos)) : "")
                 + describe(network.circuit(pos))
                 + (block instanceof PowerMeterBlock ? ", flow " + network.flow(pos) + " W" : "");
         source.sendSuccess(() -> Component.empty().append(state.getBlock().getName()).append(text), false);

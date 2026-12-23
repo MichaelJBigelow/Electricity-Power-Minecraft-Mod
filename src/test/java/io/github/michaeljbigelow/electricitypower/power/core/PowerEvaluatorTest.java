@@ -123,7 +123,7 @@ class PowerEvaluatorTest {
 
     /** For each front and each side with power: which of the wires around the outlet get power. */
     @Test
-    void outletPassesPowerToTheOppositeSide() {
+    void outletPassesPowerToAllOtherSides() {
         for (Face front : Face.values()) {
             for (Face side : Face.values()) {
                 TestNetwork network = new TestNetwork().passingOutlet(at(0), front);
@@ -131,9 +131,7 @@ class PowerEvaluatorTest {
                     network.wire(PackedPos.offset(at(0), face), face);
                 }
                 network.source(PackedPos.offset(at(0), side));
-                int expected = side == front ? 0
-                        : side == front.opposite() ? front.bit()
-                        : Face.mask(front, front.opposite(), side.opposite());
+                int expected = side == front ? 0 : Face.allExcept(side);
                 for (int range : new int[] {0, 8}) {
                     Evaluation result = network.evaluate(range);
                     int powered = 0;
@@ -167,7 +165,7 @@ class PowerEvaluatorTest {
     }
 
     @Test
-    void outletCountsHopsForEachOutput() {
+    void outletCountsHopsFromTheClosestSource() {
         // Far away from the source in the west, but close to the one above.
         TestNetwork network = new TestNetwork().source(at(0)).wiresEast(1, 4).passingOutlet(at(5), Face.NORTH)
                 .wiresEast(6, 12).source(at(5, 1, 0)).wire(at(5, -1, 0), Face.DOWN);
@@ -175,9 +173,10 @@ class PowerEvaluatorTest {
             Evaluation result = network.evaluate(range);
             assertEquals(1, result.hops(at(5)));
             assertEquals(2, result.hops(at(5, -1, 0)));
-            assertEquals(6, result.hops(at(6)));
+            assertEquals(2, result.hops(at(6)));
         }
-        assertDead(network.evaluate(8), 9, 12);
+        assertEnergized(network.evaluate(8), 6, 12);
+        assertDead(network.evaluate(7), 12, 12);
     }
 
     @Test

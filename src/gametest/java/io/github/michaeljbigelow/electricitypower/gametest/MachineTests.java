@@ -279,8 +279,9 @@ final class MachineTests {
         blocks.put(ModBlocks.WIRE.get().defaultBlockState().setValue(StraightWiringBlock.FACING, Direction.EAST), false);
         blocks.put(junction, true);
         blocks.put(ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.UP), true);
-        // Power from the west leaves in the east, at the front and at the back, but not at the top.
-        blocks.put(ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.NORTH), false);
+        // An outlet that faces the source gets no power.
+        blocks.put(ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.WEST), false);
+        blocks.put(ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.NORTH), true);
         blocks.put(wiredStone, true);
         BlockState toggle = ModBlocks.SWITCH.get().defaultBlockState().setValue(SwitchBlock.FACING, Direction.NORTH);
         blocks.put(toggle.setValue(SwitchBlock.ON, false), false);
