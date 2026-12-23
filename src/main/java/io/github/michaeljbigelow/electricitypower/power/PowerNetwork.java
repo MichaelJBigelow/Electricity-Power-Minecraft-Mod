@@ -7,6 +7,7 @@ import io.github.michaeljbigelow.electricitypower.power.core.Face;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.power.core.PackedPos;
 import io.github.michaeljbigelow.electricitypower.power.core.PowerEvaluator;
+import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
 import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
@@ -142,7 +143,8 @@ public final class PowerNetwork {
         if (measured && evaluation.poweredInputs(outlet.asLong()) != 0) {
             int load = neighborState.getBlock() instanceof Appliance appliance
                     && appliance.plugsInto(neighborState, front.getOpposite())
-                            ? appliance.load(neighborState, settings) : 0;
+                            ? LevelNodeLookup.dimmed(neighborState, appliance.load(neighborState, settings),
+                                    evaluation.level(outlet.asLong())) : 0;
             if (load != applianceLoads.get(outlet.relative(front).asLong())) {
                 dirty = true;
             }
@@ -234,13 +236,14 @@ public final class PowerNetwork {
     }
 
     /**
-     * Everything that a listener has to know about, as one number: its powered inputs, how its circuit is doing and, for a
-     * Power Meter, the watts that flow through it.
+     * Everything that a listener has to know about, as one number: its powered inputs, how its circuit is doing, how much the
+     * power is dimmed and, for a Power Meter, the watts that flow through it.
      */
     private long whatToTell(long pos) {
         Circuit circuit = circuit(pos);
         int circuitState = circuit == null || circuit.isSufficient() ? 0 : circuit.isOverloaded() ? 1 : 2;
-        return evaluation.poweredInputs(pos) | circuitState << Face.COUNT | flow(pos) << Face.COUNT + 2;
+        return evaluation.poweredInputs(pos) | circuitState << Face.COUNT
+                | PowerLevel.steps(evaluation.level(pos)) << Face.COUNT + 2 | flow(pos) << Face.COUNT + 6;
     }
 
     private @Nullable LevelChunk loadedChunk(long chunkPos) {
@@ -276,6 +279,14 @@ public final class PowerNetwork {
     /** Whether power arrives at one input face of the block. */
     public boolean isInputPowered(BlockPos pos, Direction input) {
         return (evaluation.poweredInputs(pos.asLong()) & Faces.mask(input)) != 0;
+    }
+
+    /**
+     * How much of the full power arrives at the block, from 1 to {@link PowerLevel#STEPS}. It is less behind a Dimmer Switch. 0
+     * if no power arrives.
+     */
+    public int powerLevel(BlockPos pos) {
+        return PowerLevel.steps(evaluation.level(pos.asLong()));
     }
 
     /** Whether power arrives at the block but does not get through, because it has travelled too far without a booster. */

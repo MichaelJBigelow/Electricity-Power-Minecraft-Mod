@@ -1,0 +1,304 @@
+{
+  "variants": {
+    "facing=east,lit=false,power=1": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=false,power=10": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=false,power=2": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=false,power=3": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=false,power=4": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=false,power=5": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=false,power=6": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=false,power=7": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=false,power=8": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=false,power=9": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 90
+    },
+    "facing=east,lit=true,power=1": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_1",
+      "y": 90
+    },
+    "facing=east,lit=true,power=10": {
+      "model": "electricitypower:block/exterior_wall_lamp_on",
+      "y": 90
+    },
+    "facing=east,lit=true,power=2": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_2",
+      "y": 90
+    },
+    "facing=east,lit=true,power=3": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_3",
+      "y": 90
+    },
+    "facing=east,lit=true,power=4": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_4",
+      "y": 90
+    },
+    "facing=east,lit=true,power=5": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_5",
+      "y": 90
+    },
+    "facing=east,lit=true,power=6": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_6",
+      "y": 90
+    },
+    "facing=east,lit=true,power=7": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_7",
+      "y": 90
+    },
+    "facing=east,lit=true,power=8": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_8",
+      "y": 90
+    },
+    "facing=east,lit=true,power=9": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_9",
+      "y": 90
+    },
+    "facing=north,lit=false,power=1": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=false,power=10": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=false,power=2": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=false,power=3": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=false,power=4": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=false,power=5": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=false,power=6": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=false,power=7": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=false,power=8": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=false,power=9": {
+      "model": "electricitypower:block/exterior_wall_lamp"
+    },
+    "facing=north,lit=true,power=1": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_1"
+    },
+    "facing=north,lit=true,power=10": {
+      "model": "electricitypower:block/exterior_wall_lamp_on"
+    },
+    "facing=north,lit=true,power=2": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_2"
+    },
+    "facing=north,lit=true,power=3": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_3"
+    },
+    "facing=north,lit=true,power=4": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_4"
+    },
+    "facing=north,lit=true,power=5": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_5"
+    },
+    "facing=north,lit=true,power=6": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_6"
+    },
+    "facing=north,lit=true,power=7": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_7"
+    },
+    "facing=north,lit=true,power=8": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_8"
+    },
+    "facing=north,lit=true,power=9": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_9"
+    },
+    "facing=south,lit=false,power=1": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=false,power=10": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=false,power=2": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=false,power=3": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=false,power=4": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=false,power=5": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=false,power=6": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=false,power=7": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=false,power=8": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=false,power=9": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 180
+    },
+    "facing=south,lit=true,power=1": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_1",
+      "y": 180
+    },
+    "facing=south,lit=true,power=10": {
+      "model": "electricitypower:block/exterior_wall_lamp_on",
+      "y": 180
+    },
+    "facing=south,lit=true,power=2": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_2",
+      "y": 180
+    },
+    "facing=south,lit=true,power=3": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_3",
+      "y": 180
+    },
+    "facing=south,lit=true,power=4": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_4",
+      "y": 180
+    },
+    "facing=south,lit=true,power=5": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_5",
+      "y": 180
+    },
+    "facing=south,lit=true,power=6": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_6",
+      "y": 180
+    },
+    "facing=south,lit=true,power=7": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_7",
+      "y": 180
+    },
+    "facing=south,lit=true,power=8": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_8",
+      "y": 180
+    },
+    "facing=south,lit=true,power=9": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_9",
+      "y": 180
+    },
+    "facing=west,lit=false,power=1": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=false,power=10": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=false,power=2": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=false,power=3": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=false,power=4": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=false,power=5": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=false,power=6": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=false,power=7": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=false,power=8": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=false,power=9": {
+      "model": "electricitypower:block/exterior_wall_lamp",
+      "y": 270
+    },
+    "facing=west,lit=true,power=1": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_1",
+      "y": 270
+    },
+    "facing=west,lit=true,power=10": {
+      "model": "electricitypower:block/exterior_wall_lamp_on",
+      "y": 270
+    },
+    "facing=west,lit=true,power=2": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_2",
+      "y": 270
+    },
+    "facing=west,lit=true,power=3": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_3",
+      "y": 270
+    },
+    "facing=west,lit=true,power=4": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_4",
+      "y": 270
+    },
+    "facing=west,lit=true,power=5": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_5",
+      "y": 270
+    },
+    "facing=west,lit=true,power=6": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_6",
+      "y": 270
+    },
+    "facing=west,lit=true,power=7": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_7",
+      "y": 270
+    },
+    "facing=west,lit=true,power=8": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_8",
+      "y": 270
+    },
+    "facing=west,lit=true,power=9": {
+      "model": "electricitypower:block/exterior_wall_lamp_on_9",
+      "y": 270
+    }
+  }
+}

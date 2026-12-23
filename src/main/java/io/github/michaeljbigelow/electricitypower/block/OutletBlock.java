@@ -89,23 +89,47 @@ public class OutletBlock extends FacadeBlock implements PowerListener, EntityBlo
      */
     static boolean isPluggedIn(BlockGetter level, BlockPos pos, BlockState state, Appliance appliance, BooleanProperty property) {
         for (Direction side : Direction.values()) {
-            if (appliance.plugsInto(state, side)) {
-                BlockState neighbor = level.getBlockState(pos.relative(side));
-                if (neighbor.getBlock() instanceof OutletBlock && neighbor.getValue(FACING) == side.getOpposite()
-                        && neighbor.getValue(property)) {
-                    return true;
-                }
+            if (appliance.plugsInto(state, side) && isSupplying(level.getBlockState(pos.relative(side)), side, property)) {
+                return true;
             }
         }
         return false;
     }
 
-    /** The appliance in front of the outlet notices the change by itself. */
+    /**
+     * The highest {@link PowerNetwork#powerLevel} of all outlets that an appliance is plugged into and that supply it. 0 if the
+     * network has not been worked out yet.
+     */
+    static int suppliedPower(ServerLevel level, BlockPos pos, BlockState state, Appliance appliance) {
+        int power = 0;
+        for (Direction side : Direction.values()) {
+            if (appliance.plugsInto(state, side) && isSupplying(level.getBlockState(pos.relative(side)), side, POWERED)) {
+                power = Math.max(power, PowerNetwork.get(level).powerLevel(pos.relative(side)));
+            }
+        }
+        return power;
+    }
+
+    /** Whether a block is an outlet that has the given property and whose front faces the appliance on the opposite side. */
+    private static boolean isSupplying(BlockState neighbor, Direction side, BooleanProperty property) {
+        return neighbor.getBlock() instanceof OutletBlock && neighbor.getValue(FACING) == side.getOpposite()
+                && neighbor.getValue(property);
+    }
+
+    /**
+     * The appliance in front of the outlet notices by itself when the state of the outlet changes. A lamp also has to know when
+     * only the {@linkplain PowerNetwork#powerLevel level} of the power is different.
+     */
     @Override
     public void onPowerChanged(ServerLevel level, BlockPos pos, BlockState state, Set<Direction> poweredInputs) {
         BlockState correct = correctState(PowerNetwork.get(level), pos, state);
         if (state != correct) {
             level.setBlockAndUpdate(pos, correct);
+        }
+        BlockPos front = pos.relative(state.getValue(FACING));
+        BlockState appliance = level.getBlockState(front);
+        if (appliance.getBlock() instanceof LampBlock lamp) {
+            lamp.updatePower(level, front, appliance);
         }
     }
 

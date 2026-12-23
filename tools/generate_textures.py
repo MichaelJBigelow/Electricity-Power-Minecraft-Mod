@@ -36,6 +36,8 @@ REDSTONE_ON = {"base": [(238, 42, 28), (246, 50, 34), (230, 34, 22)],
                "light": (255, 158, 138), "dark": (184, 20, 12)}
 BRISTLES = {"base": [(214, 190, 142)], "light": (236, 216, 172), "dark": (168, 142, 98)}
 PAINT = {"base": [(64, 126, 214)], "light": (112, 170, 240), "dark": (40, 86, 158)}
+BRONZE = {"base": [(62, 46, 40), (67, 50, 43), (57, 42, 37), (71, 53, 46)],
+          "light": (98, 76, 64), "dark": (38, 28, 25)}
 BLACK = (20, 20, 22)
 WHITE = (240, 240, 240)
 
@@ -218,6 +220,53 @@ def lamp(lit):
     return image
 
 
+def wall_lamp_metal():
+    """Dark bronze. The model cuts all metal parts out of it."""
+    rng = random.Random(111)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            put(image, x, y, rng.choice(BRONZE["base"]))
+    fill(image, 0, 0, SIZE - 1, 0, BRONZE["light"])
+    fill(image, 0, SIZE - 1, SIZE - 1, SIZE - 1, BRONZE["dark"])
+    return image
+
+
+def wall_lamp_glass(lit):
+    """Frosted glass. While the lamp is on, the bulb behind it is a white spot that fades to amber at the edges."""
+    image = Image.new("RGBA", (32, 32))
+    tones = ([(255, 253, 240), (255, 238, 186), (250, 210, 134), (232, 176, 96)] if lit else
+             [(186, 176, 154), (178, 167, 145), (168, 157, 136), (156, 145, 125)])
+    for y in range(32):
+        for x in range(32):
+            position = min(2.999, math.hypot(x - 15.5, (y - 16.5) * 0.85) / 19 * 3)
+            low, part = int(position), position % 1
+            put(image, x, y, tuple(round(a + (b - a) * part) for a, b in zip(tones[low], tones[low + 1])))
+    return image
+
+
+# One corner of the lattice: small square frames that share their edges, as columns and rows from the corner. The other corners
+# are mirrored.
+WALL_LAMP_KNOT = [(0, 0), (0, 1), (1, 1), (2, 1), (1, 2)]
+
+
+def wall_lamp_lattice():
+    """The metal pattern in front of the glass: a thin frame that connects a knot in every corner. The rest is transparent."""
+    image = Image.new("RGBA", (32, 32))
+    quarter = set()
+    for column, row in WALL_LAMP_KNOT:
+        x0, y0 = 1 + 3 * column, 1 + 3 * row
+        quarter |= {(x0 + i, y) for i in range(4) for y in (y0, y0 + 3)} | {(x, y0 + i) for i in range(4) for x in (x0, x0 + 3)}
+    for i in range(10, 16):  # The frame begins where the knot ends
+        quarter |= {(i, 4), (4, i)}
+    for i in range(4):  # Short bars hold the frame
+        quarter |= {(13, i), (i, 13)}
+    for x, y in quarter:
+        for px, py in ((x, y), (31 - x, y), (x, 31 - y), (31 - x, 31 - y)):
+            put(image, px, py, BRONZE["base"][0])
+    return image
+
+
 def uv_light_side():
     """Cooling slots in the upper half, like at the coal generator, and a thick lower edge around the tubes."""
     image = plate(STEEL, seed=101)
@@ -288,6 +337,40 @@ def switch_cover(on):
     fill(image, 6, top, 8, top, COPPER["light"])
     fill(image, 6, top + 3, 8, top + 3, COPPER["dark"])
     put(image, 11, 3, (72, 208, 84) if on else (112, 48, 44))
+    return image
+
+
+DIAL_STEPS = 10
+
+
+def dial_angle(step):
+    """The angle of a tick mark of the Dimmer Switch, clockwise from the top. The same as in the class Dial."""
+    return math.radians((step - DIAL_STEPS / 2) * 30)
+
+
+def dimmer_front(dial):
+    """A cover plate with a knob, 2 pixels for each one of a normal texture. The tick marks up to the knob shine."""
+    image = plate(PLASTIC, seed=23).resize((32, 32), Image.Resampling.NEAREST)
+    fill(image, 3, 3, 28, 28, PLASTIC["dark"])
+    fill(image, 3, 3, 27, 27, (244, 242, 234))
+    middle = 15.5
+    for y in range(32):
+        for x in range(32):
+            distance = math.hypot(x - middle, y - middle)
+            if distance <= 7.2:
+                lit = x + y < 2 * middle
+                put(image, x, y, (92, 89, 83) if distance > 6.2 and lit else (38, 36, 34) if distance > 6.2 else (62, 60, 56))
+    for step in range(DIAL_STEPS + 1):
+        angle = dial_angle(step)
+        x, y = round(middle + 10 * math.sin(angle)), round(middle - 10 * math.cos(angle))
+        put(image, x, y, (226, 104, 32) if 0 < step <= dial else (150, 146, 136))
+    angle = dial_angle(dial)
+    for y in range(32):
+        for x in range(32):
+            along = (x - middle) * math.sin(angle) - (y - middle) * math.cos(angle)
+            across = (x - middle) * math.cos(angle) + (y - middle) * math.sin(angle)
+            if 1.5 <= along <= 6.6 and abs(across) <= 0.8:
+                put(image, x, y, COPPER["light"])
     return image
 
 
@@ -764,6 +847,36 @@ def paintbrush_dialog():
     return image
 
 
+def dimmer_switch_dialog():
+    """A round plate behind the dial. DimmerSwitchScreen draws the tick marks, the labels and the knob."""
+    image = panel()
+    middle_x, middle_y = 88, 85
+    for y in range(166):
+        for x in range(176):
+            distance = math.hypot(x + 0.5 - middle_x, y + 0.5 - middle_y)
+            if distance <= 64:
+                rim = GUI_LIGHT if x + y > middle_x + middle_y else (139, 139, 139)
+                put(image, x, y, rim if distance > 63 else (222, 220, 212))
+    return image
+
+
+def dimmer_knob():
+    """The knob of the dial, 64 x 64 pixels. It points up. The game turns it."""
+    size = 64
+    image = Image.new("RGBA", (size, size))
+    middle = (size - 1) / 2
+    for y in range(size):
+        for x in range(size):
+            distance = math.hypot(x - middle, y - middle)
+            angle = math.degrees(math.atan2(x - middle, middle - y))
+            if distance <= 30 - (1.5 if int(angle // 7.5) % 2 else 0):  # The grip has notches
+                put(image, x, y, (40, 38, 36) if distance > 26 else (92, 89, 83) if distance > 24.5 else (66, 64, 60))
+    fill(image, 30, 6, 33, 22, COPPER["base"][1])
+    fill(image, 30, 6, 30, 22, COPPER["light"])
+    fill(image, 33, 6, 33, 22, COPPER["dark"])
+    return image
+
+
 GUI_LIGHT, GUI_GRAY, GUI_DARK = (255, 255, 255), (198, 198, 198), (85, 85, 85)
 
 
@@ -852,6 +965,8 @@ BLOCK_TEXTURES = {
     "switch_front_on": lambda: switch_front(on=True),
     "switch_cover": lambda: switch_cover(on=False),
     "switch_cover_on": lambda: switch_cover(on=True),
+    "dimmer_switch_side": switch_side,
+    **{f"dimmer_switch_front_{dial}": lambda dial=dial: dimmer_front(dial) for dial in range(DIAL_STEPS + 1)},
     "outlet_side": outlet_side,
     "outlet_front": outlet_front,
     "outlet_front_on": lambda: outlet_front(powered=True),
@@ -862,6 +977,10 @@ BLOCK_TEXTURES = {
     "lamp_base": lamp_base,
     "lamp": lambda: lamp(lit=False),
     "lamp_on": lambda: lamp(lit=True),
+    "exterior_wall_lamp_metal": wall_lamp_metal,
+    "exterior_wall_lamp_glass": lambda: wall_lamp_glass(lit=False),
+    "exterior_wall_lamp_glass_on": lambda: wall_lamp_glass(lit=True),
+    "exterior_wall_lamp_lattice": wall_lamp_lattice,
     "uv_light_side": uv_light_side,
     "uv_light_top": lambda: machine_side(STEEL, seed=103, plug=True),
     "uv_light_bottom": lambda: uv_light_bottom(lit=False),
@@ -906,6 +1025,7 @@ DIALOG_TEXTURES = {
     "charging_station": lambda: dialog(slots=[(80, 28)], bar=(105, 18, 110, 53)),
     "redstone_converter": panel,
     "paintbrush": paintbrush_dialog,
+    "dimmer_switch": dimmer_switch_dialog,
     "coal_generator": coal_generator_dialog,
 }
 
@@ -920,6 +1040,11 @@ COAL_GENERATOR_TEXTURES = {
 }
 
 
+DIMMER_SWITCH_TEXTURES = {
+    "knob": dimmer_knob,
+}
+
+
 FOLDERS = {
     "block": BLOCK_TEXTURES,
     "item": ITEM_TEXTURES,
@@ -927,6 +1052,7 @@ FOLDERS = {
     "gui/container": DIALOG_TEXTURES,
     "gui/sprites/container/slot": SLOT_TEXTURES,
     "gui/sprites/container/coal_generator": COAL_GENERATOR_TEXTURES,
+    "gui/sprites/container/dimmer_switch": DIMMER_SWITCH_TEXTURES,
 }
 
 # Animated block textures, and for how many game ticks every frame is shown.

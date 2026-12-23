@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "J": "electricitypower:wire_junction",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "C",
+    "R",
+    "J"
+  ],
+  "result": {
+    "id": "electricitypower:dimmer_switch"
+  }
+}

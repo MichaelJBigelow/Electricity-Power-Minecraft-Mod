@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,9 +17,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Makes the crop directly below it grow twice as fast while an outlet supplies it. It shines weakly, and only downwards.
+ * If the power is dimmed, it helps the crop less in the same proportion.
  *
  * <p>Crops grow when the game picks them for a random tick. The game picks every block equally often, so a UV light gets as
- * many random ticks as the crop. It passes all of them on, no matter how fast the game rule makes them.
+ * many random ticks as the crop. At full power, it passes all of them on, no matter how fast the game rule makes them.
  */
 public class UvLightBlock extends LampBlock {
     /** A quarter of a torch, which has 14. */
@@ -66,6 +68,9 @@ public class UvLightBlock extends LampBlock {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(PowerLevel.STEPS) >= state.getValue(POWER)) {
+            return;
+        }
         BlockPos cropPos = pos.below();
         BlockState crop = level.getBlockState(cropPos);
         if (crop.is(BlockTags.CROPS) && crop.isRandomlyTicking()) {

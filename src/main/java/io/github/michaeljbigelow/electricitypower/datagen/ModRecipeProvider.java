@@ -56,6 +56,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("J")
                 .unlockedBy(getHasName(ModItems.WIRE_JUNCTION), has(ModItems.WIRE_JUNCTION.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.DIMMER_SWITCH)
+                .define('C', Items.COPPER_INGOT)
+                .define('R', Items.REDSTONE)
+                .define('J', ModItems.WIRE_JUNCTION)
+                .pattern("C")
+                .pattern("R")
+                .pattern("J")
+                .unlockedBy(getHasName(ModItems.WIRE_JUNCTION), has(ModItems.WIRE_JUNCTION.get()))
+                .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.BOOSTER)
                 .define('R', Items.REDSTONE)
                 .define('W', ModItems.WIRE)
@@ -122,6 +131,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("D")
                 .pattern("C")
                 .unlockedBy(getHasName(Items.GLOWSTONE_DUST), has(Items.GLOWSTONE_DUST))
+                .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.EXTERIOR_WALL_LAMP)
+                .define('C', Items.COPPER_INGOT)
+                .define('G', Items.GLASS)
+                .define('D', Items.GLOWSTONE_DUST)
+                .define('W', ModItems.WIRE)
+                .pattern("CCC")
+                .pattern("GDG")
+                .pattern(" W ")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.UV_LIGHT)
                 .define('#', Items.IRON_INGOT)

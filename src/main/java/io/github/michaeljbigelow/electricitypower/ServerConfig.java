@@ -45,6 +45,10 @@ public final class ServerConfig {
             .comment("How many watts a UV light uses.")
             .defineInRange("uvLightLoad", 10, 0, 1_000_000);
 
+    public static final ModConfigSpec.IntValue EXTERIOR_WALL_LAMP_LOAD = BUILDER
+            .comment("How many watts an exterior wall lamp uses.")
+            .defineInRange("exteriorWallLampLoad", 10, 0, 1_000_000);
+
     public static final ModConfigSpec.IntValue WASH_TICKS_PER_DURABILITY = BUILDER
             .comment("How many game ticks a washing machine needs to repair one point of durability. 20 ticks are a second.")
             .defineInRange("washTicksPerDurability", 2, 1, 1200);

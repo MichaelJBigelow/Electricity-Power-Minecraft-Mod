@@ -14,9 +14,13 @@ import org.jspecify.annotations.Nullable;
  * @param circuitInputs the inputs through which the block belongs to the same circuit as the block that feeds it, as
  *     {@link Face#bit() bits}; see the rule about supply and load in {@code docs/power-network.md}
  * @param outletFront the front of an outlet, or null for every other block
+ * @param percent how much of the power gets through a conducting block; less than {@link #ALL_POWER} only in a dimmer
  */
 public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean conducting, boolean boosting, int circuitInputs,
-        @Nullable Face outletFront) {
+        @Nullable Face outletFront, int percent) {
+    /** The percentage of a block that does not lower the power. */
+    public static final int ALL_POWER = 100;
+
     public NodeDescriptor {
         if ((inputs & ~Face.ALL) != 0 || (outputs & ~Face.ALL) != 0) {
             throw new IllegalArgumentException("Not a set of faces: " + inputs + ", " + outputs);
@@ -27,11 +31,14 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
         if (boosting && !conducting) {
             throw new IllegalArgumentException("Only a conducting node can boost");
         }
+        if (percent < 1 || percent > ALL_POWER || percent < ALL_POWER && (!conducting || outletFront != null)) {
+            throw new IllegalArgumentException("Not a percentage of this node: " + percent);
+        }
     }
 
-    /** Every block but an outlet. */
+    /** Every block but an outlet and a dimmer. */
     public NodeDescriptor(int inputs, int outputs, boolean emitting, boolean conducting, boolean boosting, int circuitInputs) {
-        this(inputs, outputs, emitting, conducting, boosting, circuitInputs, null);
+        this(inputs, outputs, emitting, conducting, boosting, circuitInputs, null, ALL_POWER);
     }
 
     /** A block belongs to the circuit that feeds it if it passes the power on, or if it is where the power ends. */
@@ -52,6 +59,11 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
     /** Passes power on, such as a wire. */
     public static NodeDescriptor conductor(int inputs, int outputs) {
         return new NodeDescriptor(inputs, outputs, false, true, false);
+    }
+
+    /** Passes power on in all directions between the given faces, but only a part of it: from 1 to 100 percent. */
+    public static NodeDescriptor dimmer(int sides, int percent) {
+        return new NodeDescriptor(sides, sides, false, true, false, sides, null, percent);
     }
 
     /** Passes power on and restarts the range counter. */
@@ -78,7 +90,7 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
      */
     public static NodeDescriptor outlet(Face front) {
         int inputs = Face.allExcept(front);
-        return new NodeDescriptor(inputs, Face.ALL, false, true, false, inputs, front);
+        return new NodeDescriptor(inputs, Face.ALL, false, true, false, inputs, front, ALL_POWER);
     }
 
     public boolean isOutlet() {

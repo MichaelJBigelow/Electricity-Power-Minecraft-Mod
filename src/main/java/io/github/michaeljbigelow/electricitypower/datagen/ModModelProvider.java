@@ -1,18 +1,20 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
-import io.github.michaeljbigelow.electricitypower.block.LampBlock;
+import io.github.michaeljbigelow.electricitypower.block.DimmableLight;
+import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
-import io.github.michaeljbigelow.electricitypower.block.UvLightBlock;
+import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import java.util.Set;
+import java.util.function.BiFunction;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
@@ -20,6 +22,7 @@ import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
@@ -32,6 +35,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
 
@@ -51,6 +55,7 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createTrivialCube(ModBlocks.CREATIVE_POWER_SOURCE.get());
 
         createWithFront(blockModels, ModBlocks.SWITCH.get(), SwitchBlock.ON);
+        createDimmerSwitch(blockModels);
         Block booster = ModBlocks.BOOSTER.get();
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(booster, BlockModelGenerators.plainVariant(
                 ModelTemplates.COMMAND_BLOCK.create(booster, TextureMapping.commandBlock(booster), blockModels.modelOutput)))
@@ -82,6 +87,7 @@ public class ModModelProvider extends ModelProvider {
                 .with(BlockModelGenerators.ROTATION_FACING));
 
         createLamp(blockModels);
+        ExteriorWallLampModels.create(blockModels);
         createUvLight(blockModels);
         createSmallWindTurbine(blockModels);
         PowerMeterModels.create(blockModels);
@@ -105,12 +111,27 @@ public class ModModelProvider extends ModelProvider {
     /** A table lamp: a foot, a neck and a shade of small panes in a frame. LampBlock has the same shape. */
     private static void createLamp(BlockModelGenerators blockModels) {
         Block lamp = ModBlocks.LAMP.get();
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(lamp)
-                .with(BlockModelGenerators.createBooleanModelDispatch(LampBlock.LIT,
-                        BlockModelGenerators.plainVariant(lampShape(15).createWithSuffix(lamp, "_on",
-                                lampTextures(lamp, "_on"), blockModels.modelOutput)),
-                        BlockModelGenerators.plainVariant(
-                                lampShape(0).create(lamp, lampTextures(lamp, ""), blockModels.modelOutput)))));
+        TextureMapping lit = lampTextures(lamp, "_on");
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(lamp).with(dimmableModels(lamp,
+                BlockModelGenerators.plainVariant(lampShape(0).create(lamp, lampTextures(lamp, ""), blockModels.modelOutput)),
+                (glow, suffix) -> lampShape(glow).createWithSuffix(lamp, suffix, lit, blockModels.modelOutput))));
+    }
+
+    /**
+     * One model for a light that is off, and one for every step of its power. They only differ in how much the glass glows, so
+     * that a dimmed light also looks darker itself.
+     */
+    static PropertyDispatch<MultiVariant> dimmableModels(Block light, MultiVariant off,
+            BiFunction<Integer, String, Identifier> litModel) {
+        MultiVariant[] lit = new MultiVariant[PowerLevel.STEPS + 1];
+        for (int power = 1; power <= PowerLevel.STEPS; power++) {
+            // From 3 to 15. The game brightens low light levels, so a smaller range would hardly be visible.
+            int glow = Math.round(2 + 1.3F * power);
+            lit[power] = BlockModelGenerators.plainVariant(
+                    litModel.apply(glow, power == PowerLevel.STEPS ? "_on" : "_on_" + power));
+        }
+        return PropertyDispatch.initial(BlockStateProperties.LIT, DimmableLight.POWER)
+                .generate((isLit, power) -> isLit ? lit[power] : off);
     }
 
     private static TextureMapping lampTextures(Block lamp, String suffix) {
@@ -157,15 +178,13 @@ public class ModModelProvider extends ModelProvider {
                 .put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(light, "_bottom"));
         TextureMapping on = off.copyAndUpdate(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(light, "_bottom_on"))
                 .put(UV_GLOW, TextureMapping.getBlockTexture(light, "_glow"));
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(light)
-                .with(BlockModelGenerators.createBooleanModelDispatch(UvLightBlock.LIT,
-                        BlockModelGenerators.plainVariant(
-                                uvLightShape(true).createWithSuffix(light, "_on", on, blockModels.modelOutput)),
-                        BlockModelGenerators.plainVariant(uvLightShape(false).create(light, off, blockModels.modelOutput)))));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(light).with(dimmableModels(light,
+                BlockModelGenerators.plainVariant(uvLightShape(0).create(light, off, blockModels.modelOutput)),
+                (glow, suffix) -> uvLightShape(glow).createWithSuffix(light, suffix, on, blockModels.modelOutput))));
     }
 
-    private static ModelTemplate uvLightShape(boolean lit) {
-        int light = lit ? 15 : 0;
+    /** @param light how much the tubes glow, or 0 if they are off */
+    private static ModelTemplate uvLightShape(int light) {
         ExtendedModelTemplateBuilder shape = ExtendedModelTemplateBuilder.builder()
                 .parent(Identifier.withDefaultNamespace("block/block")).requiredTextureSlot(TextureSlot.PARTICLE)
                 .requiredTextureSlot(TextureSlot.SIDE).requiredTextureSlot(TextureSlot.TOP)
@@ -188,7 +207,7 @@ public class ModModelProvider extends ModelProvider {
             shape.element(tube -> tube.from(x, 0.5F, 2).to(x + 2, 1.5F, 14).lightEmission(light)
                     .allFacesExcept((side, face) -> face.texture(TextureSlot.BOTTOM).uvs(x, 2, x + 2, 14), Set.of(Direction.UP)));
         }
-        if (lit) {
+        if (light > 0) {
             shape.requiredTextureSlot(UV_GLOW).element(shaft -> {
                 shaft.from(1, -16, 1).to(15, 0, 15).lightEmission(light)
                         .shadeDirectionOverride(Direction.UP).ambientOcclusion(false);
@@ -288,6 +307,16 @@ public class ModModelProvider extends ModelProvider {
                 .with(BlockModelGenerators.createBooleanModelDispatch(on,
                         withFront(blockModels, block, "_on"), withFront(blockModels, block, "")))
                 .with(BlockModelGenerators.ROTATION_FACING));
+    }
+
+    /** The knob at the front points at the tick mark that was chosen. The icon shows it turned all the way up. */
+    private static void createDimmerSwitch(BlockModelGenerators blockModels) {
+        Block dimmer = ModBlocks.DIMMER_SWITCH.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(dimmer)
+                .with(PropertyDispatch.initial(DimmerSwitchBlock.DIAL)
+                        .generate(dial -> withFront(blockModels, dimmer, "_" + dial)))
+                .with(BlockModelGenerators.ROTATION_FACING));
+        blockModels.registerSimpleItemModel(dimmer, ModelLocationUtils.getModelLocation(dimmer, "_" + PowerLevel.STEPS));
     }
 
     /** A cube with the texture {@code _front} on the north side and {@code _side} on all others. */

@@ -6,6 +6,7 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
 import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
+import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -60,6 +61,7 @@ final class PowerCommand {
         String text = ": " + (energized ? "energized, hops " + network.hops(pos) : "not energized")
                 + (network.isOutOfRange(pos) ? " because the maximum range is " + network.settings().maxRange() : "")
                 + ", powered inputs " + names(poweredInputs)
+                + (poweredInputs.isEmpty() ? "" : ", power level " + network.powerLevel(pos) * 100 / PowerLevel.STEPS + " %")
                 + ", inputs " + names(Faces.directions(node.inputs()))
                 + ", outputs " + names(Faces.directions(node.outputs()))
                 + (node.isOutlet() ? ", powered outputs " + names(network.poweredOutputs(pos)) : "")

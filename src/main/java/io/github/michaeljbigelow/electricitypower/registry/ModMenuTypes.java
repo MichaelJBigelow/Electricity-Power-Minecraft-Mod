@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.registry;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
 import io.github.michaeljbigelow.electricitypower.menu.CoalGeneratorMenu;
+import io.github.michaeljbigelow.electricitypower.menu.DimmerSwitchMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
 import io.github.michaeljbigelow.electricitypower.menu.PaintbrushMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
@@ -27,6 +28,9 @@ public final class ModMenuTypes {
             register("charging_station", ChargingStationMenu::new);
     public static final DeferredHolder<MenuType<?>, MenuType<RedstoneConverterMenu>> REDSTONE_CONVERTER =
             register("redstone_converter", RedstoneConverterMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<DimmerSwitchMenu>> DIMMER_SWITCH =
+            register("dimmer_switch", DimmerSwitchMenu::new);
 
     public static final DeferredHolder<MenuType<?>, MenuType<CoalGeneratorMenu>> COAL_GENERATOR =
             register("coal_generator", CoalGeneratorMenu::new);

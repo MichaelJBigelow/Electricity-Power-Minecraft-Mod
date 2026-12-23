@@ -23,6 +23,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
                 ModBlocks.COAL_GENERATOR.unwrapKey().orElseThrow(),
                 ModBlocks.SWITCH.unwrapKey().orElseThrow(),
+                ModBlocks.DIMMER_SWITCH.unwrapKey().orElseThrow(),
                 ModBlocks.BOOSTER.unwrapKey().orElseThrow(),
                 ModBlocks.POWER_METER.unwrapKey().orElseThrow(),
                 ModBlocks.NOT_GATE.unwrapKey().orElseThrow(),
@@ -32,6 +33,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.REDSTONE_RELAY.unwrapKey().orElseThrow(),
                 ModBlocks.OUTLET.unwrapKey().orElseThrow(),
                 ModBlocks.LAMP.unwrapKey().orElseThrow(),
+                ModBlocks.EXTERIOR_WALL_LAMP.unwrapKey().orElseThrow(),
                 ModBlocks.UV_LIGHT.unwrapKey().orElseThrow(),
                 ModBlocks.SMALL_WIND_TURBINE.unwrapKey().orElseThrow(),
                 ModBlocks.WASHING_MACHINE.unwrapKey().orElseThrow(),

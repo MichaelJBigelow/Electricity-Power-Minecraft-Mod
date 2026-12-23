@@ -21,20 +21,24 @@ public final class Evaluation {
     /** The result for a network without any emitter. */
     public static final Evaluation EMPTY =
             new Evaluation(new Long2IntOpenHashMap(), new Long2IntOpenHashMap(), new LongOpenHashSet(),
-                    new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap());
+                    new Long2IntOpenHashMap(), new Long2ObjectOpenHashMap<>(), new Long2LongOpenHashMap());
 
     private final Long2IntMap hops;
     private final Long2IntMap poweredInputs;
     private final LongSet unloadedFrontier;
+    /** The levels of the power that arrives at a node, only where a dimmer has lowered them. */
+    private final Long2IntMap dimmedLevels;
     private final Long2ObjectMap<Circuit> circuits;
     private final Long2LongMap flows;
 
     Evaluation(Long2IntOpenHashMap hops, Long2IntOpenHashMap poweredInputs, LongOpenHashSet unloadedFrontier,
-            Long2ObjectOpenHashMap<Circuit> circuits, Long2LongOpenHashMap flows) {
+            Long2IntOpenHashMap dimmedLevels, Long2ObjectOpenHashMap<Circuit> circuits, Long2LongOpenHashMap flows) {
         hops.defaultReturnValue(NOT_ENERGIZED);
         this.hops = Long2IntMaps.unmodifiable(hops);
         this.poweredInputs = Long2IntMaps.unmodifiable(poweredInputs);
         this.unloadedFrontier = LongSets.unmodifiable(unloadedFrontier);
+        dimmedLevels.defaultReturnValue(PowerLevel.FULL);
+        this.dimmedLevels = Long2IntMaps.unmodifiable(dimmedLevels);
         this.circuits = Long2ObjectMaps.unmodifiable(circuits);
         this.flows = Long2LongMaps.unmodifiable(flows);
     }
@@ -52,6 +56,14 @@ public final class Evaluation {
     /** The input faces that power arrives at, as {@link Face#bit() bits}. */
     public int poweredInputs(long pos) {
         return poweredInputs.get(pos);
+    }
+
+    /**
+     * The {@link PowerLevel} of the power that arrives at the node, or 0 if there is none. If it arrives at several inputs, the
+     * highest one counts. Always 0 for an emitter without inputs.
+     */
+    public int level(long pos) {
+        return poweredInputs.get(pos) == 0 ? 0 : dimmedLevels.get(pos);
     }
 
     /** The positions of all energized nodes. */
@@ -90,7 +102,7 @@ public final class Evaluation {
     @Override
     public boolean equals(Object other) {
         return other instanceof Evaluation that && hops.equals(that.hops) && poweredInputs.equals(that.poweredInputs)
-                && unloadedFrontier.equals(that.unloadedFrontier) && circuits.equals(that.circuits)
+                && unloadedFrontier.equals(that.unloadedFrontier) && dimmedLevels.equals(that.dimmedLevels) && circuits.equals(that.circuits)
                 && flows.equals(that.flows);
     }
 

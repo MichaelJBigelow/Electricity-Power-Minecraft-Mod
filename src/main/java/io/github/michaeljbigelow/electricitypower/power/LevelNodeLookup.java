@@ -1,10 +1,12 @@
 package io.github.michaeljbigelow.electricitypower.power;
 
+import io.github.michaeljbigelow.electricitypower.block.DimmableLight;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.power.core.LoadLookup;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeLookup;
 import io.github.michaeljbigelow.electricitypower.power.core.PackedPos;
+import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -64,7 +66,7 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
 
     /** An outlet supplies the block in front of it. Every other receiver only uses power itself. */
     @Override
-    public void findAppliances(long receiver, ApplianceConsumer appliances) {
+    public void findAppliances(long receiver, int level, ApplianceConsumer appliances) {
         LevelChunk receiverChunk = chunkAt(receiver);
         BlockState receiverState = receiverChunk == null ? null : receiverChunk.getBlockState(blockPos.set(receiver));
         if (receiverState == null) {
@@ -72,7 +74,7 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
         }
         if (!(receiverState.getBlock() instanceof OutletBlock)) {
             if (receiverState.getBlock() instanceof PowerNode node) {
-                appliances.accept(receiver, node.load(receiverState, settings));
+                appliances.accept(receiver, dimmed(receiverState, node.load(receiverState, settings), level));
             }
             return;
         }
@@ -85,10 +87,15 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
         }
         BlockState state = chunk.getBlockState(blockPos.set(pos));
         if (state.getBlock() instanceof Appliance appliance && appliance.plugsInto(state, front.getOpposite())) {
-            int load = appliance.load(state, settings);
-            applianceLoads.put(pos, load);
+            int load = dimmed(state, appliance.load(state, settings), level);
+            applianceLoads.mergeInt(pos, load, Math::max);
             appliances.accept(pos, load);
         }
+    }
+
+    /** What a block uses at a {@link PowerLevel}. Everything that cannot be dimmed uses the same at every level. */
+    static int dimmed(BlockState state, int load, int level) {
+        return state.getBlock() instanceof DimmableLight ? (int) PowerLevel.scale(load, level) : load;
     }
 
     Long2IntMap applianceLoads() {

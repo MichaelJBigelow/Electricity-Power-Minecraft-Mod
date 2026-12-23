@@ -14,8 +14,22 @@ final class ReferenceEvaluator {
 
     static Map<Long, Integer> hops(TestNetwork network, List<Long> emitters, int maxRange) {
         Map<Long, Integer> hops = new HashMap<>();
-        // Counted for each output, because power does not leave an outlet on all sides.
+        run(network, emitters, maxRange, hops, new HashMap<>());
+        return hops;
+    }
+
+    /** The outputs with power, by position, as {@link Face#bit() bits}. */
+    static Map<Long, Integer> poweredOutputs(TestNetwork network, List<Long> emitters, int maxRange) {
         Map<Output, Integer> outputs = new HashMap<>();
+        run(network, emitters, maxRange, new HashMap<>(), outputs);
+        Map<Long, Integer> result = new HashMap<>();
+        outputs.keySet().forEach(output -> result.merge(output.pos(), output.face().bit(), (a, b) -> a | b));
+        return result;
+    }
+
+    /** @param outputs counted for each output, because power does not leave an outlet on all sides */
+    private static void run(TestNetwork network, List<Long> emitters, int maxRange, Map<Long, Integer> hops,
+            Map<Output, Integer> outputs) {
         for (long pos : emitters) {
             hops.put(pos, 0);
             addOutputs(outputs, pos, network.node(pos).outputs(), 0);
@@ -38,7 +52,6 @@ final class ReferenceEvaluator {
                 changed |= addOutputs(outputs, next, to.outputsFor(input), count);
             }
         }
-        return hops;
     }
 
     private static boolean addOutputs(Map<Output, Integer> outputs, long pos, int faces, int count) {

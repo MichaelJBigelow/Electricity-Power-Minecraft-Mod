@@ -14,7 +14,7 @@ Every electric block is a **node**. A node has a set of **input faces**, where p
 - **conducting**: when power arrives at any input, it leaves through all outputs. A wire does this. An [outlet](#outlets) is the exception: where power leaves depends on where it arrives.
 - **boosting**: the node restarts the range counter (rule 7). Only a conducting node can boost.
 
-A node with inputs that neither emits nor conducts is a **receiver**, such as a Charging Station.
+A node with inputs that neither emits nor conducts is a **receiver**, such as a Charging Station or an Exterior Wall Lamp.
 
 ### 2. Connections have a direction
 
@@ -24,7 +24,7 @@ Power flows from block A into the block B next to it only if
 - the side of B that touches A is an input of B, and
 - both blocks are in loaded chunks.
 
-An output that only touches an output is not connected, and neither is an input that only touches an input. The ends of a **wire** are inputs and outputs at the same time, so power flows through it both ways. So do junctions, switches, Power Meters, Redstone Relays and the wired copies of vanilla blocks. Boosters, logic gates, converters and generators have a direction, and power never flows backwards through them.
+An output that only touches an output is not connected, and neither is an input that only touches an input. The ends of a **wire** are inputs and outputs at the same time, so power flows through it both ways. So do junctions, switches, Dimmer Switches, Power Meters, Redstone Relays and the wired copies of vanilla blocks. Boosters, logic gates, converters and generators have a direction, and power never flows backwards through them.
 
 In these pictures, `-` is a wire that lies in the direction of the line, `|` one that lies across it, and `B>` and `<B` are boosters.
 
@@ -104,14 +104,15 @@ A block can decide what it emits depending on its own powered inputs. Logic gate
 
 ### 9. Supply and load
 
-Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets and Charging Stations that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
+Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets, Charging Stations and Exterior Wall Lamps that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
 
 - The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, and a Small Wind Turbine 20 W, or 40 W during a thunderstorm. A Creative Power Source is unlimited. A [Redstone Converter](blocks.md#redstone-converter) that turns redstone into electricity supplies 0 W, so its power can switch a gate but not run a lamp.
-- The **load** is what the appliances in front of its outlets use together. A Lamp uses 10 W, and so does a [UV Light](blocks.md#uv-light). It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both.
+- The **load** is what the appliances in front of its outlets use together. A Lamp uses 10 W, and so does a [UV Light](blocks.md#uv-light). It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both. An [Exterior Wall Lamp](blocks.md#exterior-wall-lamp) uses 10 W too, but takes them directly from the block behind it.
+- A light that is [dimmed](#11-dimmed-power) counts with fewer watts.
 - A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station is not plugged in and counts in the circuit of the block below it. It pauses during an overload, like everything at the outlets.
-- Wires, junctions, switches, Power Meters, boosters, logic gates, Redstone Converters and Redstone Relays use nothing.
+- Wires, junctions, switches, Dimmer Switches, Power Meters, boosters, logic gates, Redstone Converters and Redstone Relays use nothing.
 
-If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light. The wires keep their power, also behind an outlet, and the generators keep burning.
+If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light, and its Exterior Wall Lamps go dark. The wires keep their power, also behind an outlet, and the generators keep burning.
 
 An example with one generator and eleven lamps:
 
@@ -144,6 +145,9 @@ These settings are in the same file as the range (rule 7):
 | `microwaveLoad` | 50 | What a Microwave Oven uses while it cooks, in watts |
 | `chargingStationLoad` | 10 | What a Charging Station uses while it charges a tool, in watts |
 | `uvLightLoad` | 10 | What a UV Light uses, in watts |
+| `exteriorWallLampLoad` | 10 | What an Exterior Wall Lamp uses, in watts |
+
+The watts of the lights are for full power.
 
 ### 10. Power flow
 
@@ -165,7 +169,30 @@ With one generator and a single line, this is just the sum of everything behind 
 
 In an overloaded circuit, nothing flows. Without the setting `enablePowerLimits`, the flow is worked out in the same way, but there are no overloads.
 
-### 11. Not part of these rules
+### 11. Dimmed power
+
+Power has a **level**: how much of the full power arrives at a node. It is 100 % at every emitting node, and only a [Dimmer Switch](blocks.md#dimmer-switch) lowers it.
+
+- A dimmer that is set to 30 % passes on 30 % of the level that arrives. Dimmers in a row multiply.
+- At 0 %, a dimmer does not conduct, like a switch that is off. At any other position, some power always arrives behind it.
+- If power arrives in several ways, the **highest** level counts. A way around the dimmer makes it useless, and so does a second generator behind it.
+- The level never goes up on the way. A booster restarts the range, but not the level.
+- An outlet passes on the level separately for each side where power arrives (rule 2). The appliance in front of it gets the highest one.
+- A logic gate or a Redstone Relay passes on the level of its supply. The level of a signal makes no difference.
+
+```text
+[generator] - [dimmer 50 %] - [dimmer 50 %] - [outlet]     The outlet has 25 %.
+
+[generator] - + - [dimmer 50 %] - + - [outlet]             The outlet has 100 %, because of the way around the dimmer.
+              |                   |
+              + - - - - - - - - - +
+```
+
+Lights are the only blocks that use the level. They get it in steps of 10 %, rounded up, and use their watts multiplied by the level, rounded up too. The dimmer itself uses nothing. Everything else needs its full watts at every level, and works as usual.
+
+A dimmer does not split a circuit: supply and load are added up on both sides of it. It also does not change the way that the power takes (rule 10).
+
+### 12. Not part of these rules
 
 Power is not stored, wires do not lose any, and a generator burns its fuel at the same speed no matter how big the load is. The mod also does not exchange power with other mods.
 
@@ -175,13 +202,14 @@ Power is not stored, wires do not lose any, and a generator burns its fuel at th
 |---|---|
 | `Face` | One side of a block. Sets of faces are an `int` with one bit per face: `Face.mask(...)`, `Face.allExcept(...)`, `Face.ALL` |
 | `PackedPos` | Block positions packed into a `long`, in the same layout as Minecraft's `BlockPos.asLong()` |
-| `NodeDescriptor` | What a node does. Create it with `emitter`, `conductor`, `booster`, `receiver` or `outlet` |
+| `NodeDescriptor` | What a node does. Create it with `emitter`, `conductor`, `dimmer`, `booster`, `receiver` or `outlet` |
+| `PowerLevel` | Calculates with the level of dimmed power (rule 11) |
 | `NodeLookup` | Tells the evaluator which node is at a position, and whether that position is loaded |
 | `PowerEvaluator` | `evaluate(lookup, emitters, maxRange, loads, meters)` works out the network |
 | `LoadLookup` | Tells the evaluator what the emitters supply and which appliances are at a receiver |
 | `FlowTracer` | Works out the power flow (rule 10). It only runs if there are meters |
 | `Circuit` | Supply and load of a circuit, and `isOverloaded()` |
-| `Evaluation` | The result: `isEnergized(pos)`, `hops(pos)`, `poweredInputs(pos)`, `energized()`, `withPoweredInputs()`, `unloadedFrontier()`, `circuit(pos)` and `flow(pos)` |
+| `Evaluation` | The result: `isEnergized(pos)`, `hops(pos)`, `level(pos)`, `poweredInputs(pos)`, `energized()`, `withPoweredInputs()`, `unloadedFrontier()`, `circuit(pos)` and `flow(pos)` |
 
 The time an evaluation takes grows with the number of nodes that power reaches, not with the size of the world. 50,000 nodes take around 10 to 35 milliseconds. In a circuit with a Power Meter, the time also grows with the number of generators: 200 of them with 5,000 wires take around 40 milliseconds.
 
@@ -192,14 +220,14 @@ These classes are in the package `power`, next to `power.core`:
 | Class | What it is for |
 |---|---|
 | `PowerNode` | Interface for every block in the network. `describeNode(state)` returns its `NodeDescriptor` |
-| `PowerListener` | A `PowerNode` that is told when its powered inputs change, or when its circuit becomes overloaded or is no longer. A Power Meter is also told when its flow changes |
+| `PowerListener` | A `PowerNode` that is told when its powered inputs or the level of its power change, or when its circuit becomes overloaded or is no longer. A Power Meter is also told when its flow changes |
 | `Appliance` | Interface for blocks that use power from an outlet, such as the lamp. `load(state, settings)` returns the watts, and `plugsInto(state, side)` whether an outlet on that side counts, if its front faces the block |
 | `PowerSettings` | The settings that a network is worked out with |
 | `PowerNodeBlockEntity` | Tells the network where a block is that emits or listens. Wires do not have one |
-| `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)`, `poweredOutputs(pos)`, `hops(pos)`, `circuit(pos)`, `flow(pos)`, `canSupplyAppliances(pos)` and `isOverloaded(pos)`, and `markDirty()` |
+| `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)`, `poweredOutputs(pos)`, `powerLevel(pos)`, `hops(pos)`, `circuit(pos)`, `flow(pos)`, `canSupplyAppliances(pos)` and `isOverloaded(pos)`, and `markDirty()` |
 | `Faces` | Converts between `Direction` and `Face` |
 
-At the end of a tick, a `PowerNetwork` that was marked dirty is worked out again from the loaded emitters. Then every listener whose powered inputs are different from last time is told once, and so is every listener whose circuit has become overloaded or is no longer. If it changes its block, that is worked out in the next tick. Nothing is saved: after loading a world, everything is worked out again from the blocks.
+At the end of a tick, a `PowerNetwork` that was marked dirty is worked out again from the loaded emitters. Then every listener whose powered inputs are different from last time is told once, and so is every listener whose power level is different, or whose circuit has become overloaded or is no longer. If it changes its block, that is worked out in the next tick. Nothing is saved: after loading a world, everything is worked out again from the blocks.
 
 A chunk that loads or unloads marks the network dirty only if power reached it, or would have.
 
@@ -207,7 +235,7 @@ A chunk that loads or unloads marks the network dirty only if power reached it, 
 
 Wires do not show whether they have power. As an operator you can use:
 
-- `/electricitypower probe <pos>` shows whether the block at a position is energized, its inputs and outputs, which outputs of an outlet have power, and the supply and load of its circuit. For a Power Meter, it also shows the flow.
+- `/electricitypower probe <pos>` shows whether the block at a position is energized, its inputs and outputs, which outputs of an outlet have power, the level of its power, and the supply and load of its circuit. For a Power Meter, it also shows the flow.
 - `/electricitypower network` shows the totals of the dimension you are in and how long it took to work them out.
 
 ## How to add a new kind of block to the network
@@ -218,6 +246,7 @@ Wires do not show whether they have power. As an operator you can use:
    |---|---|
    | makes power | `NodeDescriptor.emitter(outputs)`, and `idleEmitter(outputs)` while it is off |
    | passes power on | `NodeDescriptor.conductor(inputs, outputs)`; with the same faces for both, power flows both ways |
+   | passes a part of the power on | `NodeDescriptor.dimmer(faces, percent)` |
    | passes power on and restarts the range | `NodeDescriptor.booster(inputs, outputs)` |
    | only uses power | `NodeDescriptor.receiver(inputs)` |
 
@@ -230,12 +259,14 @@ Wires do not show whether they have power. As an operator you can use:
    - If there is nothing else to store, return a `PowerNodeBlockEntity` and add the block to `ModBlocks.withPowerNodeBlockEntity()`. `CreativePowerSourceBlock` is an example.
    - Otherwise extend `PowerNodeBlockEntity` and register a block entity type of its own in `ModBlockEntityTypes`. `CoalGeneratorBlock` is an example.
 
-5. If the block reacts to power, implement `PowerListener` too. `onPowerChanged` gets the faces that power arrives at. It is called when they change, when the circuit becomes overloaded or is no longer, and once after the block was placed or loaded, so set the state of your block from what you are given and do not count calls. `TestListenerBlock` in the game tests is an example.
+5. If the block reacts to power, implement `PowerListener` too. `onPowerChanged` gets the faces that power arrives at. It is called when they or the power level change, when the circuit becomes overloaded or is no longer, and once after the block was placed or loaded, so set the state of your block from what you are given and do not count calls. `TestListenerBlock` in the game tests is an example.
 
 6. If the block emits power, override `supply(state, settings)` to say how many watts it adds. It may depend on the block state, as in `SmallWindTurbineBlock`. Without that, it is unlimited. A block that takes the power it emits from another circuit, such as a logic gate, adds 0 and uses `NodeDescriptor.relay(inputs, supplyInputs, outputs)`. `RedstoneConverterBlock` also adds 0, but it is an emitter, because its input is redstone and not a circuit.
 
-A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. `ChargingStationBlock` is an example. It has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
+A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. `ExteriorWallLampBlock` is an example, and so is `ChargingStationBlock`. That one has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
 
 A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet that faces it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `FacingMachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `MicrowaveBlock` is an example.
+
+A light that can be dimmed also implements `DimmableLight` and has its properties `lit` and `power`. It then uses fewer watts behind a dimmer without any more code. A receiver reads the level from `PowerNetwork.powerLevel(pos)` in `onPowerChanged`. A lamp at an outlet extends `LampBlock`, which the outlet tells about a new level.
 
 You do not have to tell the network about changes: it notices when one of these blocks is placed, removed or changes its state. Commands and structure blocks in `strict` mode are the exception, because they skip all reactions to a change.
