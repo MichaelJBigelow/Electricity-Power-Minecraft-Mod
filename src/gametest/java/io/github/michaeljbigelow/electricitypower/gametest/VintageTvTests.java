@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import org.jspecify.annotations.Nullable;
 
-/** The Vintage TV: its power, its channels and its video. */
+/** The Vintage TV: its power, its channels and its videos. */
 final class VintageTvTests {
     private static final BlockPos TV = new BlockPos(8, 4, 8);
     /** Until the outlet and the TV have noticed a change. */
@@ -134,7 +134,7 @@ final class VintageTvTests {
                 .thenSucceed();
     }
 
-    static void playsTheVideoOnlyOnChannelTwo(GameTestHelper helper) {
+    static void playsVideosOnAllChannelsButTheFirst(GameTestHelper helper) {
         tv(helper, false);
         outlet(helper, Direction.SOUTH);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -143,7 +143,7 @@ final class VintageTvTests {
                     assertPlaying(helper, null, "while it is off");
                     for (int channel = 1; channel <= VintageTvBlock.CHANNELS; channel++) {
                         helper.useBlock(TV, player);
-                        assertPlaying(helper, channel == 2 ? TvVideo.POTATO_JETPACKS : null, "on channel " + channel);
+                        assertPlaying(helper, channel == 1 ? null : TvVideo.values()[channel - 2], "on channel " + channel);
                     }
                     helper.setBlock(TV, helper.getBlockState(TV).setValue(VintageTvBlock.CHANNEL, 2));
                     helper.setBlock(TV.south(2), Blocks.AIR);
