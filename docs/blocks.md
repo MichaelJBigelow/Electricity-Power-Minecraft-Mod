@@ -20,7 +20,7 @@ Power also flows back through a junction. If two lines meet there, each of them 
 
 ### Markers
 
-On full blocks, a round marker shows the sides where power gets through. Its **outline** tells the direction, and that is always the same:
+On full blocks, a square marker shows the sides where power gets through. Its **outline** tells the direction, and that is always the same:
 
 - **no outline**: both directions, for example on a Switch, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
 - **black outline**: input
@@ -136,7 +136,7 @@ It connects electricity with the redstone of the game. One side is for electrici
 | Electricity to redstone, as placed | power from a wire or another block | a redstone signal of strength 15 |
 | Redstone to electricity | a redstone signal of any strength | power without any watts, see below |
 
-The [markers](#markers) show the sides. The circle for electricity is copper and the one for redstone is red. A black outline is the input, a white one the output. The red circle is bright while there is a signal.
+The [markers](#markers) show the sides. The square for electricity is copper and the one for redstone is red. A black outline is the input, a white one the output. The red square is bright while there is a signal.
 
 - When you place it, the **electricity side faces you** and the redstone side is opposite to it.
 - Right-click it with the **Wrench** to open a dialog. There you choose the side for electricity and the side for redstone, and you can swap input and output. The names of the sides are as you see them: the front is the side that faces you. If you choose a side that is already taken, the two change places.
@@ -172,8 +172,8 @@ To combine redstone with other signals, use the converter to switch a [logic gat
 It is a switch for redstone. Power goes straight through it, but only while there is a **redstone signal**.
 
 - It is placed like a Wire, and the Wrench turns it like one. The two ends are copper. Like a wire, it works in both directions.
-- The four sides with a red circle are for the redstone signal. A signal of any strength at any one of them is enough. Redstone at the two ends does nothing.
-- While there is a signal, the red circles are bright and the copper bar behind them is closed.
+- The four sides with a red square are for the redstone signal. A signal of any strength at any one of them is enough. Redstone at the two ends does nothing.
+- While there is a signal, the red squares are bright and the copper bar behind them is closed.
 - The signal only switches the relay. The watts come from the generators of the line, so a lever and a relay can turn lamps on and off.
 - Without a signal, the line ends there, as at a Switch that is off.
 
