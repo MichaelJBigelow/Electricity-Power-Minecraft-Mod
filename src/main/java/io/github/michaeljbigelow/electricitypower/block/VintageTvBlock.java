@@ -4,13 +4,6 @@ import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.client.TvPlayers;
 import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -18,31 +11,15 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A TV that is plugged in at the back. A right-click goes to the next channel, and after the last one the TV is off.
- *
- * <p>A channel with a {@link TvVideo} plays it. All other channels only show static and their number.
- */
-public class VintageTvBlock extends FacingMachineBlock {
-    public static final int CHANNELS = 10;
-    /** The channel that is on, or that comes on when somebody turns on the TV. */
-    public static final IntegerProperty CHANNEL = IntegerProperty.create("channel", 1, CHANNELS);
+/** A TV. A channel with a {@link TvVideo} plays it. All other channels only show static and their number. */
+public class VintageTvBlock extends ChannelMachineBlock {
     /** The screen shines, but not enough to light up a room. */
     public static final int LIGHT = 7;
-
-    public static final String CHANNEL_KEY = "block.electricitypower.vintage_tv.channel";
-    public static final String OFF_KEY = "block.electricitypower.vintage_tv.off";
-    public static final String NO_POWER_KEY = "block.electricitypower.vintage_tv.no_power";
-    public static final String OVERLOADED_KEY = "block.electricitypower.vintage_tv.overloaded";
 
     /** The cabinet and its four legs. It is the same for every front. */
     private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 3, 0, 16, 16, 16), Block.box(1, 0, 1, 4, 3, 4),
@@ -50,13 +27,6 @@ public class VintageTvBlock extends FacingMachineBlock {
 
     public VintageTvBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(CHANNEL, 1));
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
-        builder.add(CHANNEL);
     }
 
     @Override
@@ -67,53 +37,6 @@ public class VintageTvBlock extends FacingMachineBlock {
     @Override
     public int load(BlockState state, PowerSettings settings) {
         return state.getValue(ON) ? settings.vintageTvLoad() : 0;
-    }
-
-    @Override
-    public boolean plugsInto(BlockState state, Direction side) {
-        return side == state.getValue(FACING).getOpposite();
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
-            BlockHitResult hitResult) {
-        if (level instanceof ServerLevel serverLevel) {
-            turnKnob(state, serverLevel, pos, player);
-        }
-        return InteractionResult.SUCCESS;
-    }
-
-    private void turnKnob(BlockState state, ServerLevel level, BlockPos pos, Player player) {
-        BlockState next = next(state);
-        level.setBlockAndUpdate(pos, next);
-        level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, next.getValue(ON) ? 0.8F : 0.6F);
-        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, next));
-        player.sendOverlayMessage(describe(next, level, pos));
-    }
-
-    /**
-     * The state after a right-click: from off to all channels one after the other, and then off again. Without power, nobody
-     * sees the channels, so the TV only turns on and off.
-     */
-    public static BlockState next(BlockState state) {
-        if (!state.getValue(ON)) {
-            return state.setValue(ON, true);
-        }
-        if (!state.getValue(POWERED)) {
-            return state.setValue(ON, false);
-        }
-        int channel = state.getValue(CHANNEL);
-        return channel < CHANNELS ? state.setValue(CHANNEL, channel + 1) : state.setValue(ON, false).setValue(CHANNEL, 1);
-    }
-
-    private Component describe(BlockState state, ServerLevel level, BlockPos pos) {
-        if (!state.getValue(ON)) {
-            return Component.translatable(OFF_KEY);
-        }
-        if (!state.getValue(POWERED)) {
-            return Component.translatable(isOverloaded(state, level, pos) ? OVERLOADED_KEY : NO_POWER_KEY);
-        }
-        return Component.translatable(CHANNEL_KEY, state.getValue(CHANNEL));
     }
 
     @Override

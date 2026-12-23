@@ -44,6 +44,7 @@ public final class ModItems {
             () -> new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.8F).build()));
     public static final DeferredItem<BlockItem> CHARGING_STATION = ITEMS.registerSimpleBlockItem(ModBlocks.CHARGING_STATION);
     public static final DeferredItem<BlockItem> VINTAGE_TV = ITEMS.registerSimpleBlockItem(ModBlocks.VINTAGE_TV);
+    public static final DeferredItem<BlockItem> VINTAGE_RADIO = ITEMS.registerSimpleBlockItem(ModBlocks.VINTAGE_RADIO);
     public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.registerItem("flashlight", FlashlightItem::new,
             () -> new Item.Properties().stacksTo(1)
                     .component(ModDataComponents.BATTERY.get(), Battery.full(FlashlightItem.CAPACITY)));

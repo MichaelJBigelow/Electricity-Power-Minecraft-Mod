@@ -159,7 +159,7 @@ final class PowerMeterTests {
                 settings.smallWindTurbineSupply(), settings.washingMachineLoad(), settings.microwaveLoad(),
                 settings.chargingStationLoad(), settings.uvLightLoad(),
                 settings.exteriorWallLampLoad(), settings.solarPanelSupply(), settings.powerBankSupply(),
-                settings.powerBankCapacity(), settings.vintageTvLoad());
+                settings.powerBankCapacity(), settings.vintageTvLoad(), settings.vintageRadioLoad());
     }
 
     /** For each pair of sides: power gets from one to the other, unless one of them is the front. */

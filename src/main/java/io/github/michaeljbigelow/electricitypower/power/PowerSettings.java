@@ -19,10 +19,12 @@ import io.github.michaeljbigelow.electricitypower.ServerConfig;
  * @param powerBankSupply the most watts that a power bank supplies, and also the most that it charges with
  * @param powerBankCapacity how much a power bank stores, in watt-minutes
  * @param vintageTvLoad the watts that a vintage TV uses while it is on
+ * @param vintageRadioLoad the watts that a vintage radio uses while it is on
  */
 public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSupply, int lampLoad,
         int smallWindTurbineSupply, int washingMachineLoad, int microwaveLoad, int chargingStationLoad, int uvLightLoad,
-        int exteriorWallLampLoad, int solarPanelSupply, int powerBankSupply, int powerBankCapacity, int vintageTvLoad) {
+        int exteriorWallLampLoad, int solarPanelSupply, int powerBankSupply, int powerBankCapacity, int vintageTvLoad,
+        int vintageRadioLoad) {
     /** The settings of somebody who has not changed anything. */
     public static PowerSettings defaults() {
         return new PowerSettings(ServerConfig.MAX_WIRE_RANGE.getDefault(), ServerConfig.ENABLE_POWER_LIMITS.getDefault(),
@@ -31,7 +33,8 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 ServerConfig.MICROWAVE_LOAD.getDefault(), ServerConfig.CHARGING_STATION_LOAD.getDefault(),
                 ServerConfig.UV_LIGHT_LOAD.getDefault(), ServerConfig.EXTERIOR_WALL_LAMP_LOAD.getDefault(),
                 ServerConfig.SOLAR_PANEL_SUPPLY.getDefault(), ServerConfig.POWER_BANK_SUPPLY.getDefault(),
-                ServerConfig.POWER_BANK_CAPACITY.getDefault(), ServerConfig.VINTAGE_TV_LOAD.getDefault());
+                ServerConfig.POWER_BANK_CAPACITY.getDefault(), ServerConfig.VINTAGE_TV_LOAD.getDefault(),
+                ServerConfig.VINTAGE_RADIO_LOAD.getDefault());
     }
 
     /** The current settings of the server. */
@@ -42,18 +45,19 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 ServerConfig.MICROWAVE_LOAD.get(), ServerConfig.CHARGING_STATION_LOAD.get(),
                 ServerConfig.UV_LIGHT_LOAD.get(), ServerConfig.EXTERIOR_WALL_LAMP_LOAD.get(),
                 ServerConfig.SOLAR_PANEL_SUPPLY.get(), ServerConfig.POWER_BANK_SUPPLY.get(),
-                ServerConfig.POWER_BANK_CAPACITY.get(), ServerConfig.VINTAGE_TV_LOAD.get());
+                ServerConfig.POWER_BANK_CAPACITY.get(), ServerConfig.VINTAGE_TV_LOAD.get(),
+                ServerConfig.VINTAGE_RADIO_LOAD.get());
     }
 
     public PowerSettings withMaxRange(int maxRange) {
         return new PowerSettings(maxRange, limits, coalGeneratorSupply, lampLoad, smallWindTurbineSupply, washingMachineLoad,
                 microwaveLoad, chargingStationLoad, uvLightLoad, exteriorWallLampLoad,
-                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad);
+                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vintageRadioLoad);
     }
 
     public PowerSettings withoutLimits() {
         return new PowerSettings(maxRange, false, coalGeneratorSupply, lampLoad, smallWindTurbineSupply, washingMachineLoad,
                 microwaveLoad, chargingStationLoad, uvLightLoad, exteriorWallLampLoad,
-                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad);
+                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vintageRadioLoad);
     }
 }

@@ -1,0 +1,566 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio"
+      },
+      "when": {
+        "facing": "north",
+        "on": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio"
+      },
+      "when": {
+        "facing": "north",
+        "on": "true",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio"
+      },
+      "when": {
+        "facing": "north",
+        "on": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_on"
+      },
+      "when": {
+        "facing": "north",
+        "on": "true",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_1"
+      },
+      "when": {
+        "channel": "1",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_2"
+      },
+      "when": {
+        "channel": "2",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_3"
+      },
+      "when": {
+        "channel": "3",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_4"
+      },
+      "when": {
+        "channel": "4",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_5"
+      },
+      "when": {
+        "channel": "5",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_6"
+      },
+      "when": {
+        "channel": "6",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_7"
+      },
+      "when": {
+        "channel": "7",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_8"
+      },
+      "when": {
+        "channel": "8",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_9"
+      },
+      "when": {
+        "channel": "9",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_10"
+      },
+      "when": {
+        "channel": "10",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "true",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_on",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "true",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_1",
+        "y": 90
+      },
+      "when": {
+        "channel": "1",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_2",
+        "y": 90
+      },
+      "when": {
+        "channel": "2",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_3",
+        "y": 90
+      },
+      "when": {
+        "channel": "3",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_4",
+        "y": 90
+      },
+      "when": {
+        "channel": "4",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_5",
+        "y": 90
+      },
+      "when": {
+        "channel": "5",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_6",
+        "y": 90
+      },
+      "when": {
+        "channel": "6",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_7",
+        "y": 90
+      },
+      "when": {
+        "channel": "7",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_8",
+        "y": 90
+      },
+      "when": {
+        "channel": "8",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_9",
+        "y": 90
+      },
+      "when": {
+        "channel": "9",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_10",
+        "y": 90
+      },
+      "when": {
+        "channel": "10",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "true",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_on",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "true",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_1",
+        "y": 180
+      },
+      "when": {
+        "channel": "1",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_2",
+        "y": 180
+      },
+      "when": {
+        "channel": "2",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_3",
+        "y": 180
+      },
+      "when": {
+        "channel": "3",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_4",
+        "y": 180
+      },
+      "when": {
+        "channel": "4",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_5",
+        "y": 180
+      },
+      "when": {
+        "channel": "5",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_6",
+        "y": 180
+      },
+      "when": {
+        "channel": "6",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_7",
+        "y": 180
+      },
+      "when": {
+        "channel": "7",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_8",
+        "y": 180
+      },
+      "when": {
+        "channel": "8",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_9",
+        "y": 180
+      },
+      "when": {
+        "channel": "9",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_10",
+        "y": 180
+      },
+      "when": {
+        "channel": "10",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "true",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_on",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "true",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_1",
+        "y": 270
+      },
+      "when": {
+        "channel": "1",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_2",
+        "y": 270
+      },
+      "when": {
+        "channel": "2",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_3",
+        "y": 270
+      },
+      "when": {
+        "channel": "3",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_4",
+        "y": 270
+      },
+      "when": {
+        "channel": "4",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_5",
+        "y": 270
+      },
+      "when": {
+        "channel": "5",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_6",
+        "y": 270
+      },
+      "when": {
+        "channel": "6",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_7",
+        "y": 270
+      },
+      "when": {
+        "channel": "7",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_8",
+        "y": 270
+      },
+      "when": {
+        "channel": "8",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_9",
+        "y": 270
+      },
+      "when": {
+        "channel": "9",
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/vintage_radio_needle_10",
+        "y": 270
+      },
+      "when": {
+        "channel": "10",
+        "facing": "west"
+      }
+    }
+  ]
+}

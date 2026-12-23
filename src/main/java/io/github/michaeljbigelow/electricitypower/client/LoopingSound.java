@@ -1,7 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.client;
 
 import com.mojang.logging.LogUtils;
-import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.concurrent.CompletableFuture;
@@ -13,24 +12,25 @@ import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.JOrbisAudioStream;
 import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-/** The sound of a video. It comes from the TV and gets quieter with the distance. */
-final class TvSound extends AbstractTickableSoundInstance {
+/** The sound of a video or a radio program. It comes from a block and gets quieter with the distance. */
+final class LoopingSound extends AbstractTickableSoundInstance {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private final PlaybackClock clock;
     private volatile boolean failed;
     private volatile boolean ended;
 
-    TvSound(TvVideo video, BlockPos tv, PlaybackClock clock) {
-        super(SoundEvent.createVariableRangeEvent(video.sound()), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
+    LoopingSound(Identifier name, BlockPos pos, PlaybackClock clock) {
+        super(SoundEvent.createVariableRangeEvent(name), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
         this.clock = clock;
-        Vec3 center = Vec3.atCenterOf(tv);
+        Vec3 center = Vec3.atCenterOf(pos);
         x = center.x;
         y = center.y;
         z = center.z;
@@ -48,7 +48,7 @@ final class TvSound extends AbstractTickableSoundInstance {
         var resources = Minecraft.getInstance().getResourceManager();
         CompletableFuture<AudioStream> stream = CompletableFuture.supplyAsync(() -> {
             try {
-                return new TvAudioStream(() -> new JOrbisAudioStream(resources.open(sound.getPath())),
+                return new LoopingAudioStream(() -> new JOrbisAudioStream(resources.open(sound.getPath())),
                         clock.position(System.nanoTime()), this::follow);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);

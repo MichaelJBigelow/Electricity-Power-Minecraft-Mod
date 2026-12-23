@@ -200,6 +200,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("PWP")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.VINTAGE_RADIO)
+                .define('P', ItemTags.PLANKS)
+                .define('F', ItemTags.WOOL)
+                .define('R', Items.REDSTONE)
+                .define('C', Items.COPPER_INGOT)
+                .define('W', ModItems.WIRE)
+                .pattern("PPP")
+                .pattern("FRC")
+                .pattern("PWP")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.TOOLS, ModItems.PAINTBRUSH)
                 .define('W', ItemTags.WOOL)
                 .define('C', Items.COPPER_INGOT)

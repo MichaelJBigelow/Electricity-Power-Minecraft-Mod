@@ -43,7 +43,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.CHARGING_STATION.unwrapKey().orElseThrow(),
                 ModBlocks.CREATIVE_POWER_SOURCE.unwrapKey().orElseThrow());
 
-        tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.VINTAGE_TV.unwrapKey().orElseThrow());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(
+                ModBlocks.VINTAGE_TV.unwrapKey().orElseThrow(),
+                ModBlocks.VINTAGE_RADIO.unwrapKey().orElseThrow());
 
         // The game finds out from this tag whether a block is solid. Without it, rain falls through a roof, for example.
         ModBlocks.BLOCKS.getEntries().forEach(block -> tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).add(block.unwrapKey().orElseThrow()));

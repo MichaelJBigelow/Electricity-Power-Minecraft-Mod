@@ -1,4 +1,94 @@
 {
+  "radio.americanism": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/americanism",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
+  "radio.babe_ruths_home_run_story": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/babe_ruths_home_run_story",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
+  "radio.barney_google": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/barney_google",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
+  "radio.league_of_nations": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/league_of_nations",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
+  "radio.night_before_christmas": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/night_before_christmas",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
+  "radio.night_hawk_blues": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/night_hawk_blues",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
+  "radio.rhapsody_in_blue": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/rhapsody_in_blue",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
+  "radio.story_of_peter_rabbit": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/story_of_peter_rabbit",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
+  "radio.tuning_in_on_the_radio": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/tuning_in_on_the_radio",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
+  "radio.turn_on_your_radio": {
+    "sounds": [
+      {
+        "name": "electricitypower:radio/turn_on_your_radio",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_radio"
+  },
   "tv.potato_jetpacks": {
     "sounds": [
       {

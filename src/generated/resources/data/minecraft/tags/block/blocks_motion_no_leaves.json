@@ -24,6 +24,7 @@
     "electricitypower:microwave",
     "electricitypower:charging_station",
     "electricitypower:vintage_tv",
+    "electricitypower:vintage_radio",
     "electricitypower:creative_power_source",
     "#electricitypower:wired_blocks"
   ]

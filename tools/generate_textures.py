@@ -31,6 +31,7 @@ WALNUT = {"base": [(74, 48, 34), (80, 53, 38), (69, 44, 31)],
 HONEY = {"base": [(168, 98, 46), (175, 104, 50), (161, 92, 42), (171, 101, 48)],
          "light": (208, 140, 78), "dark": (108, 58, 28)}
 CREAM = {"base": [(222, 212, 184)], "light": (240, 232, 208), "dark": (158, 146, 116)}
+MAHOGANY = {"base": [(98, 50, 32), (104, 54, 35), (92, 46, 30)], "light": (142, 82, 54), "dark": (62, 30, 20)}
 BRASS = {"base": [(200, 158, 74)], "light": (244, 214, 138), "dark": (124, 90, 34)}
 ZINC = {"base": [(166, 171, 176), (171, 176, 181), (161, 166, 171)],
         "light": (202, 206, 210), "dark": (118, 123, 129)}
@@ -870,6 +871,113 @@ def tv_leg():
     return image
 
 
+def radio_wood(seed=131):
+    """Dark, reddish wood. The grain runs from the top to the bottom."""
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (TV_SIZE, TV_SIZE))
+    for x in range(TV_SIZE):
+        y = 0
+        while y < TV_SIZE:
+            length = rng.randint(6, 16)
+            fill(image, x, y, x, min(TV_SIZE - 1, y + length), rng.choice(MAHOGANY["base"]))
+            y += length
+    for _ in range(8):  # The dark lines of the grain
+        x, y = rng.randint(1, TV_SIZE - 2), rng.randint(0, 20)
+        fill(image, x, y, x, min(TV_SIZE - 1, y + rng.randint(5, 14)), MAHOGANY["dark"])
+    return image
+
+
+def radio_front():
+    """The whole front between the columns. Like that of the TV, it has two pixels for each one of other blocks."""
+    image = radio_wood(seed=132)
+    # The top and the foot
+    fill(image, 0, 0, 31, 0, MAHOGANY["light"])
+    fill(image, 0, 1, 31, 1, MAHOGANY["dark"])
+    fill(image, 0, 30, 31, 31, (38, 24, 18))
+    # The panel is made of lighter wood, with a strip of inlay above and below the dial
+    rng = random.Random(133)
+    for x in range(7, 25):
+        fill(image, x, 2, x, 16, rng.choice([(146, 88, 46), (152, 93, 50), (139, 83, 43)]))
+    for y in (3, 16):
+        fill(image, 7, y, 24, y, BRASS["base"][0])
+    # The dark frame of the dial, with round corners
+    fill(image, 8, 4, 23, 13, (40, 30, 26))
+    fill(image, 8, 4, 23, 4, (74, 58, 48))
+    # The cloth in front of the speaker
+    fill(image, 7, 17, 24, 29, (44, 27, 20))
+    for y in range(18, 29):
+        for x in range(8, 24):
+            put(image, x, y, (166, 122, 92) if (x + y) % 2 else (134, 92, 70))
+    # The bars. Each of them is one pixel high
+    for y in (22, 25):
+        fill(image, 7, y, 24, y, BRASS["light"])
+        fill(image, 8, y + 1, 23, y + 1, (84, 56, 42))
+    return image
+
+
+def radio_back():
+    """A dark board with slots for the air, in a frame of wood. The plug shows that power gets in here."""
+    image = radio_wood(seed=134)
+    fill(image, 5, 3, 26, 28, (74, 58, 46))
+    for y in (5, 7, 9):
+        for x in (8, 14, 20):
+            fill(image, x, y, x + 3, y, (34, 27, 22))
+    fill(image, 11, 13, 20, 22, STEEL["dark"])
+    fill(image, 12, 14, 19, 21, (44, 46, 51))
+    for x in (13, 17):
+        fill(image, x, 15, x + 1, 18, COPPER["light"])
+    fill(image, 15, 19, 16, 20, COPPER["base"][1])
+    return image
+
+
+def radio_column():
+    """The grooves of a column. Only the first quarter is used, once for each column."""
+    image = Image.new("RGBA", (TV_SIZE, TV_SIZE))
+    for x in range(TV_SIZE):
+        fill(image, x, 0, x, TV_SIZE - 1,
+             [MAHOGANY["dark"], MAHOGANY["base"][0], MAHOGANY["light"], MAHOGANY["base"][1]][x % 4])
+    return image
+
+
+def radio_dial(lit):
+    """The scale has a short line for each channel, where the needle stands. The corners at the top are round."""
+    image = Image.new("RGBA", (TV_SIZE, TV_SIZE))
+    for y in range(TV_SIZE):
+        for x in range(TV_SIZE):
+            beyond = max(0, 9 - x, x - (TV_SIZE - 10)), max(0, 13 - y)
+            if math.hypot(beyond[0] / 9, beyond[1] / 13) > 1:
+                continue
+            if lit:
+                warmth = 1 - 0.35 * math.hypot((x - 15.5) / 16, (y - 18) / 18)
+                put(image, x, y, tuple(round(tone * warmth) for tone in (255, 204, 112)))
+            else:
+                put(image, x, y, (134, 118, 86) if y > 3 else (150, 134, 100))
+    ink = (92, 48, 16) if lit else (62, 50, 34)
+    for channel in range(10):
+        # The dial is 6.5 wide and begins at 11.25. The needle is at 10.7 and moves by 0.6, see VintageRadioModels.
+        x = int((11.25 - 10.7 + 0.6 * channel) / 6.5 * TV_SIZE)
+        fill(image, x, 23 if channel % 3 else 20, x, 27, ink)
+    fill(image, 2, 28, 29, 28, ink)
+    return image
+
+
+def radio_knob():
+    """A knob of dark bakelite from the front, with a light line. The first rows are also its narrow side."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 0, 0, 15, 15, (58, 40, 32))
+    for box in ((0, 0, 15, 1), (0, 14, 15, 15), (0, 0, 1, 15), (14, 0, 15, 15)):
+        fill(image, *box, (32, 22, 18))
+    fill(image, 4, 4, 11, 11, (82, 60, 48))
+    fill(image, 7, 2, 8, 7, CREAM["light"])
+    return image
+
+
+def radio_needle():
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 0, 0, 15, 15, (196, 30, 22))
+    return image
+
+
 def turbine_blades():
     """One sheet for the moving parts: the hub in the first six rows, a blade below it."""
     image = Image.new("RGBA", (32, 32))
@@ -1181,6 +1289,14 @@ BLOCK_TEXTURES = {
     "vintage_tv_screen_on": lambda: animation(tv_screen, frames=16, size=TV_SIZE),
     "vintage_tv_knob": tv_knob,
     "vintage_tv_leg": tv_leg,
+    "vintage_radio_wood": radio_wood,
+    "vintage_radio_front": radio_front,
+    "vintage_radio_back": radio_back,
+    "vintage_radio_column": radio_column,
+    "vintage_radio_dial": lambda: radio_dial(lit=False),
+    "vintage_radio_dial_on": lambda: radio_dial(lit=True),
+    "vintage_radio_knob": radio_knob,
+    "vintage_radio_needle": radio_needle,
     "solar_panel_top": solar_panel_top,
     "solar_panel_side": solar_panel_side,
     "solar_panel_bottom": solar_panel_bottom,
