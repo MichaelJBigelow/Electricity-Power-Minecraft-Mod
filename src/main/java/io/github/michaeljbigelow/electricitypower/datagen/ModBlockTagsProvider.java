@@ -24,6 +24,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.COAL_GENERATOR.unwrapKey().orElseThrow(),
                 ModBlocks.SWITCH.unwrapKey().orElseThrow(),
                 ModBlocks.DIMMER_SWITCH.unwrapKey().orElseThrow(),
+                ModBlocks.AUTOMATIC_TIMER.unwrapKey().orElseThrow(),
+                ModBlocks.DAYLIGHT_SENSOR.unwrapKey().orElseThrow(),
                 ModBlocks.BOOSTER.unwrapKey().orElseThrow(),
                 ModBlocks.POWER_METER.unwrapKey().orElseThrow(),
                 ModBlocks.NOT_GATE.unwrapKey().orElseThrow(),
@@ -33,6 +35,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.REDSTONE_RELAY.unwrapKey().orElseThrow(),
                 ModBlocks.OUTLET.unwrapKey().orElseThrow(),
                 ModBlocks.LAMP.unwrapKey().orElseThrow(),
+                ModBlocks.FLOOR_LAMP.unwrapKey().orElseThrow(),
+                ModBlocks.CHANDELIER.unwrapKey().orElseThrow(),
+                ModBlocks.CEILING_FAN.unwrapKey().orElseThrow(),
                 ModBlocks.EXTERIOR_WALL_LAMP.unwrapKey().orElseThrow(),
                 ModBlocks.UV_LIGHT.unwrapKey().orElseThrow(),
                 ModBlocks.SMALL_WIND_TURBINE.unwrapKey().orElseThrow(),
@@ -45,7 +50,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
         tag(BlockTags.MINEABLE_WITH_AXE).add(
                 ModBlocks.VINTAGE_TV.unwrapKey().orElseThrow(),
-                ModBlocks.VINTAGE_RADIO.unwrapKey().orElseThrow());
+                ModBlocks.VINTAGE_RADIO.unwrapKey().orElseThrow(),
+                ModBlocks.ELECTRIC_FIREPLACE.unwrapKey().orElseThrow());
 
         // The game finds out from this tag whether a block is solid. Without it, rain falls through a roof, for example.
         ModBlocks.BLOCKS.getEntries().forEach(block -> tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).add(block.unwrapKey().orElseThrow()));

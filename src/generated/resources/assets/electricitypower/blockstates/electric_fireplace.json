@@ -1,0 +1,604 @@
+{
+  "variants": {
+    "facing=east,lit=false,power=1,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=1,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=false,power=10,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=10,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=false,power=2,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=2,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=false,power=3,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=3,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=false,power=4,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=4,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=false,power=5,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=5,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=false,power=6,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=6,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=false,power=7,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=7,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=false,power=8,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=8,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=false,power=9,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 90
+    },
+    "facing=east,lit=false,power=9,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 90
+    },
+    "facing=east,lit=true,power=1,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_1",
+      "y": 90
+    },
+    "facing=east,lit=true,power=1,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_1",
+      "y": 90
+    },
+    "facing=east,lit=true,power=10,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on",
+      "y": 90
+    },
+    "facing=east,lit=true,power=10,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on",
+      "y": 90
+    },
+    "facing=east,lit=true,power=2,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_2",
+      "y": 90
+    },
+    "facing=east,lit=true,power=2,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_2",
+      "y": 90
+    },
+    "facing=east,lit=true,power=3,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_3",
+      "y": 90
+    },
+    "facing=east,lit=true,power=3,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_3",
+      "y": 90
+    },
+    "facing=east,lit=true,power=4,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_4",
+      "y": 90
+    },
+    "facing=east,lit=true,power=4,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_4",
+      "y": 90
+    },
+    "facing=east,lit=true,power=5,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_5",
+      "y": 90
+    },
+    "facing=east,lit=true,power=5,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_5",
+      "y": 90
+    },
+    "facing=east,lit=true,power=6,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_6",
+      "y": 90
+    },
+    "facing=east,lit=true,power=6,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_6",
+      "y": 90
+    },
+    "facing=east,lit=true,power=7,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_7",
+      "y": 90
+    },
+    "facing=east,lit=true,power=7,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_7",
+      "y": 90
+    },
+    "facing=east,lit=true,power=8,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_8",
+      "y": 90
+    },
+    "facing=east,lit=true,power=8,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_8",
+      "y": 90
+    },
+    "facing=east,lit=true,power=9,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_9",
+      "y": 90
+    },
+    "facing=east,lit=true,power=9,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_9",
+      "y": 90
+    },
+    "facing=north,lit=false,power=1,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=1,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=false,power=10,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=10,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=false,power=2,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=2,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=false,power=3,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=3,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=false,power=4,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=4,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=false,power=5,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=5,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=false,power=6,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=6,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=false,power=7,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=7,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=false,power=8,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=8,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=false,power=9,style=flames": {
+      "model": "electricitypower:block/electric_fireplace"
+    },
+    "facing=north,lit=false,power=9,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid"
+    },
+    "facing=north,lit=true,power=1,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_1"
+    },
+    "facing=north,lit=true,power=1,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_1"
+    },
+    "facing=north,lit=true,power=10,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on"
+    },
+    "facing=north,lit=true,power=10,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on"
+    },
+    "facing=north,lit=true,power=2,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_2"
+    },
+    "facing=north,lit=true,power=2,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_2"
+    },
+    "facing=north,lit=true,power=3,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_3"
+    },
+    "facing=north,lit=true,power=3,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_3"
+    },
+    "facing=north,lit=true,power=4,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_4"
+    },
+    "facing=north,lit=true,power=4,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_4"
+    },
+    "facing=north,lit=true,power=5,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_5"
+    },
+    "facing=north,lit=true,power=5,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_5"
+    },
+    "facing=north,lit=true,power=6,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_6"
+    },
+    "facing=north,lit=true,power=6,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_6"
+    },
+    "facing=north,lit=true,power=7,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_7"
+    },
+    "facing=north,lit=true,power=7,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_7"
+    },
+    "facing=north,lit=true,power=8,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_8"
+    },
+    "facing=north,lit=true,power=8,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_8"
+    },
+    "facing=north,lit=true,power=9,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_9"
+    },
+    "facing=north,lit=true,power=9,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_9"
+    },
+    "facing=south,lit=false,power=1,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=1,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=false,power=10,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=10,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=false,power=2,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=2,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=false,power=3,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=3,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=false,power=4,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=4,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=false,power=5,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=5,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=false,power=6,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=6,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=false,power=7,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=7,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=false,power=8,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=8,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=false,power=9,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 180
+    },
+    "facing=south,lit=false,power=9,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 180
+    },
+    "facing=south,lit=true,power=1,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_1",
+      "y": 180
+    },
+    "facing=south,lit=true,power=1,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_1",
+      "y": 180
+    },
+    "facing=south,lit=true,power=10,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on",
+      "y": 180
+    },
+    "facing=south,lit=true,power=10,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on",
+      "y": 180
+    },
+    "facing=south,lit=true,power=2,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_2",
+      "y": 180
+    },
+    "facing=south,lit=true,power=2,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_2",
+      "y": 180
+    },
+    "facing=south,lit=true,power=3,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_3",
+      "y": 180
+    },
+    "facing=south,lit=true,power=3,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_3",
+      "y": 180
+    },
+    "facing=south,lit=true,power=4,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_4",
+      "y": 180
+    },
+    "facing=south,lit=true,power=4,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_4",
+      "y": 180
+    },
+    "facing=south,lit=true,power=5,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_5",
+      "y": 180
+    },
+    "facing=south,lit=true,power=5,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_5",
+      "y": 180
+    },
+    "facing=south,lit=true,power=6,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_6",
+      "y": 180
+    },
+    "facing=south,lit=true,power=6,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_6",
+      "y": 180
+    },
+    "facing=south,lit=true,power=7,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_7",
+      "y": 180
+    },
+    "facing=south,lit=true,power=7,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_7",
+      "y": 180
+    },
+    "facing=south,lit=true,power=8,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_8",
+      "y": 180
+    },
+    "facing=south,lit=true,power=8,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_8",
+      "y": 180
+    },
+    "facing=south,lit=true,power=9,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_9",
+      "y": 180
+    },
+    "facing=south,lit=true,power=9,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_9",
+      "y": 180
+    },
+    "facing=west,lit=false,power=1,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=1,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=false,power=10,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=10,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=false,power=2,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=2,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=false,power=3,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=3,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=false,power=4,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=4,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=false,power=5,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=5,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=false,power=6,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=6,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=false,power=7,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=7,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=false,power=8,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=8,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=false,power=9,style=flames": {
+      "model": "electricitypower:block/electric_fireplace",
+      "y": 270
+    },
+    "facing=west,lit=false,power=9,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid",
+      "y": 270
+    },
+    "facing=west,lit=true,power=1,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_1",
+      "y": 270
+    },
+    "facing=west,lit=true,power=1,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_1",
+      "y": 270
+    },
+    "facing=west,lit=true,power=10,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on",
+      "y": 270
+    },
+    "facing=west,lit=true,power=10,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on",
+      "y": 270
+    },
+    "facing=west,lit=true,power=2,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_2",
+      "y": 270
+    },
+    "facing=west,lit=true,power=2,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_2",
+      "y": 270
+    },
+    "facing=west,lit=true,power=3,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_3",
+      "y": 270
+    },
+    "facing=west,lit=true,power=3,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_3",
+      "y": 270
+    },
+    "facing=west,lit=true,power=4,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_4",
+      "y": 270
+    },
+    "facing=west,lit=true,power=4,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_4",
+      "y": 270
+    },
+    "facing=west,lit=true,power=5,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_5",
+      "y": 270
+    },
+    "facing=west,lit=true,power=5,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_5",
+      "y": 270
+    },
+    "facing=west,lit=true,power=6,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_6",
+      "y": 270
+    },
+    "facing=west,lit=true,power=6,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_6",
+      "y": 270
+    },
+    "facing=west,lit=true,power=7,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_7",
+      "y": 270
+    },
+    "facing=west,lit=true,power=7,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_7",
+      "y": 270
+    },
+    "facing=west,lit=true,power=8,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_8",
+      "y": 270
+    },
+    "facing=west,lit=true,power=8,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_8",
+      "y": 270
+    },
+    "facing=west,lit=true,power=9,style=flames": {
+      "model": "electricitypower:block/electric_fireplace_on_9",
+      "y": 270
+    },
+    "facing=west,lit=true,power=9,style=grid": {
+      "model": "electricitypower:block/electric_fireplace_grid_on_9",
+      "y": 270
+    }
+  }
+}

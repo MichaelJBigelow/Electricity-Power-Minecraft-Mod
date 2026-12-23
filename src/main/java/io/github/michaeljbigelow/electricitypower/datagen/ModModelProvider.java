@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.AutomaticTimerBlock;
 import io.github.michaeljbigelow.electricitypower.block.DimmableLight;
 import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
@@ -57,6 +58,8 @@ public class ModModelProvider extends ModelProvider {
 
         createWithFront(blockModels, ModBlocks.SWITCH.get(), SwitchBlock.ON);
         createDimmerSwitch(blockModels);
+        createWithFront(blockModels, ModBlocks.AUTOMATIC_TIMER.get(), AutomaticTimerBlock.ON);
+        DaylightSensorModels.create(blockModels);
         Block booster = ModBlocks.BOOSTER.get();
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(booster, BlockModelGenerators.plainVariant(
                 ModelTemplates.COMMAND_BLOCK.create(booster, TextureMapping.commandBlock(booster), blockModels.modelOutput)))
@@ -88,7 +91,9 @@ public class ModModelProvider extends ModelProvider {
                 .with(BlockModelGenerators.ROTATION_FACING));
 
         createLamp(blockModels);
+        FloorLampModels.create(blockModels);
         ExteriorWallLampModels.create(blockModels);
+        CeilingModels.create(blockModels);
         createUvLight(blockModels);
         createSmallWindTurbine(blockModels);
         PowerMeterModels.create(blockModels);
@@ -97,6 +102,7 @@ public class ModModelProvider extends ModelProvider {
         createChargingStation(blockModels);
         VintageTvModels.create(blockModels);
         VintageRadioModels.create(blockModels);
+        ElectricFireplaceModels.create(blockModels);
         createSolarPanel(blockModels);
         createPowerBank(blockModels);
         // Never seen. The particles are only a reserve.
@@ -105,6 +111,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.WRENCH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.WIRE_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.PAINTBRUSH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModels.generateFlatItem(ModItems.HANDBOOK.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.WASHING_DETERGENT.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.ZOMBIE_JERKY.get(), ModelTemplates.FLAT_ITEM);
         Item flashlight = ModItems.FLASHLIGHT.get();
@@ -130,13 +137,20 @@ public class ModModelProvider extends ModelProvider {
             BiFunction<Integer, String, Identifier> litModel) {
         MultiVariant[] lit = new MultiVariant[PowerLevel.STEPS + 1];
         for (int power = 1; power <= PowerLevel.STEPS; power++) {
-            // From 3 to 15. The game brightens low light levels, so a smaller range would hardly be visible.
-            int glow = Math.round(2 + 1.3F * power);
-            lit[power] = BlockModelGenerators.plainVariant(
-                    litModel.apply(glow, power == PowerLevel.STEPS ? "_on" : "_on_" + power));
+            lit[power] = BlockModelGenerators.plainVariant(litModel.apply(glow(power), litSuffix(power)));
         }
         return PropertyDispatch.initial(BlockStateProperties.LIT, DimmableLight.POWER)
                 .generate((isLit, power) -> isLit ? lit[power] : off);
+    }
+
+    /** How much the glass of a light glows at a step of its power. */
+    static int glow(int power) {
+        // From 3 to 15. The game brightens low light levels, so a smaller range would hardly be visible.
+        return Math.round(2 + 1.3F * power);
+    }
+
+    static String litSuffix(int power) {
+        return power == PowerLevel.STEPS ? "_on" : "_on_" + power;
     }
 
     private static TextureMapping lampTextures(Block lamp, String suffix) {
@@ -145,10 +159,15 @@ public class ModModelProvider extends ModelProvider {
                 .put(TextureSlot.END, TextureMapping.getBlockTexture(lamp, "_base"));
     }
 
-    private static ModelTemplate lampShape(int glassLight) {
-        ExtendedModelTemplateBuilder shape = ExtendedModelTemplateBuilder.builder()
+    /** For the Lamp and the Floor Lamp. */
+    static ExtendedModelTemplateBuilder lampBuilder() {
+        return ExtendedModelTemplateBuilder.builder()
                 .parent(Identifier.withDefaultNamespace("block/block")).requiredTextureSlot(TextureSlot.PARTICLE)
                 .requiredTextureSlot(TextureSlot.SIDE).requiredTextureSlot(TextureSlot.END);
+    }
+
+    private static ModelTemplate lampShape(int glassLight) {
+        ExtendedModelTemplateBuilder shape = lampBuilder();
         lampPart(shape, 3, 0, 3, 13, 2, 13, 0); // Foot
         lampPart(shape, 5, 2, 5, 11, 3, 11, 0);
         lampPart(shape, 7, 3, 7, 9, 5, 9, 0); // Neck
@@ -165,7 +184,7 @@ public class ModModelProvider extends ModelProvider {
     }
 
     /** The textures are a view of the whole lamp, so no part needs coordinates of its own. */
-    private static void lampPart(ExtendedModelTemplateBuilder shape, float x0, float y0, float z0, float x1, float y1, float z1,
+    static void lampPart(ExtendedModelTemplateBuilder shape, float x0, float y0, float z0, float x1, float y1, float z1,
             int light) {
         shape.element(part -> part.from(x0, y0, z0).to(x1, y1, z1).lightEmission(light).allFaces((side, face) ->
                 face.texture(side.getAxis().isVertical() ? TextureSlot.END : TextureSlot.SIDE)));

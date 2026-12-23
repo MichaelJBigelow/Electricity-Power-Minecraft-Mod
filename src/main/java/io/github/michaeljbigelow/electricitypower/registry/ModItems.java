@@ -3,11 +3,13 @@ package io.github.michaeljbigelow.electricitypower.registry;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
+import io.github.michaeljbigelow.electricitypower.item.HandbookItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
 import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
 import io.github.michaeljbigelow.electricitypower.item.WrenchItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -16,11 +18,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ElectricityPower.MOD_ID);
 
+    public static final DeferredItem<HandbookItem> HANDBOOK =
+            ITEMS.registerItem("handbook", HandbookItem::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> WIRE = ITEMS.registerSimpleBlockItem(ModBlocks.WIRE);
     public static final DeferredItem<BlockItem> WIRE_CORNER = ITEMS.registerSimpleBlockItem(ModBlocks.WIRE_CORNER);
     public static final DeferredItem<BlockItem> WIRE_JUNCTION = ITEMS.registerSimpleBlockItem(ModBlocks.WIRE_JUNCTION);
     public static final DeferredItem<BlockItem> SWITCH = ITEMS.registerSimpleBlockItem(ModBlocks.SWITCH);
     public static final DeferredItem<BlockItem> DIMMER_SWITCH = ITEMS.registerSimpleBlockItem(ModBlocks.DIMMER_SWITCH);
+    public static final DeferredItem<BlockItem> AUTOMATIC_TIMER = ITEMS.registerSimpleBlockItem(ModBlocks.AUTOMATIC_TIMER);
+    public static final DeferredItem<BlockItem> DAYLIGHT_SENSOR = ITEMS.registerSimpleBlockItem(ModBlocks.DAYLIGHT_SENSOR);
     public static final DeferredItem<BlockItem> BOOSTER = ITEMS.registerSimpleBlockItem(ModBlocks.BOOSTER);
     public static final DeferredItem<BlockItem> POWER_METER = ITEMS.registerSimpleBlockItem(ModBlocks.POWER_METER);
     public static final DeferredItem<BlockItem> NOT_GATE = ITEMS.registerSimpleBlockItem(ModBlocks.NOT_GATE);
@@ -31,8 +37,14 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COAL_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_GENERATOR);
     public static final DeferredItem<BlockItem> OUTLET = ITEMS.registerSimpleBlockItem(ModBlocks.OUTLET);
     public static final DeferredItem<BlockItem> LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.LAMP);
+    /** Makes room for the upper half, like the item of a door. */
+    public static final DeferredItem<DoubleHighBlockItem> FLOOR_LAMP = ITEMS.registerItem("floor_lamp",
+            properties -> new DoubleHighBlockItem(ModBlocks.FLOOR_LAMP.get(), properties),
+            () -> new Item.Properties().useBlockDescriptionPrefix());
+    public static final DeferredItem<BlockItem> CHANDELIER = ITEMS.registerSimpleBlockItem(ModBlocks.CHANDELIER);
     public static final DeferredItem<BlockItem> EXTERIOR_WALL_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.EXTERIOR_WALL_LAMP);
     public static final DeferredItem<BlockItem> UV_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.UV_LIGHT);
+    public static final DeferredItem<BlockItem> CEILING_FAN = ITEMS.registerSimpleBlockItem(ModBlocks.CEILING_FAN);
     public static final DeferredItem<BlockItem> SMALL_WIND_TURBINE = ITEMS.registerSimpleBlockItem(ModBlocks.SMALL_WIND_TURBINE);
     public static final DeferredItem<BlockItem> SOLAR_PANEL = ITEMS.registerSimpleBlockItem(ModBlocks.SOLAR_PANEL);
     public static final DeferredItem<BlockItem> POWER_BANK = ITEMS.registerSimpleBlockItem(ModBlocks.POWER_BANK);
@@ -45,6 +57,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CHARGING_STATION = ITEMS.registerSimpleBlockItem(ModBlocks.CHARGING_STATION);
     public static final DeferredItem<BlockItem> VINTAGE_TV = ITEMS.registerSimpleBlockItem(ModBlocks.VINTAGE_TV);
     public static final DeferredItem<BlockItem> VINTAGE_RADIO = ITEMS.registerSimpleBlockItem(ModBlocks.VINTAGE_RADIO);
+    public static final DeferredItem<BlockItem> ELECTRIC_FIREPLACE = ITEMS.registerSimpleBlockItem(ModBlocks.ELECTRIC_FIREPLACE);
     public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.registerItem("flashlight", FlashlightItem::new,
             () -> new Item.Properties().stacksTo(1)
                     .component(ModDataComponents.BATTERY.get(), Battery.full(FlashlightItem.CAPACITY)));

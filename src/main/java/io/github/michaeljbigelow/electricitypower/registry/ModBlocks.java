@@ -1,15 +1,21 @@
 package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.AutomaticTimerBlock;
 import io.github.michaeljbigelow.electricitypower.block.BeamLightBlock;
 import io.github.michaeljbigelow.electricitypower.block.BoosterBlock;
+import io.github.michaeljbigelow.electricitypower.block.CeilingFanBlock;
+import io.github.michaeljbigelow.electricitypower.block.ChandelierBlock;
 import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.CreativePowerSourceBlock;
+import io.github.michaeljbigelow.electricitypower.block.DaylightSensorBlock;
 import io.github.michaeljbigelow.electricitypower.block.DimmableLight;
 import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
+import io.github.michaeljbigelow.electricitypower.block.ElectricFireplaceBlock;
 import io.github.michaeljbigelow.electricitypower.block.ExteriorWallLampBlock;
+import io.github.michaeljbigelow.electricitypower.block.FloorLampBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
@@ -58,6 +64,14 @@ public final class ModBlocks {
     public static final DeferredBlock<DimmerSwitchBlock> DIMMER_SWITCH = BLOCKS.registerBlock("dimmer_switch", DimmerSwitchBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
 
+    public static final DeferredBlock<AutomaticTimerBlock> AUTOMATIC_TIMER = BLOCKS.registerBlock(
+            "automatic_timer", AutomaticTimerBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
+
+    public static final DeferredBlock<DaylightSensorBlock> DAYLIGHT_SENSOR = BLOCKS.registerBlock(
+            "daylight_sensor", DaylightSensorBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE).noOcclusion());
+
     public static final DeferredBlock<BoosterBlock> BOOSTER = BLOCKS.registerBlock("booster", BoosterBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL));
 
@@ -93,10 +107,22 @@ public final class ModBlocks {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3F).sound(BlockSoundSets.GLASS)
                     .lightLevel(state -> DimmableLight.lightLevel(state, LampBlock.LIGHT)).noOcclusion());
 
+    public static final DeferredBlock<FloorLampBlock> FLOOR_LAMP = BLOCKS.registerBlock("floor_lamp", FloorLampBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3F).sound(BlockSoundSets.GLASS)
+                    .lightLevel(FloorLampBlock::lightLevel).noOcclusion().pushReaction(PushReaction.POPPED));
+
     public static final DeferredBlock<ExteriorWallLampBlock> EXTERIOR_WALL_LAMP = BLOCKS.registerBlock(
             "exterior_wall_lamp", ExteriorWallLampBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BROWN).strength(1.5F).sound(BlockSoundSets.METAL).noOcclusion()
                     .lightLevel(state -> DimmableLight.lightLevel(state, ExteriorWallLampBlock.LIGHT)));
+
+    public static final DeferredBlock<ChandelierBlock> CHANDELIER = BLOCKS.registerBlock("chandelier", ChandelierBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.5F).sound(BlockSoundSets.METAL)
+                    .noOcclusion().lightLevel(state -> DimmableLight.lightLevel(state, ChandelierBlock.LIGHT)));
+
+    public static final DeferredBlock<CeilingFanBlock> CEILING_FAN = BLOCKS.registerBlock("ceiling_fan", CeilingFanBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.METAL)
+                    .noOcclusion());
 
     public static final DeferredBlock<UvLightBlock> UV_LIGHT = BLOCKS.registerBlock("uv_light", UvLightBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL)
@@ -134,6 +160,11 @@ public final class ModBlocks {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion()
                     .lightLevel(state -> VintageRadioBlock.isRunning(state) ? VintageRadioBlock.LIGHT : 0));
 
+    public static final DeferredBlock<ElectricFireplaceBlock> ELECTRIC_FIREPLACE = BLOCKS.registerBlock(
+            "electric_fireplace", ElectricFireplaceBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion()
+                    .lightLevel(state -> DimmableLight.lightLevel(state, ElectricFireplaceBlock.LIGHT)));
+
     /** Endless power for testing. It has no recipe. */
     public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(
             "creative_power_source", CreativePowerSourceBlock::new, () -> BlockBehaviour.Properties.of()
@@ -154,7 +185,8 @@ public final class ModBlocks {
      */
     static Set<Block> withPowerNodeBlockEntity() {
         Set<Block> blocks = new HashSet<>(Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(),
-                OUTLET.get(), EXTERIOR_WALL_LAMP.get(), UV_LIGHT.get(), SOLAR_PANEL.get(), CREATIVE_POWER_SOURCE.get()));
+                OUTLET.get(), EXTERIOR_WALL_LAMP.get(), UV_LIGHT.get(), SOLAR_PANEL.get(), CREATIVE_POWER_SOURCE.get(),
+                DAYLIGHT_SENSOR.get(), ELECTRIC_FIREPLACE.get(), CHANDELIER.get()));
         WiredBlocks.ALL.forEach(copies -> blocks.add(copies.outlet().block().get()));
         return blocks;
     }

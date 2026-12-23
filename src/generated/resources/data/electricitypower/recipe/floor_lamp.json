@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "electricitypower:lamp",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "L",
+    "C",
+    "P"
+  ],
+  "result": {
+    "id": "electricitypower:floor_lamp"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "electricitypower:daylight_sensor"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "electricitypower:blocks/daylight_sensor"
+}

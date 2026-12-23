@@ -91,9 +91,11 @@ final class UvLightTests {
         light(helper, LIGHT);
         supply(helper, Direction.UP);
         helper.startSequence()
+                // The game works out the light on a thread of its own, which can take longer than any number of ticks.
+                // A torch lights up the block next to it with 13.
+                .thenWaitUntil(() -> assertBlockLight(helper, below, 3))
                 .thenExecuteAfter(SETTLE_LIGHT, () -> {
                     assertLit(helper, true);
-                    // A torch lights up the block next to it with 13.
                     assertBlockLight(helper, below, 3);
                     for (Direction side : Direction.Plane.HORIZONTAL) {
                         assertBlockLight(helper, LIGHT.relative(side), 0);
@@ -102,10 +104,8 @@ final class UvLightTests {
                     assertBlockLight(helper, LIGHT.above(), 0);
                     helper.setBlock(LIGHT.above(2), Blocks.AIR);
                 })
-                .thenExecuteAfter(SETTLE_LIGHT, () -> {
-                    assertLit(helper, false);
-                    assertBlockLight(helper, below, 0);
-                })
+                .thenWaitUntil(() -> assertBlockLight(helper, below, 0))
+                .thenExecute(() -> assertLit(helper, false))
                 .thenSucceed();
     }
 

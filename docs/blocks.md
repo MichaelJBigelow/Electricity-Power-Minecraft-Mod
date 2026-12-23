@@ -2,6 +2,24 @@
 
 How the blocks look and how they are placed. How power gets from one block to the next is described in [The power network](power-network.md).
 
+## Handbook
+
+The **Electricity Power Handbook** explains all of this in the game. Right-click with it to open it.
+
+![The contents of the handbook, and three of its pages](images/handbook.png)
+
+- The first page has links to the eight chapters, and every chapter begins with links to its pages. The button **Contents** leads back.
+- It shows the watts and the range that are set in the [settings](power-network.md#9-supply-and-load) of the world.
+- It opens again on the page where you stopped reading, until you close the game.
+
+Every player gets one when they join a world with the mod for the first time, also in a world that is older than the mod. If the inventory is full, it drops on the ground.
+
+Another one is made of a book and a copper ingot, in any order.
+
+### In the code
+
+`Handbook` in the `handbook` package lists the chapters and what each page is about, and `HandbookText` in the `datagen` package has the English text. `HandbookPages` splits it into pages, so a text can have any length. After adding a block, add it to both: the game test `handbook_covers_every_item` fails until then. `HandbookGift` gives the book to new players, and the attachment `got_handbook` remembers who has one.
+
 ## Wiring
 
 Wires carry power **in both directions**. A wire has no input or output, only ends, and it does not matter which way round you place it.
@@ -22,7 +40,7 @@ Power also flows back through a junction. If two lines meet there, each of them 
 
 On full blocks, a square marker shows the sides where power gets through. Its **outline** tells the direction, and that is always the same:
 
-- **no outline**: both directions, for example on a Switch, a Power Meter, a Power Bank, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
+- **no outline**: both directions, for example on a Switch, an Automatic Timer, a Daylight Sensor, a Power Meter, a Power Bank, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
 - **black outline**: input
 - **white outline**: output
 
@@ -122,7 +140,7 @@ It lets only a part of the power through, from 100 % down to 0 %, so that the li
 - Right-click it to open the **dial**. Click a tick mark, or hold the mouse button and drag. The knob always snaps to the tick mark that is closest to the mouse, in steps of 10 %. The left and right arrow keys turn it too.
 - It is at 100 % when you place it, and its front faces you. The knob on the front shows how it is set.
 - Power gets in and out through all five sides except the front, in both directions, as in a [Switch](#switch). At **0 %**, no power gets through.
-- [Lamps](#coal-generator-outlet-and-lamp), [Exterior Wall Lamps](#exterior-wall-lamp) and [UV Lights](#uv-light) get darker and use fewer watts. At 50 %, a Lamp uses 5 W instead of 10 W, so a generator can supply more of them.
+- [Lamps](#coal-generator-outlet-and-lamp), [Floor Lamps](#floor-lamp), [Chandeliers](#chandelier), [Exterior Wall Lamps](#exterior-wall-lamp), [UV Lights](#uv-light) and [Electric Fireplaces](#electric-fireplace) get darker and use fewer watts. A [Ceiling Fan](#ceiling-fan) turns more slowly. At 50 %, a Lamp uses 5 W instead of 10 W, so a generator can supply more of them.
 - [Machines](#machines), the [Vintage TV](#vintage-tv) and logic gates cannot be dimmed. They work as usual at every position except 0 %.
 - Two dimmers in a line multiply: 50 % behind 50 % is 25 %. [The rule about dimmed power](power-network.md#11-dimmed-power) has the details.
 
@@ -137,6 +155,51 @@ J
 ### In the code
 
 `Dial` in the `menu` package knows the angle of each tick mark and finds the closest one. The dialog only sends the number of a tick mark, and `DimmerSwitchMenu` on the server ignores everything else.
+
+## Automatic Timer
+
+It turns the power on and off at two times of the day, for example for the lights around a house.
+
+![An Automatic Timer in a line, and its dialog](images/automatic-timer.png)
+
+- Right-click it to open the dialog. Each of the two **sliders** sets a time in steps of 15 minutes, and the buttons next to it move the time by one step. The left and right arrow keys do the same.
+- The orange part of the bar below them shows when the power is on. The white line is the time right now.
+- When you place it, it turns on at 6 PM and off at 6 AM. The on time can be later than the off time, and then it stays on over midnight. If both times are the same, it is always off.
+- Power gets in and out through all five sides except the front, in both directions, as in a [Switch](#switch). The light in the corner of the front is green while power gets through.
+- A day of the game starts at 6 AM and lasts 20 minutes, so an hour of the game is 50 seconds. If somebody sleeps, the timer skips the time as well.
+- In the Nether and the End, there is no day. The timer follows the clock of the Overworld there.
+
+It is made of a clock, redstone dust and a Wire Junction:
+
+```text
+C
+R        C = clock, R = redstone dust, J = Wire Junction
+J
+```
+
+### In the code
+
+`TimerSchedule` in the `timer` package works out whether a timer is on at a time. `AutomaticTimerBlockEntity` stores the two times and looks at the clock once per second.
+
+## Daylight Sensor
+
+It lets power through while the sun shines on it, or only while it does not.
+
+![Two Daylight Sensors by day, one for each position of the toggle switch, and the dialog](images/daylight-sensor.png)
+
+- Right-click it to open the dialog with a **toggle switch**. On the **left**, which is the default, power flows while there is sunlight. On the **right**, it flows while there is none. The front shows a sun or a moon for the two positions, and a green light while power gets through.
+- Power gets in and out only on the **left** and the **right** side, in both directions, like through a [Wire](#wiring).
+- The front faces you when you place it. If the wire that you click would not be connected then, or if there is only a wire in front of it or behind it, it turns to that line.
+- It detects sunlight during the day if nothing but air or glass is above it. Rain makes no difference, but during a thunderstorm it is too dark.
+- It looks at the sky once per second.
+
+It is made of a block of glass, two wires, a piece of lapis lazuli and three iron ingots:
+
+```text
+  G
+W L W        G = glass, W = Wire, L = lapis lazuli, # = iron ingot
+# # #
+```
 
 ## Booster
 
@@ -290,11 +353,72 @@ Behind a [Dimmer Switch](#dimmer-switch), a light gets only a part of the power.
 
 | Light | Full power | 50 % | 10 % | Made for |
 |---|---|---|---|---|
-| Lamp | 15 | 8 | 2 | a whole room |
+| Lamp, Floor Lamp, Chandelier | 15 | 8 | 2 | a whole room |
+| Electric Fireplace | 14 | 7 | 1 | a room, and to keep it warm |
 | Exterior Wall Lamp | 12 | 6 | 1 | the ground around a door or a path |
 | UV Light | 4 | 2 | 1 | plants, not for seeing |
 
 A light that is on never gets darker than 1. An overload does not dim anything: all lights of the circuit go out.
+
+## Floor Lamp
+
+A [Lamp](#coal-generator-outlet-and-lamp) on a long pole, two blocks tall. The shade is in the upper block, so the light comes from there.
+
+![Floor Lamps next to a Lamp, by day and by night](images/floor-lamp.png)
+
+- It needs an **outlet**, and the front of the outlet has to face the **lower block**. That can be from one of the four sides or from the floor below. An outlet that faces the upper block does nothing.
+- It needs room for both blocks. If one of them is broken, the other one goes too, and you get one lamp back.
+- It uses 10 W, like a Lamp, and can be [dimmed](#how-bright-the-lights-are). The setting `lampLoad` is for both.
+
+It is made of a Lamp, a copper ingot and planks:
+
+```text
+L
+C        L = Lamp, C = copper ingot, P = any planks
+P
+```
+
+## Chandelier
+
+Four electric candles that hang from the ceiling and light up a whole room.
+
+![A row of Chandeliers at night with 100, 80, 60, 40, 20 and 0 percent, and two of them from below](images/chandelier.png)
+
+- It takes power only at the **top**, and only from a [wire](#wiring) that ends there or a [wired copy](wired-blocks.md) of a vanilla block. It needs no outlet, and a generator or a switch directly above it does not work: put a wire between them.
+- For a clean ceiling, replace the block above it with a wired copy of the same kind.
+- It uses 10 W. With less power, it gets [darker](#how-bright-the-lights-are).
+
+It is made of a Wire, three copper ingots, two blocks of glass and glowstone dust:
+
+```text
+  W
+C C C        W = Wire, C = copper ingot, G = glass, D = glowstone dust
+G D G
+```
+
+## Ceiling Fan
+
+Five wooden blades below a white base that is as big as a slab.
+
+![Ceiling Fans below a ceiling, and the marker on top where the wire goes](images/ceiling-fan.png)
+
+- It takes power only at the **top** and only from wires, like the [Chandelier](#chandelier).
+- The more power it gets, the **faster** it turns: twice per second at full power, and once in 5 seconds at 10 %. A [Dimmer Switch](#dimmer-switch) in the line sets that. The blades are heavy, so they take a few seconds to speed up and to stop.
+- It uses 20 W at full power, and fewer watts when it turns more slowly. If the circuit is overloaded, it stops.
+- The blades reach 6 pixels into the blocks around the fan. Leave one block of space on each side, or they go through the walls. Nobody can bump into them.
+- It is only for the looks, and gives no light.
+
+It is made of two iron ingots, a Wire, a copper ingot and three planks:
+
+```text
+# W #
+  C          # = iron ingot, W = Wire, C = copper ingot, P = any planks
+P P P
+```
+
+### In the code
+
+`CeilingFanBlock` and `ChandelierBlock` extend `CeilingBlock`, for everything that takes power from wires at the top. Its property `top_open` is false while the block above gives power but is not a wire, like the ones of the [Electric Fireplace](#electric-fireplace). The network treats the fan like a light: its property `lit` means that it runs, and `power` how fast. `CeilingFanBlockEntity` turns the blades on the client, and `CeilingFanRenderer` draws them.
 
 ## Exterior Wall Lamp
 
@@ -562,6 +686,43 @@ These are records, not recordings of broadcasts. In the United States, a recordi
 `VintageRadioBlock` shares its channels and its power with the TV in `ChannelMachineBlock`. The programs are in `RadioProgram`, in the order of the channels. `RadioPlayers` plays them on the client, with the same `BlockSoundPlayer` as the TV.
 
 To replace a recording, run `tools/convert_radio_recording.py` and change the entry in `RadioProgram`, the title in `ModLanguageProvider` and the table above. Then run `./gradlew runData`. One minute needs about 0.25 MB.
+
+## Electric Fireplace
+
+A white mantel with a fire that is not real, so nothing can burn down. It gives light and heat, and the more power it gets, the more of both.
+
+![Electric Fireplaces with 100, 80, 60, 40, 20 and 0 percent in both styles, and the dialog](images/electric-fireplace.png)
+
+- It takes power only at the **back** and at the **bottom**, and only from a [wire](#wiring) or a [wired copy](wired-blocks.md) of a vanilla block. It needs no outlet, and a generator or a switch directly next to it does not work: put a wire between them.
+- Its front faces you when you place it. If you click a wire, its back is there.
+- Right-click it to open the dialog, and click a picture to choose the look of the fire:
+  - **Flames**, the default: flames above logs that crackle. They get taller and brighter with more power.
+  - **Red grid**: hot metal behind a black grid, without a sound. With more power, it goes from a dark red to a bright one.
+- It uses 50 W, so a Coal Generator is enough for two of them. A [Dimmer Switch](#dimmer-switch) in the line sets how strong it is, and it then uses fewer watts too. If the circuit is overloaded, the fire goes out.
+
+The **heat** reaches as far to the front as the power allows. It does not get through walls:
+
+| Power | Reaches |
+|---|---|
+| 100 % | 6 blocks |
+| 50 % | 3 blocks |
+| 10 % | 1 block |
+
+- **Snow layers and ice** melt there. At full power, that takes about 8 seconds for a layer of snow or a block of ice. Blocks of snow, packed ice and blue ice stay.
+- **Players and animals** thaw faster. From half of the power on, nobody freezes in powder snow there.
+- The heat never hurts anybody.
+
+It is made of three planks, two copper ingots, glowstone dust, two iron ingots and a wire:
+
+```text
+P P P
+C D C        P = any planks, C = copper ingot, D = glowstone dust, # = iron ingot, W = Wire
+# W #
+```
+
+### In the code
+
+`ElectricFireplaceBlock` is a [light](power-network.md#how-to-add-a-new-kind-of-block-to-the-network) that also has a dialog and heat. A node may only depend on its block state, so the properties `back_open` and `bottom_open` say whether power can get in there. They are false while the block there gives power but is not a wire. `FireplaceHeat` has everything that the heat does.
 
 ## Flashlight
 

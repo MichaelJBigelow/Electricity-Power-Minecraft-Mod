@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "half=lower,lit=false,power=1": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=false,power=10": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=false,power=2": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=false,power=3": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=false,power=4": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=false,power=5": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=false,power=6": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=false,power=7": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=false,power=8": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=false,power=9": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=1": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=10": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=2": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=3": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=4": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=5": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=6": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=7": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=8": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=lower,lit=true,power=9": {
+      "model": "electricitypower:block/floor_lamp_bottom"
+    },
+    "half=upper,lit=false,power=1": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=false,power=10": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=false,power=2": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=false,power=3": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=false,power=4": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=false,power=5": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=false,power=6": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=false,power=7": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=false,power=8": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=false,power=9": {
+      "model": "electricitypower:block/floor_lamp_top"
+    },
+    "half=upper,lit=true,power=1": {
+      "model": "electricitypower:block/floor_lamp_top_on_1"
+    },
+    "half=upper,lit=true,power=10": {
+      "model": "electricitypower:block/floor_lamp_top_on"
+    },
+    "half=upper,lit=true,power=2": {
+      "model": "electricitypower:block/floor_lamp_top_on_2"
+    },
+    "half=upper,lit=true,power=3": {
+      "model": "electricitypower:block/floor_lamp_top_on_3"
+    },
+    "half=upper,lit=true,power=4": {
+      "model": "electricitypower:block/floor_lamp_top_on_4"
+    },
+    "half=upper,lit=true,power=5": {
+      "model": "electricitypower:block/floor_lamp_top_on_5"
+    },
+    "half=upper,lit=true,power=6": {
+      "model": "electricitypower:block/floor_lamp_top_on_6"
+    },
+    "half=upper,lit=true,power=7": {
+      "model": "electricitypower:block/floor_lamp_top_on_7"
+    },
+    "half=upper,lit=true,power=8": {
+      "model": "electricitypower:block/floor_lamp_top_on_8"
+    },
+    "half=upper,lit=true,power=9": {
+      "model": "electricitypower:block/floor_lamp_top_on_9"
+    }
+  }
+}

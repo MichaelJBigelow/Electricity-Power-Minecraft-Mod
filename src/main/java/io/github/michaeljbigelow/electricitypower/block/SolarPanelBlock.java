@@ -6,7 +6,6 @@ import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
-import io.github.michaeljbigelow.electricitypower.registry.ModBlockTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -71,8 +70,7 @@ public class SolarPanelBlock extends PowerNodeBlock implements EntityBlock {
     }
 
     private static boolean isWireThatTakesPowerFromAbove(BlockState below) {
-        return (below.getBlock() instanceof WiringBlock || below.is(ModBlockTags.WIRED_BLOCKS))
-                && below.getBlock() instanceof PowerNode node && node.describeNode(below).accepts(Faces.face(Direction.UP));
+        return WiringBlock.isWire(below) && below.getBlock() instanceof PowerNode node && node.describeNode(below).accepts(Faces.face(Direction.UP));
     }
 
     @Override

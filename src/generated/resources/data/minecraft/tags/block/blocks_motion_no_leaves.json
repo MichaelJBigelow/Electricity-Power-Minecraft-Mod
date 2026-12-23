@@ -5,6 +5,8 @@
     "electricitypower:wire_junction",
     "electricitypower:switch",
     "electricitypower:dimmer_switch",
+    "electricitypower:automatic_timer",
+    "electricitypower:daylight_sensor",
     "electricitypower:booster",
     "electricitypower:power_meter",
     "electricitypower:not_gate",
@@ -15,7 +17,10 @@
     "electricitypower:coal_generator",
     "electricitypower:outlet",
     "electricitypower:lamp",
+    "electricitypower:floor_lamp",
     "electricitypower:exterior_wall_lamp",
+    "electricitypower:chandelier",
+    "electricitypower:ceiling_fan",
     "electricitypower:uv_light",
     "electricitypower:small_wind_turbine",
     "electricitypower:solar_panel",
@@ -25,6 +30,7 @@
     "electricitypower:charging_station",
     "electricitypower:vintage_tv",
     "electricitypower:vintage_radio",
+    "electricitypower:electric_fireplace",
     "electricitypower:creative_power_source",
     "#electricitypower:wired_blocks"
   ]

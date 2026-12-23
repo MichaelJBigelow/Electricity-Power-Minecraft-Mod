@@ -22,7 +22,7 @@ public final class ServerConfig {
             .defineInRange("coalGeneratorSupply", 100, 0, 1_000_000);
 
     public static final ModConfigSpec.IntValue LAMP_LOAD = BUILDER
-            .comment("How many watts a lamp uses.")
+            .comment("How many watts a lamp or a floor lamp uses.")
             .defineInRange("lampLoad", 10, 0, 1_000_000);
 
     public static final ModConfigSpec.IntValue SMALL_WIND_TURBINE_SUPPLY = BUILDER
@@ -68,6 +68,18 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue VINTAGE_RADIO_LOAD = BUILDER
             .comment("How many watts a vintage radio uses while it is turned on.")
             .defineInRange("vintageRadioLoad", 20, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTRIC_FIREPLACE_LOAD = BUILDER
+            .comment("How many watts an electric fireplace uses at full power.")
+            .defineInRange("electricFireplaceLoad", 50, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue CEILING_FAN_LOAD = BUILDER
+            .comment("How many watts a ceiling fan uses at full power.")
+            .defineInRange("ceilingFanLoad", 20, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue CHANDELIER_LOAD = BUILDER
+            .comment("How many watts a chandelier uses.")
+            .defineInRange("chandelierLoad", 10, 0, 1_000_000);
 
     public static final ModConfigSpec.IntValue WASH_TICKS_PER_DURABILITY = BUILDER
             .comment("How many game ticks a washing machine needs to repair one point of durability. 20 ticks are a second.")
