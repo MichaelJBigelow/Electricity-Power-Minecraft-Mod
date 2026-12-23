@@ -11,7 +11,7 @@ The rules are implemented in the package `power.core`. It is plain Java without 
 Every electric block is a **node**. A node has a set of **input faces**, where power can get in, and a set of **output faces**, where power leaves. A face can be both: that is how a wire lets power through in both directions. There are three switches on top of that:
 
 - **emitting**: the node pushes power out of its outputs no matter what it receives. A burning generator does this.
-- **conducting**: when power arrives at any input, it leaves through all outputs. A wire does this. An [outlet](#outlets) is the exception: where power leaves depends on where it arrives.
+- **conducting**: when power arrives at any input, it leaves through all outputs. A wire does this, and so does an [outlet](#outlets).
 - **boosting**: the node restarts the range counter (rule 7). Only a conducting node can boost.
 
 A node with inputs that neither emits nor conducts is a **receiver**, such as a Charging Station or an Exterior Wall Lamp.
@@ -41,17 +41,9 @@ In these pictures, `-` is a wire that lies in the direction of the line, `|` one
 
 #### Outlets
 
-An outlet conducts too, but not to all sides:
-
-| Power arrives | It leaves |
-|---|---|
-| on one of the four sides | on the opposite side, at the front and at the back |
-| at the back | at the front |
-| at the front | never: the front is not an input |
+An outlet conducts like a Wire Junction, with one difference: its front is not an input. Power that arrives on any other side leaves on all sides, also at the front.
 
 Only the block at the front can be an appliance that the outlet supplies. The other outputs just pass power on.
-
-This is worked out separately for each side with power. If power arrives on the left and at the top, for example, it leaves on the right, at the bottom, at the front and at the back. Nothing has to be set on the outlet: a side is an input if the block next to it delivers power there, and an output if the block next to it takes power.
 
 ### 3. Energized nodes and powered inputs
 
@@ -92,7 +84,7 @@ If there is a maximum range, a conducting node that would need a higher count is
 
 - A booster can be placed directly behind the last wire in range, because its own count is always 0.
 - A receiver has power whenever an energized node is connected into it. It does not count as a hop.
-- An outlet counts as a hop for the power that it passes on, separately for each output. Out of range, it still supplies the appliance in front of it, but passes nothing on.
+- An outlet counts as a hop for the power that it passes on. Out of range, it still supplies the appliance in front of it, but passes nothing on.
 
 In the game, the maximum range is 64: power crosses 64 wires, and the 65th has none. This is the setting `maxWireRange` in the file `electricitypower-synced.toml` in the `config` folder, which can also be changed in the list of mods with **Config**. A maximum range of 0 means that power travels any distance. A change takes effect right away.
 
@@ -177,7 +169,6 @@ Power has a **level**: how much of the full power arrives at a node. It is 100 %
 - At 0 %, a dimmer does not conduct, like a switch that is off. At any other position, some power always arrives behind it.
 - If power arrives in several ways, the **highest** level counts. A way around the dimmer makes it useless, and so does a second generator behind it.
 - The level never goes up on the way. A booster restarts the range, but not the level.
-- An outlet passes on the level separately for each side where power arrives (rule 2). The appliance in front of it gets the highest one.
 - A logic gate or a Redstone Relay passes on the level of its supply. The level of a signal makes no difference.
 
 ```text
@@ -235,7 +226,7 @@ A chunk that loads or unloads marks the network dirty only if power reached it, 
 
 Wires do not show whether they have power. As an operator you can use:
 
-- `/electricitypower probe <pos>` shows whether the block at a position is energized, its inputs and outputs, which outputs of an outlet have power, the level of its power, and the supply and load of its circuit. For a Power Meter, it also shows the flow.
+- `/electricitypower probe <pos>` shows whether the block at a position is energized, its inputs and outputs, the level of its power, and the supply and load of its circuit. For a Power Meter, it also shows the flow.
 - `/electricitypower network` shows the totals of the dimension you are in and how long it took to work them out.
 
 ## How to add a new kind of block to the network

@@ -272,8 +272,7 @@ public final class PowerNetwork {
         if (!isEnergized(pos) || !(state.getBlock() instanceof PowerNode block)) {
             return Set.of();
         }
-        NodeDescriptor node = block.describeNode(state);
-        return Faces.directions(node.isOutlet() ? node.outputsFor(evaluation.poweredInputs(pos.asLong())) : node.outputs());
+        return Faces.directions(block.describeNode(state).outputs());
     }
 
     /** Whether power arrives at one input face of the block. */

@@ -36,9 +36,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Supplies the appliance in front of it. It takes power on every side except the front and passes it on: always to the
- * front, and from one of the four sides also to the opposite side and to the back. Which sides are inputs and outputs only
- * depends on where power arrives, so it is worked out with the network and not stored in the block.
+ * Supplies the appliance in front of it. It takes power on every side except the front and passes it on to all other sides,
+ * like a Wire Junction.
  */
 public class OutletBlock extends FacadeBlock implements PowerListener, EntityBlock {
     /** The side with the socket. It is always an output, and the only side that appliances can be plugged into. */
