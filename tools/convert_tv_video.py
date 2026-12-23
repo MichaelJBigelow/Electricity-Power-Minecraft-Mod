@@ -7,7 +7,9 @@ Minecraft can show pictures and play Ogg Vorbis sound, but it has nothing that c
 
 Run it from the root of the project. It needs ffmpeg and oggenc (on a Mac: brew install ffmpeg vorbis-tools):
 
-    python3 tools/convert_tv_video.py ~/Downloads/PotatoJetpacks.mp4 potato_jetpacks
+    python3 tools/convert_tv_video.py ~/Downloads/PotatoJetpacks.mp4 potato_jetpacks --length 150.7
+
+With --length, the rest of the video is cut off. The last 15 seconds of this one are only a grey screen without sound.
 
 Every video also needs an entry in TvVideo.java. Afterwards, run ./gradlew runData. Commit the two files, but not the
 original video.
@@ -35,13 +37,14 @@ def run(*command):
     subprocess.run([str(part) for part in command], check=True)
 
 
-def convert_pictures(video, output):
-    """Returns how many pictures there are."""
+def convert_pictures(video, length, output):
+    """Returns how many pictures there are. The length is in seconds, or None for the whole video."""
+    end = [] if length is None else ["-t", str(length)]
     result = subprocess.run(
         ["ffmpeg", "-v", "error", "-stats", "-y", "-i", str(video), "-an",
          "-vf", f"fps={FRAMES_PER_SECOND},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease:flags=lanczos,"
                 f"pad={WIDTH}:{HEIGHT}:-1:-1",
-         "-c:v", "mjpeg", "-q:v", str(JPEG_QUALITY), "-f", "mjpeg", str(output)],
+         "-c:v", "mjpeg", "-q:v", str(JPEG_QUALITY), *end, "-f", "mjpeg", str(output)],
         check=True, capture_output=True, text=True)
     return int(re.findall(r"frame=\s*(\d+)", result.stderr)[-1])
 
@@ -64,15 +67,18 @@ def main():
     parser = argparse.ArgumentParser(description="Converts a video for the Vintage TV.")
     parser.add_argument("video", type=Path)
     parser.add_argument("name", help="small letters, digits and _, for example potato_jetpacks")
+    parser.add_argument("--length", type=float, help="how many seconds to keep, for example 150.7. Otherwise the whole video")
     arguments = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9_]+", arguments.name):
         parser.error("the name can only have small letters, digits and _")
+    if arguments.length is not None and arguments.length <= 0:
+        parser.error("the length has to be more than 0 seconds")
 
     pictures = ASSETS / "tv" / f"{arguments.name}.mjpeg"
     sound = ASSETS / "sounds" / "tv" / f"{arguments.name}.ogg"
     pictures.parent.mkdir(parents=True, exist_ok=True)
     sound.parent.mkdir(parents=True, exist_ok=True)
-    frames = convert_pictures(arguments.video, pictures)
+    frames = convert_pictures(arguments.video, arguments.length, pictures)
     convert_sound(arguments.video, frames, sound)
     print(f"{frames} pictures, {frames / FRAMES_PER_SECOND:.1f} seconds")
     for file in (pictures, sound):

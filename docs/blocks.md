@@ -486,7 +486,7 @@ The static is an animated texture. `VintageTvRenderer` draws the picture of a vi
 
 The videos of the mod are in `TvVideo`. The game has nothing that can play a video file, so `tools/convert_tv_video.py` makes two files that it can read: all pictures as JPEG files, one after the other, and the sound as Ogg Vorbis. The server only knows when the video started, in `VintageTvBlockEntity`. Everything else happens on the client, in the package `client`: `TvPlayers` has a `TvPlayer` for every TV that plays, `TvAudioStream` starts the sound at the right place, and `PlaybackClock` makes the pictures follow the sound.
 
-To add another video, run the script and give it an entry with its channel in `TvVideo`. Then run `./gradlew runData`. One minute needs about 5 MB.
+To add another video, run the script and give it an entry with its channel in `TvVideo`. Then run `./gradlew runData`. One minute needs about 5 MB. With `--length`, the script only keeps the first seconds of a video.
 
 ## Flashlight
 
