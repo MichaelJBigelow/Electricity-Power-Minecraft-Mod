@@ -567,6 +567,8 @@ It also cooks **Rotten Flesh**, which a furnace cannot, and makes **Zombie Jerky
 
 It is as high as a slab and charges one tool at a time. The bar in the dialog shows the charge. An empty Flashlight is full after a minute.
 
+A [Robot Lawnmower](#robot-lawnmower) or a [Robotic Vacuum](#robotic-vacuum) drives onto the station and charges there, also while there is a tool inside.
+
 Put it on any block that has an **electricity output at the top**:
 
 - a burning Coal Generator or a Creative Power Source, without any wire,
@@ -576,7 +578,7 @@ Put it on any block that has an **electricity output at the top**:
 
 A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.
 
-Every item with the component `battery` can be charged. For now, that is only the Flashlight.
+Every item with the component `battery` can be charged. Those are the Flashlight, the Robot Lawnmower and the Robotic Vacuum.
 
 ## Vintage TV
 
@@ -733,6 +735,90 @@ A full battery lasts 10 minutes. It only loses charge while it shines. The bar b
 ### In the code
 
 Light in the game always comes from a block. `FlashlightBeams` therefore places invisible `BeamLightBlock`s along the beam in every tick and removes the old ones. They only take the place of air and still water, which they put back afterwards. If one is left over, for example because the game was closed, it removes itself.
+
+## Robot Lawnmower
+
+An electric mower as large as a slab. Put it on your lawn, and it starts right away.
+
+![The Robot Lawnmower at work and on a Charging Station, and its dialog](images/robot-lawnmower.png)
+
+- It mows the **20 x 20 blocks** around the place where you put it down: 10 blocks to the west and to the north of it, and 9 to the east and to the south. It goes up and down in lanes, and drives around obstacles.
+- It cuts short and tall grass, ferns and dry grass. **Flowers, saplings and crops stay.** Nothing drops.
+- It gets up and down a single block, but not through doors, fences or water. The lawn can be up to 8 blocks higher or lower than the starting point.
+- **Right-click** turns it off and on, and shows the charge.
+- **Sneak and right-click** opens the dialog, where you choose when it works:
+  - **Always**, the default: day and night.
+  - **Daytime**: from 6 AM to 6 PM.
+  - **Schedule**: from one time to another, in steps of 15 minutes. It can go past midnight.
+- **Hit it once** to pick it up. The item keeps the charge and the settings, but the lawn is wherever you put it down next.
+
+### Battery
+
+A full battery lasts **5 minutes** of driving. Once over the whole lawn takes about 4 minutes.
+
+At 20 %, the mower drives to the nearest [Charging Station](#charging-station) and waits there until the battery is **full**, which takes a minute at most. Then it goes on where it stopped. It also goes there to rest when it is not time to mow.
+
+- The station can be up to 32 blocks away, and the mower has to be able to drive onto it.
+- A station with power comes first, even if one without power is closer. Every mower needs one of its own while it charges.
+- If there is no station, the mower stops and keeps the rest of its charge, so it still gets to one that you build later.
+
+The light at the top shows what it is doing:
+
+| Light | Meaning |
+|---|---|
+| green | mowing, or on the way to a station |
+| orange | charging, or waiting until it is time to mow |
+| red | it needs help. The dialog says why, for example because it finds no station |
+| none | turned off |
+
+Like everything else in the game, it only works while its part of the world is loaded.
+
+It is made of three iron ingots, two redstone dust, shears, two copper ingots and a wire:
+
+```text
+# # #
+R S R        # = iron ingot, R = redstone dust, S = shears, C = copper ingot, W = Wire
+C W C
+```
+
+### In the code
+
+`Robot` in the `robot` package has everything that the mower shares with the [Robotic Vacuum](#robotic-vacuum): the battery, the way to a station, the settings and the dialog. It is an entity, and a mob only because mobs can move through the world. `RobotLawnmower` adds the mowing, `MowingPattern` is the order of the 400 blocks, and `RobotSettings` knows when a robot works. The block tag `electricitypower:mowable` lists what the mower cuts, so a data pack can add plants of other mods. The renderer draws the model of the item, and `custom_model_data` chooses the color of the light.
+
+## Robotic Vacuum
+
+A flat, round robot that cleans your house. Put it on the floor, and it starts right away.
+
+![The Robotic Vacuum at work and on a Charging Station, and the two pages of its dialog](images/robotic-vacuum.png)
+
+- It goes to every place in the house that it can reach, up to **20 blocks in every direction** from where you put it down: to the sides, up and down. When it has been everywhere, it starts again.
+- **It stays indoors.** It only drives where there is a roof above, no matter how high. Glass counts as a roof, but leaves do not. If you put it down outside, its light turns red.
+- It **opens doors and closes them behind it**. Doors that you left open stay open. It cannot open iron doors, and it needs a way of one block in width.
+- It gets up and down **stairs, slabs and carpets**, so one vacuum is enough for several floors. It does not climb on furniture or fall from a ledge, and does not set off pressure plates.
+- It is a quarter of a block high, and also cleans below things that leave that much space.
+- It collects the **items that lie on the floor** in its dust bin, which has 9 slots.
+
+It works in the same way as the [Robot Lawnmower](#robot-lawnmower): **right-click** turns it off and on, **sneak and right-click** opens the dialog with **Always**, **Daytime** and **Schedule**, and **one hit** picks it up. The item keeps the charge and the settings, and what was in the bin drops.
+
+The button **Dust bin** in the dialog shows the second page, where you empty it. When something does not fit any more, the vacuum drives to its station and waits there with a red light until you take something out.
+
+### Battery
+
+A full battery lasts **5 minutes** of driving. At 20 %, the vacuum drives to the nearest [Charging Station](#charging-station) with power that it can reach, and goes on when the battery is **full**. The station has to be indoors as well, and within the same 20 blocks. The vacuum drives onto it from the floor, because the station is as low as a slab.
+
+The colors of the light mean the same as those of the mower. Red can also mean that there is no roof, or that the dust bin is full.
+
+It is made of three iron ingots, two redstone dust, a hopper, two copper ingots and a wire:
+
+```text
+# # #
+R H R        # = iron ingot, R = redstone dust, H = hopper, C = copper ingot, W = Wire
+C W C
+```
+
+### In the code
+
+`RoboticVacuum` does not use the pathfinding of the game. `HouseMap` looks from block to block for the closest place that has not been cleaned, and the vacuum drives from the middle of one block to the middle of the next one.
 
 ## Logic gates
 

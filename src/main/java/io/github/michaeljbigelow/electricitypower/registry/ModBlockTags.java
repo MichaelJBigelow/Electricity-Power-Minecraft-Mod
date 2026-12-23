@@ -10,6 +10,9 @@ public final class ModBlockTags {
     /** All copies of vanilla blocks with a wire inside. */
     public static final TagKey<Block> WIRED_BLOCKS = TagKey.create(Registries.BLOCK, ElectricityPower.id("wired_blocks"));
 
+    /** What a Robot Lawnmower cuts. */
+    public static final TagKey<Block> MOWABLE = TagKey.create(Registries.BLOCK, ElectricityPower.id("mowable"));
+
     private ModBlockTags() {
     }
 }

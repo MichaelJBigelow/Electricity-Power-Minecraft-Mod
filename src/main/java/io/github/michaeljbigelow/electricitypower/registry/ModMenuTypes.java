@@ -10,6 +10,8 @@ import io.github.michaeljbigelow.electricitypower.menu.ElectricFireplaceMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
 import io.github.michaeljbigelow.electricitypower.menu.PaintbrushMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
+import io.github.michaeljbigelow.electricitypower.menu.RobotMenu;
+import io.github.michaeljbigelow.electricitypower.menu.RoboticVacuumMenu;
 import io.github.michaeljbigelow.electricitypower.menu.WashingMachineMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
@@ -49,6 +51,11 @@ public final class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<PaintbrushMenu>> PAINTBRUSH =
             register("paintbrush", PaintbrushMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<RobotMenu>> ROBOT_LAWNMOWER =
+            register("robot_lawnmower", RobotMenu::new);
+    public static final DeferredHolder<MenuType<?>, MenuType<RoboticVacuumMenu>> ROBOTIC_VACUUM =
+            register("robotic_vacuum", RoboticVacuumMenu::new);
 
     private static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>, MenuType<T>> register(
             String name, MenuType.MenuSupplier<T> constructor) {

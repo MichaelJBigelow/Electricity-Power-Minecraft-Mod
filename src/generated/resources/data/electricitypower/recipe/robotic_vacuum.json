@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "H": "minecraft:hopper",
+    "R": "minecraft:redstone",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "###",
+    "RHR",
+    "CWC"
+  ],
+  "result": {
+    "id": "electricitypower:robotic_vacuum"
+  }
+}

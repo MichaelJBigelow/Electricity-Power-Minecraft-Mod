@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone",
+    "S": "minecraft:shears",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "###",
+    "RSR",
+    "CWC"
+  ],
+  "result": {
+    "id": "electricitypower:robot_lawnmower"
+  }
+}

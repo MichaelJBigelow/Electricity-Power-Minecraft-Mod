@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,7 +38,7 @@ public final class ModGameTests {
 
     private static final Map<String, Test> TESTS = collect();
 
-    private record Test(int maxTicks, boolean alone, Rotation rotation, Consumer<GameTestHelper> function) {
+    private record Test(int maxTicks, boolean alone, Rotation rotation, boolean underTheSky, Consumer<GameTestHelper> function) {
     }
 
     private ModGameTests() {
@@ -66,7 +67,7 @@ public final class ModGameTests {
         add(tests, "wire_rotation_and_mirroring_move_the_sides", WireTests::rotationAndMirroringMoveTheSides);
         for (Rotation rotation : Rotation.values()) {
             add(tests, "wire_line_rotated_" + rotation.getSerializedName(),
-                    new Test(DEFAULT_MAX_TICKS, false, rotation, WireTests::rotatedLineWorks));
+                    new Test(DEFAULT_MAX_TICKS, false, rotation, false, WireTests::rotatedLineWorks));
         }
         add(tests, "wire_has_no_block_entity", WireTests::hasNoBlockEntity);
         add(tests, "generator_powers_all_sides_but_the_front", CoalGeneratorTests::powersAllSidesButTheFront);
@@ -296,6 +297,34 @@ public final class ModGameTests {
         add(tests, "flashlight_blocks_can_be_placed_in_the_light", FlashlightTests::blocksCanBePlacedInTheLight);
         add(tests, "flashlight_left_over_light_goes_away", FlashlightTests::leftOverLightGoesAway);
         add(tests, "flashlight_light_cannot_be_obtained", FlashlightTests::lightCannotBeObtained);
+        add(tests, "mower_is_as_large_as_a_slab", RobotLawnmowerTests::isAsLargeAsASlab);
+        add(tests, "mower_mows_the_whole_lawn", 6000, RobotLawnmowerTests::mowsTheWholeLawn);
+        addAlone(tests, "mower_charges_and_goes_on", 3000, RobotLawnmowerTests::chargesAndGoesOn);
+        addAlone(tests, "mower_chooses_the_nearest_station_with_power", 600, RobotLawnmowerTests::choosesTheNearestStationWithPower);
+        addAlone(tests, "mower_waits_at_a_station_without_power", 600, RobotLawnmowerTests::waitsAtAStationWithoutPower);
+        addAlone(tests, "mower_waits_for_a_station", 800, RobotLawnmowerTests::waitsForAStation);
+        add(tests, "mower_right_click_turns_it_off_and_on", 200, RobotLawnmowerTests::rightClickTurnsItOffAndOn);
+        add(tests, "mower_sneaking_opens_the_dialog", RobotLawnmowerTests::sneakingOpensTheDialog);
+        addAlone(tests, "mower_rests_at_night", 800, RobotLawnmowerTests::restsAtNight);
+        addAlone(tests, "mower_follows_the_schedule", 200, RobotLawnmowerTests::followsTheSchedule);
+        add(tests, "mower_keeps_its_state_when_saved", RobotLawnmowerTests::keepsItsStateWhenSaved);
+        add(tests, "mower_one_hit_picks_it_up", RobotLawnmowerTests::oneHitPicksItUp);
+        add(tests, "mower_has_recipe", RobotLawnmowerTests::hasRecipe);
+        add(tests, "vacuum_fits_through_a_door", RoboticVacuumTests::fitsThroughADoor);
+        add(tests, "vacuum_cleans_the_next_room", 6000, RoboticVacuumTests::cleansTheNextRoom);
+        add(tests, "vacuum_drives_through_an_open_door", 3000, RoboticVacuumTests::drivesThroughAnOpenDoor);
+        add(tests, "vacuum_stays_out_of_a_locked_room", 3000, RoboticVacuumTests::staysOutOfALockedRoom);
+        add(tests, "vacuum_takes_the_stairs", 9000, RoboticVacuumTests::takesTheStairs);
+        addUnderTheSky(tests, "vacuum_never_leaves_the_house", 3000, RoboticVacuumTests::neverLeavesTheHouse);
+        addUnderTheSky(tests, "vacuum_does_not_work_outdoors", DEFAULT_MAX_TICKS, RoboticVacuumTests::doesNotWorkOutdoors);
+        add(tests, "vacuum_stays_within_twenty_blocks", 3000, RoboticVacuumTests::staysWithinTwentyBlocks);
+        add(tests, "vacuum_waits_with_a_full_bin", 3000, RoboticVacuumTests::waitsWithAFullBin);
+        add(tests, "vacuum_charges_and_goes_on", 4000, RoboticVacuumTests::chargesAndGoesOn);
+        add(tests, "vacuum_right_click_turns_it_off_and_on", RoboticVacuumTests::rightClickTurnsItOffAndOn);
+        add(tests, "vacuum_sneaking_opens_the_dialog", RoboticVacuumTests::sneakingOpensTheDialog);
+        add(tests, "vacuum_keeps_its_bin_when_saved", RoboticVacuumTests::keepsItsBinWhenSaved);
+        add(tests, "vacuum_one_hit_picks_it_up", RoboticVacuumTests::oneHitPicksItUp);
+        add(tests, "vacuum_has_recipe", RoboticVacuumTests::hasRecipe);
         add(tests, "paintbrush_keeps_kind_and_state", PaintbrushTests::keepsKindAndState);
         add(tests, "paintbrush_every_facade_works", PaintbrushTests::everyFacadeWorks);
         add(tests, "paintbrush_paints_plain_outlets_and_switches", PaintbrushTests::paintsPlainOutletsAndSwitches);
@@ -355,12 +384,17 @@ public final class ModGameTests {
     }
 
     private static void add(Map<String, Test> tests, String name, int maxTicks, Consumer<GameTestHelper> function) {
-        add(tests, name, new Test(maxTicks, false, Rotation.NONE, function));
+        add(tests, name, new Test(maxTicks, false, Rotation.NONE, false, function));
+    }
+
+    /** Adds a test without the invisible ceiling that the others have. */
+    private static void addUnderTheSky(Map<String, Test> tests, String name, int maxTicks, Consumer<GameTestHelper> function) {
+        add(tests, name, new Test(maxTicks, false, Rotation.NONE, true, function));
     }
 
     /** Adds a test that does not run at the same time as others, because it looks at something all of them share. */
     private static void addAlone(Map<String, Test> tests, String name, int maxTicks, Consumer<GameTestHelper> function) {
-        add(tests, name, new Test(maxTicks, true, Rotation.NONE, function));
+        add(tests, name, new Test(maxTicks, true, Rotation.NONE, false, function));
     }
 
     private static void add(Map<String, Test> tests, String name, Test test) {
@@ -391,7 +425,8 @@ public final class ModGameTests {
                     test.alone() ? event.registerEnvironment(ElectricityPower.id(name)) : together;
             event.registerTest(ElectricityPower.id(name), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, ElectricityPower.id(name)),
-                    new TestData<>(environment, EMPTY_STRUCTURE, test.maxTicks(), 0, true, test.rotation())));
+                    new TestData<>(environment, Level.OVERWORLD, EMPTY_STRUCTURE, test.maxTicks(), 0, true, test.rotation(),
+                            false, 1, 1, test.underTheSky(), 0)));
         });
     }
 }

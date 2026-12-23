@@ -2,9 +2,10 @@ package io.github.michaeljbigelow.electricitypower;
 
 import io.github.michaeljbigelow.electricitypower.client.ModScreensAndRenderers;
 import io.github.michaeljbigelow.electricitypower.client.RadioPlayers;
+import io.github.michaeljbigelow.electricitypower.client.RobotSound;
 import io.github.michaeljbigelow.electricitypower.client.TvPlayers;
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -18,6 +19,7 @@ public class ElectricityPowerClient {
         ModScreensAndRenderers.register(modEventBus);
         TvPlayers.register(NeoForge.EVENT_BUS);
         RadioPlayers.register(NeoForge.EVENT_BUS);
+        RobotSound.register(NeoForge.EVENT_BUS);
         // Adds a button for the settings to the list of mods.
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }

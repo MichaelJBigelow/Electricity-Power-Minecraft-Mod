@@ -17,12 +17,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Charges a tool with a battery. It is as big as a slab and takes its power directly from the block below it, such as a
- * wire or a generator. Unlike the other machines, it is therefore a part of the power network.
+ * Charges a tool with a battery, and the robot that stands on it. It is as big as a slab and takes its power directly from the
+ * block below it, such as a wire or a generator. Unlike the other machines, it is therefore a part of the power network.
  */
 public class ChargingStationBlock extends MachineBlock implements PowerListener {
     /** Whether the block below has an output at the top. Without one, the station neither gets nor uses power. */
@@ -100,6 +101,12 @@ public class ChargingStationBlock extends MachineBlock implements PowerListener 
     @Override
     protected boolean useShapeForLightOcclusion(BlockState state) {
         return true;
+    }
+
+    /** The same as a slab: animals and robots drive or walk over it, and not through it. */
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return false;
     }
 
     @Override

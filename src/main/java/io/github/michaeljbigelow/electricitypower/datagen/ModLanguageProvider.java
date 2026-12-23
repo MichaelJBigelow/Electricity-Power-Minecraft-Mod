@@ -8,12 +8,16 @@ import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.client.AutomaticTimerScreen;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
+import io.github.michaeljbigelow.electricitypower.client.DayBar;
 import io.github.michaeljbigelow.electricitypower.client.DaylightSensorScreen;
 import io.github.michaeljbigelow.electricitypower.client.DimmerSwitchScreen;
 import io.github.michaeljbigelow.electricitypower.client.ElectricFireplaceScreen;
 import io.github.michaeljbigelow.electricitypower.client.MachineScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
 import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
+import io.github.michaeljbigelow.electricitypower.client.RobotScreen;
+import io.github.michaeljbigelow.electricitypower.client.RoboticVacuumScreen;
+import io.github.michaeljbigelow.electricitypower.client.TimeSlider;
 import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
@@ -21,8 +25,13 @@ import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
 import io.github.michaeljbigelow.electricitypower.radio.RadioProgram;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
+import io.github.michaeljbigelow.electricitypower.registry.ModEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import io.github.michaeljbigelow.electricitypower.robot.Robot;
+import io.github.michaeljbigelow.electricitypower.robot.RobotMode;
+import io.github.michaeljbigelow.electricitypower.robot.RobotStatus;
+import io.github.michaeljbigelow.electricitypower.robot.RoboticVacuum;
 import io.github.michaeljbigelow.electricitypower.wiring.WirePlan;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -79,12 +88,12 @@ public class ModLanguageProvider extends LanguageProvider {
         add(AutomaticTimerScreen.TURNS_ON_KEY, "Turns on at");
         add(AutomaticTimerScreen.TURNS_OFF_KEY, "Turns off at");
         // %1$s is the hour and %2$s the minute.
-        add(AutomaticTimerScreen.AM_KEY, "%1$s:%2$s AM");
-        add(AutomaticTimerScreen.PM_KEY, "%1$s:%2$s PM");
-        add(AutomaticTimerScreen.HOUR_AM_KEY, "%s AM");
-        add(AutomaticTimerScreen.HOUR_PM_KEY, "%s PM");
-        add(AutomaticTimerScreen.EARLIER_KEY, "%s: 15 minutes earlier");
-        add(AutomaticTimerScreen.LATER_KEY, "%s: 15 minutes later");
+        add(DayBar.AM_KEY, "%1$s:%2$s AM");
+        add(DayBar.PM_KEY, "%1$s:%2$s PM");
+        add(DayBar.HOUR_AM_KEY, "%s AM");
+        add(DayBar.HOUR_PM_KEY, "%s PM");
+        add(TimeSlider.EARLIER_KEY, "%s: 15 minutes earlier");
+        add(TimeSlider.LATER_KEY, "%s: 15 minutes later");
         add(AutomaticTimerScreen.NOW_KEY, "It is %s now");
         add(AutomaticTimerScreen.ON_KEY, "On until %s");
         add(AutomaticTimerScreen.OFF_KEY, "Off until %s");
@@ -202,6 +211,31 @@ public class ModLanguageProvider extends LanguageProvider {
         addItem(ModItems.FLASHLIGHT, "Flashlight");
         add(FlashlightItem.EMPTY_KEY, "The battery is empty");
         addBlock(ModBlocks.BEAM_LIGHT, "Flashlight Beam");
+        addItem(ModItems.ROBOT_LAWNMOWER, "Robot Lawnmower");
+        addEntityType(ModEntityTypes.ROBOT_LAWNMOWER, "Robot Lawnmower");
+        addItem(ModItems.ROBOTIC_VACUUM, "Robotic Vacuum");
+        addEntityType(ModEntityTypes.ROBOTIC_VACUUM, "Robotic Vacuum");
+        add(Robot.TURNED_ON_KEY, "Turned on. Battery: %s%%");
+        add(Robot.TURNED_OFF_KEY, "Turned off. Battery: %s%%");
+        add(Robot.EMPTY_KEY, "The battery is empty. Put the robot on a Charging Station");
+        add(RoboticVacuum.OUTDOORS_KEY, "There is no roof here. The vacuum only works indoors");
+        add(RobotScreen.BATTERY_KEY, "Battery: %s%%");
+        for (RobotMode mode : RobotMode.values()) {
+            add(RobotScreen.nameKey(mode), switch (mode) {
+                case CONTINUOUS -> "Always";
+                case DAYTIME -> "Daytime";
+                case SCHEDULE -> "Schedule";
+            });
+        }
+        add(RobotScreen.STARTS_KEY, "Starts at");
+        add(RobotScreen.STOPS_KEY, "Stops at");
+        add(RobotScreen.NEVER_KEY, "Never: same times");
+        add(RoboticVacuumScreen.BIN_KEY, "Dust bin");
+        add(RoboticVacuumScreen.SETTINGS_KEY, "Settings");
+        addRobot("robot_lawnmower", "Mowing", "Waiting until it is time to mow", "Cannot reach the lawn", "Mows");
+        addRobot("robotic_vacuum", "Vacuuming", "Waiting until it is time to clean", "Cannot get anywhere", "Cleans");
+        add(ModSoundDefinitionsProvider.MOWER_SUBTITLE, "Lawnmower hums");
+        add(ModSoundDefinitionsProvider.VACUUM_SUBTITLE, "Vacuum hums");
         addItem(ModItems.WRENCH, "Wrench");
         addItem(ModItems.WIRE_TOOL, "Wire Tool");
         add(WireToolItem.STARTED_KEY, "Now right-click the other end. Sneak and right-click to cancel");
@@ -250,5 +284,26 @@ public class ModLanguageProvider extends LanguageProvider {
     private void addSetting(String key, String name, String explanation) {
         add("electricitypower.configuration." + key, name);
         add("electricitypower.configuration." + key + ".tooltip", explanation);
+    }
+
+    /** The texts in the dialog that are different for every robot. */
+    private void addRobot(String robot, String working, String waiting, String blocked, String works) {
+        for (RobotStatus status : RobotStatus.values()) {
+            add(status.key(robot), switch (status) {
+                case OFF -> "Turned off";
+                case WORKING -> working;
+                case RETURNING -> "Going to a Charging Station";
+                case CHARGING -> "Charging";
+                case NO_POWER -> "Charging Station has no power";
+                case WAITING -> waiting;
+                case NO_STATION -> "Low battery, no station nearby";
+                case EMPTY -> "The battery is empty";
+                case BLOCKED -> blocked;
+                case OUTDOORS -> "No roof. Only works indoors";
+                case BIN_FULL -> "The dust bin is full";
+            });
+        }
+        add(RobotScreen.explanationKey(robot, RobotMode.CONTINUOUS), works + " day and night. It only stops to charge.");
+        add(RobotScreen.explanationKey(robot, RobotMode.DAYTIME), works + " from 6 AM to 6 PM and rests at night.");
     }
 }

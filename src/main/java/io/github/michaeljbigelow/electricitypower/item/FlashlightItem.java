@@ -4,12 +4,10 @@ import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -17,19 +15,13 @@ import net.minecraft.world.level.Level;
  * Shines where the player looks while it is on and selected in the hotbar. A right-click turns it on and off. The light
  * itself is made by {@link FlashlightBeams}.
  */
-public class FlashlightItem extends Item {
+public class FlashlightItem extends BatteryItem {
     /** How many seconds a full battery lasts. The charge is counted in seconds. */
     public static final int CAPACITY = 600;
     public static final String EMPTY_KEY = "item.electricitypower.flashlight.empty";
 
-    private static final int BAR_WIDTH = 13;
-
     public FlashlightItem(Properties properties) {
         super(properties);
-    }
-
-    private static Battery battery(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.BATTERY.get(), Battery.full(CAPACITY).withCharge(0));
     }
 
     public static boolean isOn(ItemStack stack) {
@@ -71,34 +63,5 @@ public class FlashlightItem extends Item {
                     0.3F, turnOn ? 1.6F : 1.4F);
         }
         return InteractionResult.SUCCESS;
-    }
-
-    /** Always shows the charge, also when the battery is full. */
-    @Override
-    public boolean isBarVisible(ItemStack stack) {
-        return true;
-    }
-
-    @Override
-    public int getBarWidth(ItemStack stack) {
-        return Math.round(battery(stack).level() * BAR_WIDTH);
-    }
-
-    /** From green to red, like the bar of a damaged tool. */
-    @Override
-    public int getBarColor(ItemStack stack) {
-        return Mth.hsvToRgb(battery(stack).level() / 3, 1, 1);
-    }
-
-    /** The hand does not move every time the charge changes. */
-    @Override
-    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-        return slotChanged || !newStack.is(oldStack.getItem());
-    }
-
-    /** Mining does not start again every time the charge changes. */
-    @Override
-    public boolean shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
-        return !newStack.is(oldStack.getItem());
     }
 }

@@ -1484,6 +1484,94 @@ def flashlight(on):
     return image
 
 
+MOWER = {"base": [(228, 110, 28), (233, 116, 32), (223, 104, 25)], "light": (252, 158, 78), "dark": (168, 72, 14)}
+MOWER_DARK = {"base": [(50, 52, 57), (54, 56, 62), (46, 48, 53)], "light": (82, 85, 92), "dark": (32, 33, 37)}
+
+
+def mower_noise(material, seed):
+    """Like a plate, but without edges, because every part of the model shows only a piece of it."""
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            put(image, x, y, rng.choice(material["base"]))
+    return image
+
+
+def mower_shell():
+    """The sides of the shell. Only the rows 8 to 12 can be seen. The upper ones belong to the higher parts."""
+    image = mower_noise(MOWER, seed=181)
+    fill(image, 0, 9, 15, 9, MOWER["light"])
+    fill(image, 0, 12, 15, 12, MOWER["dark"])
+    return image
+
+
+def mower_top():
+    """The whole shell from above, with the front at the top: two stripes, and a dark field with a red stop button."""
+    image = mower_noise(MOWER, seed=182)
+    fill(image, 1, 1, 14, 1, MOWER["light"])
+    fill(image, 3, 2, 12, 2, MOWER["light"])
+    fill(image, 1, 14, 14, 14, MOWER["dark"])
+    for x in (3, 12):
+        fill(image, x, 3, x, 13, MOWER_DARK["base"][0])
+    fill(image, 5, 4, 10, 10, MOWER_DARK["base"][0])
+    fill(image, 5, 10, 10, 10, MOWER_DARK["dark"])
+    fill(image, 7, 7, 8, 8, (206, 40, 32))
+    put(image, 7, 7, (246, 112, 98))
+    return image
+
+
+def mower_wheel():
+    """A tire around an orange hub. The tread of the tire is the first two rows."""
+    image = mower_noise(MOWER_DARK, seed=183)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            distance = math.hypot(x - 7.5, y - 7.5)
+            if distance < 2:
+                put(image, x, y, STEEL["light"])
+            elif distance < 4.5:
+                put(image, x, y, MOWER["base"][(x + y) % 3])
+            elif distance < 5.3:
+                put(image, x, y, MOWER_DARK["dark"])
+    for x in range(0, SIZE, 4):
+        fill(image, x, 0, x + 1, 1, MOWER_DARK["dark"])
+    return image
+
+
+def mower_light(color):
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 0, 0, 15, 15, color)
+    fill(image, 5, 5, 10, 10, tuple(min(255, value + 40) for value in color))
+    return image
+
+
+VACUUM = {"base": [(226, 229, 233), (231, 234, 238), (221, 224, 229)], "light": (248, 250, 252), "dark": (158, 164, 174)}
+
+
+def vacuum_top():
+    """Rings around the middle, because the parts of the disc show it turned in every direction."""
+    image = mower_noise(VACUUM, seed=191)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            distance = math.hypot(x - 7.5, y - 7.5)
+            if distance > 7:
+                put(image, x, y, VACUUM["light"])
+            elif 5.5 < distance <= 6.5:
+                put(image, x, y, VACUUM["dark"])
+            elif distance <= 3.5:
+                put(image, x, y, MOWER_DARK["base"][(x + y) % 3])
+    return image
+
+
+def vacuum_side():
+    """Only the rows 11 to 14 can be seen: a light edge, the shell and a dark bumper."""
+    image = mower_noise(VACUUM, seed=192)
+    fill(image, 0, 11, 15, 11, VACUUM["light"])
+    fill(image, 0, 13, 15, 15, MOWER_DARK["base"][0])
+    fill(image, 0, 13, 15, 13, MOWER_DARK["light"])
+    return image
+
+
 def detergent_slot():
     """The outline of a bottle, for an empty slot."""
     image = Image.new("RGBA", (SIZE, SIZE))
@@ -1613,9 +1701,22 @@ def sunken(image, x0, y0, x1, y1, color):
 
 
 def automatic_timer_dialog():
-    """The sky of a whole day from midnight to midnight, and a dark strip below it. AutomaticTimerScreen draws the rest."""
+    """AutomaticTimerScreen draws the rest."""
     image = panel()
-    sunken(image, 8, 92, 167, 105, (74, 76, 82))
+    day_bar(image, top=92)
+    return image
+
+
+def robot_dialog():
+    """RobotScreen draws the rest."""
+    image = panel()
+    day_bar(image, top=121)
+    return image
+
+
+def day_bar(image, top):
+    """The sky of a whole day from midnight to midnight, and a dark strip below it."""
+    sunken(image, 8, top, 167, top + 13, (74, 76, 82))
     night, dawn, day = (22, 26, 62), (238, 146, 84), (122, 186, 240)
     for x in range(160):
         hour = x * 24 / 160
@@ -1629,16 +1730,15 @@ def automatic_timer_dialog():
             color = tuple(round(a + (b - a) * (from_noon - 6)) for a, b in zip(dawn, night))
         else:
             color = night
-        fill(image, 8 + x, 92, 8 + x, 100, color)
+        fill(image, 8 + x, top, 8 + x, top + 8, color)
     rng = random.Random(161)
     for _ in range(22):
         x = rng.choice([rng.randint(2, 30), rng.randint(129, 157)])
-        put(image, 8 + x, 93 + rng.randint(0, 6), rng.choice([WHITE, (150, 156, 196)]))
+        put(image, 8 + x, top + 1 + rng.randint(0, 6), rng.choice([WHITE, (150, 156, 196)]))
     for y in range(9):
         for x in range(9):
             if math.hypot(x - 4, y - 4) <= 3.6:
-                put(image, 84 + x, 92 + y, (255, 224, 92))
-    return image
+                put(image, 84 + x, top + y, (255, 224, 92))
 
 
 def toggle_track():
@@ -1843,6 +1943,23 @@ ITEM_TEXTURES = {
     "zombie_jerky": zombie_jerky,
     "flashlight": lambda: flashlight(on=False),
     "flashlight_on": lambda: flashlight(on=True),
+    "robot_lawnmower_shell": mower_shell,
+    "robot_lawnmower_top": mower_top,
+    "robot_lawnmower_base": lambda: mower_noise(MOWER_DARK, seed=184),
+    "robot_lawnmower_wheel": mower_wheel,
+    "robot_lawnmower_contact": lambda: mower_noise(COPPER, seed=185),
+    "robotic_vacuum_top": vacuum_top,
+    "robotic_vacuum_side": vacuum_side,
+    "robotic_vacuum_base": lambda: mower_noise(MOWER_DARK, seed=193),
+    "robotic_vacuum_contact": lambda: mower_noise(COPPER, seed=194),
+    "robotic_vacuum_light_none": lambda: mower_light((92, 96, 92)),
+    "robotic_vacuum_light_green": lambda: mower_light((64, 214, 84)),
+    "robotic_vacuum_light_orange": lambda: mower_light((250, 156, 36)),
+    "robotic_vacuum_light_red": lambda: mower_light((232, 48, 40)),
+    "robot_lawnmower_light_none": lambda: mower_light((92, 96, 92)),
+    "robot_lawnmower_light_green": lambda: mower_light((64, 214, 84)),
+    "robot_lawnmower_light_orange": lambda: mower_light((250, 156, 36)),
+    "robot_lawnmower_light_red": lambda: mower_light((232, 48, 40)),
 }
 
 
@@ -1862,6 +1979,8 @@ DIALOG_TEXTURES = {
     "dimmer_switch": dimmer_switch_dialog,
     "coal_generator": coal_generator_dialog,
     "automatic_timer": automatic_timer_dialog,
+    "robot": robot_dialog,
+    "robotic_vacuum": lambda: dialog(slots=[(8 + 18 * column, 34) for column in range(9)]),
     "daylight_sensor": panel,
     "electric_fireplace": panel,
 }

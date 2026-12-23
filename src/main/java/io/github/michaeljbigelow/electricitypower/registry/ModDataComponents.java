@@ -2,6 +2,7 @@ package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
+import io.github.michaeljbigelow.electricitypower.robot.RobotSettings;
 import io.github.michaeljbigelow.electricitypower.wiring.WireEnd;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -32,6 +33,11 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> FACADE =
             DATA_COMPONENTS.registerComponentType("facade",
                     builder -> builder.persistent(Identifier.CODEC).networkSynchronized(Identifier.STREAM_CODEC));
+
+    /** What a player chose in the dialog of a robot, while it is an item. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RobotSettings>> ROBOT_SETTINGS =
+            DATA_COMPONENTS.registerComponentType("robot_settings",
+                    builder -> builder.persistent(RobotSettings.CODEC).networkSynchronized(RobotSettings.STREAM_CODEC));
 
     private ModDataComponents() {
     }

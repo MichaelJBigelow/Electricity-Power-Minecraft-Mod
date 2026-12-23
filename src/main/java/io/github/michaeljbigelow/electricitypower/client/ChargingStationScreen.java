@@ -23,10 +23,11 @@ public class ChargingStationScreen extends MachineScreen<ChargingStationMenu> {
 
     @Override
     protected Component statusText() {
-        if (!menu.hasTool()) {
-            return Component.translatable(READY_KEY);
+        // Without a tool, it can still charge a robot.
+        if (menu.isOn()) {
+            return Component.translatable(CHARGING_KEY, (int) (menu.progress() * 100));
         }
-        return menu.isOn() ? Component.translatable(CHARGING_KEY, (int) (menu.progress() * 100)) : Component.translatable(FULL_KEY);
+        return Component.translatable(menu.hasTool() ? FULL_KEY : READY_KEY);
     }
 
     @Override

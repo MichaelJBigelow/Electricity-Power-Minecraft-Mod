@@ -118,6 +118,8 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateBooleanDispatch(flashlight, ItemModelUtils.hasComponent(ModDataComponents.SWITCHED_ON.get()),
                 ItemModelUtils.plainModel(itemModels.createFlatItemModel(flashlight, "_on", ModelTemplates.FLAT_HANDHELD_ITEM)),
                 ItemModelUtils.plainModel(itemModels.createFlatItemModel(flashlight, ModelTemplates.FLAT_HANDHELD_ITEM)));
+        RobotLawnmowerModels.create(itemModels);
+        RoboticVacuumModels.create(itemModels);
     }
 
     /** A table lamp: a foot, a neck and a shade of small panes in a frame. LampBlock has the same shape. */
