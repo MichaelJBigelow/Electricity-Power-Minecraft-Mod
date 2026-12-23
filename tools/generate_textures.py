@@ -279,6 +279,13 @@ def uv_light_side():
     return image
 
 
+def uv_light_top():
+    """The marker of an input, because power only gets in here."""
+    image = plate(STEEL, seed=103)
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
 def uv_light_bottom(lit):
     """The rim, the reflector and three tubes. The model puts the tubes in front of the reflector."""
     image = plate(STEEL, seed=102)
@@ -982,7 +989,7 @@ BLOCK_TEXTURES = {
     "exterior_wall_lamp_glass_on": lambda: wall_lamp_glass(lit=True),
     "exterior_wall_lamp_lattice": wall_lamp_lattice,
     "uv_light_side": uv_light_side,
-    "uv_light_top": lambda: machine_side(STEEL, seed=103, plug=True),
+    "uv_light_top": uv_light_top,
     "uv_light_bottom": lambda: uv_light_bottom(lit=False),
     "uv_light_bottom_on": lambda: uv_light_bottom(lit=True),
     "uv_light_glow": uv_light_glow,

@@ -1,6 +1,8 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
+import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,21 +12,27 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Makes the crop directly below it grow twice as fast while an outlet supplies it. It shines weakly, and only downwards.
- * If the power is dimmed, it helps the crop less in the same proportion.
+ * Makes the crop directly below it grow twice as fast while it has power. It shines weakly, and only downwards. If
+ * the power is dimmed, it helps the crop less in the same proportion.
+ *
+ * <p>It takes its power from a wire or a block with a wire inside, and only at the top.
  *
  * <p>Crops grow when the game picks them for a random tick. The game picks every block equally often, so a UV light gets as
  * many random ticks as the crop. At full power, it passes all of them on, no matter how fast the game rule makes them.
  */
-public class UvLightBlock extends LampBlock {
+public class UvLightBlock extends WiredLightBlock {
     /** A quarter of a torch, which has 14. */
     public static final int LIGHT = 4;
+
+    /** Power only gets in at the top, where the marker is. */
+    private static final NodeDescriptor NODE = NodeDescriptor.receiver(Faces.mask(Direction.UP));
 
     /** The housing. It is only open at the bottom, so the light cannot get out anywhere else. */
     private static final VoxelShape HOUSING =
@@ -32,6 +40,17 @@ public class UvLightBlock extends LampBlock {
 
     public UvLightBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(POWER, PowerLevel.STEPS));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LIT, POWER);
+    }
+
+    @Override
+    public NodeDescriptor describeNode(BlockState state) {
+        return NODE;
     }
 
     @Override
@@ -53,12 +72,6 @@ public class UvLightBlock extends LampBlock {
     @Override
     public int load(BlockState state, PowerSettings settings) {
         return settings.uvLightLoad();
-    }
-
-    /** The tubes are at the bottom, so there is no plug. */
-    @Override
-    public boolean plugsInto(BlockState state, Direction side) {
-        return side != Direction.DOWN;
     }
 
     @Override

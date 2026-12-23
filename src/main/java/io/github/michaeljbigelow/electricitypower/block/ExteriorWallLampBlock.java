@@ -1,31 +1,22 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.Faces;
-import io.github.michaeljbigelow.electricitypower.power.PowerListener;
-import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
-import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -34,12 +25,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A lantern at a wall. It takes its power from the block behind it, such as a wire or a wired copy of a vanilla block, and not
- * from the front of an outlet like {@link LampBlock}. It is therefore a part of the power network.
+ * from the front of an outlet like {@link LampBlock}.
  */
-public class ExteriorWallLampBlock extends PowerNodeBlock implements PowerListener, EntityBlock, DimmableLight {
+public class ExteriorWallLampBlock extends WiredLightBlock {
     /** The side that is turned away from the wall. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final BooleanProperty LIT = BlockStateProperties.LIT;
     /** Enough to keep the ground in front of a door safe, but weaker than a {@link LampBlock}, which lights up a room. */
     public static final int LIGHT = 12;
 
@@ -103,31 +93,6 @@ public class ExteriorWallLampBlock extends PowerNodeBlock implements PowerListen
     }
 
     @Override
-    public void onPowerChanged(ServerLevel level, BlockPos pos, BlockState state, Set<Direction> poweredInputs) {
-        BlockState correct = correctState(PowerNetwork.get(level), pos, state);
-        if (state != correct) {
-            level.setBlockAndUpdate(pos, correct);
-        }
-    }
-
-    private static BlockState correctState(PowerNetwork network, BlockPos pos, BlockState state) {
-        boolean lit = network.canSupplyAppliances(pos);
-        return state.setValue(LIT, lit).setValue(POWER, lit ? network.powerLevel(pos) : PowerLevel.STEPS);
-    }
-
-    /** Asks the network again if something other than the network has changed the state, such as a command. */
-    @Override
-    public void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState, BlockState newState) {
-        PowerListener.super.onBlockStateChange(level, pos, oldState, newState);
-        if (level instanceof ServerLevel serverLevel && newState.is(this)) {
-            PowerNetwork network = PowerNetwork.get(serverLevel);
-            if (newState != correctState(network, pos, newState)) {
-                network.tellAgain(pos);
-            }
-        }
-    }
-
-    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES.get(state.getValue(FACING));
     }
@@ -145,10 +110,5 @@ public class ExteriorWallLampBlock extends PowerNodeBlock implements PowerListen
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
-    }
-
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new PowerNodeBlockEntity(pos, state);
     }
 }

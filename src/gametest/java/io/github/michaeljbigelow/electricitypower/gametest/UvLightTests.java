@@ -1,9 +1,9 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
-import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.UvLightBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
+import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmlandBlock;
@@ -33,11 +34,11 @@ final class UvLightTests {
         helper.setBlock(pos, ModBlocks.UV_LIGHT.get());
     }
 
-    /** An outlet at the given side of the light, with its front to the light and a source behind it. */
+    /** A wire at the given side of the light, with one end to the light and a source at the other. */
     private static void supply(GameTestHelper helper, Direction side) {
-        BlockPos outlet = LIGHT.relative(side);
-        helper.setBlock(outlet, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, side.getOpposite()));
-        NetworkTests.source(helper, outlet.relative(side));
+        BlockPos wire = LIGHT.relative(side);
+        NetworkTests.wire(helper, wire, side);
+        NetworkTests.source(helper, wire.relative(side));
     }
 
     private static void assertLit(GameTestHelper helper, boolean expected) {
@@ -49,25 +50,32 @@ final class UvLightTests {
                 "light at " + pos);
     }
 
-    /** An outlet works at the top and at the four sides, but not at the bottom, where the crop is. */
-    static void needsAnOutletThatIsNotBelow(GameTestHelper helper) {
+    /** Every kind of wire works at the top, and none at the four sides or at the bottom. */
+    static void needsAWireAtTheTop(GameTestHelper helper) {
         var sequence = helper.startSequence();
-        for (Direction side : Direction.values()) {
-            boolean works = side != Direction.DOWN;
-            BlockPos outlet = LIGHT.relative(side);
-            sequence.thenExecute(() -> {
-                light(helper, LIGHT);
-                assertLit(helper, false);
-                supply(helper, side);
-            }).thenExecuteAfter(SETTLE, () -> {
-                assertLit(helper, works);
-                helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(outlet)).load(),
-                        works ? 10L : 0L, "load");
-                helper.setBlock(outlet.relative(side), Blocks.AIR);
-            }).thenExecuteAfter(SETTLE, () -> {
-                assertLit(helper, false);
-                helper.setBlock(outlet, Blocks.AIR);
-            });
+        for (Block kind : List.of(ModBlocks.WIRE.get(), ModBlocks.WIRE_JUNCTION.get(),
+                WiredBlocks.ALL.getFirst().junction().block().get())) {
+            for (Direction side : Direction.values()) {
+                boolean works = side == Direction.UP;
+                BlockPos wire = LIGHT.relative(side);
+                sequence.thenExecute(() -> {
+                    light(helper, LIGHT);
+                    assertLit(helper, false);
+                    supply(helper, side);
+                    if (kind != ModBlocks.WIRE.get()) {
+                        helper.setBlock(wire, kind);
+                    }
+                }).thenExecuteAfter(SETTLE, () -> {
+                    NetworkTests.assertEnergized(helper, wire, true);
+                    assertLit(helper, works);
+                    helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(wire)).load(),
+                            works ? 10L : 0L, "load");
+                    helper.setBlock(wire.relative(side), Blocks.AIR);
+                }).thenExecuteAfter(SETTLE, () -> {
+                    assertLit(helper, false);
+                    helper.setBlock(wire, Blocks.AIR);
+                });
+            }
         }
         sequence.thenSucceed();
     }
@@ -90,16 +98,9 @@ final class UvLightTests {
                     for (Direction side : Direction.Plane.HORIZONTAL) {
                         assertBlockLight(helper, LIGHT.relative(side), 0);
                     }
-                    // With an outlet at the side, the top is free.
-                    helper.setBlock(LIGHT.above(), Blocks.AIR);
-                    helper.setBlock(LIGHT.above(2), Blocks.AIR);
-                    supply(helper, Direction.EAST);
-                })
-                .thenExecuteAfter(SETTLE_LIGHT, () -> {
-                    assertLit(helper, true);
-                    assertBlockLight(helper, below, 3);
+                    // The thin wire there would let light through.
                     assertBlockLight(helper, LIGHT.above(), 0);
-                    helper.setBlock(LIGHT.east(2), Blocks.AIR);
+                    helper.setBlock(LIGHT.above(2), Blocks.AIR);
                 })
                 .thenExecuteAfter(SETTLE_LIGHT, () -> {
                     assertLit(helper, false);
@@ -119,8 +120,7 @@ final class UvLightTests {
                 helper.setBlock(crop.below(), farmland());
                 helper.setBlock(crop, Blocks.WHEAT);
                 light(helper, crop.above());
-                helper.setBlock(crop.above(2),
-                        ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.DOWN));
+                helper.setBlock(crop.above(2), ModBlocks.WIRE_JUNCTION.get());
             }
         }
         // 12 lights need more than a coal generator supplies, but this source has no limit.
