@@ -168,7 +168,7 @@ The light on the front of an **Outlet** shows its state:
 |---|---|
 | dark | No power arrives |
 | green | The lamps and machines next to it get power |
-| red, with a red bar at the top | Overloaded |
+| red, with a red bar at the top of the outlet | Overloaded |
 
 A click with a wire or a Charging Station in your hand places it next to the generator. A click with coal, charcoal or a coal block adds it right away. Any other click opens the dialog:
 

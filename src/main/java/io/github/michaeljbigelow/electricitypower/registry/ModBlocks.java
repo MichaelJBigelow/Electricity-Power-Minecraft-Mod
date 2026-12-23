@@ -74,7 +74,7 @@ public final class ModBlocks {
 
     public static final DeferredBlock<LampBlock> LAMP = BLOCKS.registerBlock("lamp", LampBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3F).sound(BlockSoundSets.GLASS)
-                    .lightLevel(state -> state.getValue(LampBlock.LIT) ? 15 : 0));
+                    .lightLevel(state -> state.getValue(LampBlock.LIT) ? 15 : 0).noOcclusion());
 
     public static final DeferredBlock<SmallWindTurbineBlock> SMALL_WIND_TURBINE = BLOCKS.registerBlock(
             "small_wind_turbine", SmallWindTurbineBlock::new, () -> BlockBehaviour.Properties.of()

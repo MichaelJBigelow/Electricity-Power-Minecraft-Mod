@@ -74,14 +74,7 @@ public class ModModelProvider extends ModelProvider {
                         overloaded ? outletOverloaded : powered ? outletOn : outletOff))
                 .with(BlockModelGenerators.ROTATION_FACING));
 
-        Block lamp = ModBlocks.LAMP.get();
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(lamp)
-                .with(BlockModelGenerators.createBooleanModelDispatch(LampBlock.LIT,
-                        BlockModelGenerators.plainVariant(ModelTemplates.CUBE_ALL.createWithSuffix(lamp, "_on",
-                                TextureMapping.cube(TextureMapping.getBlockTexture(lamp, "_on")), blockModels.modelOutput)),
-                        BlockModelGenerators.plainVariant(
-                                ModelTemplates.CUBE_ALL.create(lamp, TextureMapping.cube(lamp), blockModels.modelOutput)))));
-
+        createLamp(blockModels);
         createSmallWindTurbine(blockModels);
         createFacingMachine(blockModels, ModBlocks.WASHING_MACHINE.get(), "_side", "_back", "_top");
         createFacingMachine(blockModels, ModBlocks.MICROWAVE.get(), "_side", "_side", "_side");
@@ -96,6 +89,49 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateBooleanDispatch(flashlight, ItemModelUtils.hasComponent(ModDataComponents.SWITCHED_ON.get()),
                 ItemModelUtils.plainModel(itemModels.createFlatItemModel(flashlight, "_on", ModelTemplates.FLAT_HANDHELD_ITEM)),
                 ItemModelUtils.plainModel(itemModels.createFlatItemModel(flashlight, ModelTemplates.FLAT_HANDHELD_ITEM)));
+    }
+
+    /** A table lamp: a foot, a neck and a shade of small panes in a frame. LampBlock has the same shape. */
+    private static void createLamp(BlockModelGenerators blockModels) {
+        Block lamp = ModBlocks.LAMP.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(lamp)
+                .with(BlockModelGenerators.createBooleanModelDispatch(LampBlock.LIT,
+                        BlockModelGenerators.plainVariant(lampShape(15).createWithSuffix(lamp, "_on",
+                                lampTextures(lamp, "_on"), blockModels.modelOutput)),
+                        BlockModelGenerators.plainVariant(
+                                lampShape(0).create(lamp, lampTextures(lamp, ""), blockModels.modelOutput)))));
+    }
+
+    private static TextureMapping lampTextures(Block lamp, String suffix) {
+        Material side = TextureMapping.getBlockTexture(lamp, suffix);
+        return new TextureMapping().put(TextureSlot.PARTICLE, side).put(TextureSlot.SIDE, side)
+                .put(TextureSlot.END, TextureMapping.getBlockTexture(lamp, "_base"));
+    }
+
+    private static ModelTemplate lampShape(int glassLight) {
+        ExtendedModelTemplateBuilder shape = ExtendedModelTemplateBuilder.builder()
+                .parent(Identifier.withDefaultNamespace("block/block")).requiredTextureSlot(TextureSlot.PARTICLE)
+                .requiredTextureSlot(TextureSlot.SIDE).requiredTextureSlot(TextureSlot.END);
+        lampPart(shape, 3, 0, 3, 13, 2, 13, 0); // Foot
+        lampPart(shape, 5, 2, 5, 11, 3, 11, 0);
+        lampPart(shape, 7, 3, 7, 9, 5, 9, 0); // Neck
+        lampPart(shape, 4, 5, 4, 12, 6, 12, 0); // Lower edge of the shade
+        for (int x : new int[] {4, 11}) {
+            for (int z : new int[] {4, 11}) {
+                lampPart(shape, x, 6, z, x + 1, 14, z + 1, 0);
+            }
+        }
+        lampPart(shape, 4.5F, 6, 4.5F, 11.5F, 14, 11.5F, glassLight);
+        lampPart(shape, 3, 14, 3, 13, 15, 13, 0); // Lid
+        lampPart(shape, 7, 15, 7, 9, 16, 9, 0); // Knob
+        return shape.build();
+    }
+
+    /** The textures are a view of the whole lamp, so no part needs coordinates of its own. */
+    private static void lampPart(ExtendedModelTemplateBuilder shape, float x0, float y0, float z0, float x1, float y1, float z1,
+            int light) {
+        shape.element(part -> part.from(x0, y0, z0).to(x1, y1, z1).lightEmission(light).allFaces((side, face) ->
+                face.texture(side.getAxis().isVertical() ? TextureSlot.END : TextureSlot.SIDE)));
     }
 
     /** The foot, the pole and the housing. The blades move, so SmallWindTurbineRenderer draws them. */
