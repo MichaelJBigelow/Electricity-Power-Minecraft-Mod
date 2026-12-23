@@ -31,13 +31,14 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Supplies the appliances next to it. It takes power on every side except the front and passes it on: always to the front,
  * and from one of the four sides also to the opposite side and to the back. Which sides are inputs and outputs only
  * depends on where power arrives, so it is worked out with the network and not stored in the block.
  */
-public class OutletBlock extends PowerNodeBlock implements PowerListener, EntityBlock {
+public class OutletBlock extends FacadeBlock implements PowerListener, EntityBlock {
     /** The side with the socket. It is always an output. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     /** Whether the appliances next to the outlet get power. */
@@ -59,8 +60,13 @@ public class OutletBlock extends PowerNodeBlock implements PowerListener, Entity
         }
     }
 
+    /** The one with a look of its own. */
     public OutletBlock(Properties properties) {
-        super(properties);
+        this(null, properties);
+    }
+
+    public OutletBlock(@Nullable BlockState original, Properties properties) {
+        super(original, properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false)
                 .setValue(OVERLOADED, false));
     }

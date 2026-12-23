@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
 import io.github.michaeljbigelow.electricitypower.menu.CoalGeneratorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
+import io.github.michaeljbigelow.electricitypower.menu.PaintbrushMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
 import io.github.michaeljbigelow.electricitypower.menu.WashingMachineMenu;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +14,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The dialogs of the mod's blocks. */
+/** The dialogs of the mod's blocks and tools. */
 public final class ModMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENU_TYPES =
             DeferredRegister.create(Registries.MENU, ElectricityPower.MOD_ID);
@@ -29,6 +30,9 @@ public final class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<CoalGeneratorMenu>> COAL_GENERATOR =
             register("coal_generator", CoalGeneratorMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<PaintbrushMenu>> PAINTBRUSH =
+            register("paintbrush", PaintbrushMenu::new);
 
     private static <T extends AbstractContainerMenu> DeferredHolder<MenuType<?>, MenuType<T>> register(
             String name, MenuType.MenuSupplier<T> constructor) {

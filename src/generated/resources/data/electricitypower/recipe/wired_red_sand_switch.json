@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_red_sand",
+  "ingredients": [
+    "minecraft:red_sand",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_red_sand_switch"
+  }
+}

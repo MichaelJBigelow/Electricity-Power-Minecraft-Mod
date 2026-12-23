@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_tuff",
+  "ingredients": [
+    "minecraft:tuff",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_tuff_switch"
+  }
+}

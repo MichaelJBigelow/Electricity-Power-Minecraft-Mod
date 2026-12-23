@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_chiseled_packed_ice",
+  "ingredients": [
+    "minecraft:chiseled_packed_ice",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_chiseled_packed_ice_switch"
+  }
+}

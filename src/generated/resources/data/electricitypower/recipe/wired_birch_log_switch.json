@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_birch_log",
+  "ingredients": [
+    "minecraft:birch_log",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_birch_log_switch"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_jungle_planks",
+  "ingredients": [
+    "minecraft:jungle_planks",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_jungle_planks_switch"
+  }
+}

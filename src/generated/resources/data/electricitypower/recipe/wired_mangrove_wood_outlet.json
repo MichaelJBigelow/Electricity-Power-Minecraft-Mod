@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_mangrove_wood",
+  "ingredients": [
+    "minecraft:mangrove_wood",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_mangrove_wood_outlet"
+  }
+}

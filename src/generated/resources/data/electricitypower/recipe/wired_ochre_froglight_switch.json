@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_ochre_froglight",
+  "ingredients": [
+    "minecraft:ochre_froglight",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_ochre_froglight_switch"
+  }
+}

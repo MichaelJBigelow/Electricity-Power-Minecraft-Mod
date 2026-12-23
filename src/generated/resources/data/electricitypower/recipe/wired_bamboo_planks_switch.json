@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_bamboo_planks",
+  "ingredients": [
+    "minecraft:bamboo_planks",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_bamboo_planks_switch"
+  }
+}

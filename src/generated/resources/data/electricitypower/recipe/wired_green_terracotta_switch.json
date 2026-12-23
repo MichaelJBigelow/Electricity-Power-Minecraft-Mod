@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_green_terracotta",
+  "ingredients": [
+    "minecraft:green_terracotta",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_green_terracotta_switch"
+  }
+}

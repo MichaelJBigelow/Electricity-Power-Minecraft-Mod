@@ -1,0 +1,251 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "minecraft:block/glass"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "x": 90
+      },
+      "when": {
+        "facing": "east|north|south|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "x": 270
+      },
+      "when": {
+        "facing": "down|east|north|south|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent"
+      },
+      "when": {
+        "facing": "down|east|south|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "y": 180
+      },
+      "when": {
+        "facing": "down|east|north|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "y": 270
+      },
+      "when": {
+        "facing": "down|east|north|south|up"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_translucent",
+        "y": 90
+      },
+      "when": {
+        "facing": "down|north|south|up|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_translucent",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "overloaded": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_on_translucent",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "overloaded": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_overloaded_translucent",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "overloaded": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_translucent",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "overloaded": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_on_translucent",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "overloaded": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_overloaded_translucent",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "overloaded": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_translucent"
+      },
+      "when": {
+        "facing": "north",
+        "overloaded": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_on_translucent"
+      },
+      "when": {
+        "facing": "north",
+        "overloaded": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_overloaded_translucent"
+      },
+      "when": {
+        "facing": "north",
+        "overloaded": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_translucent",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "overloaded": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_on_translucent",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "overloaded": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_overloaded_translucent",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "overloaded": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_translucent",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "overloaded": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_on_translucent",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "overloaded": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_overloaded_translucent",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "overloaded": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_translucent",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "overloaded": "false",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_on_translucent",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "overloaded": "false",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_outlet_cover_overloaded_translucent",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "overloaded": "true"
+      }
+    }
+  ]
+}

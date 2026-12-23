@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_stripped_cherry_wood",
+  "ingredients": [
+    "minecraft:stripped_cherry_wood",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_stripped_cherry_wood_outlet"
+  }
+}

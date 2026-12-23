@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_podzol",
+  "ingredients": [
+    "minecraft:podzol",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_podzol_switch"
+  }
+}

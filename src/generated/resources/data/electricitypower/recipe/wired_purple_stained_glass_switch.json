@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_purple_stained_glass",
+  "ingredients": [
+    "minecraft:purple_stained_glass",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_purple_stained_glass_switch"
+  }
+}

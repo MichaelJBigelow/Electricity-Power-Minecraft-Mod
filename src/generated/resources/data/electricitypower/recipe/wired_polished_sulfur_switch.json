@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_polished_sulfur",
+  "ingredients": [
+    "minecraft:polished_sulfur",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_polished_sulfur_switch"
+  }
+}

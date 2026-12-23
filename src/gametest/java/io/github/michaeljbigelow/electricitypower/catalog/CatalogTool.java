@@ -97,7 +97,7 @@ public final class CatalogTool {
         report.add("| A full cube in some states only | " + sometimesFull.size() + " |");
         report.add("| Always a full cube, excluded | " + count(excluded) + " |");
         report.add("| Always a full cube, **included** | **" + catalog.size() + "** |");
-        report.add("| Wired blocks (three for each) | " + 3 * catalog.size() + " |");
+        report.add("| Wired blocks (five for each) | " + 5 * catalog.size() + " |");
         report.add("");
         report.add("## Included");
         included.forEach((group, names) -> {

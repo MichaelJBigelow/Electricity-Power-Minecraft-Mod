@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_polished_cinnabar",
+  "ingredients": [
+    "minecraft:polished_cinnabar",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_polished_cinnabar_switch"
+  }
+}

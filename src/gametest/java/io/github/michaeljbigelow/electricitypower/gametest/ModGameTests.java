@@ -221,6 +221,14 @@ public final class ModGameTests {
         add(tests, "flashlight_blocks_can_be_placed_in_the_light", FlashlightTests::blocksCanBePlacedInTheLight);
         add(tests, "flashlight_left_over_light_goes_away", FlashlightTests::leftOverLightGoesAway);
         add(tests, "flashlight_light_cannot_be_obtained", FlashlightTests::lightCannotBeObtained);
+        add(tests, "paintbrush_keeps_kind_and_state", PaintbrushTests::keepsKindAndState);
+        add(tests, "paintbrush_every_facade_works", PaintbrushTests::everyFacadeWorks);
+        add(tests, "paintbrush_paints_plain_outlets_and_switches", PaintbrushTests::paintsPlainOutletsAndSwitches);
+        add(tests, "paintbrush_leaves_other_blocks_alone", PaintbrushTests::leavesOtherBlocksAlone);
+        add(tests, "paintbrush_sometimes_paints_nothing", PaintbrushTests::sometimesPaintsNothing);
+        add(tests, "paintbrush_painted_line_keeps_working", PaintbrushTests::paintedLineKeepsWorking);
+        add(tests, "paintbrush_dialog_chooses_the_facade", PaintbrushTests::dialogChoosesTheFacade);
+        add(tests, "paintbrush_has_recipe", PaintbrushTests::hasRecipe);
         add(tests, "turbine_powers_two_lamps", WindTurbineTests::powersTwoLamps);
         add(tests, "turbine_power_comes_out_at_the_bottom", WindTurbineTests::powerComesOutAtTheBottom);
         add(tests, "turbine_turns_only_while_connected", WindTurbineTests::turnsOnlyWhileConnected);

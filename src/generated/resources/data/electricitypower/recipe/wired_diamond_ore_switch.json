@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_diamond_ore",
+  "ingredients": [
+    "minecraft:diamond_ore",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_diamond_ore_switch"
+  }
+}

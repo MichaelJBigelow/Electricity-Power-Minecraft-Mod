@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_black_concrete_powder",
+  "ingredients": [
+    "minecraft:black_concrete_powder",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_black_concrete_powder_switch"
+  }
+}

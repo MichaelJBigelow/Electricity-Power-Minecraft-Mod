@@ -8,6 +8,7 @@ import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
 import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
 import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
+import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
 import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
@@ -127,6 +128,9 @@ public class ModLanguageProvider extends LanguageProvider {
                 case NOT_ENOUGH_WIRES -> "Not enough wires: %s needed, you have %s";
             });
         }
+        addItem(ModItems.PAINTBRUSH, "Paintbrush");
+        add(PaintbrushItem.FACADE_KEY, "Facade: %s");
+        add(PaintbrushItem.NO_FACADE_KEY, "Sneak and right-click to choose a facade");
         addBlock(ModBlocks.CREATIVE_POWER_SOURCE, "Creative Power Source");
 
         // %s is the name of the vanilla block.
@@ -134,6 +138,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add(WiredBlocks.STRAIGHT_NAME_KEY, "Wired %s");
         add(WiredBlocks.CORNER_NAME_KEY, "Wired %s (Corner)");
         add(WiredBlocks.JUNCTION_NAME_KEY, "Wired %s (Junction)");
+        add(WiredBlocks.OUTLET_NAME_KEY, "Wired %s (Outlet)");
+        add(WiredBlocks.SWITCH_NAME_KEY, "Wired %s (Switch)");
     }
 
     /** The name of a setting from {@code ServerConfig} and the text that explains it on the settings screen. */

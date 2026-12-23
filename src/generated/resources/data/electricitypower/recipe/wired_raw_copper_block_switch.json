@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_raw_copper_block",
+  "ingredients": [
+    "minecraft:raw_copper_block",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_raw_copper_block_switch"
+  }
+}

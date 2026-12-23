@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_dark_oak_log",
+  "ingredients": [
+    "minecraft:dark_oak_log",
+    "electricitypower:switch"
+  ],
+  "result": {
+    "id": "electricitypower:wired_dark_oak_log_switch"
+  }
+}

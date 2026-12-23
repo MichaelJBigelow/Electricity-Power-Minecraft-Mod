@@ -9,7 +9,7 @@ Written by `./gradlew runWiredBlockCatalog`. The rules are explained in [wired-b
 | A full cube in some states only | 108 |
 | Always a full cube, excluded | 118 |
 | Always a full cube, **included** | **342** |
-| Wired blocks (three for each) | 1026 |
+| Wired blocks (five for each) | 1710 |
 
 ## Included
 

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_gray_stained_glass",
+  "ingredients": [
+    "minecraft:gray_stained_glass",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_gray_stained_glass_outlet"
+  }
+}

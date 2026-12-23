@@ -82,13 +82,18 @@ final class WiredBlockTests {
             CatalogRules.Decision decision = CatalogRules.decide(original(copies));
             helper.assertTrue(decision.included(), source + " should not be in the catalog: " + decision.reason());
             Map<String, WiredBlocks.Copy<?>> expected = Map.of(
-                    "", copies.straight(), "_corner", copies.corner(), "_junction", copies.junction());
+                    "", copies.straight(), "_corner", copies.corner(), "_junction", copies.junction(),
+                    "_outlet", copies.outlet(), "_switch", copies.toggle());
             expected.forEach((suffix, copy) -> {
                 Identifier id = ElectricityPower.id("wired_" + source.getPath() + suffix);
                 helper.assertValueEqual(BuiltInRegistries.BLOCK.getValue(id), copy.block().get(), "block " + id);
                 helper.assertValueEqual(BuiltInRegistries.ITEM.getValue(id), copy.item().get(), "item " + id);
-                helper.assertFalse(copy.block().get().defaultBlockState().hasBlockEntity(), id + " has a block entity");
-                helper.assertValueEqual(copy.block().get().getStateDefinition().getProperties().size(), 1, "properties of " + id);
+                // Only an outlet reacts to power, so the network has to know where it is.
+                helper.assertValueEqual(copy.block().get().defaultBlockState().hasBlockEntity(), copy == copies.outlet(),
+                        "block entity of " + id);
+                if (copy.block().get() instanceof WiringBlock) {
+                    helper.assertValueEqual(copy.block().get().getStateDefinition().getProperties().size(), 1, "properties of " + id);
+                }
             });
         }
         List<Identifier> inOrder = WiredBlocks.ALL.stream().map(copies -> copies.entry().source()).toList();
@@ -106,6 +111,8 @@ final class WiredBlockTests {
         helper.assertValueEqual(stone.corner().item().toStack().getHoverName().getString(), "Wired Stone (Corner)", "name");
         helper.assertValueEqual(stone.junction().item().toStack().getHoverName().getString(), "Wired Stone (Junction)", "name");
         helper.assertValueEqual(stone.junction().block().get().getName().getString(), "Wired Stone (Junction)", "name");
+        helper.assertValueEqual(stone.outlet().item().toStack().getHoverName().getString(), "Wired Stone (Outlet)", "name");
+        helper.assertValueEqual(stone.toggle().item().toStack().getHoverName().getString(), "Wired Stone (Switch)", "name");
         helper.succeed();
     }
 
@@ -157,7 +164,8 @@ final class WiredBlockTests {
         for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             Item source = original(copies).asItem();
             Map<WiredBlocks.Copy<?>, Item> wires = Map.of(copies.straight(), ModItems.WIRE.get(),
-                    copies.corner(), ModItems.WIRE_CORNER.get(), copies.junction(), ModItems.WIRE_JUNCTION.get());
+                    copies.corner(), ModItems.WIRE_CORNER.get(), copies.junction(), ModItems.WIRE_JUNCTION.get(),
+                    copies.outlet(), ModItems.OUTLET.get(), copies.toggle(), ModItems.SWITCH.get());
             wires.forEach((copy, wire) -> {
                 String name = copy.block().getId().getPath();
                 BlockState state = copy.block().get().defaultBlockState();
@@ -210,7 +218,11 @@ final class WiredBlockTests {
                     markers.addAll(models(part.getAsJsonObject().get("apply")));
                 }
                 String suffix = original(copies) instanceof HalfTransparentBlock ? "_translucent" : "";
-                helper.assertValueEqual(markers, Set.of("electricitypower:block/wired_block_part_marker" + suffix), "markers of " + name);
+                Set<String> expected = Stream.concat(Stream.of("marker"),
+                                copy == copies.outlet() ? Stream.of("outlet_cover", "outlet_cover_on", "outlet_cover_overloaded")
+                                        : copy == copies.toggle() ? Stream.of("switch_cover", "switch_cover_on") : Stream.of())
+                        .map(part -> "electricitypower:block/wired_block_part_" + part + suffix).collect(Collectors.toSet());
+                helper.assertValueEqual(markers, expected, "markers of " + name);
                 helper.assertTrue(asset("items/" + name + ".json") != null, "no item definition for " + name);
                 helper.assertTrue(asset("models/block/" + name + ".json") == null, name + " has a model of its own");
                 helper.assertTrue(asset("models/item/" + name + ".json") == null, name + " has a model of its own");
@@ -275,7 +287,8 @@ final class WiredBlockTests {
 
     /** They are placed the same way as the thin wires. */
     static void endFacesThePlayer(GameTestHelper helper) {
-        for (WiredBlocks.Copy<? extends WiringBlock> copy : copiesOf("stone").all()) {
+        WiredBlocks.Copies stone = copiesOf("stone");
+        for (WiredBlocks.Copy<? extends WiringBlock> copy : List.of(stone.straight(), stone.corner(), stone.junction())) {
             for (Direction look : Direction.values()) {
                 WireTests.placeLooking(helper, copy.item().toStack(), POS, look);
                 BlockState state = helper.getBlockState(POS);

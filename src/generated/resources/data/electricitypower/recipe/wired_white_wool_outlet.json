@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_white_wool",
+  "ingredients": [
+    "minecraft:white_wool",
+    "electricitypower:outlet"
+  ],
+  "result": {
+    "id": "electricitypower:wired_white_wool_outlet"
+  }
+}
