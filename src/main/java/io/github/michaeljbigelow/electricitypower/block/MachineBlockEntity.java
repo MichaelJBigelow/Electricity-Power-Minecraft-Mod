@@ -19,7 +19,8 @@ public abstract class MachineBlockEntity extends BaseContainerBlockEntity {
     public static final int DATA_PROGRESS = 0;
     public static final int DATA_POWERED = 1;
     public static final int DATA_ON = 2;
-    public static final int DATA_COUNT = 3;
+    public static final int DATA_OVERLOADED = 3;
+    public static final int DATA_COUNT = 4;
     /** The value of {@link #DATA_PROGRESS} when the work is done. The game only sends small numbers to the dialog. */
     public static final int PROGRESS_DONE = 1000;
 
@@ -32,6 +33,7 @@ public abstract class MachineBlockEntity extends BaseContainerBlockEntity {
                 case DATA_PROGRESS -> Math.clamp(Math.round(progress() * PROGRESS_DONE), 0, PROGRESS_DONE);
                 case DATA_POWERED -> getBlockState().getValue(MachineBlock.POWERED) ? 1 : 0;
                 case DATA_ON -> getBlockState().getValue(MachineBlock.ON) ? 1 : 0;
+                case DATA_OVERLOADED -> isOverloaded() ? 1 : 0;
                 default -> 0;
             };
         }
@@ -49,6 +51,12 @@ public abstract class MachineBlockEntity extends BaseContainerBlockEntity {
     protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
         items = NonNullList.withSize(slots, ItemStack.EMPTY);
+    }
+
+    private boolean isOverloaded() {
+        BlockState state = getBlockState();
+        return level instanceof ServerLevel serverLevel && state.getBlock() instanceof MachineBlock machine
+                && machine.isOverloaded(state, serverLevel, getBlockPos());
     }
 
     /** Whether there is something to do. The answer must not depend on whether the machine has power. */

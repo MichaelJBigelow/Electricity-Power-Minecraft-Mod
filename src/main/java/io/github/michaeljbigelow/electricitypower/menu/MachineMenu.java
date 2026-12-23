@@ -24,6 +24,11 @@ public abstract class MachineMenu extends SlotMenu {
         return data.get(MachineBlockEntity.DATA_POWERED) != 0;
     }
 
+    /** Whether the machine has no power because its circuit has too little of it. */
+    public boolean isOverloaded() {
+        return data.get(MachineBlockEntity.DATA_OVERLOADED) != 0;
+    }
+
     /** Whether there is something to do. The machine pauses if it is not {@linkplain #isPowered powered}. */
     public boolean isOn() {
         return data.get(MachineBlockEntity.DATA_ON) != 0;

@@ -73,7 +73,7 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
     }
 
     /**
-     * Supplies the appliances next to it, and passes power on to the side opposite to the one where it arrives. See
+     * Supplies the appliance in front of it, and passes power on to the side opposite to the one where it arrives. See
      * {@link #outputsFor}.
      */
     public static NodeDescriptor outlet(Face front) {

@@ -19,6 +19,7 @@ import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
+import io.github.michaeljbigelow.electricitypower.menu.MachineMenu;
 import io.github.michaeljbigelow.electricitypower.menu.WashingMachineMenu;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
@@ -337,26 +338,20 @@ final class MachineTests {
     /** A generator supplies 100 W. The station and nine lamps are just enough. */
     static void chargingStationCanOverloadItsCircuit(GameTestHelper helper) {
         BlockPos generator = MACHINE.below(2);
-        List<BlockPos> outlets = List.of(generator.east(), generator.west());
         helper.setBlock(generator, ModBlocks.COAL_GENERATOR.get().defaultBlockState()
                 .setValue(CoalGeneratorBlock.FACING, Direction.NORTH));
         helper.getBlockEntity(generator, CoalGeneratorBlockEntity.class)
                 .addFuel(new ItemStack(Items.COAL), helper.makeMockPlayer(GameType.SURVIVAL));
         NetworkTests.wire(helper, MACHINE.below(), Direction.UP);
         helper.setBlock(MACHINE, ModBlocks.CHARGING_STATION.get());
-        int lamps = 0;
-        BlockPos last = null;
-        for (BlockPos outlet : outlets) {
-            helper.setBlock(outlet, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.DOWN));
-            for (Direction side : Direction.values()) {
-                if (lamps < 10 && !outlet.relative(side).equals(generator)) {
-                    last = outlet.relative(side);
-                    helper.setBlock(last, ModBlocks.LAMP.get());
-                    lamps++;
-                }
+        for (Direction side : List.of(Direction.EAST, Direction.WEST)) {
+            for (int i = 1; i <= 5; i++) {
+                BlockPos outlet = generator.relative(side, i);
+                helper.setBlock(outlet, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.DOWN));
+                helper.setBlock(outlet.below(), ModBlocks.LAMP.get());
             }
         }
-        BlockPos tenthLamp = last;
+        BlockPos tenthLamp = generator.west(5).below();
         // A lamp next to the station gets no power from it.
         helper.setBlock(MACHINE.north(), ModBlocks.LAMP.get());
         ChargingStationBlockEntity station = helper.getBlockEntity(MACHINE, ChargingStationBlockEntity.class);
@@ -500,16 +495,69 @@ final class MachineTests {
                 .thenSucceed();
     }
 
+    /** The outlet is always behind the oven, but only one of its sides is the front. */
+    static void microwaveNeedsTheFrontOfTheOutlet(GameTestHelper helper) {
+        BlockPos outlet = MACHINE.south();
+        helper.setBlock(MACHINE, ModBlocks.MICROWAVE.get());
+        giveWork(helper);
+        var sequence = helper.startSequence();
+        for (Direction front : Direction.values()) {
+            BlockPos source = outlet.relative(front == Direction.UP ? Direction.DOWN : Direction.UP);
+            sequence = sequence.thenExecute(() -> {
+                helper.setBlock(outlet, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, front));
+                NetworkTests.source(helper, source);
+            }).thenExecuteAfter(START_UP, () -> {
+                helper.assertBlockProperty(outlet, OutletBlock.POWERED, true);
+                helper.assertBlockProperty(MACHINE, MachineBlock.POWERED, front == Direction.NORTH);
+                helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(outlet)).load(),
+                        front == Direction.NORTH ? 50L : 0L, "load with the front to " + front);
+                helper.setBlock(source, Blocks.AIR);
+            });
+        }
+        sequence.thenSucceed();
+    }
+
+    /** A turbine supplies 20 W, but the oven needs 50 W. The dialog says so, and not that there is no outlet. */
+    static void microwaveTellsAboutAnOverload(GameTestHelper helper) {
+        BlockPos outlet = MACHINE.south();
+        helper.setBlock(MACHINE, ModBlocks.MICROWAVE.get());
+        MicrowaveBlockEntity microwave = helper.getBlockEntity(MACHINE, MicrowaveBlockEntity.class);
+        MachineMenu menu = (MachineMenu) open(helper, microwave, helper.makeMockPlayer(GameType.SURVIVAL));
+        helper.assertFalse(menu.isPowered() || menu.isOverloaded(), "power without an outlet");
+        helper.setBlock(outlet, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.NORTH));
+        helper.setBlock(outlet.above(), ModBlocks.SMALL_WIND_TURBINE.get());
+        helper.startSequence()
+                .thenExecuteAfter(START_UP, () -> {
+                    helper.assertTrue(menu.isPowered() && !menu.isOverloaded(), "an empty oven needs no power");
+                    microwave.setItem(MicrowaveBlockEntity.INPUT_SLOT, new ItemStack(Items.BEEF));
+                })
+                .thenExecuteAfter(START_UP, () -> {
+                    helper.assertTrue(!menu.isPowered() && menu.isOverloaded(), "the dialog does not show the overload");
+                    burningGenerator(helper, outlet.west());
+                })
+                .thenExecuteAfter(START_UP + 110, () -> {
+                    helper.assertTrue(menu.isPowered() && !menu.isOverloaded(), "the dialog still shows an overload");
+                    helper.assertTrue(microwave.getItem(MicrowaveBlockEntity.RESULT_SLOT).is(Items.COOKED_BEEF), "nothing was cooked");
+                })
+                .thenSucceed();
+    }
+
+    private static void burningGenerator(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.COAL_GENERATOR.get().defaultBlockState()
+                .setValue(CoalGeneratorBlock.FACING, Direction.NORTH));
+        helper.getBlockEntity(pos, CoalGeneratorBlockEntity.class)
+                .addFuel(new ItemStack(Items.COAL), helper.makeMockPlayer(GameType.SURVIVAL));
+    }
+
     /** Two ovens and a lamp need 110 W, the generator supplies 100 W. A machine that waits still counts. */
     static void tooManyMachinesDoNotFlicker(GameTestHelper helper) {
         BlockPos outlet = MACHINE;
-        BlockPos lamp = outlet.above();
-        List<BlockPos> ovens = List.of(outlet.east(), outlet.west());
-        helper.setBlock(outlet.south(), ModBlocks.COAL_GENERATOR.get().defaultBlockState()
-                .setValue(CoalGeneratorBlock.FACING, Direction.SOUTH));
-        helper.getBlockEntity(outlet.south(), CoalGeneratorBlockEntity.class)
-                .addFuel(new ItemStack(Items.COAL), helper.makeMockPlayer(GameType.SURVIVAL));
-        helper.setBlock(outlet, ModBlocks.OUTLET.get());
+        List<BlockPos> ovens = List.of(outlet.above(), outlet.east().above());
+        BlockPos lamp = outlet.east(2).above();
+        burningGenerator(helper, outlet.west());
+        for (int i = 0; i < 3; i++) {
+            helper.setBlock(outlet.east(i), ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, Direction.UP));
+        }
         helper.setBlock(lamp, ModBlocks.LAMP.get());
         ovens.forEach(oven -> helper.setBlock(oven, ModBlocks.MICROWAVE.get()));
         helper.startSequence()

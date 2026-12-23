@@ -52,6 +52,9 @@ public abstract class MachineBlock extends BaseEntityBlock {
     /** The same state, but with {@link #POWERED} and everything that belongs to it as the blocks around it require. */
     protected abstract BlockState withPower(BlockState state, BlockGetter level, BlockPos pos);
 
+    /** Whether power arrives at the machine, but its circuit has too little of it. */
+    protected abstract boolean isOverloaded(BlockState state, ServerLevel level, BlockPos pos);
+
     /** The state of a new block apart from its power. */
     protected BlockState orientedFor(BlockPlaceContext context) {
         return defaultBlockState();

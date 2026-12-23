@@ -3,13 +3,15 @@ package io.github.michaeljbigelow.electricitypower.gametest;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
+import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-/** The outlet and the lamp next to it. */
+/** The outlet and the lamp in front of it. */
 final class OutletTests {
     private static final BlockPos SOURCE = new BlockPos(2, 4, 8);
     private static final BlockPos OUTLET = SOURCE.east(4);
@@ -45,23 +47,34 @@ final class OutletTests {
         outlet(helper, OUTLET, front);
     }
 
-    static void lightsLampsOnAllSides(GameTestHelper helper) {
+    /** Turns an outlet with lamps around it. The lamps that are not in front of it do not even count as load. */
+    static void lightsOnlyTheLampInFront(GameTestHelper helper) {
+        List<Direction> sides = Stream.of(Direction.values()).filter(side -> side != Direction.WEST).toList();
         line(helper, Direction.UP);
-        for (Direction side : Direction.values()) {
-            if (side != Direction.WEST) {
-                lamp(helper, OUTLET.relative(side));
-                assertLit(helper, OUTLET.relative(side), false);
-            }
+        for (Direction side : sides) {
+            lamp(helper, OUTLET.relative(side));
+            assertLit(helper, OUTLET.relative(side), false);
         }
-        helper.runAfterDelay(SETTLE, () -> {
-            assertPowered(helper, true);
-            for (Direction side : Direction.values()) {
-                if (side != Direction.WEST) {
-                    assertLit(helper, OUTLET.relative(side), true);
+        var sequence = helper.startSequence();
+        for (Direction front : sides) {
+            sequence.thenExecute(() -> outlet(helper, OUTLET, front)).thenExecuteAfter(SETTLE, () -> {
+                assertPowered(helper, true);
+                for (Direction side : sides) {
+                    assertLit(helper, OUTLET.relative(side), side == front);
                 }
-            }
-            helper.succeed();
-        });
+                helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(OUTLET)).load(), 10L, "load");
+            });
+        }
+        // A new lamp at the side stays dark too.
+        BlockPos atTheSide = OUTLET.relative(sides.getFirst());
+        sequence.thenExecute(() -> {
+            helper.setBlock(atTheSide, Blocks.AIR);
+            lamp(helper, atTheSide);
+            assertLit(helper, atTheSide, false);
+        }).thenExecuteAfter(SETTLE, () -> {
+            assertLit(helper, atTheSide, false);
+            helper.assertValueEqual(NetworkTests.network(helper).circuit(helper.absolutePos(OUTLET)).load(), 10L, "load");
+        }).thenSucceed();
     }
 
     /** For each side of the outlet: a source there powers it unless that side is the front. */
@@ -140,7 +153,7 @@ final class OutletTests {
         for (int i = 1; i <= 5; i++) {
             outlet(helper, SOURCE.east(i), Direction.NORTH);
         }
-        BlockPos lamp = SOURCE.east(5).above();
+        BlockPos lamp = SOURCE.east(5).north();
         lamp(helper, lamp);
         helper.startSequence()
                 .thenExecuteAfter(SETTLE, () -> {
@@ -153,7 +166,7 @@ final class OutletTests {
 
     static void followsTheWire(GameTestHelper helper) {
         line(helper, Direction.NORTH);
-        BlockPos lamp = OUTLET.above();
+        BlockPos lamp = OUTLET.north();
         lamp(helper, lamp);
         BlockPos wire = SOURCE.east(2);
         helper.startSequence()
@@ -175,7 +188,7 @@ final class OutletTests {
 
     static void lampNeedsAnOutlet(GameTestHelper helper) {
         line(helper, Direction.NORTH);
-        BlockPos onOutlet = OUTLET.above();
+        BlockPos onOutlet = OUTLET.north();
         BlockPos onWire = SOURCE.east(2).above();
         BlockPos onSource = SOURCE.above();
         helper.startSequence()
@@ -196,12 +209,12 @@ final class OutletTests {
     }
 
     static void lampBetweenTwoOutlets(GameTestHelper helper) {
-        line(helper, Direction.NORTH);
+        line(helper, Direction.EAST);
         BlockPos lamp = OUTLET.east();
         BlockPos otherOutlet = lamp.east();
         BlockPos otherSource = otherOutlet.east();
         lamp(helper, lamp);
-        outlet(helper, otherOutlet, Direction.NORTH);
+        outlet(helper, otherOutlet, Direction.WEST);
         NetworkTests.source(helper, otherSource);
         helper.startSequence()
                 .thenExecuteAfter(SETTLE, () -> {
@@ -219,7 +232,7 @@ final class OutletTests {
 
     /** What a world looks like if the supply disappeared while the outlet was not loaded, or after a command. */
     static void correctsAWrongState(GameTestHelper helper) {
-        BlockPos lamp = OUTLET.above();
+        BlockPos lamp = OUTLET.north();
         helper.setBlock(OUTLET, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.POWERED, true));
         lamp(helper, lamp);
         assertLit(helper, lamp, true);

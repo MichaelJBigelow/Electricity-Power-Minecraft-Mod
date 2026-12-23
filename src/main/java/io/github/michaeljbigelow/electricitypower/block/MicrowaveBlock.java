@@ -6,7 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Cooks food. The outlet can be on any side except the front. */
+/** Cooks food. The outlet can be on any side except the one with the door. */
 public class MicrowaveBlock extends FacingMachineBlock {
     public MicrowaveBlock(Properties properties) {
         super(properties);

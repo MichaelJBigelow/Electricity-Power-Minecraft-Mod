@@ -1,7 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.power;
 
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
-import io.github.michaeljbigelow.electricitypower.power.core.Face;
 import io.github.michaeljbigelow.electricitypower.power.core.LoadLookup;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeLookup;
@@ -11,6 +10,7 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -29,7 +29,7 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
 
     /** The appliances that were found, and what they use. */
     private final Long2IntOpenHashMap applianceLoads = new Long2IntOpenHashMap();
-    /** Chunks next to an outlet that could contain an appliance, but are not loaded. */
+    /** Chunks in front of an outlet that could contain an appliance, but are not loaded. */
     private final LongSet missingChunks = new LongOpenHashSet();
 
     LevelNodeLookup(ServerLevel level, PowerSettings settings) {
@@ -62,32 +62,32 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
         return state.getBlock() instanceof PowerNode node ? node.supply(state, settings) : 0;
     }
 
-    /** An outlet supplies the blocks next to it. Every other receiver only uses power itself. */
+    /** An outlet supplies the block in front of it. Every other receiver only uses power itself. */
     @Override
     public void findAppliances(long receiver, ApplianceConsumer appliances) {
         LevelChunk receiverChunk = chunkAt(receiver);
         BlockState receiverState = receiverChunk == null ? null : receiverChunk.getBlockState(blockPos.set(receiver));
-        if (receiverState != null && !(receiverState.getBlock() instanceof OutletBlock)) {
+        if (receiverState == null) {
+            return;
+        }
+        if (!(receiverState.getBlock() instanceof OutletBlock)) {
             if (receiverState.getBlock() instanceof PowerNode node) {
                 appliances.accept(receiver, node.load(receiverState, settings));
             }
             return;
         }
-        for (int i = 0; i < Face.COUNT; i++) {
-            Face side = Face.byIndex(i);
-            long pos = PackedPos.offset(receiver, side);
-            LevelChunk chunk = chunkAt(pos);
-            if (chunk == null) {
-                missingChunks.add(lastChunkPos);
-                continue;
-            }
-            BlockState state = chunk.getBlockState(blockPos.set(pos));
-            if (state.getBlock() instanceof Appliance appliance
-                    && appliance.plugsInto(state, Faces.direction(side).getOpposite())) {
-                int load = appliance.load(state, settings);
-                applianceLoads.put(pos, load);
-                appliances.accept(pos, load);
-            }
+        Direction front = receiverState.getValue(OutletBlock.FACING);
+        long pos = PackedPos.offset(receiver, Faces.face(front));
+        LevelChunk chunk = chunkAt(pos);
+        if (chunk == null) {
+            missingChunks.add(lastChunkPos);
+            return;
+        }
+        BlockState state = chunk.getBlockState(blockPos.set(pos));
+        if (state.getBlock() instanceof Appliance appliance && appliance.plugsInto(state, front.getOpposite())) {
+            int load = appliance.load(state, settings);
+            applianceLoads.put(pos, load);
+            appliances.accept(pos, load);
         }
     }
 

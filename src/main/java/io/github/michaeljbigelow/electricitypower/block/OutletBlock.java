@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
+import io.github.michaeljbigelow.electricitypower.power.Appliance;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
@@ -17,6 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -34,14 +36,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Supplies the appliances next to it. It takes power on every side except the front and passes it on: always to the front,
- * and from one of the four sides also to the opposite side and to the back. Which sides are inputs and outputs only
+ * Supplies the appliance in front of it. It takes power on every side except the front and passes it on: always to the
+ * front, and from one of the four sides also to the opposite side and to the back. Which sides are inputs and outputs only
  * depends on where power arrives, so it is worked out with the network and not stored in the block.
  */
 public class OutletBlock extends FacadeBlock implements PowerListener, EntityBlock {
-    /** The side with the socket. It is always an output. */
+    /** The side with the socket. It is always an output, and the only side that appliances can be plugged into. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
-    /** Whether the appliances next to the outlet get power. */
+    /** Whether the appliance in front of the outlet gets power. */
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     /** Whether power arrives, but the circuit has too little of it. {@link #POWERED} is false then. */
     public static final BooleanProperty OVERLOADED = BooleanProperty.create("overloaded");
@@ -81,7 +83,24 @@ public class OutletBlock extends FacadeBlock implements PowerListener, EntityBlo
         return NODES.get(state.getValue(FACING));
     }
 
-    /** Appliances next to the outlet notice the change by themselves. */
+    /**
+     * Whether an appliance is plugged into the front of at least one outlet that has the given property, which is
+     * {@link #POWERED} or {@link #OVERLOADED}.
+     */
+    static boolean isPluggedIn(BlockGetter level, BlockPos pos, BlockState state, Appliance appliance, BooleanProperty property) {
+        for (Direction side : Direction.values()) {
+            if (appliance.plugsInto(state, side)) {
+                BlockState neighbor = level.getBlockState(pos.relative(side));
+                if (neighbor.getBlock() instanceof OutletBlock && neighbor.getValue(FACING) == side.getOpposite()
+                        && neighbor.getValue(property)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The appliance in front of the outlet notices the change by itself. */
     @Override
     public void onPowerChanged(ServerLevel level, BlockPos pos, BlockState state, Set<Direction> poweredInputs) {
         BlockState correct = correctState(PowerNetwork.get(level), pos, state);
@@ -110,8 +129,8 @@ public class OutletBlock extends FacadeBlock implements PowerListener, EntityBlo
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
             Direction directionToNeighbor, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-        if (level instanceof ServerLevel serverLevel) {
-            PowerNetwork.get(serverLevel).neighborOfOutletChanged(pos, directionToNeighbor, neighborState);
+        if (level instanceof ServerLevel serverLevel && directionToNeighbor == state.getValue(FACING)) {
+            PowerNetwork.get(serverLevel).blockInFrontOfOutletChanged(pos, directionToNeighbor, neighborState);
         }
         return super.updateShape(state, level, ticks, pos, directionToNeighbor, neighborPos, neighborState, random);
     }

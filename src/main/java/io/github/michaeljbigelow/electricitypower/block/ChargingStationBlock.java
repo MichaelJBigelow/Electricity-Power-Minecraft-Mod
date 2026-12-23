@@ -64,6 +64,11 @@ public class ChargingStationBlock extends MachineBlock implements PowerListener 
         return state.setValue(WIRED, wired).setValue(POWERED, wired && state.getValue(POWERED));
     }
 
+    @Override
+    protected boolean isOverloaded(BlockState state, ServerLevel level, BlockPos pos) {
+        return state.getValue(WIRED) && PowerNetwork.get(level).isOverloaded(pos);
+    }
+
     private BlockState correctState(ServerLevel level, BlockPos pos, BlockState state) {
         return withPower(state.setValue(POWERED, PowerNetwork.get(level).canSupplyAppliances(pos)), level, pos);
     }

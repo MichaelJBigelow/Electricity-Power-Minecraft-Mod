@@ -49,6 +49,8 @@ An outlet conducts too, but not to all sides:
 | at the back | at the front |
 | at the front | never: the front is not an input |
 
+Only the block at the front can be an appliance that the outlet supplies. The other outputs just pass power on.
+
 This is worked out separately for each side with power. If power arrives on the left and at the top, for example, it leaves on the right, at the bottom, at the front and at the back. Nothing has to be set on the outlet: a side is an input if the block next to it delivers power there, and an output if the block next to it takes power.
 
 ### 3. Energized nodes and powered inputs
@@ -90,7 +92,7 @@ If there is a maximum range, a conducting node that would need a higher count is
 
 - A booster can be placed directly behind the last wire in range, because its own count is always 0.
 - A receiver has power whenever an energized node is connected into it. It does not count as a hop.
-- An outlet counts as a hop for the power that it passes on, separately for each output. Out of range, it still supplies the appliances next to it, but passes nothing on.
+- An outlet counts as a hop for the power that it passes on, separately for each output. Out of range, it still supplies the appliance in front of it, but passes nothing on.
 
 In the game, the maximum range is 64: power crosses 64 wires, and the 65th has none. This is the setting `maxWireRange` in the file `electricitypower-synced.toml` in the `config` folder, which can also be changed in the list of mods with **Config**. A maximum range of 0 means that power travels any distance. A change takes effect right away.
 
@@ -105,7 +107,7 @@ A block can decide what it emits depending on its own powered inputs. Logic gate
 Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets and Charging Stations that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
 
 - The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, and a Small Wind Turbine 20 W, or 40 W during a thunderstorm. A Creative Power Source is unlimited. A [Redstone Converter](blocks.md#redstone-converter) that turns redstone into electricity supplies 0 W, so its power can switch a gate but not run a lamp.
-- The **load** is what the appliances next to its outlets use together. A Lamp uses 10 W. It counts whether it shines or not, and only once per circuit, even if it is next to several outlets of it. A lamp between outlets of two circuits counts in both.
+- The **load** is what the appliances in front of its outlets use together. A Lamp uses 10 W. It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both.
 - A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station is not plugged in and counts in the circuit of the block below it. It pauses during an overload, like everything at the outlets.
 - Wires, junctions, switches, Power Meters, boosters, logic gates, Redstone Converters and Redstone Relays use nothing.
 
@@ -148,10 +150,10 @@ A [Power Meter](blocks.md#power-meter) shows how many watts flow through it. The
 
 - Each appliance gets its watts from all generators that can reach it. The bigger the supply of a generator, the bigger its share. Next to an unlimited one, the others give nothing.
 - The power of each generator takes the **shortest way** to the appliance. If there are several shortest ways, they share it.
-- An appliance next to several outlets of the circuit takes the same from each of them.
+- An appliance in front of several outlets of the circuit takes the same from each of them.
 - Power that would flow through the meter in opposite directions cancels out. The display does not show the direction.
 
-With one generator and a single line, this is just the sum of everything behind the meter. `M` is a meter, and each outlet has lamps with the given load:
+With one generator and a single line, this is just the sum of everything behind the meter. `M` is a meter, and each outlet has an appliance with the given load in front of it:
 
 ```text
 [generator] - [outlet 20 W] - M - [outlet 30 W]                     M shows 30 W.
@@ -190,7 +192,7 @@ These classes are in the package `power`, next to `power.core`:
 |---|---|
 | `PowerNode` | Interface for every block in the network. `describeNode(state)` returns its `NodeDescriptor` |
 | `PowerListener` | A `PowerNode` that is told when its powered inputs change, or when its circuit becomes overloaded or is no longer. A Power Meter is also told when its flow changes |
-| `Appliance` | Interface for blocks that use power from an outlet, such as the lamp. `load(state, settings)` returns the watts, and `plugsInto(state, side)` whether an outlet on that side counts |
+| `Appliance` | Interface for blocks that use power from an outlet, such as the lamp. `load(state, settings)` returns the watts, and `plugsInto(state, side)` whether an outlet on that side counts, if its front faces the block |
 | `PowerSettings` | The settings that a network is worked out with |
 | `PowerNodeBlockEntity` | Tells the network where a block is that emits or listens. Wires do not have one |
 | `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)`, `poweredOutputs(pos)`, `hops(pos)`, `circuit(pos)`, `flow(pos)`, `canSupplyAppliances(pos)` and `isOverloaded(pos)`, and `markDirty()` |
@@ -233,6 +235,6 @@ Wires do not show whether they have power. As an operator you can use:
 
 A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. `ChargingStationBlock` is an example. It has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
 
-A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet next to it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `FacingMachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `MicrowaveBlock` is an example.
+A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet that faces it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `FacingMachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `MicrowaveBlock` is an example.
 
 You do not have to tell the network about changes: it notices when one of these blocks is placed, removed or changes its state. Commands and structure blocks in `strict` mode are the exception, because they skip all reactions to a change.

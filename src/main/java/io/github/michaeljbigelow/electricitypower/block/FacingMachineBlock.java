@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.block;
 import io.github.michaeljbigelow.electricitypower.power.Appliance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-/** A machine that is plugged into an outlet. It has a front, which faces the player who places it. */
+/** A machine that is plugged into the front of an outlet. It has a front, which faces the player who places it. */
 public abstract class FacingMachineBlock extends MachineBlock implements Appliance {
     /** The side with the door. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -31,14 +32,12 @@ public abstract class FacingMachineBlock extends MachineBlock implements Applian
 
     @Override
     protected BlockState withPower(BlockState state, BlockGetter level, BlockPos pos) {
-        boolean powered = false;
-        for (Direction side : Direction.values()) {
-            if (plugsInto(state, side)) {
-                BlockState neighbor = level.getBlockState(pos.relative(side));
-                powered |= neighbor.getBlock() instanceof OutletBlock && neighbor.getValue(OutletBlock.POWERED);
-            }
-        }
-        return state.setValue(POWERED, powered);
+        return state.setValue(POWERED, OutletBlock.isPluggedIn(level, pos, state, this, OutletBlock.POWERED));
+    }
+
+    @Override
+    protected boolean isOverloaded(BlockState state, ServerLevel level, BlockPos pos) {
+        return OutletBlock.isPluggedIn(level, pos, state, this, OutletBlock.OVERLOADED);
     }
 
     @Override
