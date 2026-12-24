@@ -1740,10 +1740,18 @@ def automatic_timer_dialog():
     return image
 
 
-def robot_dialog():
+def robot_dialog(extra_height=0):
     """RobotScreen draws the rest."""
-    image = panel()
+    image = panel(height=166 + extra_height)
     day_bar(image, top=121)
+    return image
+
+
+def mower_plants_dialog():
+    """A field for the list of plants and one for its scrollbar."""
+    image = panel(height=184)
+    sunken(image, 8, 31, 151, 138, (139, 139, 139))
+    sunken(image, 156, 31, 167, 138, (139, 139, 139))
     return image
 
 
@@ -2022,6 +2030,9 @@ DIALOG_TEXTURES = {
     "automatic_timer": automatic_timer_dialog,
     "robot": robot_dialog,
     "robotic_vacuum": lambda: dialog(slots=[(8 + 18 * column, 34) for column in range(9)]),
+    "robot_lawnmower": lambda: robot_dialog(extra_height=18),
+    "robot_lawnmower_collector": lambda: dialog(slots=[(8 + 18 * column, 34) for column in range(9)], extra_height=18),
+    "robot_lawnmower_plants": mower_plants_dialog,
     "daylight_sensor": panel,
     "electric_fireplace": panel,
     "doorbell": panel,

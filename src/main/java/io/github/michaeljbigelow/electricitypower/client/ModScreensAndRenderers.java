@@ -6,7 +6,6 @@ import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
-import io.github.michaeljbigelow.electricitypower.menu.RobotMenu;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
@@ -37,7 +36,7 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.DOORBELL, DoorbellScreen::new);
         SCREENS.registerScreen(ModMenuTypes.COAL_GENERATOR, CoalGeneratorScreen::new);
         SCREENS.registerScreen(ModMenuTypes.PAINTBRUSH, PaintbrushScreen::new);
-        SCREENS.registerScreen(ModMenuTypes.ROBOT_LAWNMOWER, RobotScreen<RobotMenu>::new);
+        SCREENS.registerScreen(ModMenuTypes.ROBOT_LAWNMOWER, RobotLawnmowerScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOTIC_VACUUM, RoboticVacuumScreen::new);
         RENDERERS.<SmallWindTurbineBlockEntity, SmallWindTurbineRenderer.State>registerRenderer(
                 ModBlockEntityTypes.SMALL_WIND_TURBINE, SmallWindTurbineRenderer::new);

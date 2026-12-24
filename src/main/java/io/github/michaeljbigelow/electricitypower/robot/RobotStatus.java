@@ -23,7 +23,7 @@ public enum RobotStatus {
     BLOCKED(Light.RED),
     /** A Robotic Vacuum has no roof above it. */
     OUTDOORS(Light.RED),
-    /** A Robotic Vacuum has no room for more items. */
+    /** It has no room for more items. */
     BIN_FULL(Light.RED);
 
     /** The color of the light at the top. */

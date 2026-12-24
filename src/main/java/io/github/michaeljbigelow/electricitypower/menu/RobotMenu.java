@@ -1,30 +1,47 @@
 package io.github.michaeljbigelow.electricitypower.menu;
 
 import io.github.michaeljbigelow.electricitypower.block.AutomaticTimerBlock;
-import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
 import io.github.michaeljbigelow.electricitypower.robot.Robot;
 import io.github.michaeljbigelow.electricitypower.robot.RobotMode;
 import io.github.michaeljbigelow.electricitypower.robot.RobotSettings;
 import io.github.michaeljbigelow.electricitypower.robot.RobotStatus;
 import io.github.michaeljbigelow.electricitypower.timer.TimerSchedule;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The dialog of a robot. It has one button for each mode, and one for each quarter of an hour at which the robot can start and
- * stop.
+ * stop. The slots of the bin are on a second page.
  */
-public class RobotMenu extends AbstractContainerMenu {
+public abstract class RobotMenu extends AbstractContainerMenu {
     private static final int START_BUTTONS = RobotMode.values().length;
     private static final int STOP_BUTTONS = START_BUTTONS + TimerSchedule.STEPS;
-    private static final int BUTTONS = STOP_BUTTONS + TimerSchedule.STEPS;
+    /** A robot can have more buttons after these. */
+    protected static final int BUTTONS = STOP_BUTTONS + TimerSchedule.STEPS;
     /** A little farther than a player can click, the same as for a block. */
     private static final double EXTRA_RANGE = 4;
+
+    private static final int LEFT = 8;
+    private static final int SLOT_SIZE = 18;
+    private static final int COLUMNS = 9;
+    /** They have to be the same in the texture. */
+    private static final int BIN_Y = 34;
+    private static final int INVENTORY_Y = 84;
+    private static final int HOTBAR_Y = 142;
+
+    /** What the dialog shows. */
+    public enum Page {
+        SETTINGS, BIN,
+        /** Only a Robot Lawnmower has it. */
+        PLANTS
+    }
 
     /** Only the server knows it. */
     private final @Nullable Robot robot;
@@ -36,22 +53,43 @@ public class RobotMenu extends AbstractContainerMenu {
     private final DataSlot charge = addDataSlot(DataSlot.standalone());
     private final DataSlot status = addDataSlot(DataSlot.standalone());
 
-    /** For a Robot Lawnmower, on the client. */
-    public RobotMenu(int containerId, Inventory inventory) {
-        this(containerId, (Robot) null);
-    }
+    /** Only the client has pages. For the server, the slots are always there. */
+    private Page page = Page.BIN;
 
-    /** For a Robot Lawnmower. */
-    public RobotMenu(int containerId, @Nullable Robot robot) {
-        this(ModMenuTypes.ROBOT_LAWNMOWER.get(), containerId, robot);
-    }
-
-    /** @param robot null on the client */
-    protected RobotMenu(MenuType<?> type, int containerId, @Nullable Robot robot) {
+    /**
+     * @param extraHeight how much higher the dialog is than the usual one
+     * @param robot null on the client
+     */
+    protected RobotMenu(MenuType<?> type, int containerId, Inventory inventory, Container bin, int extraHeight,
+            @Nullable Robot robot) {
         super(type, containerId);
         this.robot = robot;
+        for (int i = 0; i < Robot.BIN_SIZE; i++) {
+            addSlot(new PageSlot(bin, i, LEFT + i * SLOT_SIZE, BIN_Y, Slot.Section.CONTAINER) {
+                /** Only the robot puts something in. */
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
+            });
+        }
+        for (int i = 0; i < 3 * COLUMNS; i++) {
+            addSlot(new PageSlot(inventory, COLUMNS + i, LEFT + i % COLUMNS * SLOT_SIZE,
+                    INVENTORY_Y + extraHeight + i / COLUMNS * SLOT_SIZE, Slot.Section.INVENTORY));
+        }
+        for (int i = 0; i < COLUMNS; i++) {
+            addSlot(new PageSlot(inventory, i, LEFT + i * SLOT_SIZE, HOTBAR_Y + extraHeight, Slot.Section.HOTBAR));
+        }
         show(RobotSettings.DEFAULT);
         readRobot();
+    }
+
+    public Page page() {
+        return page;
+    }
+
+    public void setPage(Page page) {
+        this.page = page;
     }
 
     public static int modeButton(RobotMode mode) {
@@ -136,9 +174,34 @@ public class RobotMenu extends AbstractContainerMenu {
         return robot == null || robot.isAlive() && player.isWithinEntityInteractionRange(robot, EXTRA_RANGE);
     }
 
-    /** There are no slots to move anything from. */
+    /** Moves something from the bin to the inventory. There is no way back. */
     @Override
     public ItemStack quickMoveStack(Player player, int slotIndex) {
-        return ItemStack.EMPTY;
+        Slot slot = slots.get(slotIndex);
+        if (slotIndex >= Robot.BIN_SIZE || !slot.hasItem()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = slot.getItem();
+        ItemStack before = stack.copy();
+        if (!moveItemStackTo(stack, Robot.BIN_SIZE, slots.size(), true)) {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        return before;
+    }
+
+    private class PageSlot extends Slot {
+        PageSlot(Container container, int index, int x, int y, Slot.Section section) {
+            super(container, index, x, y, section);
+        }
+
+        @Override
+        public boolean isActive() {
+            return page == Page.BIN;
+        }
     }
 }

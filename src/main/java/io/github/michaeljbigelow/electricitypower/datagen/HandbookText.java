@@ -217,11 +217,11 @@ final class HandbookText {
 
                 Right-click with the Flashlight to turn it on. It shines while you hold it in your main hand, for 10 minutes on a full battery.""");
         topic("robot_lawnmower", """
-                Place it on your lawn. It cuts the grass on the 20 x 20 blocks around that place, and spares flowers and crops.
+                Place it on your lawn. It cuts the grass on the 20 x 20 blocks around that place. What the plants drop goes into its collector, and so do items on its way.
 
-                Right-click turns it off and on. Sneak and right-click to choose when it works. Hit it to pick it up.
+                Right-click turns it off and on. Sneak and right-click to choose when it works and which plants it cuts, or to empty the collector. Hit it to pick it up.
 
-                When its battery is low, it drives to the nearest Charging Station with power within %s blocks, and goes on once it is full.""");
+                When its battery is low, it drives to the nearest Charging Station with power within %s blocks. It also empties its collector there.""");
 
         topic("robotic_vacuum", """
                 Place it in your house. It cleans every floor up to %s blocks away, takes the stairs and never leaves the roof. It cannot open doors, so leave them open.
