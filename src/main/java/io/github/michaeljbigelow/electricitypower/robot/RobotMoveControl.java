@@ -21,6 +21,7 @@ class RobotMoveControl extends MoveControl<Robot> {
             if (Math.abs(Mth.wrapDegrees(wanted - mob.getYRot())) > DRIVING_ANGLE) {
                 mob.setYRot(rotlerp(mob.getYRot(), wanted, TURN_SPEED));
                 mob.setSpeed(0);
+                mob.stopRolling();
                 operation = Operation.WAIT;
                 return;
             }

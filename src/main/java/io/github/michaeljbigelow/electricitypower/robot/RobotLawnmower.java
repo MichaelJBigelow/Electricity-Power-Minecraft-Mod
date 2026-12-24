@@ -75,13 +75,21 @@ public class RobotLawnmower extends Robot {
                 return RobotStatus.WORKING;
             }
             step = MowingPattern.next(step);
+            goal = null;
+        }
+        if (!onGround() && !isInLiquid()) {
+            // There is no way to anywhere while it falls down a step, so it would skip parts of the lawn.
+            return RobotStatus.WORKING;
         }
         goal = nextGoal(level);
         if (goal != null) {
             driveTo(goal);
-        } else if (unreachable >= MowingPattern.CELLS) {
-            unreachable = 0;
-            waitUntilUnblocked();
+        } else {
+            stopRolling();
+            if (unreachable >= MowingPattern.CELLS) {
+                unreachable = 0;
+                waitUntilUnblocked();
+            }
         }
         return RobotStatus.WORKING;
     }
@@ -207,7 +215,8 @@ public class RobotLawnmower extends Robot {
     private Drive driveTo(BlockPos target) {
         Vec3 end = Vec3.atBottomCenterOf(target);
         double distance = distanceTo(end);
-        if (distance <= MowerNavigation.TOLERANCE) {
+        // In a hole, it first has to sink down to the grass.
+        if (distance <= MowerNavigation.TOLERANCE && getY() - end.y < 1) {
             return Drive.ARRIVED;
         }
         Path path = getNavigation().getPath();

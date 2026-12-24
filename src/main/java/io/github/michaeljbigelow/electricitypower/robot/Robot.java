@@ -66,8 +66,10 @@ public abstract class Robot extends PathfinderMob {
     private static final int SEARCH_INTERVAL = 100;
     /** How long to wait if no part of the place where it works can be reached. */
     private static final int BLOCKED_INTERVAL = 200;
-    /** The robot gives up if it could not move for this many ticks. */
-    private static final int MAX_STALLED = 40;
+    /** The robot gives up if it did not get anywhere for this many ticks. It needs 12 to turn around. */
+    private static final int MAX_STALLED = 60;
+    /** How far it has to get in that time, in blocks. Less than that is only driving to and fro. */
+    private static final double MIN_PROGRESS = 0.4;
 
     private static final EntityDataAccessor<Integer> DATA_STATUS = SynchedEntityData.defineId(Robot.class, EntityDataSerializers.INT);
 
@@ -91,8 +93,8 @@ public abstract class Robot extends PathfinderMob {
     private int blockedDelay;
     private int drivenTicks;
     private int stalledTicks;
-    private Vec3 lastPosition = Vec3.ZERO;
-    private float lastYRot;
+    /** Where the robot was when it last got somewhere. */
+    private Vec3 lastProgress = Vec3.ZERO;
 
     protected Robot(EntityType<? extends Robot> type, Level level) {
         super(type, level);
@@ -315,20 +317,30 @@ public abstract class Robot extends PathfinderMob {
     /** Has to be called at the beginning of a new way. */
     protected void startDriving() {
         stalledTicks = 0;
+        lastProgress = position();
     }
 
-    /** Whether the robot has been pushing against something for a while. It has to be called once in every tick on the way. */
+    /**
+     * Whether the robot has been pushing against something or turning around in one place for a while. It has to be called once in
+     * every tick on the way.
+     */
     protected boolean isStuck() {
-        boolean moved = position().distanceToSqr(lastPosition) > 1.0E-5 || Math.abs(getYRot() - lastYRot) > 1;
-        stalledTicks = moved ? 0 : stalledTicks + 1;
-        lastPosition = position();
-        lastYRot = getYRot();
+        if (position().distanceTo(lastProgress) > MIN_PROGRESS) {
+            startDriving();
+        } else {
+            stalledTicks++;
+        }
         return stalledTicks > MAX_STALLED;
     }
 
     /** How far it is to there, without the height. */
     protected double distanceTo(Vec3 place) {
         return Math.hypot(place.x - getX(), place.z - getZ());
+    }
+
+    /** Stops at once. Otherwise, it would roll on into the next block, and up on it if that is not high. */
+    void stopRolling() {
+        setDeltaMovement(0, getDeltaMovement().y, 0);
     }
 
     protected void steerTo(Vec3 place) {

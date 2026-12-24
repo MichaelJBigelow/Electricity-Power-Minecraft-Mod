@@ -125,6 +125,50 @@ final class RobotLawnmowerTests {
         });
     }
 
+    /** The holes are hardly wider than the mower. It must not hang on the edge of one and turn around there. */
+    static void getsThroughHoles(GameTestHelper helper) {
+        for (int x = 5; x <= 11; x++) {
+            for (int z = 5; z <= 11; z++) {
+                boolean isHole = x % 2 == 0 && z % 2 == 0;
+                helper.setBlock(new BlockPos(x, GROUND - 1, z), Blocks.GRASS_BLOCK);
+                helper.setBlock(new BlockPos(x, GROUND, z), isHole ? Blocks.SHORT_GRASS : Blocks.GRASS_BLOCK);
+                helper.setBlock(new BlockPos(x, GROUND + 1, z), isHole ? Blocks.AIR : Blocks.SHORT_GRASS);
+            }
+        }
+        mower(helper, HOME.east(), RobotLawnmower.BATTERY_CAPACITY);
+        helper.succeedWhen(() -> helper.forEveryBlockInStructure(
+                pos -> helper.assertFalse(helper.getBlockState(pos).is(Blocks.SHORT_GRASS), "still grass at " + pos)));
+    }
+
+    /** It moves and turns all the time, but it does not get anywhere. */
+    static void givesUpSoonWhenItGetsNowhere(GameTestHelper helper) {
+        lawn(helper, Blocks.AIR);
+        RobotLawnmower mower = mower(helper, HOME, RobotLawnmower.BATTERY_CAPACITY);
+        Vec3 place = mower.position();
+        // The step, and since when. Places that it cannot find a way to only take a tick.
+        long[] current = {-1, 0};
+        helper.onEachTick(() -> {
+            mower.setPos(place.add(helper.getTick() % 2 == 0 ? 0.1 : -0.1, 0, 0));
+            int step = step(helper, mower);
+            long ticks = helper.getTick() - current[1];
+            if (step != current[0]) {
+                current[0] = step;
+                current[1] = helper.getTick();
+                if (ticks > 20) {
+                    helper.succeed();
+                }
+            } else if (ticks > 80) {
+                helper.fail("still tries to get to the same place");
+            }
+        });
+    }
+
+    private static int step(GameTestHelper helper, RobotLawnmower mower) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        mower.saveWithoutId(output);
+        return output.buildResult().getIntOr("step", -1);
+    }
+
     /** It leaves the lawn when the battery gets low, waits until it is full, and goes on by itself. */
     static void chargesAndGoesOn(GameTestHelper helper) {
         lawn(helper, Blocks.AIR);
