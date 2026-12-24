@@ -20,6 +20,7 @@ import io.github.michaeljbigelow.electricitypower.ServerConfig;
  * @param powerBankSupply the most watts that a power bank supplies, and also the most that it charges with
  * @param powerBankCapacity how much a power bank stores, in watt-minutes
  * @param vintageTvLoad the watts that a vintage TV uses while it is on
+ * @param vcrLoad the watts that a VCR uses while there is a tape in it
  * @param vintageRadioLoad the watts that a vintage radio uses while it is on
  * @param electricFireplaceLoad the watts that an electric fireplace uses at full power
  * @param ceilingFanLoad the watts that a ceiling fan uses at full power
@@ -30,7 +31,7 @@ import io.github.michaeljbigelow.electricitypower.ServerConfig;
 public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSupply, int lampLoad,
         int smallWindTurbineSupply, int washingMachineLoad, int microwaveLoad, int chargingStationLoad, int uvLightLoad,
         int recessedLightLoad, int exteriorWallLampLoad, int solarPanelSupply, int powerBankSupply, int powerBankCapacity, int vintageTvLoad,
-        int vintageRadioLoad, int electricFireplaceLoad, int ceilingFanLoad, int chandelierLoad,
+        int vcrLoad, int vintageRadioLoad, int electricFireplaceLoad, int ceilingFanLoad, int chandelierLoad,
         int doorbellLoad, int teleporterLoad) {
     /** The settings of somebody who has not changed anything. */
     public static PowerSettings defaults() {
@@ -42,7 +43,8 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 ServerConfig.EXTERIOR_WALL_LAMP_LOAD.getDefault(),
                 ServerConfig.SOLAR_PANEL_SUPPLY.getDefault(), ServerConfig.POWER_BANK_SUPPLY.getDefault(),
                 ServerConfig.POWER_BANK_CAPACITY.getDefault(), ServerConfig.VINTAGE_TV_LOAD.getDefault(),
-                ServerConfig.VINTAGE_RADIO_LOAD.getDefault(), ServerConfig.ELECTRIC_FIREPLACE_LOAD.getDefault(),
+                ServerConfig.VCR_LOAD.getDefault(), ServerConfig.VINTAGE_RADIO_LOAD.getDefault(),
+                ServerConfig.ELECTRIC_FIREPLACE_LOAD.getDefault(),
                 ServerConfig.CEILING_FAN_LOAD.getDefault(), ServerConfig.CHANDELIER_LOAD.getDefault(),
                 ServerConfig.DOORBELL_LOAD.getDefault(), ServerConfig.TELEPORTER_LOAD.getDefault());
     }
@@ -57,7 +59,8 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 ServerConfig.EXTERIOR_WALL_LAMP_LOAD.get(),
                 ServerConfig.SOLAR_PANEL_SUPPLY.get(), ServerConfig.POWER_BANK_SUPPLY.get(),
                 ServerConfig.POWER_BANK_CAPACITY.get(), ServerConfig.VINTAGE_TV_LOAD.get(),
-                ServerConfig.VINTAGE_RADIO_LOAD.get(), ServerConfig.ELECTRIC_FIREPLACE_LOAD.get(),
+                ServerConfig.VCR_LOAD.get(), ServerConfig.VINTAGE_RADIO_LOAD.get(),
+                ServerConfig.ELECTRIC_FIREPLACE_LOAD.get(),
                 ServerConfig.CEILING_FAN_LOAD.get(), ServerConfig.CHANDELIER_LOAD.get(),
                 ServerConfig.DOORBELL_LOAD.get(), ServerConfig.TELEPORTER_LOAD.get());
     }
@@ -65,14 +68,14 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
     public PowerSettings withMaxRange(int maxRange) {
         return new PowerSettings(maxRange, limits, coalGeneratorSupply, lampLoad, smallWindTurbineSupply, washingMachineLoad,
                 microwaveLoad, chargingStationLoad, uvLightLoad, recessedLightLoad, exteriorWallLampLoad,
-                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vintageRadioLoad,
+                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vcrLoad, vintageRadioLoad,
                 electricFireplaceLoad, ceilingFanLoad, chandelierLoad, doorbellLoad, teleporterLoad);
     }
 
     public PowerSettings withoutLimits() {
         return new PowerSettings(maxRange, false, coalGeneratorSupply, lampLoad, smallWindTurbineSupply, washingMachineLoad,
                 microwaveLoad, chargingStationLoad, uvLightLoad, recessedLightLoad, exteriorWallLampLoad,
-                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vintageRadioLoad,
+                solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vcrLoad, vintageRadioLoad,
                 electricFireplaceLoad, ceilingFanLoad, chandelierLoad, doorbellLoad, teleporterLoad);
     }
 }

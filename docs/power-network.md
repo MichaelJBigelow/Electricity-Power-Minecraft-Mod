@@ -170,6 +170,7 @@ These settings are in the same file as the range (rule 7):
 | `uvLightLoad` | 10 | What a UV Light uses, in watts |
 | `exteriorWallLampLoad` | 10 | What an Exterior Wall Lamp uses, in watts |
 | `vintageTvLoad` | 30 | What a Vintage TV uses while it is on, in watts |
+| `vcrLoad` | 15 | What a VCR uses while there is a tape in it, in watts |
 | `vintageRadioLoad` | 20 | What a Vintage Radio uses while it is on, in watts |
 | `electricFireplaceLoad` | 50 | What an Electric Fireplace uses, in watts |
 | `ceilingFanLoad` | 20 | What a Ceiling Fan uses, in watts |
@@ -302,7 +303,7 @@ A block that stores power overrides `supply(state, settings)` with the most that
 
 A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. A light extends `WiredLightBlock`, like `ExteriorWallLampBlock`, `RecessedLightBlock`, `UvLightBlock` and `ElectricFireplaceBlock`. If it hangs from the ceiling, it extends `CeilingBlock`, like `ChandelierBlock` and `CeilingFanBlock`. `DoorbellBlock` and `TeleporterBlock` are examples that are not lights, and `ChargingStationBlock` is another one. That one has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
 
-A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet that faces it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `FacingMachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `MicrowaveBlock` is an example. `VintageTvBlock` extends `FacingMachineBlock` too, but has no items.
+A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet that faces it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `FacingMachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `MicrowaveBlock` is an example. `VintageTvBlock` extends `FacingMachineBlock` too, but has no items. `VcrBlock` holds one item, but has no dialog.
 
 A light that can be dimmed also implements `DimmableLight` and has its properties `lit` and `power`. It then uses fewer watts behind a dimmer without any more code. A light that is a receiver extends `WiredLightBlock`, which reads the level from `PowerNetwork.powerLevel(pos)` in `onPowerChanged`. A lamp at an outlet extends `LampBlock`, which the outlet tells about a new level. `FloorLampBlock` is an example with two halves.
 

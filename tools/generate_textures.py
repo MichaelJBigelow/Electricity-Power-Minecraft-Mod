@@ -1206,6 +1206,105 @@ def tv_leg():
     return image
 
 
+VCR_PLASTIC = {"base": [(44, 45, 50), (47, 48, 53), (41, 42, 47)], "light": (74, 76, 84), "dark": (26, 27, 31)}
+
+
+def vcr_plastic(seed):
+    """Black plastic. All pictures of the VCR have pixels that are half as wide as those of other blocks, like the TV."""
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (TV_SIZE, TV_SIZE))
+    for y in range(TV_SIZE):
+        for x in range(TV_SIZE):
+            put(image, x, y, rng.choice(VCR_PLASTIC["base"]))
+    return image
+
+
+def vcr_front():
+    """The whole front. The VCR is between the columns 2 and 29 and the rows 22 and 30, and below it are its feet."""
+    image = vcr_plastic(seed=141)
+    fill(image, 2, 22, 29, 22, VCR_PLASTIC["light"])
+    fill(image, 2, 30, 29, 30, VCR_PLASTIC["dark"])
+    # The flap in front of the slot, with a silver line
+    fill(image, 4, 23, 17, 26, (30, 31, 35))
+    fill(image, 4, 23, 17, 23, (92, 95, 104))
+    fill(image, 5, 25, 16, 25, (150, 154, 162))
+    # The rim around the display
+    fill(image, 19, 23, 27, 26, (16, 17, 20))
+    # The row of buttons. The red one is for recording, but nobody has an empty tape.
+    fill(image, 4, 28, 27, 29, (112, 116, 124))
+    for x in range(5, 27, 3):
+        fill(image, x, 28, x + 1, 28, (206, 210, 216))
+        fill(image, x, 29, x + 1, 29, (158, 162, 170))
+    fill(image, 23, 28, 24, 29, (206, 52, 44))
+    return image
+
+
+def vcr_side():
+    """The side with slots for the air. The feet show the lowest row."""
+    image = vcr_plastic(seed=142)
+    fill(image, 0, 22, 31, 22, VCR_PLASTIC["light"])
+    fill(image, 0, 30, 31, 31, VCR_PLASTIC["dark"])
+    for x in range(12, 27, 2):
+        fill(image, x, 25, x, 28, (20, 21, 24))
+    return image
+
+
+def vcr_top():
+    image = vcr_plastic(seed=143)
+    fill(image, 2, 7, 29, 7, VCR_PLASTIC["light"])
+    fill(image, 2, 7, 2, 31, VCR_PLASTIC["light"])
+    fill(image, 29, 8, 29, 31, VCR_PLASTIC["dark"])
+    for y in range(20, 29, 2):  # Slots for the air
+        fill(image, 6, y, 25, y, (22, 23, 27))
+    return image
+
+
+def vcr_back():
+    """The plug shows that power gets in here. The yellow, white and red sockets are for the TV."""
+    image = vcr_plastic(seed=144)
+    fill(image, 2, 22, 29, 22, VCR_PLASTIC["light"])
+    fill(image, 2, 30, 29, 30, VCR_PLASTIC["dark"])
+    fill(image, 12, 23, 19, 29, STEEL["dark"])
+    fill(image, 13, 24, 18, 28, (24, 25, 29))
+    for x in (14, 17):
+        fill(image, x, 25, x, 27, COPPER["light"])
+    for x, color in ((4, (232, 196, 52)), (6, (226, 226, 226)), (8, (206, 52, 44))):
+        put(image, x, 26, color)
+    return image
+
+
+# What the display of the VCR shows, with one letter for each pixel
+VCR_CLOCK = [".....#..#####.....#####.#####",
+             "....##......#.....#...#.#...#",
+             ".....#......#..#..#...#.#...#",
+             ".....#......#..#..#...#.#...#",
+             ".....#..#####.....#...#.#...#",
+             ".....#..#......#..#...#.#...#",
+             ".....#..#......#..#...#.#...#",
+             ".....#..#.........#...#.#...#",
+             "....###.#####.....#####.#####"]
+VCR_PLAY = [".............................",
+            "...#......###.#....#..#.#....",
+            "...##.....#.#.#...#.#.#.#....",
+            "...###....#.#.#...#.#.#.#....",
+            "...####...###.#...###..#.....",
+            "...###....#...#...#.#..#.....",
+            "...##.....#...#...#.#..#.....",
+            "...#......#...###.#.#..#.....",
+            "............................."]
+
+
+def vcr_display(rows, on=True):
+    """Only the upper 14 rows can be seen. The letters are blue-green, and a trace of them is left while they are off."""
+    image = Image.new("RGBA", (TV_SIZE, TV_SIZE))
+    fill(image, 0, 0, 31, 31, (12, 24, 26))
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            if cell == "#":
+                put(image, 1 + x, 3 + y, (110, 255, 226) if on else (18, 38, 40))
+    return image
+
+
 def radio_wood(seed=131):
     """Dark, reddish wood. The grain runs from the top to the bottom."""
     rng = random.Random(seed)
@@ -1620,6 +1719,45 @@ def zombie_jerky():
         lit = (x - 1, y) not in meat or (x, y - 1) not in meat
         color = rng.choice([(122, 62, 40), (132, 70, 44), (110, 76, 42), (104, 92, 48)])
         put(image, x, y, (66, 40, 26) if edge else (164, 104, 66) if lit else color)
+    return image
+
+
+# The videos on the VHS tapes from TvVideo.java, and the color of the label. It is the dye in the recipe.
+VHS_TAPES = {
+    "the_sunshine_makers": (254, 216, 61),
+    "balloon_land": (200, 48, 40),
+    "the_golden_egg": (249, 128, 29),
+    "the_cobweb_hotel": (152, 60, 200),
+    "play_safe": (66, 84, 200),
+    "christmas_once_a_year": (74, 124, 30),
+    "pigs_in_a_polka": (243, 139, 170),
+    "the_friendly_ghost": (246, 250, 250),
+    "doggone_tired": (131, 84, 50),
+    "a_is_for_atom": (128, 210, 36),
+}
+
+
+def vhs_tape(color, seed):
+    """A black cassette with a label that somebody wrote on, and two windows that show the reels."""
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 0, 3, 15, 13, VCR_PLASTIC["base"][0])
+    fill(image, 0, 3, 15, 3, VCR_PLASTIC["light"])
+    fill(image, 0, 3, 0, 13, VCR_PLASTIC["light"])
+    fill(image, 1, 13, 15, 13, VCR_PLASTIC["dark"])
+    fill(image, 15, 4, 15, 13, VCR_PLASTIC["dark"])
+    fill(image, 2, 4, 13, 7, color)
+    fill(image, 2, 7, 13, 7, tuple(round(tone * 0.72) for tone in color))
+    fill(image, 3, 5, 12, 6, (244, 240, 226))
+    x = 4
+    while x < 11:  # The writing
+        length = rng.randint(1, 3)
+        fill(image, x, 5, min(11, x + length - 1), 5, (72, 74, 92))
+        x += length + 1
+    for left in (2, 9):
+        fill(image, left, 9, left + 4, 11, (24, 20, 20))
+        fill(image, left + 1, 9, left + 3, 11, (96, 66, 48))
+        put(image, left + 2, 10, WHITE)
     return image
 
 
@@ -2133,6 +2271,13 @@ BLOCK_TEXTURES = {
     "vintage_tv_screen_on": lambda: animation(tv_screen, frames=16, size=TV_SIZE),
     "vintage_tv_knob": tv_knob,
     "vintage_tv_leg": tv_leg,
+    "vcr_front": vcr_front,
+    "vcr_side": vcr_side,
+    "vcr_top": vcr_top,
+    "vcr_back": vcr_back,
+    "vcr_display": lambda: vcr_display(VCR_CLOCK, on=False),
+    "vcr_display_clock": lambda: animation(lambda turn: vcr_display(VCR_CLOCK, on=turn == 0), frames=2, size=TV_SIZE),
+    "vcr_display_play": lambda: vcr_display(VCR_PLAY),
     "vintage_radio_wood": radio_wood,
     "vintage_radio_front": radio_front,
     "vintage_radio_back": radio_back,
@@ -2224,6 +2369,10 @@ ITEM_TEXTURES = {
 }
 
 
+for number, (video, label) in enumerate(VHS_TAPES.items()):
+    ITEM_TEXTURES[f"vhs_tape_{video}"] = lambda label=label, number=number: vhs_tape(label, seed=200 + number)
+
+
 ENTITY_TEXTURES = {
     "small_wind_turbine_blades": turbine_blades,
     "ceiling_fan_blades": ceiling_fan_blades,
@@ -2310,6 +2459,7 @@ FRAME_TIMES = {
     "washing_machine_front_on": 2,
     "microwave_front_on": 4,
     "vintage_tv_screen_on": 2,
+    "vcr_display_clock": 10,
     "electric_fireplace_flames": 2,
 }
 

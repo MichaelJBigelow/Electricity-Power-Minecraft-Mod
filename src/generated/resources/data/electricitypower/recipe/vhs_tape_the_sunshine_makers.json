@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "vhs_tape",
+  "key": {
+    "D": "minecraft:yellow_dye",
+    "K": "minecraft:dried_kelp",
+    "N": "minecraft:iron_nugget",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    "NDN",
+    "KPK"
+  ],
+  "result": {
+    "id": "electricitypower:vhs_tape_the_sunshine_makers"
+  }
+}

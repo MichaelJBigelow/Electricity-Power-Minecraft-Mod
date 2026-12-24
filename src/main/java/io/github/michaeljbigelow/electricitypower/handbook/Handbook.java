@@ -120,6 +120,8 @@ public final class Handbook {
                     topic("electric_fireplace", ModItems.ELECTRIC_FIREPLACE)
                             .with(settings -> List.of(settings.electricFireplaceLoad())),
                     topic("vintage_tv", ModItems.VINTAGE_TV).with(settings -> List.of(settings.vintageTvLoad())),
+                    topic("vcr", ModItems.VCR).with(settings -> List.of(settings.vcrLoad())),
+                    new Topic("vhs_tapes", true, List.copyOf(ModItems.VHS_TAPES.values()), settings -> List.of()),
                     topic("vintage_radio", ModItems.VINTAGE_RADIO).with(settings -> List.of(settings.vintageRadioLoad())),
                     titled("washing_machine", ModItems.WASHING_MACHINE, ModItems.WASHING_DETERGENT)
                             .with(settings -> List.of(settings.washingMachineLoad())),

@@ -33,6 +33,7 @@ import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.TeleporterBlock;
 import io.github.michaeljbigelow.electricitypower.block.UvLightBlock;
+import io.github.michaeljbigelow.electricitypower.block.VcrBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageRadioBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlock;
@@ -165,6 +166,10 @@ public final class ModBlocks {
     public static final DeferredBlock<VintageTvBlock> VINTAGE_TV = BLOCKS.registerBlock("vintage_tv", VintageTvBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion()
                     .lightLevel(state -> VintageTvBlock.isRunning(state) ? VintageTvBlock.LIGHT : 0));
+
+    public static final DeferredBlock<VcrBlock> VCR = BLOCKS.registerBlock("vcr", VcrBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.METAL)
+                    .noOcclusion());
 
     public static final DeferredBlock<VintageRadioBlock> VINTAGE_RADIO = BLOCKS.registerBlock(
             "vintage_radio", VintageRadioBlock::new,

@@ -7,8 +7,8 @@ import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
-import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
+import io.github.michaeljbigelow.electricitypower.tv.TvProgram;
 import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
@@ -23,13 +23,16 @@ import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
 import org.slf4j.Logger;
 
-/** Plays one video on one TV. It ends when the TV goes to another channel or off, and a new one begins the next time. */
+/**
+ * Plays one video on one TV. It ends when the TV goes off or shows something else, and a new one begins the next time. The sound
+ * always comes from the TV, also for the tape of a VCR.
+ */
 final class TvPlayer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int COLOR_CHANNELS = 4;
 
     private final VintageTvBlockEntity tv;
-    private final TvVideo video;
+    private final TvProgram program;
     private final long startedAt;
     private final CompletableFuture<MotionJpeg> pictures;
     private final Identifier textureId;
@@ -39,23 +42,23 @@ final class TvPlayer {
     private boolean failed;
     private @Nullable BlockSoundPlayer sound;
 
-    TvPlayer(VintageTvBlockEntity tv, TvVideo video, CompletableFuture<MotionJpeg> pictures) {
+    TvPlayer(VintageTvBlockEntity tv, TvProgram program, CompletableFuture<MotionJpeg> pictures) {
         this.tv = tv;
-        this.video = video;
+        this.program = program;
         this.pictures = pictures;
-        startedAt = tv.startedAt();
+        startedAt = program.source().startedAt();
         BlockPos pos = tv.getBlockPos();
         textureId = ElectricityPower.id("tv_screen/" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ());
     }
 
     TvVideo video() {
-        return video;
+        return program.video();
     }
 
     /** Whether this is still what the TV shows. */
     boolean isCurrent(Minecraft minecraft) {
-        return !tv.isRemoved() && tv.getLevel() == minecraft.level && VintageTvBlock.playing(tv.getBlockState()) == video
-                && tv.startedAt() == startedAt;
+        return !tv.isRemoved() && tv.getLevel() == minecraft.level && program.equals(tv.program())
+                && program.source().startedAt() == startedAt;
     }
 
     /** Also called while the game is paused. */
@@ -64,9 +67,9 @@ final class TvPlayer {
             if (!pictures.isDone() || pictures.isCompletedExceptionally()) {
                 return;
             }
-            clock = new PlaybackClock((double) pictures.join().count() / TvVideo.FRAMES_PER_SECOND, tv.secondsSinceStart(),
-                    System.nanoTime());
-            sound = new BlockSoundPlayer(video.sound(), tv.getBlockPos(), clock);
+            clock = new PlaybackClock((double) pictures.join().count() / TvVideo.FRAMES_PER_SECOND,
+                    program.source().secondsSinceStart(), System.nanoTime());
+            sound = new BlockSoundPlayer(video().sound(), tv.getBlockPos(), clock);
         }
         sound.tick(minecraft);
     }
@@ -91,7 +94,7 @@ final class TvPlayer {
             IntBuffer height = stack.mallocInt(1);
             ByteBuffer pixels = STBImage.stbi_load_from_memory(jpeg, width, height, stack.mallocInt(1), COLOR_CHANNELS);
             if (pixels == null) {
-                LOGGER.error("Cannot show the video {}: {}", video.pictures(), STBImage.stbi_failure_reason());
+                LOGGER.error("Cannot show the video {}: {}", video().pictures(), STBImage.stbi_failure_reason());
                 failed = true;
                 return;
             }

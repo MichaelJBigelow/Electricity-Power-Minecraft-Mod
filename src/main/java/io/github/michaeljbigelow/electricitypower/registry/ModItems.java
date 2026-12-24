@@ -8,9 +8,13 @@ import io.github.michaeljbigelow.electricitypower.item.HandbookItem;
 import io.github.michaeljbigelow.electricitypower.item.NavigationTabletItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
 import io.github.michaeljbigelow.electricitypower.item.RobotItem;
+import io.github.michaeljbigelow.electricitypower.item.VhsTapeItem;
 import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
 import io.github.michaeljbigelow.electricitypower.item.WrenchItem;
 import io.github.michaeljbigelow.electricitypower.robot.Robot;
+import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
@@ -62,6 +66,8 @@ public final class ModItems {
             () -> new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.8F).build()));
     public static final DeferredItem<BlockItem> CHARGING_STATION = ITEMS.registerSimpleBlockItem(ModBlocks.CHARGING_STATION);
     public static final DeferredItem<BlockItem> VINTAGE_TV = ITEMS.registerSimpleBlockItem(ModBlocks.VINTAGE_TV);
+    public static final DeferredItem<BlockItem> VCR = ITEMS.registerSimpleBlockItem(ModBlocks.VCR);
+    public static final Map<TvVideo, DeferredItem<VhsTapeItem>> VHS_TAPES = vhsTapes();
     public static final DeferredItem<BlockItem> VINTAGE_RADIO = ITEMS.registerSimpleBlockItem(ModBlocks.VINTAGE_RADIO);
     public static final DeferredItem<BlockItem> ELECTRIC_FIREPLACE = ITEMS.registerSimpleBlockItem(ModBlocks.ELECTRIC_FIREPLACE);
     public static final DeferredItem<BlockItem> TELEPORTER = ITEMS.registerSimpleBlockItem(ModBlocks.TELEPORTER);
@@ -89,5 +95,14 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem(ModBlocks.CREATIVE_POWER_SOURCE);
 
     private ModItems() {
+    }
+
+    private static Map<TvVideo, DeferredItem<VhsTapeItem>> vhsTapes() {
+        Map<TvVideo, DeferredItem<VhsTapeItem>> tapes = new EnumMap<>(TvVideo.class);
+        for (TvVideo video : TvVideo.TAPES) {
+            tapes.put(video, ITEMS.registerItem(video.tapeId(), properties -> new VhsTapeItem(video, properties),
+                    () -> new Item.Properties().stacksTo(1)));
+        }
+        return tapes;
     }
 }

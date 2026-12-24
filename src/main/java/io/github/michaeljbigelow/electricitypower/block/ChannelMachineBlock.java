@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Something with channels that is plugged in at the back: the TV and the radio. A right-click goes to the next channel, and
@@ -57,7 +58,8 @@ public abstract class ChannelMachineBlock extends FacingMachineBlock {
     }
 
     private void turnKnob(BlockState state, ServerLevel level, BlockPos pos, Player player) {
-        BlockState next = next(state);
+        // Nobody would notice another channel while something else is on, so it only turns off.
+        BlockState next = isRunning(state) && describeOtherSource(level, pos) != null ? state.setValue(ON, false) : next(state);
         level.setBlockAndUpdate(pos, next);
         level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, next.getValue(ON) ? 0.8F : 0.6F);
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, next));
@@ -87,7 +89,13 @@ public abstract class ChannelMachineBlock extends FacingMachineBlock {
             return Component.translatable(getDescriptionId()
                     + (isOverloaded(state, level, pos) ? OVERLOADED_SUFFIX : NO_POWER_SUFFIX));
         }
-        return describeChannel(state.getValue(CHANNEL));
+        Component otherSource = describeOtherSource(level, pos);
+        return otherSource != null ? otherSource : describeChannel(state.getValue(CHANNEL));
+    }
+
+    /** What the player reads if something else than the channel is on, or null if nothing is. */
+    protected @Nullable Component describeOtherSource(ServerLevel level, BlockPos pos) {
+        return null;
     }
 
     /** What the player reads after changing the channel. */

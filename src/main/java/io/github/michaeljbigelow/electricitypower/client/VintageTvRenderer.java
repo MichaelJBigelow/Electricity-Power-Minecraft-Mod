@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
+import io.github.michaeljbigelow.electricitypower.tv.TvProgram;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -72,9 +73,11 @@ public class VintageTvRenderer implements BlockEntityRenderer<VintageTvBlockEnti
         int channel = block.getValue(VintageTvBlock.CHANNEL);
         state.facing = block.getValue(VintageTvBlock.FACING).toYRot();
         state.running = VintageTvBlock.isRunning(block);
-        boolean plays = VintageTvBlock.playing(block) != null;
-        state.showsNumber = !plays || tv.getLevel() == null || tv.getLevel().getGameTime() - tv.startedAt() < NUMBER_TICKS;
-        state.picture = plays ? TvPlayers.picture(tv) : null;
+        TvProgram program = tv.program();
+        // The tape of a VCR is not on any channel.
+        state.showsNumber = program == null || program.source() == tv && (tv.getLevel() == null
+                || tv.getLevel().getGameTime() - tv.startedAt() < NUMBER_TICKS);
+        state.picture = program == null ? null : TvPlayers.picture(tv);
         state.channel = Component.literal(Integer.toString(channel));
     }
 
