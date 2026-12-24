@@ -221,14 +221,14 @@ final class ConfigToolTests {
         return player.getMainHandItem().onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, hit)).consumesAction();
     }
 
-    static void opensOnlyWhileSneaking(GameTestHelper helper) {
-        // The doorbell has a dialog of its own, which also opens while sneaking.
-        for (Block block : List.of(ModBlocks.OUTLET.get(), ModBlocks.DOORBELL.get(), ModBlocks.RECESSED_LIGHT.get())) {
-            helper.assertTrue(opensDialog(helper, block, true, GameType.SURVIVAL), "no dialog for " + block);
-            helper.assertFalse(opensDialog(helper, block, false, GameType.SURVIVAL), "a dialog without sneaking for " + block);
-            helper.assertFalse(opensDialog(helper, block, true, GameType.ADVENTURE), "a dialog in adventure mode for " + block);
+    static void opensOnARightClick(GameTestHelper helper) {
+        // Some of them do something else on a right-click without the tool.
+        for (Block block : List.of(ModBlocks.OUTLET.get(), ModBlocks.SWITCH.get(), ModBlocks.AUTOMATIC_TIMER.get(), ModBlocks.DOORBELL.get(), ModBlocks.RECESSED_LIGHT.get())) {
+            helper.assertTrue(opensDialog(helper, block, false, GameType.SURVIVAL), "no dialog for " + block);
+            helper.assertFalse(opensDialog(helper, block, true, GameType.SURVIVAL), "a dialog while sneaking for " + block);
+            helper.assertFalse(opensDialog(helper, block, false, GameType.ADVENTURE), "a dialog in adventure mode for " + block);
         }
-        helper.assertFalse(opensDialog(helper, Blocks.STONE, true, GameType.SURVIVAL), "a dialog for stone");
+        helper.assertFalse(opensDialog(helper, Blocks.STONE, false, GameType.SURVIVAL), "a dialog for stone");
         helper.succeed();
     }
 

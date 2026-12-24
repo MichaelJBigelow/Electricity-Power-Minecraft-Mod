@@ -110,10 +110,11 @@ It is made of three iron ingots and a copper ingot, and it never breaks:
 
 ### Choosing the sides with the Config Tool
 
-With the **Config Tool**, you choose for each side of a block whether power goes in, comes out, does both or neither. Sneak and right-click a block with it to open a dialog that shows the block unwrapped, as if it was a paper box:
+With the **Config Tool**, you choose for each side of a block whether power goes in, comes out, does both or neither. Right-click a block with it to open a dialog that shows the block unwrapped, as if it was a paper box:
 
 ![The dialog of the Config Tool for a wired block, with the settings Disabled, Input, Output and Both](images/config-tool.png)
 
+- While you hold the tool, a right-click does not use the block itself: it does not turn a Switch on or off, for example. While you sneak, the tool does nothing.
 - **Click** a side to go to its next setting: Disabled, Input, Output, Both. A **right-click** goes back. The block changes right away, and its [marker](#markers) as well.
 - The front of a block is what the block itself has as its front. On blocks without one, it is the side facing you.
 - **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, or the bottom of a light.
