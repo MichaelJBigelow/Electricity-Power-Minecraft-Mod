@@ -306,6 +306,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("#W#")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.TELEPORTER)
+                .define('C', Items.COPPER_INGOT)
+                .define('E', Items.ENDER_PEARL)
+                .define('R', Items.REDSTONE)
+                .define('W', ModItems.WIRE)
+                .define('#', Items.IRON_INGOT)
+                .pattern("CEC")
+                .pattern("RWR")
+                .pattern("###")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.TOOLS, ModItems.ROBOT_LAWNMOWER)
                 .define('#', Items.IRON_INGOT)
                 .define('R', Items.REDSTONE)

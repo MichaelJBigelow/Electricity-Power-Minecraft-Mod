@@ -11,6 +11,7 @@ import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModSounds;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import io.github.michaeljbigelow.electricitypower.teleporter.RenameTeleporterPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -38,6 +39,7 @@ public class ElectricityPower {
         ModMenuTypes.MENU_TYPES.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        modEventBus.addListener(RenameTeleporterPayload::register);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }
 

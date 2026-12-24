@@ -37,6 +37,7 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.COAL_GENERATOR, CoalGeneratorScreen::new);
         SCREENS.registerScreen(ModMenuTypes.PAINTBRUSH, PaintbrushScreen::new);
         SCREENS.registerScreen(ModMenuTypes.CONFIG_TOOL, ConfigToolScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.TELEPORTER, TeleporterScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOT_LAWNMOWER, RobotLawnmowerScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOTIC_VACUUM, RoboticVacuumScreen::new);
         RENDERERS.<SmallWindTurbineBlockEntity, SmallWindTurbineRenderer.State>registerRenderer(

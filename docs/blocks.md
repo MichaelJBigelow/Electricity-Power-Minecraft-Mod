@@ -117,8 +117,8 @@ With the **Config Tool**, you choose for each side of a block whether power goes
 - While you hold the tool, a right-click does not use the block itself: it does not turn a Switch on or off, for example. While you sneak, the tool does nothing.
 - **Click** a side to go to its next setting: Disabled, Input, Output, Both. A **right-click** goes back. The block changes right away, and its [marker](#markers) as well.
 - The front of a block is what the block itself has as its front. On blocks without one, it is the side facing you.
-- **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, or the bottom of a light.
-- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, Doorbells, Coal Generators, Power Banks, UV Lights, [Recessed Lights](#recessed-light) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
+- **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, the bottom of a light, or the top of a Teleporter.
+- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, Doorbells, Coal Generators, Power Banks, UV Lights, [Recessed Lights](#recessed-light), [Teleporters](#teleporter) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
 - A generator can only have outputs. On a logic gate, a Booster and a Redstone Converter, each side keeps its job, but you can disable it. On a Redstone Relay, only the two copper ends can be changed.
 - If a block that only uses power, like a UV Light, gets an **output**, it passes on what arrives. It then counts like a wire for the [range](power-network.md#7-range).
 
@@ -561,7 +561,7 @@ If you press the button again while the chime still plays, it does not start fro
 
 The Paintbrush turns the block into a different one. The block entity stays (`shouldChangedStateKeepBlockEntity`), and so does the chime. But the game forgets that the button has to come out again, so `DoorbellBlock.onPlace` reminds it.
 
-When a player sneaks with something in the hands, the game does not tell the block about the click. `DoorbellClicks` changes that for the doorbell.
+When a player sneaks with something in the hands, the game does not tell the block about the click. `SneakClicks` changes that for the doorbell and the [Teleporter](#teleporter).
 
 To change a chime, edit `tools/make_doorbell_chimes.py`, run it and compare the lengths with `DoorbellChime`.
 
@@ -826,6 +826,49 @@ C D C        P = any planks, C = copper ingot, D = glowstone dust, # = iron ingo
 ### In the code
 
 `ElectricFireplaceBlock` is a [light](power-network.md#how-to-add-a-new-kind-of-block-to-the-network) that also has a dialog and heat. A node may only depend on its block state, so the properties `back_open` and `bottom_open` say whether power can get in there. They are false while the block there gives power but is not a wire. `FireplaceHeat` has everything that the heat does.
+
+## Teleporter
+
+Stand on it and press the key to **sneak**, and you are on another Teleporter. It does not matter how far away that one is, and it can also be in a different dimension.
+
+![Teleporters with a blue and with a red circle, and the dialog with a list of destinations](images/teleporter.png)
+
+- It needs **200 W**, all the time and not only during a trip. That is as much as two burning Coal Generators supply. It needs no outlet: power gets in on **all sides but the top**.
+- The circle at the top glows **blue** while there is enough power. Otherwise it is **red** and much fainter, and you cannot leave.
+- Only the Teleporter that you **leave** needs power. You can also arrive at one with a red circle, but then you have to walk home.
+- One press of the key is one trip. To go back, let go of the key and press it again. That needs a destination and power at the other end as well.
+- You need room for standing there: the two blocks above the destination have to be free. A carpet is fine.
+- If something is wrong, you stay where you are and see the reason above the hotbar.
+- With the [Config Tool](#choosing-the-sides-with-the-config-tool), you can disable sides, or let it pass power on to the next Teleporter.
+
+### Choosing the destination
+
+**Sneak and right-click** a Teleporter to open its dialog. That also works with a tool in your hand, but not with a block, because sneaking places it. Stand **next to** it for that: if you stand on it, you are gone as soon as you sneak, unless it has no destination yet.
+
+- The **identifier** of a Teleporter are its coordinates, so no two of them have the same one in a dimension.
+- You can also give it a **name** with up to 32 characters. It is only there to help you find it in the list, so two of them may have the same name.
+- Below that, there is a list of **all other Teleporters** of the world with their names and coordinates. The nearest ones come first, and those in other dimensions last. A click chooses the destination, which has an orange frame, and a click on the chosen one forgets it.
+- Every Teleporter has its own destination. If A leads to B, B can lead to A, to C or to nowhere.
+
+If the destination was broken, the list still shows it in red until you choose a different one. A new Teleporter at the same place works again. The name and the destination are lost when you break a Teleporter.
+
+It is made of an ender pearl, two copper ingots, two pieces of redstone dust, a Wire and three iron ingots:
+
+```text
+C E C
+R W R        C = copper ingot, E = ender pearl, R = redstone dust, W = Wire, # = iron ingot
+# # #
+```
+
+### In the code
+
+`TeleporterBlockEntity` keeps the name and the destination. `TeleporterDirectory` in the `teleporter` package is saved with the world and lists all Teleporters, because the dialog also has to know those in chunks that are not loaded. Every Teleporter adds itself when its chunk is loaded, so the list repairs itself after `/clone`, for example.
+
+`TeleporterTrips` notices when a player presses the key, and decides whether the trip can start. It asks for the key and not for whether the player sneaks, because the game does not update that while a player waits for a different dimension to load.
+
+The server sends the list once, when the dialog opens. A click only sends the index, like in the other dialogs. The name is a text, so it has a message of its own: `RenameTeleporterPayload`.
+
+The model puts the circle on top of the block as a second layer, which glows. `TeleporterBlock.HOUSING` lets the light only out at the top.
 
 ## Flashlight
 

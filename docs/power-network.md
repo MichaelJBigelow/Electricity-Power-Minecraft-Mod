@@ -20,7 +20,7 @@ A [Recessed Light](blocks.md#recessed-light) conducts too, and uses power itself
 
 Players can change the faces of full blocks with the [Config Tool](blocks.md#choosing-the-sides-with-the-config-tool). A receiver that gets an output that way conducts from then on, and still uses power.
 
-A node with inputs that neither emits nor conducts is a **receiver**, such as a Charging Station, an Exterior Wall Lamp, a UV Light, a Chandelier, a Ceiling Fan, an Electric Fireplace or a Doorbell.
+A node with inputs that neither emits nor conducts is a **receiver**, such as a Charging Station, an Exterior Wall Lamp, a UV Light, a Chandelier, a Ceiling Fan, an Electric Fireplace, a Doorbell or a Teleporter.
 
 ### 2. Connections have a direction
 
@@ -105,16 +105,16 @@ A block can decide what it emits depending on its own powered inputs. Logic gate
 
 ### 9. Supply and load
 
-Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets, Charging Stations, Exterior Wall Lamps, UV Lights, Chandeliers, Ceiling Fans, Electric Fireplaces and Doorbells that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
+Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets, Charging Stations, Exterior Wall Lamps, UV Lights, Chandeliers, Ceiling Fans, Electric Fireplaces, Doorbells and Teleporters that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
 
 - The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, a Small Wind Turbine 20 W, or 40 W during a thunderstorm, and a Solar Panel 40 W while the sun shines on it. A Power Bank adds the 100 W that it can supply, unless it is empty. A Creative Power Source is unlimited. A [Redstone Converter](blocks.md#redstone-converter) that turns redstone into electricity supplies 0 W, so its power can switch a gate but not run a lamp.
-- The **load** is what the appliances in front of its outlets use together. A Lamp or a [Floor Lamp](blocks.md#floor-lamp) uses 10 W. It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both. An [Exterior Wall Lamp](blocks.md#exterior-wall-lamp) a [Recessed Light](blocks.md#recessed-light) and a [UV Light](blocks.md#uv-light) use 10 W too, but take them directly from a block next to them. An [Electric Fireplace](blocks.md#electric-fireplace) does the same with 50 W, a [Chandelier](blocks.md#chandelier) with 10 W, a [Ceiling Fan](blocks.md#ceiling-fan) with 20 W and a [Doorbell](blocks.md#doorbell) with 5 W.
+- The **load** is what the appliances in front of its outlets use together. A Lamp or a [Floor Lamp](blocks.md#floor-lamp) uses 10 W. It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both. An [Exterior Wall Lamp](blocks.md#exterior-wall-lamp) a [Recessed Light](blocks.md#recessed-light) and a [UV Light](blocks.md#uv-light) use 10 W too, but take them directly from a block next to them. An [Electric Fireplace](blocks.md#electric-fireplace) does the same with 50 W, a [Chandelier](blocks.md#chandelier) with 10 W, a [Ceiling Fan](blocks.md#ceiling-fan) with 20 W, a [Doorbell](blocks.md#doorbell) with 5 W and a [Teleporter](blocks.md#teleporter) with 200 W.
 - A light that is [dimmed](#11-dimmed-power) counts with fewer watts.
 - A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station is not plugged in and counts in the circuit of the block below it. It pauses during an overload, like everything at the outlets.
 - What a Power Bank charges with is not part of the load, so a bank never overloads a circuit.
 - Wires, junctions, switches, Dimmer Switches, Automatic Timers, Daylight Sensors, Power Meters, boosters, logic gates, Redstone Converters and Redstone Relays use nothing.
 
-If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light, its Exterior Wall Lamps, UV Lights, Chandeliers and Electric Fireplaces go dark, and its Ceiling Fans stop. The wires keep their power, also behind an outlet, and the generators keep burning.
+If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light, its Exterior Wall Lamps, UV Lights, Chandeliers and Electric Fireplaces go dark, its Ceiling Fans stop, and its Teleporters do not take anybody anywhere. The wires keep their power, also behind an outlet, and the generators keep burning.
 
 An example with one generator and eleven lamps:
 
@@ -175,6 +175,7 @@ These settings are in the same file as the range (rule 7):
 | `ceilingFanLoad` | 20 | What a Ceiling Fan uses, in watts |
 | `chandelierLoad` | 10 | What a Chandelier uses, in watts |
 | `doorbellLoad` | 5 | What a Doorbell uses, whether it rings or not, in watts |
+| `teleporterLoad` | 200 | What a Teleporter uses, whether somebody travels or not, in watts |
 
 The watts of the lights, the Electric Fireplace and the Ceiling Fan are for full power.
 
@@ -299,7 +300,7 @@ Wires do not show whether they have power. As an operator you can use:
 
 A block that stores power overrides `supply(state, settings)` with the most that it can give, and `intake(state, settings)` with the most that it can take in, or 0 if it is full. Both only depend on the block state. In every tick, its block entity asks `PowerNetwork.storedWatts(pos)` how many watts go in or out. `PowerBankBlock` and `PowerBankBlockEntity` are the example.
 
-A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. A light extends `WiredLightBlock`, like `ExteriorWallLampBlock`, `RecessedLightBlock`, `UvLightBlock` and `ElectricFireplaceBlock`. If it hangs from the ceiling, it extends `CeilingBlock`, like `ChandelierBlock` and `CeilingFanBlock`. `DoorbellBlock` is an example that is not a light, and `ChargingStationBlock` is another one. That one has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
+A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. A light extends `WiredLightBlock`, like `ExteriorWallLampBlock`, `RecessedLightBlock`, `UvLightBlock` and `ElectricFireplaceBlock`. If it hangs from the ceiling, it extends `CeilingBlock`, like `ChandelierBlock` and `CeilingFanBlock`. `DoorbellBlock` and `TeleporterBlock` are examples that are not lights, and `ChargingStationBlock` is another one. That one has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
 
 A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet that faces it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `FacingMachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `MicrowaveBlock` is an example. `VintageTvBlock` extends `FacingMachineBlock` too, but has no items.
 

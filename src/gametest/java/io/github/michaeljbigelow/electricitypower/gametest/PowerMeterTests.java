@@ -161,7 +161,7 @@ final class PowerMeterTests {
                 settings.exteriorWallLampLoad(), settings.solarPanelSupply(), settings.powerBankSupply(),
                 settings.powerBankCapacity(), settings.vintageTvLoad(), settings.vintageRadioLoad(),
                 settings.electricFireplaceLoad(), settings.ceilingFanLoad(), settings.chandelierLoad(),
-                settings.doorbellLoad());
+                settings.doorbellLoad(), settings.teleporterLoad());
     }
 
     /** For each pair of sides: power gets from one to the other, unless one of them is the front. */

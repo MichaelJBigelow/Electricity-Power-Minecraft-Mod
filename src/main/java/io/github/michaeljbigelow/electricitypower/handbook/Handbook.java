@@ -127,6 +127,7 @@ public final class Handbook {
                             .with(settings -> List.of(settings.microwaveLoad())),
                     titled("charging_station", ModItems.CHARGING_STATION, ModItems.FLASHLIGHT)
                             .with(settings -> List.of(settings.chargingStationLoad())),
+                    topic("teleporter", ModItems.TELEPORTER).with(settings -> List.of(settings.teleporterLoad())),
                     topic("robot_lawnmower", ModItems.ROBOT_LAWNMOWER).with(settings -> List.of(RobotLawnmower.STATION_RANGE)),
                     topic("robotic_vacuum", ModItems.ROBOTIC_VACUUM).with(settings -> List.of(RoboticVacuum.RANGE))),
             chapter("logic",

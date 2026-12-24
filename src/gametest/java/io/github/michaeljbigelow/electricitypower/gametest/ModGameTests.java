@@ -104,6 +104,22 @@ public final class ModGameTests {
         add(tests, "doorbell_front_faces_the_player", DoorbellTests::frontFacesThePlayer);
         add(tests, "doorbell_corrects_a_wrong_state", DoorbellTests::correctsAWrongState);
         add(tests, "doorbell_has_recipe", DoorbellTests::hasRecipe);
+        add(tests, "teleporter_takes_power_on_all_sides_but_the_top", 200, TeleporterTests::takesPowerOnAllSidesButTheTop);
+        add(tests, "teleporter_needs_200_watts", TeleporterTests::needs200Watts);
+        add(tests, "teleporter_passes_power_on_with_the_config_tool", TeleporterTests::passesPowerOnWithTheConfigTool);
+        add(tests, "teleporter_takes_the_player_there_and_back", TeleporterTests::takesThePlayerThereAndBack);
+        add(tests, "teleporter_only_works_while_standing_on_it", TeleporterTests::onlyWorksWhileStandingOnIt);
+        add(tests, "teleporter_stays_without_power_or_destination", TeleporterTests::staysWithoutPowerOrDestination);
+        add(tests, "teleporter_stays_if_there_is_no_room", TeleporterTests::staysIfThereIsNoRoom);
+        add(tests, "teleporter_works_between_dimensions", TeleporterTests::worksBetweenDimensions);
+        add(tests, "teleporter_dialog_chooses_the_destination", TeleporterTests::dialogChoosesTheDestination);
+        add(tests, "teleporter_dialog_shows_a_missing_destination", TeleporterTests::dialogShowsAMissingDestination);
+        add(tests, "teleporter_dialog_is_the_same_on_the_client", TeleporterTests::dialogIsTheSameOnTheClient);
+        add(tests, "teleporter_directory_knows_all_teleporters", TeleporterTests::directoryKnowsAllTeleporters);
+        add(tests, "teleporter_settings_are_saved", TeleporterTests::settingsAreSaved);
+        add(tests, "teleporter_sneaking_opens_the_dialog", TeleporterTests::sneakingOpensTheDialog);
+        add(tests, "teleporter_corrects_a_wrong_state", TeleporterTests::correctsAWrongState);
+        add(tests, "teleporter_has_recipe", TeleporterTests::hasRecipe);
         add(tests, "uv_light_needs_a_wire_at_the_top", 600, UvLightTests::needsAWireAtTheTop);
         // No lamp of another test may shine into these.
         addAlone(tests, "uv_light_shines_only_downwards", 20_000, UvLightTests::shinesOnlyDownwards);

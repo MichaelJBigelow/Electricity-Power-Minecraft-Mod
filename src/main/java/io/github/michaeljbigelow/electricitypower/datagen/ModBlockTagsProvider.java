@@ -49,6 +49,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.WASHING_MACHINE.unwrapKey().orElseThrow(),
                 ModBlocks.MICROWAVE.unwrapKey().orElseThrow(),
                 ModBlocks.CHARGING_STATION.unwrapKey().orElseThrow(),
+                ModBlocks.TELEPORTER.unwrapKey().orElseThrow(),
                 ModBlocks.CREATIVE_POWER_SOURCE.unwrapKey().orElseThrow());
 
         tag(BlockTags.MINEABLE_WITH_AXE).add(
