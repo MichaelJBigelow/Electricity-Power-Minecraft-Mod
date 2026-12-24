@@ -2,8 +2,8 @@ package io.github.michaeljbigelow.electricitypower.robot;
 
 import io.github.michaeljbigelow.electricitypower.block.AutomaticTimerBlock;
 import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlock;
+import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
-import io.github.michaeljbigelow.electricitypower.menu.RobotMenu;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
@@ -19,8 +19,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -29,6 +32,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -45,7 +49,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A machine that drives around on its own battery, and to a Charging Station when that gets low. A right-click turns it on and
+ * A machine that drives around on its own battery, and to a Charging Station when that gets low. It collects items in a bin, and
+ * empties that into the station. A right-click turns it on and
  * off, and sneaking opens the dialog. A player who hits it picks it up.
  *
  * <p>It is a mob only because mobs can move through the world. Nothing else about it is alive.
@@ -55,6 +60,9 @@ public abstract class Robot extends PathfinderMob {
     public static final int BATTERY_CAPACITY = 300;
     /** The robot drives to a Charging Station when this much of the charge is left. */
     public static final float LOW_BATTERY = 0.2F;
+
+    /** How many slots the bin has. */
+    public static final int BIN_SIZE = 9;
 
     private static final String KEY = "entity.electricitypower.robot.";
     public static final String TURNED_ON_KEY = KEY + "turned_on";
@@ -71,6 +79,9 @@ public abstract class Robot extends PathfinderMob {
     /** How far it has to get in that time, in blocks. Less than that is only driving to and fro. */
     private static final double MIN_PROGRESS = 0.4;
 
+    /** How far the robot reaches items from its side. The lanes are a block wide, so it has to reach the edge of the block. */
+    private static final double REACH = 0.3;
+
     private static final EntityDataAccessor<Integer> DATA_STATUS = SynchedEntityData.defineId(Robot.class, EntityDataSerializers.INT);
 
     /** How it goes on the way to somewhere. */
@@ -85,6 +96,15 @@ public abstract class Robot extends PathfinderMob {
     private boolean needsCharge;
     /** The place where the robot was put down. */
     protected @Nullable BlockPos home;
+    private final SimpleContainer bin = new SimpleContainer(BIN_SIZE) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            binFull = false;
+        }
+    };
+    /** Set when an item did not fit, and until somebody takes something out. */
+    private boolean binFull;
 
     // The rest is worked out again after loading.
     /** The Charging Station that the robot is driving to. */
@@ -131,22 +151,67 @@ public abstract class Robot extends PathfinderMob {
     /** Drives on for a tick, on the way that {@link #chooseStation} found. */
     protected abstract Drive driveToStation(BlockPos station);
 
-    /** Something that keeps the robot from working although it has enough charge, or null if there is nothing. */
-    protected @Nullable RobotStatus problem() {
-        return null;
-    }
-
     /** What a player should know who turns the robot on, or null if everything is fine. */
     public @Nullable Component warning() {
         return battery.isEmpty() ? Component.translatable(EMPTY_KEY) : null;
     }
 
-    protected AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
-        return new RobotMenu(containerId, this);
+    protected abstract AbstractContainerMenu createMenu(int containerId, Inventory inventory);
+
+    /** What the robot has collected. */
+    public Container bin() {
+        return bin;
     }
 
-    /** Leaves everything behind that the item cannot keep. */
-    protected void dropContents(ServerLevel level) {
+    protected boolean isBinFull() {
+        return binFull;
+    }
+
+    /** Puts something into the bin, or as much as fits. Returns the rest. */
+    protected ItemStack putIntoBin(ItemStack stack) {
+        ItemStack rest = bin.addItem(stack.copy());
+        if (!rest.isEmpty()) {
+            binFull = true;
+        }
+        return rest;
+    }
+
+    /** Picks up the items around the robot. */
+    protected void collectItems(ServerLevel level) {
+        AABB reach = getBoundingBox().inflate(REACH, 0.2, REACH);
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, reach,
+                entity -> entity.isAlive() && !entity.hasPickUpDelay())) {
+            int count = item.getItem().getCount();
+            ItemStack rest = putIntoBin(item.getItem());
+            if (rest.getCount() < count) {
+                take(item, count - rest.getCount());
+                playSound(SoundEvents.ITEM_PICKUP, 0.2F, 0.8F);
+            }
+            if (rest.isEmpty()) {
+                item.discard();
+            } else {
+                item.setItem(rest);
+                leaveBehind(item);
+            }
+        }
+    }
+
+    /** Called for an item that does not fit into the bin. */
+    protected void leaveBehind(ItemEntity item) {
+    }
+
+    /** Leaves everything in the Charging Station below, or as much as fits. That needs no power. */
+    private void emptyBin(ServerLevel level) {
+        BlockPos current = bin.isEmpty() ? null : currentStation();
+        if (current != null && level.getBlockEntity(current) instanceof ChargingStationBlockEntity station
+                && station.collectDust(bin)) {
+            playSound(SoundEvents.BUNDLE_DROP_CONTENTS, 0.5F, 0.8F);
+        }
+    }
+
+    /** The item cannot keep what is in the bin. */
+    private void dropContents(ServerLevel level) {
+        bin.removeAllItems().forEach(stack -> spawnAtLocation(level, stack));
     }
 
     @Override
@@ -209,6 +274,9 @@ public abstract class Robot extends PathfinderMob {
             getNavigation().stop();
             forgetWay();
             station = null;
+            if (on) {
+                emptyBin(level);
+            }
         }
     }
 
@@ -226,11 +294,10 @@ public abstract class Robot extends PathfinderMob {
         if (battery.isEmpty() && current == null) {
             return RobotStatus.EMPTY;
         }
-        RobotStatus problem = problem();
-        if (problem != null) {
+        if (binFull) {
             // It waits for help at the station, where a player finds it.
             RobotStatus parked = park(level);
-            return parked.isDriving() ? parked : problem;
+            return parked.isDriving() ? parked : RobotStatus.BIN_FULL;
         }
         if (needsCharge || !settings.isActiveAt(AutomaticTimerBlock.minuteOfDay(level))) {
             return park(level);
@@ -379,7 +446,7 @@ public abstract class Robot extends PathfinderMob {
     }
 
     /** The item keeps the charge, the settings and the name. */
-    private ItemStack asItem() {
+    protected ItemStack asItem() {
         ItemStack stack = new ItemStack(item());
         stack.set(ModDataComponents.BATTERY.get(), battery);
         if (!settings.equals(RobotSettings.DEFAULT)) {
@@ -525,6 +592,7 @@ public abstract class Robot extends PathfinderMob {
         output.putBoolean("on", on);
         output.putBoolean("needs_charge", needsCharge);
         output.storeNullable("home", BlockPos.CODEC, home);
+        ContainerHelper.saveAllItems(output.child("bin"), bin.getItems());
     }
 
     @Override
@@ -535,5 +603,7 @@ public abstract class Robot extends PathfinderMob {
         on = input.getBooleanOr("on", true);
         needsCharge = input.getBooleanOr("needs_charge", false);
         home = input.read("home", BlockPos.CODEC).orElse(null);
+        bin.clearContent();
+        ContainerHelper.loadAllItems(input.childOrEmpty("bin"), bin.getItems());
     }
 }

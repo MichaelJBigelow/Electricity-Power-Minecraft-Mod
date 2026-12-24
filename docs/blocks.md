@@ -621,7 +621,7 @@ It is as high as a slab and charges one tool at a time. The bar in the dialog sh
 
 A [Robot Lawnmower](#robot-lawnmower) or a [Robotic Vacuum](#robotic-vacuum) drives onto the station and charges there, also while there is a tool inside.
 
-The station also has a **dust bin** with 27 slots, three times as many as the vacuum. Whenever a Robotic Vacuum stops on the station, it leaves everything that it has collected there, even if the station has no power. You take the items out in the dialog. A hopper below the station can do that too, but then the station gets no power there. Only a vacuum can put something in.
+The station also has a **dust bin** with 27 slots, three times as many as a robot. Whenever a Robotic Vacuum or a Robot Lawnmower stops on the station, it leaves everything that it has collected there, even if the station has no power. You take the items out in the dialog. A hopper below the station can do that too, but then the station gets no power there. Only a robot can put something in.
 
 Put it on any block that has an **electricity output at the top**:
 
@@ -797,14 +797,27 @@ An electric mower as large as a slab. Put it on your lawn, and it starts right a
 ![The Robot Lawnmower at work and on a Charging Station, and its dialog](images/robot-lawnmower.png)
 
 - It mows the **20 x 20 blocks** around the place where you put it down: 10 blocks to the west and to the north of it, and 9 to the east and to the south. It goes up and down in lanes, and drives around obstacles.
-- It cuts short and tall grass, ferns and dry grass. **Flowers, saplings and crops stay.** Nothing drops.
+- It cuts short and tall grass, ferns and dry grass. **Flowers, saplings and crops stay**, unless you [choose them](#plants).
+- What the plants drop goes into its **collector**, which has 9 slots, and so do the **items that lie on its way**.
 - It gets up and down a single block, but not through doors, fences or water. The lawn can be up to 8 blocks higher or lower than the starting point.
 - **Right-click** turns it off and on, and shows the charge.
 - **Sneak and right-click** opens the dialog, where you choose when it works:
   - **Always**, the default: day and night.
   - **Daytime**: from 6 AM to 6 PM.
   - **Schedule**: from one time to another, in steps of 15 minutes. It can go past midnight.
-- **Hit it once** to pick it up. The item keeps the charge and the settings, but the lawn is wherever you put it down next.
+- **Hit it once** to pick it up. The item keeps the charge, the settings and the plants, but the lawn is wherever you put it down next. What was in the collector drops.
+
+### Plants
+
+![The settings, the plants and the collector in the dialog of the Robot Lawnmower](images/robot-lawnmower-dialog.png)
+
+The button **Plants** in the dialog shows all plants that the mower can cut: grass, bushes, flowers, mushrooms, saplings and crops. Click one to choose whether the mower cuts it. The ones that it leaves alone are pale. **All**, **None** and **Default** change all of them at once.
+
+It cuts crops and saplings no matter how far they have grown, so think twice before you choose them.
+
+### Collector
+
+The button **Collector** in the dialog shows what the mower has collected, and you can take it out there. The mower also **empties the collector into the [Charging Station](#charging-station)** every time it stops there. When something does not fit any more, it drives to the station right away and then goes on. If the bin of the station is full as well, or if there is no station, it waits with a red light until you make room.
 
 ### Battery
 
@@ -837,7 +850,7 @@ C W C
 
 ### In the code
 
-`Robot` in the `robot` package has everything that the mower shares with the [Robotic Vacuum](#robotic-vacuum): the battery, the way to a station, the settings and the dialog. It is an entity, and a mob only because mobs can move through the world. `RobotLawnmower` adds the mowing, `MowingPattern` is the order of the 400 blocks, and `RobotSettings` knows when a robot works. The block tag `electricitypower:mowable` lists what the mower cuts, so a data pack can add plants of other mods. The renderer draws the model of the item, and `custom_model_data` chooses the color of the light.
+`Robot` in the `robot` package has everything that the mower shares with the [Robotic Vacuum](#robotic-vacuum): the battery, the way to a station, the settings and the dialog. It is an entity, and a mob only because mobs can move through the world. They also share the bin. `RobotLawnmower` adds the mowing, `MowingPattern` is the order of the 400 blocks, and `RobotSettings` knows when a robot works. The block tag `electricitypower:mowable` lists what the mower cuts by default, and `electricitypower:mowable_on_request` what it only cuts if a player chooses it. The dialog shows both, so a data pack can add plants of other mods. `MowerPlants` is the choice of the player. The renderer draws the model of the item, and `custom_model_data` chooses the color of the light.
 
 ## Robotic Vacuum
 

@@ -1,6 +1,5 @@
 package io.github.michaeljbigelow.electricitypower.robot;
 
-import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.menu.RoboticVacuumMenu;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import java.util.ArrayDeque;
@@ -13,10 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -24,11 +19,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -39,24 +30,10 @@ import org.jspecify.annotations.Nullable;
 public class RoboticVacuum extends Robot {
     /** How far it goes from the place where it was put down, in blocks. */
     public static final int RANGE = HouseMap.RANGE;
-    /** How many slots the dust bin has. */
-    public static final int BIN_SIZE = 9;
     public static final String OUTDOORS_KEY = "entity.electricitypower.robotic_vacuum.outdoors";
 
     /** How close to the middle of a block is close enough. The vacuum must not drive farther than twice of that in a tick. */
     private static final double TOLERANCE = 0.07;
-    /** How far the vacuum sucks in items from its side. The lanes are a block wide, so it has to reach the edge of the block. */
-    private static final double REACH = 0.3;
-
-    private final SimpleContainer bin = new SimpleContainer(BIN_SIZE) {
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            binFull = false;
-        }
-    };
-    /** Set when an item did not fit, and until somebody takes something out. */
-    private boolean binFull;
 
     // The rest is worked out again after loading.
     /** Where the vacuum has been in this round. After the last place, the next round starts. */
@@ -80,13 +57,9 @@ public class RoboticVacuum extends Robot {
         return ModItems.ROBOTIC_VACUUM.get();
     }
 
-    public Container bin() {
-        return bin;
-    }
-
     @Override
     protected AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
-        return new RoboticVacuumMenu(containerId, inventory, bin, this);
+        return new RoboticVacuumMenu(containerId, inventory, bin(), this);
     }
 
     private boolean isIndoors() {
@@ -97,28 +70,6 @@ public class RoboticVacuum extends Robot {
     public @Nullable Component warning() {
         Component warning = super.warning();
         return warning == null && !isIndoors() ? Component.translatable(OUTDOORS_KEY) : warning;
-    }
-
-    @Override
-    protected @Nullable RobotStatus problem() {
-        return binFull ? RobotStatus.BIN_FULL : null;
-    }
-
-    @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
-        if (isOn() && !status().isDriving()) {
-            emptyBin(level);
-        }
-    }
-
-    /** Leaves everything in the Charging Station below, or as much as fits. That needs no power. */
-    private void emptyBin(ServerLevel level) {
-        BlockPos current = bin.isEmpty() ? null : currentStation();
-        if (current != null && level.getBlockEntity(current) instanceof ChargingStationBlockEntity station
-                && station.collectDust(bin)) {
-            playSound(SoundEvents.BUNDLE_DROP_CONTENTS, 0.5F, 0.8F);
-        }
     }
 
     @Override
@@ -146,25 +97,10 @@ public class RoboticVacuum extends Robot {
         return RobotStatus.WORKING;
     }
 
-    private void collectItems(ServerLevel level) {
-        AABB reach = getBoundingBox().inflate(REACH, 0.2, REACH);
-        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, reach,
-                entity -> entity.isAlive() && !entity.hasPickUpDelay())) {
-            int count = item.getItem().getCount();
-            ItemStack rest = bin.addItem(item.getItem().copy());
-            if (rest.getCount() < count) {
-                take(item, count - rest.getCount());
-                playSound(SoundEvents.ITEM_PICKUP, 0.2F, 0.8F);
-            }
-            if (rest.isEmpty()) {
-                item.discard();
-            } else {
-                item.setItem(rest);
-                binFull = true;
-                // It comes back in the same round, as soon as the bin has room.
-                cleaned.remove(item.blockPosition());
-            }
-        }
+    /** It comes back in the same round, as soon as the bin has room. */
+    @Override
+    protected void leaveBehind(ItemEntity item) {
+        cleaned.remove(item.blockPosition());
     }
 
     @Override
@@ -206,7 +142,7 @@ public class RoboticVacuum extends Robot {
     private Drive followRoute() {
         BlockPos next = route.peek();
         if (next != null && distanceTo(Vec3.atBottomCenterOf(next)) <= TOLERANCE) {
-            if (!binFull) {
+            if (!isBinFull()) {
                 cleaned.add(next);
             }
             route.remove();
@@ -233,23 +169,5 @@ public class RoboticVacuum extends Robot {
     @Override
     public boolean isIgnoringBlockTriggers() {
         return true;
-    }
-
-    @Override
-    protected void dropContents(ServerLevel level) {
-        bin.removeAllItems().forEach(stack -> spawnAtLocation(level, stack));
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
-        ContainerHelper.saveAllItems(output.child("bin"), bin.getItems());
-    }
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
-        bin.clearContent();
-        ContainerHelper.loadAllItems(input.childOrEmpty("bin"), bin.getItems());
     }
 }

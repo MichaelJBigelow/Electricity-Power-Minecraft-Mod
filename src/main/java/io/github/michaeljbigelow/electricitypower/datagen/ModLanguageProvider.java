@@ -17,6 +17,7 @@ import io.github.michaeljbigelow.electricitypower.client.ElectricFireplaceScreen
 import io.github.michaeljbigelow.electricitypower.client.MachineScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
 import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
+import io.github.michaeljbigelow.electricitypower.client.RobotLawnmowerScreen;
 import io.github.michaeljbigelow.electricitypower.client.RobotScreen;
 import io.github.michaeljbigelow.electricitypower.client.RoboticVacuumScreen;
 import io.github.michaeljbigelow.electricitypower.client.TimeSlider;
@@ -248,9 +249,17 @@ public class ModLanguageProvider extends LanguageProvider {
         add(RobotScreen.STOPS_KEY, "Stops at");
         add(RobotScreen.NEVER_KEY, "Never: same times");
         add(RoboticVacuumScreen.BIN_KEY, "Dust bin");
-        add(RoboticVacuumScreen.SETTINGS_KEY, "Settings");
-        addRobot("robot_lawnmower", "Mowing", "Waiting until it is time to mow", "Cannot reach the lawn", "Mows");
-        addRobot("robotic_vacuum", "Vacuuming", "Waiting until it is time to clean", "Cannot get anywhere", "Cleans");
+        add(RobotScreen.SETTINGS_KEY, "Settings");
+        add(RobotLawnmowerScreen.COLLECTOR_KEY, "Collector");
+        add(RobotLawnmowerScreen.PLANTS_KEY, "Plants");
+        add(RobotLawnmowerScreen.CHOOSE_KEY, "Click the plants to cut");
+        add(RobotLawnmowerScreen.ALL_KEY, "All");
+        add(RobotLawnmowerScreen.NONE_KEY, "None");
+        add(RobotLawnmowerScreen.DEFAULT_KEY, "Default");
+        add(RobotLawnmowerScreen.CUT_KEY, "%s: cut");
+        add(RobotLawnmowerScreen.SPARED_KEY, "%s: left alone");
+        addRobot("robot_lawnmower", "Mowing", "Waiting until it is time to mow", "Cannot reach the lawn", "The collector is full", "Mows");
+        addRobot("robotic_vacuum", "Vacuuming", "Waiting until it is time to clean", "Cannot get anywhere", "The dust bin is full", "Cleans");
         add(ModSoundDefinitionsProvider.MOWER_SUBTITLE, "Lawnmower hums");
         add(ModSoundDefinitionsProvider.VACUUM_SUBTITLE, "Vacuum hums");
         addItem(ModItems.WRENCH, "Wrench");
@@ -305,7 +314,7 @@ public class ModLanguageProvider extends LanguageProvider {
     }
 
     /** The texts in the dialog that are different for every robot. */
-    private void addRobot(String robot, String working, String waiting, String blocked, String works) {
+    private void addRobot(String robot, String working, String waiting, String blocked, String full, String works) {
         for (RobotStatus status : RobotStatus.values()) {
             add(status.key(robot), switch (status) {
                 case OFF -> "Turned off";
@@ -318,7 +327,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 case EMPTY -> "The battery is empty";
                 case BLOCKED -> blocked;
                 case OUTDOORS -> "No roof. Only works indoors";
-                case BIN_FULL -> "The dust bin is full";
+                case BIN_FULL -> full;
             });
         }
         add(RobotScreen.explanationKey(robot, RobotMode.CONTINUOUS), works + " day and night. It only stops to charge.");

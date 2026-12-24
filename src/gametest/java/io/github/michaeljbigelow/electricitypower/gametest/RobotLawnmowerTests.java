@@ -1,11 +1,15 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
+import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
+import io.github.michaeljbigelow.electricitypower.menu.RobotLawnmowerMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RobotMenu;
+import io.github.michaeljbigelow.electricitypower.registry.ModBlockTags;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import io.github.michaeljbigelow.electricitypower.registry.ModEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
+import io.github.michaeljbigelow.electricitypower.robot.MowerPlants;
 import io.github.michaeljbigelow.electricitypower.robot.RobotLawnmower;
 import io.github.michaeljbigelow.electricitypower.robot.RobotMode;
 import io.github.michaeljbigelow.electricitypower.robot.RobotSettings;
@@ -22,6 +26,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -138,6 +143,116 @@ final class RobotLawnmowerTests {
         mower(helper, HOME.east(), RobotLawnmower.BATTERY_CAPACITY);
         helper.succeedWhen(() -> helper.forEveryBlockInStructure(
                 pos -> helper.assertFalse(helper.getBlockState(pos).is(Blocks.SHORT_GRASS), "still grass at " + pos)));
+    }
+
+    private static int inCollector(RobotLawnmower mower, Item item) {
+        return mower.bin().countItem(item);
+    }
+
+    private static void drop(GameTestHelper helper, Item item, BlockPos pos) {
+        ItemEntity entity = helper.spawnItem(item, Vec3.atBottomCenterOf(pos));
+        entity.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private static void fillCollector(RobotLawnmower mower) {
+        for (int i = 0; i < mower.bin().getContainerSize(); i++) {
+            mower.bin().setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+    }
+
+    /** It cuts poppies and a sunflower but no grass, and collects what they drop. The other items are on its way. */
+    static void cutsAndCollectsTheChosenPlants(GameTestHelper helper) {
+        lawn(helper, Blocks.AIR);
+        BlockPos grass = HOME.offset(2, 0, 1);
+        BlockPos dandelion = HOME.offset(-2, 0, 1);
+        BlockPos sunflower = HOME.offset(3, 0, -3);
+        helper.setBlock(grass, Blocks.SHORT_GRASS);
+        helper.setBlock(dandelion, Blocks.DANDELION);
+        List<BlockPos> poppies = List.of(HOME.offset(1, 0, 4), HOME.offset(-3, 0, -2), HOME.offset(5, 0, 0));
+        poppies.forEach(pos -> helper.setBlock(pos, Blocks.POPPY));
+        DoublePlantBlock.placeAt(helper.getLevel(), Blocks.SUNFLOWER.defaultBlockState(), helper.absolutePos(sunflower),
+                Block.UPDATE_CLIENTS);
+        drop(helper, Items.STRING, HOME.offset(-4, 0, 3));
+        drop(helper, Items.BONE, HOME.offset(4, 0, 5));
+        RobotLawnmower mower = mower(helper, HOME, RobotLawnmower.BATTERY_CAPACITY);
+        mower.setPlants(MowerPlants.of(plant -> plant == Blocks.POPPY || plant == Blocks.SUNFLOWER));
+        helper.succeedWhen(() -> {
+            helper.assertValueEqual(inCollector(mower, Items.POPPY), 3, "poppies");
+            helper.assertValueEqual(inCollector(mower, Items.SUNFLOWER), 1, "sunflowers");
+            helper.assertValueEqual(inCollector(mower, Items.STRING), 1, "string");
+            helper.assertValueEqual(inCollector(mower, Items.BONE), 1, "bone");
+            poppies.forEach(pos -> helper.assertBlockPresent(Blocks.AIR, pos));
+            helper.assertBlockPresent(Blocks.AIR, sunflower.above());
+            helper.assertBlockPresent(Blocks.SHORT_GRASS, grass);
+            helper.assertBlockPresent(Blocks.DANDELION, dandelion);
+            helper.assertEntityNotPresent(EntityTypes.ITEM);
+        });
+    }
+
+    /** The plant drops as an item if there is no room, and the mower waits until a player empties the collector. */
+    static void waitsWithAFullCollector(GameTestHelper helper) {
+        lawn(helper, Blocks.AIR);
+        helper.setBlock(HOME, Blocks.POPPY);
+        RobotLawnmower mower = mower(helper, HOME, RobotLawnmower.BATTERY_CAPACITY);
+        mower.setPlants(MowerPlants.of(plant -> plant == Blocks.POPPY));
+        fillCollector(mower);
+        helper.startSequence()
+                .thenWaitUntil(() -> assertStatus(helper, mower, RobotStatus.BIN_FULL))
+                .thenExecute(() -> {
+                    helper.assertBlockPresent(Blocks.AIR, HOME);
+                    helper.assertItemEntityCountIs(Items.POPPY, HOME, 2, 1);
+                    mower.bin().setItem(0, ItemStack.EMPTY);
+                })
+                .thenWaitUntil(() -> assertStatus(helper, mower, RobotStatus.WORKING))
+                .thenWaitUntil(() -> helper.assertValueEqual(inCollector(mower, Items.POPPY), 1, "poppies"))
+                .thenSucceed();
+    }
+
+    /** Although the battery is full, and the station has no power. */
+    static void emptiesItsCollectorIntoTheStation(GameTestHelper helper) {
+        lawn(helper, Blocks.AIR);
+        station(helper, STATION, false);
+        ChargingStationBlockEntity station = helper.getBlockEntity(STATION, ChargingStationBlockEntity.class);
+        RobotLawnmower mower = mower(helper, HOME, RobotLawnmower.BATTERY_CAPACITY);
+        fillCollector(mower);
+        drop(helper, Items.STRING, HOME);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertValueEqual(station.countItem(Items.COBBLESTONE), 9 * 64, "stones in the station"))
+                .thenWaitUntil(() -> {
+                    helper.assertTrue(mower.bin().isEmpty() || inCollector(mower, Items.STRING) == 1, "the collector is not empty");
+                    assertStatus(helper, mower, RobotStatus.WORKING);
+                })
+                .thenSucceed();
+    }
+
+    static void dialogChoosesThePlants(GameTestHelper helper) {
+        lawn(helper, Blocks.AIR);
+        RobotLawnmower mower = mower(helper, HOME, 150);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        RobotLawnmowerMenu menu = new RobotLawnmowerMenu(1, player.getInventory(), mower.bin(), mower);
+        List<Block> plants = menu.plants();
+        helper.assertTrue(plants.size() > 40, "only " + plants);
+        helper.assertValueEqual(plants.getFirst(), Blocks.SHORT_GRASS, "first plant");
+        for (int i = 0; i < plants.size(); i++) {
+            Block plant = plants.get(i);
+            helper.assertFalse(new ItemStack(plant).isEmpty(), "no icon for " + plant);
+            boolean isDefault = plant.defaultBlockState().is(ModBlockTags.MOWABLE);
+            helper.assertValueEqual(menu.isCut(i), isDefault, "default of " + plant);
+            helper.assertTrue(menu.clickMenuButton(player, RobotLawnmowerMenu.plantButton(i)), "button for " + plant);
+            helper.assertValueEqual(menu.isCut(i), !isDefault, "choice of " + plant);
+            helper.assertValueEqual(mower.plants().cuts(plant.defaultBlockState()), !isDefault, "the mower cuts " + plant);
+            helper.assertValueEqual(mower.plants().choices().size(), i + 1, "number of choices");
+        }
+        menu.clickMenuButton(player, RobotLawnmowerMenu.ALL_BUTTON);
+        helper.assertTrue(plants.stream().allMatch(plant -> mower.plants().cuts(plant.defaultBlockState())), "does not cut all");
+        helper.assertFalse(mower.plants().cuts(Blocks.OAK_LOG.defaultBlockState()), "cuts logs");
+        menu.clickMenuButton(player, RobotLawnmowerMenu.NONE_BUTTON);
+        helper.assertTrue(plants.stream().noneMatch(plant -> mower.plants().cuts(plant.defaultBlockState())), "still cuts");
+        menu.clickMenuButton(player, RobotLawnmowerMenu.DEFAULT_BUTTON);
+        helper.assertValueEqual(mower.plants(), MowerPlants.DEFAULT, "plants");
+        helper.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(Items.DIRT)), "something can be put into the collector");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
     }
 
     /** It moves and turns all the time, but it does not get anywhere. */
@@ -272,8 +387,8 @@ final class RobotLawnmowerTests {
         player.setShiftKeyDown(true);
         rightClick(mower, player);
         helper.assertTrue(mower.isOn(), "turns off as well");
-        helper.assertTrue(player.containerMenu instanceof RobotMenu, "no dialog");
-        RobotMenu menu = (RobotMenu) player.containerMenu;
+        helper.assertTrue(player.containerMenu instanceof RobotLawnmowerMenu, "no dialog");
+        RobotLawnmowerMenu menu = (RobotLawnmowerMenu) player.containerMenu;
         helper.assertValueEqual(menu.settings(), RobotSettings.DEFAULT, "settings");
         helper.assertValueEqual(menu.charge(), 50, "charge");
         for (RobotMode mode : List.of(RobotMode.DAYTIME, RobotMode.SCHEDULE, RobotMode.CONTINUOUS, RobotMode.SCHEDULE)) {
@@ -285,7 +400,7 @@ final class RobotLawnmowerTests {
         menu.broadcastChanges();
         helper.assertValueEqual(menu.settings(), new RobotSettings(RobotMode.SCHEDULE, new TimerSchedule(0, 95)), "settings");
         helper.assertValueEqual(mower.settings(), menu.settings(), "settings of the mower");
-        for (int button : new int[] {-1, 195, 1000}) {
+        for (int button : new int[] {-1, RobotLawnmowerMenu.plantButton(menu.plants().size()), 1000}) {
             helper.assertFalse(menu.clickMenuButton(player, button), "button " + button + " changes something");
         }
         mower.discard();
@@ -344,6 +459,8 @@ final class RobotLawnmowerTests {
         RobotSettings settings = new RobotSettings(RobotMode.SCHEDULE, new TimerSchedule(5, 17));
         mower.setSettings(settings);
         mower.setOn(false);
+        mower.setPlants(MowerPlants.of(plant -> plant == Blocks.POPPY));
+        mower.bin().setItem(3, new ItemStack(Items.WHEAT_SEEDS, 5));
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         mower.saveWithoutId(output);
         RobotLawnmower loaded = helper.spawn(ModEntityTypes.ROBOT_LAWNMOWER.get(), HOME);
@@ -351,17 +468,24 @@ final class RobotLawnmowerTests {
         helper.assertValueEqual(loaded.battery(), mower.battery(), "battery");
         helper.assertValueEqual(loaded.settings(), settings, "settings");
         helper.assertFalse(loaded.isOn(), "is on");
+        helper.assertValueEqual(loaded.plants(), mower.plants(), "plants");
+        helper.assertValueEqual(loaded.bin().getItem(3).getCount(), 5, "seeds");
         helper.succeed();
     }
 
-    /** The item keeps the charge and the settings, and so does the mower that is placed with it. */
+    /** The item keeps the charge, the settings and the plants, and so does the mower that is placed with it. */
     static void oneHitPicksItUp(GameTestHelper helper) {
         lawn(helper, Blocks.AIR);
         RobotLawnmower mower = mower(helper, HOME, 123);
         RobotSettings settings = RobotSettings.DEFAULT.withMode(RobotMode.DAYTIME);
         mower.setSettings(settings);
+        MowerPlants plants = MowerPlants.of(plant -> plant == Blocks.POPPY);
+        mower.setPlants(plants);
+        mower.bin().setItem(0, new ItemStack(Items.STRING, 5));
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.attack(mower);
+        helper.assertItemEntityCountIs(Items.STRING, HOME, 2, 5);
+        helper.getEntities(EntityTypes.ITEM).stream().filter(item -> item.getItem().is(Items.STRING)).forEach(ItemEntity::discard);
         helper.assertTrue(mower.isRemoved(), "is still there");
         ItemEntity drop = helper.findOneEntity(EntityTypes.ITEM);
         ItemStack stack = drop.getItem().copy();
@@ -375,6 +499,7 @@ final class RobotLawnmowerTests {
         RobotLawnmower placed = helper.findOneEntity(ModEntityTypes.ROBOT_LAWNMOWER.get());
         helper.assertValueEqual(placed.battery(), battery, "battery");
         helper.assertValueEqual(placed.settings(), settings, "settings");
+        helper.assertValueEqual(placed.plants(), plants, "plants");
 
         Player creative = helper.makeMockPlayer(GameType.CREATIVE);
         creative.getAbilities().instabuild = true;

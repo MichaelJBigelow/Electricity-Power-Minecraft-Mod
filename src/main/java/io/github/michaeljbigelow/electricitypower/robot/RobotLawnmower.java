@@ -1,21 +1,30 @@
 package io.github.michaeljbigelow.electricitypower.robot;
 
-import io.github.michaeljbigelow.electricitypower.registry.ModBlockTags;
+import io.github.michaeljbigelow.electricitypower.menu.RobotLawnmowerMenu;
+import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
@@ -25,7 +34,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Mows the lawn around the place where it was put down. */
+/**
+ * Mows the lawn around the place where it was put down. A player chooses the plants that it cuts. What they drop goes into its
+ * collector, together with the items on its way.
+ */
 public class RobotLawnmower extends Robot {
     /** How far away a Charging Station can be, in blocks. */
     public static final int STATION_RANGE = 32;
@@ -37,6 +49,7 @@ public class RobotLawnmower extends Robot {
 
     /** Where the mower is in the {@link MowingPattern}. */
     private int step;
+    private MowerPlants plants = MowerPlants.DEFAULT;
 
     // The rest is worked out again after loading.
     /** The part of the lawn that the mower is driving to. */
@@ -66,9 +79,24 @@ public class RobotLawnmower extends Robot {
         return ModItems.ROBOT_LAWNMOWER.get();
     }
 
+    public MowerPlants plants() {
+        return plants;
+    }
+
+    /** Takes effect right away. */
+    public void setPlants(MowerPlants plants) {
+        this.plants = plants;
+    }
+
+    @Override
+    protected AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
+        return new RobotLawnmowerMenu(containerId, inventory, bin(), this);
+    }
+
     @Override
     protected RobotStatus clean(ServerLevel level) {
-        cutGrass(level);
+        cutPlants(level);
+        collectItems(level);
         if (goal != null) {
             Drive drive = driveTo(goal);
             if (drive == Drive.ON_THE_WAY) {
@@ -99,15 +127,30 @@ public class RobotLawnmower extends Robot {
                 && Math.abs(pos.getY() - home.getY()) <= LAWN_HEIGHT;
     }
 
-    /** Cuts everything below the mower. Nothing drops, because the grass is chopped up and stays on the lawn. */
-    private void cutGrass(ServerLevel level) {
+    /** Cuts the chosen plants below the mower. */
+    private void cutPlants(ServerLevel level) {
         AABB blades = getBoundingBox().deflate(0.05, 0, 0.05);
         int y = feet().getY();
         for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(blades.minX), y, Mth.floor(blades.minZ),
                 Mth.floor(blades.maxX), y, Mth.floor(blades.maxZ))) {
-            if (isPartOfLawn(pos) && level.getBlockState(pos).is(ModBlockTags.MOWABLE)) {
-                level.destroyBlock(pos, false, this);
+            BlockState state = level.getBlockState(pos);
+            if (isPartOfLawn(pos) && plants.cuts(state)) {
+                cut(level, pos, state);
             }
+        }
+    }
+
+    /**
+     * What the plant drops goes straight into the collector. As an item, nobody could pick it up for half a second, and the mower
+     * would be gone by then.
+     */
+    private void cut(ServerLevel level, BlockPos pos, BlockState state) {
+        // Before the plant is gone, because what tall grass drops depends on both of its halves.
+        List<ItemStack> drops = level.getGameRules().get(GameRules.BLOCK_DROPS)
+                ? Block.getDrops(state, level, pos, null, this, ItemStack.EMPTY) : List.of();
+        level.destroyBlock(pos, false, this);
+        for (ItemStack drop : drops) {
+            Block.popResource(level, pos, putIntoBin(drop));
         }
     }
 
@@ -174,6 +217,9 @@ public class RobotLawnmower extends Robot {
 
     @Override
     protected Drive driveToStation(BlockPos station) {
+        if (level() instanceof ServerLevel level) {
+            collectItems(level);
+        }
         return driveTo(station.above());
     }
 
@@ -228,15 +274,42 @@ public class RobotLawnmower extends Robot {
         return Drive.ON_THE_WAY;
     }
 
+    /** The item keeps the plants as well. */
+    @Override
+    protected ItemStack asItem() {
+        ItemStack stack = super.asItem();
+        if (!plants.equals(MowerPlants.DEFAULT)) {
+            stack.set(ModDataComponents.MOWER_PLANTS.get(), plants);
+        }
+        return stack;
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        applyImplicitComponentIfPresent(components, ModDataComponents.MOWER_PLANTS.get());
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> type, T value) {
+        if (type == ModDataComponents.MOWER_PLANTS.get()) {
+            plants = castComponentValue(ModDataComponents.MOWER_PLANTS.get(), value);
+            return true;
+        }
+        return super.applyImplicitComponent(type, value);
+    }
+
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("step", step);
+        output.store("plants", MowerPlants.CODEC, plants);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         step = input.getIntOr("step", 0);
+        plants = input.read("plants", MowerPlants.CODEC).orElse(MowerPlants.DEFAULT);
     }
 }

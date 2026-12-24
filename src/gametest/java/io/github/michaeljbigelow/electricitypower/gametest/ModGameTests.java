@@ -314,6 +314,10 @@ public final class ModGameTests {
         add(tests, "mower_is_as_large_as_a_slab", RobotLawnmowerTests::isAsLargeAsASlab);
         add(tests, "mower_mows_the_whole_lawn", 6000, RobotLawnmowerTests::mowsTheWholeLawn);
         add(tests, "mower_gets_through_holes", 1600, RobotLawnmowerTests::getsThroughHoles);
+        add(tests, "mower_cuts_and_collects_the_chosen_plants", 6000, RobotLawnmowerTests::cutsAndCollectsTheChosenPlants);
+        add(tests, "mower_waits_with_a_full_collector", 6000, RobotLawnmowerTests::waitsWithAFullCollector);
+        addAlone(tests, "mower_empties_its_collector_into_the_station", 1200, RobotLawnmowerTests::emptiesItsCollectorIntoTheStation);
+        add(tests, "mower_dialog_chooses_the_plants", RobotLawnmowerTests::dialogChoosesThePlants);
         add(tests, "mower_gives_up_soon_when_it_gets_nowhere", 800, RobotLawnmowerTests::givesUpSoonWhenItGetsNowhere);
         addAlone(tests, "mower_charges_and_goes_on", 3000, RobotLawnmowerTests::chargesAndGoesOn);
         addAlone(tests, "mower_chooses_the_nearest_station_with_power", 600, RobotLawnmowerTests::choosesTheNearestStationWithPower);

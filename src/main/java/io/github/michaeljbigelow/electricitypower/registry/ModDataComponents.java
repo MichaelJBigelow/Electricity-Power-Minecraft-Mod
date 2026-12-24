@@ -2,6 +2,7 @@ package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
+import io.github.michaeljbigelow.electricitypower.robot.MowerPlants;
 import io.github.michaeljbigelow.electricitypower.robot.RobotSettings;
 import io.github.michaeljbigelow.electricitypower.wiring.WireEnd;
 import net.minecraft.core.component.DataComponentType;
@@ -38,6 +39,11 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<RobotSettings>> ROBOT_SETTINGS =
             DATA_COMPONENTS.registerComponentType("robot_settings",
                     builder -> builder.persistent(RobotSettings.CODEC).networkSynchronized(RobotSettings.STREAM_CODEC));
+
+    /** The plants that a player chose in the dialog of a Robot Lawnmower, while it is an item. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MowerPlants>> MOWER_PLANTS =
+            DATA_COMPONENTS.registerComponentType("mower_plants",
+                    builder -> builder.persistent(MowerPlants.CODEC).networkSynchronized(MowerPlants.STREAM_CODEC));
 
     private ModDataComponents() {
     }

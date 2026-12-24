@@ -17,12 +17,11 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Charges the one tool that is in it, and the robot that stands on it. It also collects what a Robotic Vacuum has in its dust
- * bin.
+ * Charges the one tool that is in it, and the robot that stands on it. It also collects what a robot has in its bin.
  */
 public class ChargingStationBlockEntity extends MachineBlockEntity {
     public static final int TOOL_SLOT = 0;
-    /** The slots of the dust bin come after the one for the tool. There is room for three full vacuums. */
+    /** The slots of the dust bin come after the one for the tool. There is room for three full robots. */
     public static final int FIRST_DUST_SLOT = 1;
     public static final int DUST_SLOTS = 27;
     public static final int SLOTS = FIRST_DUST_SLOT + DUST_SLOTS;
@@ -108,7 +107,7 @@ public class ChargingStationBlockEntity extends MachineBlockEntity {
     }
 
     /**
-     * Moves everything out of the dust bin of a vacuum, or as much as fits.
+     * Moves everything out of the bin of a robot, or as much as fits.
      *
      * @return whether something was moved
      */

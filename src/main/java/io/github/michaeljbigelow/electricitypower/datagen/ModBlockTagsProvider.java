@@ -63,7 +63,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         tag(BlockTags.REPLACEABLE).add(ModBlocks.BEAM_LIGHT.unwrapKey().orElseThrow());
         tag(BlockTags.WASHED_AWAY_BY_FLUIDS).add(ModBlocks.BEAM_LIGHT.unwrapKey().orElseThrow());
 
-        // Flowers, saplings and crops are not in it, so a garden next to the lawn is safe.
+        // Flowers, saplings and crops are only cut on request, so a garden next to the lawn is safe.
         tag(ModBlockTags.MOWABLE).add(
                 BlockItemIds.SHORT_GRASS.block(),
                 BlockItemIds.TALL_GRASS.block(),
@@ -71,6 +71,57 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 BlockItemIds.LARGE_FERN.block(),
                 BlockItemIds.SHORT_DRY_GRASS.block(),
                 BlockItemIds.TALL_DRY_GRASS.block());
+        // In the order of the dialog
+        tag(ModBlockTags.MOWABLE_ON_REQUEST).add(
+                BlockItemIds.BUSH.block(),
+                BlockItemIds.FIREFLY_BUSH.block(),
+                BlockItemIds.DEAD_BUSH.block(),
+                BlockItemIds.LEAF_LITTER.block(),
+                BlockItemIds.DANDELION.block(),
+                BlockItemIds.GOLDEN_DANDELION.block(),
+                BlockItemIds.POPPY.block(),
+                BlockItemIds.BLUE_ORCHID.block(),
+                BlockItemIds.ALLIUM.block(),
+                BlockItemIds.AZURE_BLUET.block(),
+                BlockItemIds.RED_TULIP.block(),
+                BlockItemIds.ORANGE_TULIP.block(),
+                BlockItemIds.WHITE_TULIP.block(),
+                BlockItemIds.PINK_TULIP.block(),
+                BlockItemIds.OXEYE_DAISY.block(),
+                BlockItemIds.CORNFLOWER.block(),
+                BlockItemIds.LILY_OF_THE_VALLEY.block(),
+                BlockItemIds.TORCHFLOWER.block(),
+                BlockItemIds.WITHER_ROSE.block(),
+                BlockItemIds.OPEN_EYEBLOSSOM.block(),
+                BlockItemIds.CLOSED_EYEBLOSSOM.block(),
+                BlockItemIds.PINK_PETALS.block(),
+                BlockItemIds.WILDFLOWERS.block(),
+                BlockItemIds.SUNFLOWER.block(),
+                BlockItemIds.LILAC.block(),
+                BlockItemIds.ROSE_BUSH.block(),
+                BlockItemIds.PEONY.block(),
+                BlockItemIds.PITCHER_PLANT.block(),
+                BlockItemIds.BROWN_MUSHROOM.block(),
+                BlockItemIds.RED_MUSHROOM.block(),
+                BlockItemIds.CRIMSON_FUNGUS.block(),
+                BlockItemIds.WARPED_FUNGUS.block(),
+                BlockItemIds.CRIMSON_ROOTS.block(),
+                BlockItemIds.WARPED_ROOTS.block(),
+                BlockItemIds.NETHER_SPROUTS.block(),
+                BlockItemIds.OAK_SAPLING.block(),
+                BlockItemIds.SPRUCE_SAPLING.block(),
+                BlockItemIds.BIRCH_SAPLING.block(),
+                BlockItemIds.JUNGLE_SAPLING.block(),
+                BlockItemIds.ACACIA_SAPLING.block(),
+                BlockItemIds.DARK_OAK_SAPLING.block(),
+                BlockItemIds.MANGROVE_PROPAGULE.block(),
+                BlockItemIds.CHERRY_SAPLING.block(),
+                BlockItemIds.PALE_OAK_SAPLING.block(),
+                BlockItemIds.POPLAR_SAPLING.block(),
+                BlockItemIds.WHEAT_CROP.block(),
+                BlockItemIds.CARROT_CROP.block(),
+                BlockItemIds.POTATO_CROP.block(),
+                BlockItemIds.BEETROOT_CROP.block());
 
         for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             for (WiredBlocks.Copy<?> copy : copies.all()) {
