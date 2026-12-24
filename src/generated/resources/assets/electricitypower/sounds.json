@@ -1,10 +1,25 @@
 {
-  "block.doorbell": {
+  "block.doorbell.big_ben": {
     "sounds": [
-      {
-        "type": "event",
-        "name": "block.note_block.bell"
-      }
+      "electricitypower:doorbell/big_ben"
+    ],
+    "subtitle": "subtitles.electricitypower.doorbell"
+  },
+  "block.doorbell.ding_dong": {
+    "sounds": [
+      "electricitypower:doorbell/ding_dong"
+    ],
+    "subtitle": "subtitles.electricitypower.doorbell"
+  },
+  "block.doorbell.electric_bell": {
+    "sounds": [
+      "electricitypower:doorbell/electric_bell"
+    ],
+    "subtitle": "subtitles.electricitypower.doorbell"
+  },
+  "block.doorbell.three_notes": {
+    "sounds": [
+      "electricitypower:doorbell/three_notes"
     ],
     "subtitle": "subtitles.electricitypower.doorbell"
   },

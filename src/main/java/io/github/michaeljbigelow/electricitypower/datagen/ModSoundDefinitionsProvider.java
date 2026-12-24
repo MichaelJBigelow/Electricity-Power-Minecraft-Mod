@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
+import io.github.michaeljbigelow.electricitypower.block.DoorbellChime;
 import io.github.michaeljbigelow.electricitypower.client.RobotSound;
 import io.github.michaeljbigelow.electricitypower.radio.RadioProgram;
 import io.github.michaeljbigelow.electricitypower.registry.ModSounds;
@@ -36,8 +37,8 @@ public class ModSoundDefinitionsProvider extends SoundDefinitionsProvider {
         // The air that rushes past somebody who flies.
         add(RobotSound.VACUUM, definition().subtitle(VACUUM_SUBTITLE)
                 .with(sound(SoundEvents.ELYTRA_FLYING.location(), SoundDefinition.SoundType.EVENT)));
-        // The bell of a note block. DoorbellBlock plays two notes with it.
-        add(ModSounds.DOORBELL, definition().subtitle(DOORBELL_SUBTITLE)
-                .with(sound(SoundEvents.NOTE_BLOCK_BELL.value().location(), SoundDefinition.SoundType.EVENT)));
+        for (DoorbellChime chime : DoorbellChime.values()) {
+            add(ModSounds.DOORBELL.get(chime), definition().subtitle(DOORBELL_SUBTITLE).with(sound(chime.soundFile())));
+        }
     }
 }

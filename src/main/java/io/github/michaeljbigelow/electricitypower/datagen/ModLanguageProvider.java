@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.block.ChannelMachineBlock;
+import io.github.michaeljbigelow.electricitypower.block.DoorbellChime;
 import io.github.michaeljbigelow.electricitypower.block.FireplaceStyle;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
@@ -11,6 +12,7 @@ import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
 import io.github.michaeljbigelow.electricitypower.client.DayBar;
 import io.github.michaeljbigelow.electricitypower.client.DaylightSensorScreen;
 import io.github.michaeljbigelow.electricitypower.client.DimmerSwitchScreen;
+import io.github.michaeljbigelow.electricitypower.client.DoorbellScreen;
 import io.github.michaeljbigelow.electricitypower.client.ElectricFireplaceScreen;
 import io.github.michaeljbigelow.electricitypower.client.MachineScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
@@ -145,6 +147,17 @@ public class ModLanguageProvider extends LanguageProvider {
         add(OutletBlock.OVERLOADED_KEY, "Overloaded! Supply: %s W, load: %s W");
         addBlock(ModBlocks.DOORBELL, "Doorbell");
         add(ModSoundDefinitionsProvider.DOORBELL_SUBTITLE, "Doorbell rings");
+        add(DoorbellScreen.CHOOSE_KEY, "Choose a chime");
+        for (DoorbellChime chime : DoorbellChime.values()) {
+            add(DoorbellScreen.nameKey(chime), switch (chime) {
+                case DING_DONG -> "Ding-dong";
+                case THREE_NOTES -> "Three notes";
+                case ELECTRIC_BELL -> "Electric bell";
+                case BIG_BEN -> "Big Ben";
+            });
+        }
+        add(DoorbellScreen.POWER_KEY, "Has power and can ring");
+        add(DoorbellScreen.NO_POWER_KEY, "No power. Wire goes above or below");
         addBlock(ModBlocks.LAMP, "Lamp");
         addBlock(ModBlocks.FLOOR_LAMP, "Floor Lamp");
         addBlock(ModBlocks.CHANDELIER, "Chandelier");

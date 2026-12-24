@@ -183,7 +183,7 @@ final class HandbookText {
 
                 It takes power at the top or the bottom, and uses %s W. The ring around the button shines while it has power.
 
-                To hide it in the wall, paint it with the Paintbrush.""");
+                Sneak and right-click to choose one of four chimes. To hide it in the wall, paint it with the Paintbrush.""");
         topic("ceiling_fan", """
                 Turns faster the more power it gets. Set the speed with a Dimmer Switch.
 

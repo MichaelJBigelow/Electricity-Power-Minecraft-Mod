@@ -6,6 +6,7 @@ import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
 import io.github.michaeljbigelow.electricitypower.menu.CoalGeneratorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DaylightSensorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DimmerSwitchMenu;
+import io.github.michaeljbigelow.electricitypower.menu.DoorbellMenu;
 import io.github.michaeljbigelow.electricitypower.menu.ElectricFireplaceMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
 import io.github.michaeljbigelow.electricitypower.menu.PaintbrushMenu;
@@ -45,6 +46,8 @@ public final class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ElectricFireplaceMenu>> ELECTRIC_FIREPLACE =
             register("electric_fireplace", ElectricFireplaceMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<DoorbellMenu>> DOORBELL = register("doorbell", DoorbellMenu::new);
 
     public static final DeferredHolder<MenuType<?>, MenuType<CoalGeneratorMenu>> COAL_GENERATOR =
             register("coal_generator", CoalGeneratorMenu::new);

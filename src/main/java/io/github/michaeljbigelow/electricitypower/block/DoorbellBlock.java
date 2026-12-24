@@ -1,12 +1,11 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
+import io.github.michaeljbigelow.electricitypower.menu.DoorbellMenu;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
-import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
-import io.github.michaeljbigelow.electricitypower.registry.ModSounds;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,7 +14,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -34,8 +36,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Goes "ding" when somebody presses the button at its front, and "dong" when the button comes out again. It takes its power
- * from a wire above or below it and does not pass it on.
+ * Plays a chime when somebody presses the button at its front. Sneaking and right-clicking opens a dialog to choose the {@link
+ * DoorbellChime}. It takes its power from a wire above or below it and does not pass it on.
  */
 public class DoorbellBlock extends FacadeBlock implements PowerListener, EntityBlock {
     /** The side with the button. Never the top or the bottom, because power gets in there. */
@@ -45,13 +47,8 @@ public class DoorbellBlock extends FacadeBlock implements PowerListener, EntityB
     /** Whether somebody has just pressed the button. */
     public static final BooleanProperty PRESSED = BooleanProperty.create("pressed");
 
-    /** The time between the two notes. */
+    /** How long the button stays in. */
     public static final int PRESS_TICKS = 10;
-    /** Twice as far as most sounds, 32 blocks, so that it can be heard in the whole house. */
-    private static final float VOLUME = 2.0F;
-    // The second note is four semitones lower, like that of most doorbells.
-    private static final float DING_PITCH = 0.63F;
-    private static final float DONG_PITCH = 0.5F;
 
     private static final NodeDescriptor NODE = NodeDescriptor.receiver(Faces.mask(Direction.UP, Direction.DOWN));
 
@@ -84,10 +81,16 @@ public class DoorbellBlock extends FacadeBlock implements PowerListener, EntityB
 
     /**
      * Only the front has a button, so a click on any other side does nothing here and can place a block. Without power, the
-     * button still moves, and the player sees why it does not ring.
+     * button still moves, and the player sees why it does not ring. The dialog opens from every side.
      */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player.isSecondaryUseActive()) {
+            if (!level.isClientSide()) {
+                player.openMenu(dialog(level, pos));
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (hit.getDirection() != state.getValue(FACING)) {
             return InteractionResult.PASS;
         }
@@ -99,7 +102,9 @@ public class DoorbellBlock extends FacadeBlock implements PowerListener, EntityB
             level.scheduleTick(pos, this, PRESS_TICKS);
             level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.3F, 1.0F);
             if (state.getValue(POWERED)) {
-                playNote(serverLevel, pos, DING_PITCH);
+                if (level.getBlockEntity(pos) instanceof DoorbellBlockEntity doorbell) {
+                    doorbell.ring();
+                }
             } else {
                 player.sendOverlayMessage(OutletBlock.describeCircuit(PowerNetwork.get(serverLevel), pos));
             }
@@ -113,15 +118,15 @@ public class DoorbellBlock extends FacadeBlock implements PowerListener, EntityB
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(PRESSED)) {
             level.setBlockAndUpdate(pos, state.setValue(PRESSED, false));
-            if (state.getValue(POWERED)) {
-                playNote(level, pos, DONG_PITCH);
-            }
+            level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 0.2F, 1.0F);
             level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
         }
     }
 
-    private static void playNote(ServerLevel level, BlockPos pos, float pitch) {
-        level.playSound(null, pos, ModSounds.DOORBELL.get(), SoundSource.BLOCKS, VOLUME, pitch);
+    /** The dialog with the chimes. */
+    public MenuProvider dialog(Level level, BlockPos pos) {
+        return new SimpleMenuProvider((containerId, inventory, player) ->
+                new DoorbellMenu(containerId, ContainerLevelAccess.create(level, pos)), getName());
     }
 
     /** With the Paintbrush, it becomes a different block, and the game forgets that the button has to come out again. */
@@ -174,6 +179,12 @@ public class DoorbellBlock extends FacadeBlock implements PowerListener, EntityB
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new PowerNodeBlockEntity(pos, state);
+        return new DoorbellBlockEntity(pos, state);
+    }
+
+    /** With the Paintbrush, it becomes a different block, but it keeps its chime. */
+    @Override
+    protected boolean shouldChangedStateKeepBlockEntity(BlockState oldState) {
+        return oldState.getBlock() instanceof DoorbellBlock;
     }
 }

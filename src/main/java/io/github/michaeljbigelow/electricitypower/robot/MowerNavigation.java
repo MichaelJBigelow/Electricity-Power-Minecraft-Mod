@@ -12,8 +12,11 @@ class MowerNavigation extends GroundPathNavigation {
     /** How close to the middle of a block is close enough. The mower must not drive farther than twice of that in a tick. */
     static final double TOLERANCE = 0.07;
 
+    private final RobotLawnmower mower;
+
     MowerNavigation(RobotLawnmower mower, Level level) {
         super(mower, level);
+        this.mower = mower;
         // It would drive into the house otherwise.
         nodeEvaluator.setCanPassDoors(false);
     }
@@ -21,9 +24,14 @@ class MowerNavigation extends GroundPathNavigation {
     @Override
     protected void followThePath() {
         Vec3 next = path.getNextEntityPos(mob);
-        if (Math.abs(mob.getX() - next.x) <= TOLERANCE && Math.abs(mob.getZ() - next.z) <= TOLERANCE
-                && Math.abs(mob.getY() - next.y) < getMaxVerticalDistanceToWaypoint()) {
-            path.advance();
+        if (Math.abs(mob.getX() - next.x) <= TOLERANCE && Math.abs(mob.getZ() - next.z) <= TOLERANCE) {
+            if (Math.abs(mob.getY() - next.y) < getMaxVerticalDistanceToWaypoint()) {
+                path.advance();
+            } else if (mob.getY() > next.y) {
+                // It hangs on the edge of a higher block next to it. Only from the exact middle, it is sure to sink down.
+                mob.setPos(next.x, mob.getY(), next.z);
+                mower.stopRolling();
+            }
         }
         doStuckDetection(getTempMobPos());
     }
