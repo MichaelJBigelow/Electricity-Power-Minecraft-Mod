@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "C": "minecraft:compass",
+    "G": "minecraft:glass",
+    "R": "minecraft:redstone",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "#G#",
+    "RCR",
+    "#W#"
+  ],
+  "result": {
+    "id": "electricitypower:navigation_tablet"
+  }
+}

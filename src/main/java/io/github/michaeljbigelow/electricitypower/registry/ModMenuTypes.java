@@ -10,6 +10,7 @@ import io.github.michaeljbigelow.electricitypower.menu.DimmerSwitchMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DoorbellMenu;
 import io.github.michaeljbigelow.electricitypower.menu.ElectricFireplaceMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
+import io.github.michaeljbigelow.electricitypower.menu.NavigationTabletMenu;
 import io.github.michaeljbigelow.electricitypower.menu.PaintbrushMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RobotLawnmowerMenu;
@@ -57,6 +58,9 @@ public final class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<PaintbrushMenu>> PAINTBRUSH =
             register("paintbrush", PaintbrushMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<NavigationTabletMenu>> NAVIGATION_TABLET =
+            register("navigation_tablet", NavigationTabletMenu::new);
 
     /** The client also has to know the position of the block. */
     public static final DeferredHolder<MenuType<?>, MenuType<ConfigToolMenu>> CONFIG_TOOL =

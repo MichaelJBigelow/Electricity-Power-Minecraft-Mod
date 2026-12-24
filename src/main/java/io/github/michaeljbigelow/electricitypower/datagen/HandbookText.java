@@ -229,9 +229,13 @@ final class HandbookText {
 
                 The socket of an Outlet has to face it, on any side but the door. It uses %s W while it cooks.""");
         titled("charging_station", "Charging Station and Flashlight", """
-                The Charging Station stands on a wire, an Outlet or a generator and charges a Flashlight or a robot. It uses %s W.
+                The Charging Station stands on a wire, an Outlet or a generator and charges a Flashlight, a Navigation Tablet or a robot. It uses %s W.
 
                 Right-click with the Flashlight to turn it on. It shines while you hold it in your main hand, for 10 minutes on a full battery.""");
+        topic("navigation_tablet", """
+                Select it in the hotbar and right-click to see a map of the land around you. You are the arrow in the middle, and north is at the top. In the Nether, the map shows the caves around you.
+
+                The battery lasts for 10 minutes and is only used while the map is open. Its charge is at the top of the dialog. Put the tablet into a Charging Station when it is low.""");
         topic("teleporter", """
                 Stand on it and press the key to sneak, and you are on another Teleporter, no matter how far away. It also works between dimensions.
 

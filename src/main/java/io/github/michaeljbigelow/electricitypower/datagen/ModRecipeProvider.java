@@ -264,6 +264,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("#R#")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.TOOLS, ModItems.NAVIGATION_TABLET)
+                .define('#', Items.IRON_INGOT)
+                .define('G', Items.GLASS)
+                .define('R', Items.REDSTONE)
+                .define('C', Items.COMPASS)
+                .define('W', ModItems.WIRE)
+                .pattern("#G#")
+                .pattern("RCR")
+                .pattern("#W#")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.TOOLS, ModItems.WIRE_TOOL)
                 .define('W', ModItems.WIRE)
                 .define('#', Items.IRON_INGOT)

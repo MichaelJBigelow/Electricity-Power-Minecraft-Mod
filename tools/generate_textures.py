@@ -1648,6 +1648,25 @@ def flashlight(on):
     return image
 
 
+def navigation_tablet():
+    """A flat device with a copper button below its screen, which shows a map: grass, a lake, a path and a red arrow."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 2, 0, 13, 15, STEEL["dark"])  # The body
+    fill(image, 2, 0, 12, 14, STEEL["base"][1])
+    fill(image, 2, 0, 12, 0, STEEL["light"])
+    fill(image, 2, 0, 2, 14, STEEL["light"])
+    grass, bush, lake, deep, path = (112, 168, 60), (86, 136, 46), (74, 116, 226), (54, 88, 186), (222, 204, 146)
+    colors = {".": grass, "b": bush, "w": lake, "d": deep, "p": path}
+    for y, row in enumerate(("..bbp..ww", ".bb.p.wdw", "....p.wdd", "b..pp..wd", "...p.....", "..pp..b..", ".pp..bbb.",
+                             "pp....bb.", "p.b......", "..bb.....", "...b.....")):
+        for x, cell in enumerate(row):
+            put(image, 3 + x, 1 + y, colors[cell])
+    for x, y in ((7, 4), (7, 5), (6, 6), (7, 6), (8, 6), (6, 7), (8, 7)):  # The player
+        put(image, x, y, (226, 44, 32))
+    fill(image, 6, 13, 8, 13, COPPER["light"])  # The button
+    return image
+
+
 MOWER = {"base": [(228, 110, 28), (233, 116, 32), (223, 104, 25)], "light": (252, 158, 78), "dark": (168, 72, 14)}
 MOWER_DARK = {"base": [(50, 52, 57), (54, 56, 62), (46, 48, 53)], "light": (82, 85, 92), "dark": (32, 33, 37)}
 
@@ -1882,6 +1901,35 @@ def teleporter_dialog():
     image = panel(height=202, width=200)
     sunken(image, 8, 61, 175, 180, (55, 55, 55))
     sunken(image, 180, 61, 191, 180, (139, 139, 139))
+    return image
+
+
+def navigation_tablet_dialog():
+    """A dark screen for the map. NavigationTabletScreen draws the map, the player and the battery."""
+    image = panel(height=197)
+    sunken(image, 8, 18, 167, 177, (36, 38, 43))
+    return image
+
+
+def player_arrow():
+    """The player on the map of the Navigation Tablet, 11 x 11 pixels: a red arrow with a white edge, so that it is easy to see on
+    every color. It points up. The game turns it."""
+    rows = ("....www....",
+            "....wrw....",
+            "...wwrww...",
+            "...wrrrw...",
+            "..wwrrrww..",
+            "..wrrrrrw..",
+            ".wwrrrrrww.",
+            ".wrrrrrrrw.",
+            ".wrrrwrrrw.",
+            ".wrwwwwwrw.",
+            ".www...www.")
+    image = Image.new("RGBA", (11, 11))
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            if cell != ".":
+                put(image, x, y, WHITE if cell == "w" else (214, 30, 24))
     return image
 
 
@@ -2155,6 +2203,7 @@ ITEM_TEXTURES = {
     "zombie_jerky": zombie_jerky,
     "flashlight": lambda: flashlight(on=False),
     "flashlight_on": lambda: flashlight(on=True),
+    "navigation_tablet": navigation_tablet,
     "robot_lawnmower_shell": mower_shell,
     "robot_lawnmower_top": mower_top,
     "robot_lawnmower_base": lambda: mower_noise(MOWER_DARK, seed=184),
@@ -2191,6 +2240,7 @@ DIALOG_TEXTURES = {
     "redstone_converter": panel,
     "paintbrush": paintbrush_dialog,
     "config_tool": config_tool_dialog,
+    "navigation_tablet": navigation_tablet_dialog,
     "dimmer_switch": dimmer_switch_dialog,
     "coal_generator": coal_generator_dialog,
     "automatic_timer": automatic_timer_dialog,
@@ -2221,6 +2271,11 @@ DIMMER_SWITCH_TEXTURES = {
 }
 
 
+NAVIGATION_TABLET_TEXTURES = {
+    "player": player_arrow,
+}
+
+
 DAYLIGHT_SENSOR_TEXTURES = {
     "track": toggle_track,
     "knob": lambda: toggle_knob(highlighted=False),
@@ -2244,6 +2299,7 @@ FOLDERS = {
     "gui/sprites/container/slot": SLOT_TEXTURES,
     "gui/sprites/container/coal_generator": COAL_GENERATOR_TEXTURES,
     "gui/sprites/container/dimmer_switch": DIMMER_SWITCH_TEXTURES,
+    "gui/sprites/container/navigation_tablet": NAVIGATION_TABLET_TEXTURES,
     "gui/sprites/container/daylight_sensor": DAYLIGHT_SENSOR_TEXTURES,
     "gui/sprites/container/electric_fireplace": ELECTRIC_FIREPLACE_TEXTURES,
 }
