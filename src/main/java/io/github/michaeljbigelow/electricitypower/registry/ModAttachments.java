@@ -24,6 +24,10 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("face_wirings", () -> AttachmentType.builder(() -> FaceWirings.NONE)
                     .serialize(FaceWirings.CODEC, wirings -> !wirings.blocks().isEmpty()).sync(new FaceWirings.Sync()).build());
 
+    /** Whether a player has sneaked at the end of the last tick. Not saved, because it only tells when the key goes down. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> SNEAKED =
+            ATTACHMENT_TYPES.register("sneaked", () -> AttachmentType.builder(() -> false).build());
+
     private ModAttachments() {
     }
 }

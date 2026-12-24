@@ -21,6 +21,7 @@ import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen
 import io.github.michaeljbigelow.electricitypower.client.RobotLawnmowerScreen;
 import io.github.michaeljbigelow.electricitypower.client.RobotScreen;
 import io.github.michaeljbigelow.electricitypower.client.RoboticVacuumScreen;
+import io.github.michaeljbigelow.electricitypower.client.TeleporterScreen;
 import io.github.michaeljbigelow.electricitypower.client.TimeSlider;
 import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
 import io.github.michaeljbigelow.electricitypower.item.ConfigToolItem;
@@ -38,8 +39,11 @@ import io.github.michaeljbigelow.electricitypower.robot.Robot;
 import io.github.michaeljbigelow.electricitypower.robot.RobotMode;
 import io.github.michaeljbigelow.electricitypower.robot.RobotStatus;
 import io.github.michaeljbigelow.electricitypower.robot.RoboticVacuum;
+import io.github.michaeljbigelow.electricitypower.teleporter.TeleporterTexts;
+import io.github.michaeljbigelow.electricitypower.teleporter.TeleporterTrips;
 import io.github.michaeljbigelow.electricitypower.wiring.WirePlan;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
 /** The English names and messages shown to players. */
@@ -83,6 +87,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("ceilingFanLoad", "Ceiling Fan load (watts)", "How many watts a Ceiling Fan uses at full power.");
         addSetting("chandelierLoad", "Chandelier load (watts)", "How many watts a Chandelier uses.");
         addSetting("doorbellLoad", "Doorbell load (watts)", "How many watts a Doorbell uses, whether it rings or not.");
+        addSetting("teleporterLoad", "Teleporter load (watts)", "How many watts a Teleporter uses, whether somebody travels or not.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -231,6 +236,24 @@ public class ModLanguageProvider extends LanguageProvider {
         }
         add(ElectricFireplaceScreen.POWER_KEY, "Heat and light: %s%%");
         add(ElectricFireplaceScreen.NO_POWER_KEY, "No power. Wire goes behind or below");
+        addBlock(ModBlocks.TELEPORTER, "Teleporter");
+        add(TeleporterScreen.IDENTIFIER_KEY, "Identifier: %s");
+        add(TeleporterScreen.NAME_KEY, "Name");
+        add(TeleporterScreen.NAME_HINT_KEY, "Optional");
+        add(TeleporterScreen.DESTINATION_KEY, "Destination");
+        add(TeleporterScreen.UNNAMED_KEY, "Unnamed");
+        add(TeleporterScreen.MISSING_KEY, "Not there anymore");
+        add(TeleporterScreen.ENTRY_KEY, "%s: %s");
+        add(TeleporterScreen.NO_OTHERS_KEY, "There is no other Teleporter yet. Place one to travel there.");
+        add(TeleporterScreen.POWER_KEY, "Ready to teleport");
+        add(TeleporterScreen.NO_POWER_KEY, "No power. It needs %s W");
+        add(TeleporterTexts.IN_DIMENSION_KEY, "%s in %s");
+        add(TeleporterTexts.dimensionKey(Level.OVERWORLD), "the Overworld");
+        add(TeleporterTexts.dimensionKey(Level.NETHER), "the Nether");
+        add(TeleporterTexts.dimensionKey(Level.END), "the End");
+        add(TeleporterTrips.NO_DESTINATION_KEY, "This Teleporter has no destination. Sneak and right-click it to choose one");
+        add(TeleporterTrips.MISSING_KEY, "There is no Teleporter at %s anymore");
+        add(TeleporterTrips.BLOCKED_KEY, "There is no room to stand on the destination");
         addItem(ModItems.FLASHLIGHT, "Flashlight");
         add(FlashlightItem.EMPTY_KEY, "The battery is empty");
         addBlock(ModBlocks.BEAM_LIGHT, "Flashlight Beam");

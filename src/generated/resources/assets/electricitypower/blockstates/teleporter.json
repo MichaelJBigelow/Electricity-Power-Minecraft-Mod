@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "electricitypower:block/teleporter"
+    },
+    "powered=true": {
+      "model": "electricitypower:block/teleporter_on"
+    }
+  }
+}

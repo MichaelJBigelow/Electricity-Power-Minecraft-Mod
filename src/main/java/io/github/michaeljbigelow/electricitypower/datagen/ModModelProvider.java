@@ -11,6 +11,7 @@ import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
+import io.github.michaeljbigelow.electricitypower.block.TeleporterBlock;
 import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
@@ -45,6 +46,7 @@ import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemp
 /** Block states, block models and the definitions of how items look. */
 public class ModModelProvider extends ModelProvider {
     private static final TextureSlot UV_GLOW = TextureSlot.create("glow");
+    private static final TextureSlot CIRCLE = TextureSlot.create("circle");
 
     public ModModelProvider(PackOutput output) {
         super(output);
@@ -98,6 +100,7 @@ public class ModModelProvider extends ModelProvider {
         CeilingModels.create(blockModels);
         createRecessedLight(blockModels);
         createUvLight(blockModels);
+        createTeleporter(blockModels);
         createSmallWindTurbine(blockModels);
         PowerMeterModels.create(blockModels);
         createFacingMachine(blockModels, ModBlocks.WASHING_MACHINE.get(), "_side", "_back", "_top");
@@ -221,7 +224,7 @@ public class ModModelProvider extends ModelProvider {
         return shape.build();
     }
 
-    /** The top and the four sides of a light that is a full block. */
+    /** The top and the four sides of a light or a Teleporter, which are full blocks. */
     private static ExtendedModelTemplateBuilder housing() {
         ExtendedModelTemplateBuilder shape = ExtendedModelTemplateBuilder.builder()
                 .parent(Identifier.withDefaultNamespace("block/block")).requiredTextureSlot(TextureSlot.PARTICLE)
@@ -276,6 +279,38 @@ public class ModModelProvider extends ModelProvider {
                 }
             });
         }
+        return shape.build();
+    }
+
+    /** The circle at the top is blue if there is enough power, and otherwise red. Both glow in the dark. */
+    private static void createTeleporter(BlockModelGenerators blockModels) {
+        Block teleporter = ModBlocks.TELEPORTER.get();
+        Material side = TextureMapping.getBlockTexture(teleporter, "_side");
+        TextureMapping unpowered = new TextureMapping().put(TextureSlot.PARTICLE, side).put(TextureSlot.SIDE, side)
+                .put(TextureSlot.TOP, TextureMapping.getBlockTexture(teleporter, "_top"))
+                .put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(teleporter, "_bottom"))
+                .put(CIRCLE, TextureMapping.getBlockTexture(teleporter, "_circle"));
+        TextureMapping powered = unpowered.copyAndUpdate(CIRCLE, TextureMapping.getBlockTexture(teleporter, "_circle_on"));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(teleporter)
+                .with(BlockModelGenerators.createBooleanModelDispatch(TeleporterBlock.POWERED,
+                        BlockModelGenerators.plainVariant(
+                                teleporterShape(15).createWithSuffix(teleporter, "_on", powered, blockModels.modelOutput)),
+                        BlockModelGenerators.plainVariant(
+                                teleporterShape(8).create(teleporter, unpowered, blockModels.modelOutput)))));
+        blockModels.registerSimpleItemModel(teleporter, ModelLocationUtils.getModelLocation(teleporter, "_on"));
+    }
+
+    /**
+     * A cube with the circle on top of its upper side, in the same way as the game puts the green on the sides of a grass block.
+     *
+     * @param light how much the circle glows
+     */
+    private static ModelTemplate teleporterShape(int light) {
+        ExtendedModelTemplateBuilder shape = housing().requiredTextureSlot(CIRCLE);
+        shape.element(bottom -> bottom.from(0, 0, 0).to(16, 16, 16)
+                .face(Direction.DOWN, face -> face.texture(TextureSlot.BOTTOM).cullface(Direction.DOWN)));
+        shape.element(circle -> circle.from(0, 0, 0).to(16, 16, 16).lightEmission(light)
+                .face(Direction.UP, face -> face.texture(CIRCLE).cullface(Direction.UP)));
         return shape.build();
     }
 

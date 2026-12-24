@@ -31,6 +31,7 @@ import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlock;
 import io.github.michaeljbigelow.electricitypower.block.SolarPanelBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
+import io.github.michaeljbigelow.electricitypower.block.TeleporterBlock;
 import io.github.michaeljbigelow.electricitypower.block.UvLightBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageRadioBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
@@ -174,6 +175,10 @@ public final class ModBlocks {
             "electric_fireplace", ElectricFireplaceBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ).strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion()
                     .lightLevel(state -> DimmableLight.lightLevel(state, ElectricFireplaceBlock.LIGHT)));
+
+    public static final DeferredBlock<TeleporterBlock> TELEPORTER = BLOCKS.registerBlock("teleporter", TeleporterBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(BlockSoundSets.METAL)
+                    .lightLevel(TeleporterBlock::lightLevel));
 
     /** Endless power for testing. It has no recipe. */
     public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(

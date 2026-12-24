@@ -40,7 +40,7 @@ final class HandbookText {
                 Lamp, Floor Lamp, TV, Radio, Washing Machine, Microwave Oven
 
                 Directly at a wire:
-                Exterior Wall Lamp, Recessed Light and UV Light, Chandelier and Ceiling Fan (top), Electric Fireplace (back or bottom), Charging Station (bottom)
+                Exterior Wall Lamp, Recessed Light and UV Light, Chandelier and Ceiling Fan (top), Electric Fireplace (back or bottom), Charging Station (bottom), Teleporter (all sides but the top)
 
                 Everything connected by wires is one circuit and shares its power.""");
         titled("watts", "Watts and overload", """
@@ -232,6 +232,14 @@ final class HandbookText {
                 The Charging Station stands on a wire, an Outlet or a generator and charges a Flashlight or a robot. It uses %s W.
 
                 Right-click with the Flashlight to turn it on. It shines while you hold it in your main hand, for 10 minutes on a full battery.""");
+        topic("teleporter", """
+                Stand on it and press the key to sneak, and you are on another Teleporter, no matter how far away. It also works between dimensions.
+
+                Sneak and right-click it to choose the destination. Its coordinates tell you which one is which, and you can give each one a name.
+
+                It uses %s W. The circle is blue if that is enough, and otherwise red. You can arrive at one without power, but not leave.
+
+                Power gets in on all sides but the top.""");
         topic("robot_lawnmower", """
                 Place it on your lawn. It cuts the grass on the 20 x 20 blocks around that place. What the plants drop goes into its collector, and so do items on its way.
 

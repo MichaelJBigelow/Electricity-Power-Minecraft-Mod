@@ -498,6 +498,70 @@ def recessed_light_bottom(lit):
     return image
 
 
+def teleporter_side():
+    """Steel with a dark collar below the pad. Power only gets in, on all sides but the top."""
+    image = plate(STEEL, seed=211)
+    rivets(image, STEEL["dark"], inset=1)
+    fill(image, 0, 0, 15, 2, SLATE["base"][1])
+    fill(image, 0, 0, 15, 0, SLATE["light"])
+    fill(image, 0, 3, 15, 3, SLATE["dark"])
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
+def teleporter_bottom():
+    image = plate(STEEL, seed=212)
+    rivets(image, STEEL["dark"], inset=1)
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
+TELEPORTER_SIZE = 32  # Twice as many pixels as usual, so that the circle is round.
+TELEPORTER_RADIUS = 10.5
+
+
+def teleporter_top():
+    """A dark pad in a frame of steel, with a groove for the circle. The model puts the circle on top of it."""
+    rng = random.Random(213)
+    image = Image.new("RGBA", (TELEPORTER_SIZE, TELEPORTER_SIZE))
+    last = TELEPORTER_SIZE - 1
+    for y in range(TELEPORTER_SIZE):
+        for x in range(TELEPORTER_SIZE):
+            edge = min(x, y, last - x, last - y)
+            if edge == 0:
+                color = STEEL["light"] if min(x, y) == 0 else STEEL["dark"]
+            elif edge == 1:
+                color = STEEL["base"][1]
+            elif edge == 2:
+                color = SLATE["dark"]
+            else:
+                distance = abs(math.hypot(x - last / 2, y - last / 2) - TELEPORTER_RADIUS)
+                color = SLATE["dark"] if distance < 2 else rng.choice(SLATE["base"])
+            put(image, x, y, color)
+    for x in (4, last - 4):
+        for y in (4, last - 4):
+            put(image, x, y, SLATE["light"])
+    return image
+
+
+def teleporter_circle(powered):
+    """A ring of light with a soft glow around it. With power it is blue, and without it is red and much fainter."""
+    core, halo, strength = ((176, 226, 255), (52, 138, 255), 1.0) if powered else ((255, 104, 84), (206, 34, 24), 0.55)
+    image = Image.new("RGBA", (TELEPORTER_SIZE, TELEPORTER_SIZE))
+    middle = (TELEPORTER_SIZE - 1) / 2
+    for y in range(3, TELEPORTER_SIZE - 3):
+        for x in range(3, TELEPORTER_SIZE - 3):
+            radius = math.hypot(x - middle, y - middle)
+            distance = abs(radius - TELEPORTER_RADIUS)
+            ring = max(0.0, min(1.0, 1.6 - distance))
+            glow = 0.55 * math.exp(-(distance / 2.2) ** 2)
+            if radius < TELEPORTER_RADIUS:
+                glow = max(glow, 0.16)
+            color = tuple(round(h + (c - h) * ring) for c, h in zip(core, halo))
+            image.putpixel((x, y), color + (round(255 * strength * max(ring, glow)),))
+    return image
+
+
 # Whether the pictures are drawn without the markers. See without_marker.
 hides_markers = False
 
@@ -1813,6 +1877,14 @@ def robot_dialog(extra_height=0):
     return image
 
 
+def teleporter_dialog():
+    """The list of the other Teleporters and its scrollbar. TeleporterScreen draws the rest."""
+    image = panel(height=202, width=200)
+    sunken(image, 8, 61, 175, 180, (55, 55, 55))
+    sunken(image, 180, 61, 191, 180, (139, 139, 139))
+    return image
+
+
 def config_tool_dialog():
     """A field for each side of the block, unwrapped into a cross. ConfigToolScreen draws the sides."""
     image = panel(height=184, width=228)
@@ -2054,13 +2126,19 @@ BLOCK_TEXTURES = {
     "recessed_light_top": recessed_light_top,
     "recessed_light_bottom": lambda: recessed_light_bottom(lit=False),
     "recessed_light_bottom_on": lambda: recessed_light_bottom(lit=True),
+    "teleporter_side": teleporter_side,
+    "teleporter_bottom": teleporter_bottom,
+    "teleporter_top": teleporter_top,
+    "teleporter_circle": lambda: teleporter_circle(powered=False),
+    "teleporter_circle_on": lambda: teleporter_circle(powered=True),
 }
 
 # Every picture with a marker that belongs to a face which the Config Tool can change. FaceWiringModel finds them by the name.
 BLOCK_TEXTURES |= {f"{name}_blank": lambda draw=BLOCK_TEXTURES[name]: without_marker(draw) for name in (
     "switch_side", "dimmer_switch_side", "automatic_timer_side", "outlet_side", "doorbell_end", "power_bank_side",
     "charging_station_bottom", "coal_generator_side", "coal_generator_top", "redstone_relay_end", "booster_front", "booster_back",
-    "gate_front", "gate_side", "uv_light_top", "recessed_light_side", "recessed_light_top")}
+    "gate_front", "gate_side", "uv_light_top", "recessed_light_side", "recessed_light_top",
+    "teleporter_side", "teleporter_bottom")}
 BLOCK_TEXTURES["creative_power_source_blank"] = lambda: creative_power_source(connected=False)
 
 
@@ -2124,6 +2202,7 @@ DIALOG_TEXTURES = {
     "daylight_sensor": panel,
     "electric_fireplace": panel,
     "doorbell": panel,
+    "teleporter": teleporter_dialog,
 }
 
 

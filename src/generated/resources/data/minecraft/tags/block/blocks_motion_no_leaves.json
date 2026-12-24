@@ -33,6 +33,7 @@
     "electricitypower:vintage_tv",
     "electricitypower:vintage_radio",
     "electricitypower:electric_fireplace",
+    "electricitypower:teleporter",
     "electricitypower:creative_power_source",
     "#electricitypower:wired_blocks"
   ]
