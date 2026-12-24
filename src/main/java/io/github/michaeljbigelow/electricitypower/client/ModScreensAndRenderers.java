@@ -36,6 +36,7 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.DOORBELL, DoorbellScreen::new);
         SCREENS.registerScreen(ModMenuTypes.COAL_GENERATOR, CoalGeneratorScreen::new);
         SCREENS.registerScreen(ModMenuTypes.PAINTBRUSH, PaintbrushScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.NAVIGATION_TABLET, NavigationTabletScreen::new);
         SCREENS.registerScreen(ModMenuTypes.CONFIG_TOOL, ConfigToolScreen::new);
         SCREENS.registerScreen(ModMenuTypes.TELEPORTER, TeleporterScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOT_LAWNMOWER, RobotLawnmowerScreen::new);

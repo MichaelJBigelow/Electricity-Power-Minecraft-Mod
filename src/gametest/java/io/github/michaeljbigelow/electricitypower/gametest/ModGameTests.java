@@ -340,6 +340,13 @@ public final class ModGameTests {
         add(tests, "flashlight_blocks_can_be_placed_in_the_light", FlashlightTests::blocksCanBePlacedInTheLight);
         add(tests, "flashlight_left_over_light_goes_away", FlashlightTests::leftOverLightGoesAway);
         add(tests, "flashlight_light_cannot_be_obtained", FlashlightTests::lightCannotBeObtained);
+        add(tests, "navigation_tablet_right_click_opens_the_map", NavigationTabletTests::rightClickOpensTheMap);
+        add(tests, "navigation_tablet_loses_charge_only_while_open", 300, NavigationTabletTests::losesChargeOnlyWhileOpen);
+        add(tests, "navigation_tablet_charges_in_the_station", 200, NavigationTabletTests::chargesInTheStation);
+        add(tests, "navigation_tablet_map_has_the_player_in_the_middle", NavigationTabletTests::mapHasThePlayerInTheMiddle);
+        add(tests, "navigation_tablet_map_shows_heights", NavigationTabletTests::mapShowsHeights);
+        add(tests, "navigation_tablet_map_leaves_out_what_is_not_loaded", NavigationTabletTests::mapLeavesOutWhatIsNotLoaded);
+        add(tests, "navigation_tablet_has_recipe", NavigationTabletTests::hasRecipe);
         add(tests, "mower_is_as_large_as_a_slab", RobotLawnmowerTests::isAsLargeAsASlab);
         add(tests, "mower_mows_the_whole_lawn", 6000, RobotLawnmowerTests::mowsTheWholeLawn);
         add(tests, "mower_gets_through_holes", 1600, RobotLawnmowerTests::getsThroughHoles);

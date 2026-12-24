@@ -121,6 +121,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.HANDBOOK.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.WASHING_DETERGENT.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.ZOMBIE_JERKY.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.NAVIGATION_TABLET.get(), ModelTemplates.FLAT_ITEM);
         Item flashlight = ModItems.FLASHLIGHT.get();
         itemModels.generateBooleanDispatch(flashlight, ItemModelUtils.hasComponent(ModDataComponents.SWITCHED_ON.get()),
                 ItemModelUtils.plainModel(itemModels.createFlatItemModel(flashlight, "_on", ModelTemplates.FLAT_HANDHELD_ITEM)),

@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.item.ConfigToolItem;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.item.HandbookItem;
+import io.github.michaeljbigelow.electricitypower.item.NavigationTabletItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
 import io.github.michaeljbigelow.electricitypower.item.RobotItem;
 import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
@@ -67,6 +68,9 @@ public final class ModItems {
     public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.registerItem("flashlight", FlashlightItem::new,
             () -> new Item.Properties().stacksTo(1)
                     .component(ModDataComponents.BATTERY.get(), Battery.full(FlashlightItem.CAPACITY)));
+    public static final DeferredItem<NavigationTabletItem> NAVIGATION_TABLET = ITEMS.registerItem("navigation_tablet",
+            NavigationTabletItem::new, () -> new Item.Properties().stacksTo(1)
+                    .component(ModDataComponents.BATTERY.get(), Battery.full(NavigationTabletItem.CAPACITY)));
     public static final DeferredItem<RobotItem> ROBOT_LAWNMOWER = ITEMS.registerItem("robot_lawnmower",
             properties -> new RobotItem(ModEntityTypes.ROBOT_LAWNMOWER, properties), () -> new Item.Properties().stacksTo(1)
                     .component(ModDataComponents.BATTERY.get(), Battery.full(Robot.BATTERY_CAPACITY)));

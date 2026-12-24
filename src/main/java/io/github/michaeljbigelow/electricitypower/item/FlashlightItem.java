@@ -18,7 +18,6 @@ import net.minecraft.world.level.Level;
 public class FlashlightItem extends BatteryItem {
     /** How many seconds a full battery lasts. The charge is counted in seconds. */
     public static final int CAPACITY = 600;
-    public static final String EMPTY_KEY = "item.electricitypower.flashlight.empty";
 
     public FlashlightItem(Properties properties) {
         super(properties);
@@ -35,10 +34,7 @@ public class FlashlightItem extends BatteryItem {
 
     /** Uses up the charge for one second of light. The flashlight turns itself off when nothing is left. */
     static void drain(ItemStack stack) {
-        Battery battery = battery(stack);
-        Battery drained = battery.withCharge(battery.charge() - 1);
-        stack.set(ModDataComponents.BATTERY.get(), drained);
-        if (drained.isEmpty()) {
+        if (useCharge(stack).isEmpty()) {
             stack.remove(ModDataComponents.SWITCHED_ON.get());
         }
     }

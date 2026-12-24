@@ -664,7 +664,7 @@ It also cooks **Rotten Flesh**, which a furnace cannot, and makes **Zombie Jerky
 
 ### Charging Station
 
-It is as high as a slab and charges one tool at a time. The bar in the dialog shows the charge. An empty Flashlight is full after a minute.
+It is as high as a slab and charges one tool at a time. The bar in the dialog shows the charge. An empty Flashlight or [Navigation Tablet](#navigation-tablet) is full after a minute.
 
 A [Robot Lawnmower](#robot-lawnmower) or a [Robotic Vacuum](#robotic-vacuum) drives onto the station and charges there, also while there is a tool inside.
 
@@ -679,7 +679,7 @@ Put it on any block that has an **electricity output at the top**:
 
 A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.
 
-Every item with the component `battery` can be charged. Those are the Flashlight, the Robot Lawnmower and the Robotic Vacuum.
+Every item with the component `battery` can be charged. Those are the Flashlight, the Navigation Tablet, the Robot Lawnmower and the Robotic Vacuum.
 
 ## Vintage TV
 
@@ -879,6 +879,32 @@ A full battery lasts 10 minutes. It only loses charge while it shines. The bar b
 ### In the code
 
 Light in the game always comes from a block. `FlashlightBeams` therefore places invisible `BeamLightBlock`s along the beam in every tick and removes the old ones. They only take the place of air and still water, which they put back afterwards. If one is left over, for example because the game was closed, it removes itself.
+
+## Navigation Tablet
+
+A right-click opens a map of the land around you. For that, the tablet has to be **selected in the hotbar**. In the other hand it does nothing.
+
+![The map of the Navigation Tablet at two places, with the charge of the battery at the top right](images/navigation-tablet.png)
+
+- **You are always in the middle.** The arrow points to where you look, and north is at the top.
+- The map shows **160 x 160 blocks**, with one pixel for each block and the colors of the map of the game. It is up to date: it follows you in a boat or a minecart, and shows what somebody builds after a second at most.
+- Dark places are too far away, because the game has not loaded them. That depends on the render distance.
+- In the **Nether**, a map from above would only show bedrock. There, the tablet shows the caves around you, seen from the height of your head. Walls are darker.
+- The **charge** of the battery is at the top right, and your coordinates are below the map.
+
+A full battery lasts 10 minutes. It only loses charge while the map is open. When it is empty, the dialog closes, and you have to put the tablet into a [Charging Station](#charging-station) for a while. The bar below the icon shows the charge as well.
+
+It is made of a compass, four iron ingots, two redstone dust, glass and a wire:
+
+```text
+# G #
+R C R        # = iron ingot, G = glass, R = redstone dust, C = compass, W = Wire
+# W #
+```
+
+### In the code
+
+`TerrainMap` in the `navigation` package draws the map from the chunks that the client has anyway, so the server does not have to send anything. `NavigationTabletScreen` puts it into a texture. The server only counts the seconds in `NavigationTabletMenu`, and closes the dialog when the battery is empty.
 
 ## Robot Lawnmower
 
