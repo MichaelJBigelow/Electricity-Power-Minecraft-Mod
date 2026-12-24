@@ -12,7 +12,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Opens a dialog to choose where power gets into a block and out of it, on a right-click while sneaking. */
+/** Opens a dialog to choose where power gets into a block and out of it, on a right-click. */
 public class ConfigToolItem extends Item {
     public static final String NOT_CONFIGURABLE_KEY = "item.electricitypower.config_tool.not_configurable";
 
@@ -20,11 +20,11 @@ public class ConfigToolItem extends Item {
         super(properties);
     }
 
-    /** Comes before the block gets the click. A doorbell, for example, has a dialog of its own that opens while sneaking. */
+    /** Comes before the block gets the click. Otherwise, a switch would turn on or off instead. */
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         Player player = context.getPlayer();
-        if (player == null || !player.isSecondaryUseActive() || !player.mayBuild()) {
+        if (player == null || player.isSecondaryUseActive() || !player.mayBuild()) {
             return InteractionResult.PASS;
         }
         Level level = context.getLevel();

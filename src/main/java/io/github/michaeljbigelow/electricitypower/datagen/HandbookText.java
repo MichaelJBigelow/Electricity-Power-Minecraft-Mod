@@ -103,7 +103,7 @@ final class HandbookText {
 
                 On a Redstone Converter, it opens the settings.""");
         topic("config_tool", """
-                Sneak and right-click a full block to choose what its sides do: nothing, input, output or both.
+                Right-click a full block to choose what its sides do: nothing, input, output or both.
 
                 You see the block unwrapped, as if it was a paper box. Click a side to change it, or right-click to go back.
 

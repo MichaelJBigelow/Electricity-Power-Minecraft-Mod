@@ -120,7 +120,7 @@ public final class ModGameTests {
         add(tests, "config_tool_generator_side_can_be_closed", ConfigToolTests::generatorSideCanBeClosed);
         add(tests, "config_tool_settings_stay_with_the_block", ConfigToolTests::settingsStayWithTheBlock);
         add(tests, "config_tool_settings_are_saved", ConfigToolTests::settingsAreSaved);
-        add(tests, "config_tool_opens_only_while_sneaking", ConfigToolTests::opensOnlyWhileSneaking);
+        add(tests, "config_tool_opens_on_a_right_click", ConfigToolTests::opensOnARightClick);
         add(tests, "config_tool_buttons_change_the_block", ConfigToolTests::buttonsChangeTheBlock);
         add(tests, "config_tool_has_recipe", ConfigToolTests::hasRecipe);
         add(tests, "wall_lamp_turns_to_the_wire_next_to_it", 400, ExteriorWallLampTests::turnsToTheWireNextToIt);
