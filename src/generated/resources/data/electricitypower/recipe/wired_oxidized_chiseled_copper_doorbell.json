@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_oxidized_chiseled_copper",
+  "ingredients": [
+    "minecraft:oxidized_chiseled_copper",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_oxidized_chiseled_copper_doorbell"
+  }
+}

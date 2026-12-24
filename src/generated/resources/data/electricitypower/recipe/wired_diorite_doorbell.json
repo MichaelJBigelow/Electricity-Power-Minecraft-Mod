@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_diorite",
+  "ingredients": [
+    "minecraft:diorite",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_diorite_doorbell"
+  }
+}

@@ -13,6 +13,7 @@ import io.github.michaeljbigelow.electricitypower.block.CreativePowerSourceBlock
 import io.github.michaeljbigelow.electricitypower.block.DaylightSensorBlock;
 import io.github.michaeljbigelow.electricitypower.block.DimmableLight;
 import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
+import io.github.michaeljbigelow.electricitypower.block.DoorbellBlock;
 import io.github.michaeljbigelow.electricitypower.block.ElectricFireplaceBlock;
 import io.github.michaeljbigelow.electricitypower.block.ExteriorWallLampBlock;
 import io.github.michaeljbigelow.electricitypower.block.FloorLampBlock;
@@ -103,6 +104,9 @@ public final class ModBlocks {
     public static final DeferredBlock<OutletBlock> OUTLET = BLOCKS.registerBlock("outlet", OutletBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
 
+    public static final DeferredBlock<DoorbellBlock> DOORBELL = BLOCKS.registerBlock("doorbell", DoorbellBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
+
     public static final DeferredBlock<LampBlock> LAMP = BLOCKS.registerBlock("lamp", LampBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.3F).sound(BlockSoundSets.GLASS)
                     .lightLevel(state -> DimmableLight.lightLevel(state, LampBlock.LIGHT)).noOcclusion());
@@ -186,8 +190,11 @@ public final class ModBlocks {
     static Set<Block> withPowerNodeBlockEntity() {
         Set<Block> blocks = new HashSet<>(Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(),
                 OUTLET.get(), EXTERIOR_WALL_LAMP.get(), UV_LIGHT.get(), SOLAR_PANEL.get(), CREATIVE_POWER_SOURCE.get(),
-                DAYLIGHT_SENSOR.get(), ELECTRIC_FIREPLACE.get(), CHANDELIER.get()));
-        WiredBlocks.ALL.forEach(copies -> blocks.add(copies.outlet().block().get()));
+                DAYLIGHT_SENSOR.get(), ELECTRIC_FIREPLACE.get(), CHANDELIER.get(), DOORBELL.get()));
+        for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
+            blocks.add(copies.outlet().block().get());
+            blocks.add(copies.doorbell().block().get());
+        }
         return blocks;
     }
 

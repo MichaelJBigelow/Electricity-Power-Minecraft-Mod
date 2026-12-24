@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_coal_block",
+  "ingredients": [
+    "minecraft:coal_block",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_coal_block_doorbell"
+  }
+}

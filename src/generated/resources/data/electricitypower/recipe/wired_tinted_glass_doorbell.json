@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_tinted_glass",
+  "ingredients": [
+    "minecraft:tinted_glass",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_tinted_glass_doorbell"
+  }
+}

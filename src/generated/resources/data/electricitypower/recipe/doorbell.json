@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "minecraft:stone_button",
+    "N": "minecraft:note_block",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "B",
+    "N",
+    "W"
+  ],
+  "result": {
+    "id": "electricitypower:doorbell"
+  }
+}

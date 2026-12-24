@@ -5,20 +5,24 @@
     "electricitypower:wired_ancient_debris_junction",
     "electricitypower:wired_ancient_debris_outlet",
     "electricitypower:wired_ancient_debris_switch",
+    "electricitypower:wired_ancient_debris_doorbell",
     "electricitypower:wired_crying_obsidian",
     "electricitypower:wired_crying_obsidian_corner",
     "electricitypower:wired_crying_obsidian_junction",
     "electricitypower:wired_crying_obsidian_outlet",
     "electricitypower:wired_crying_obsidian_switch",
+    "electricitypower:wired_crying_obsidian_doorbell",
     "electricitypower:wired_netherite_block",
     "electricitypower:wired_netherite_block_corner",
     "electricitypower:wired_netherite_block_junction",
     "electricitypower:wired_netherite_block_outlet",
     "electricitypower:wired_netherite_block_switch",
+    "electricitypower:wired_netherite_block_doorbell",
     "electricitypower:wired_obsidian",
     "electricitypower:wired_obsidian_corner",
     "electricitypower:wired_obsidian_junction",
     "electricitypower:wired_obsidian_outlet",
-    "electricitypower:wired_obsidian_switch"
+    "electricitypower:wired_obsidian_switch",
+    "electricitypower:wired_obsidian_doorbell"
   ]
 }

@@ -91,6 +91,16 @@ public final class ModGameTests {
         add(tests, "outlet_front_faces_the_player", OutletTests::frontFacesThePlayer);
         add(tests, "lamp_needs_an_outlet", OutletTests::lampNeedsAnOutlet);
         add(tests, "lamp_between_two_outlets", OutletTests::lampBetweenTwoOutlets);
+        add(tests, "doorbell_takes_power_only_at_the_top_and_the_bottom", 200, DoorbellTests::takesPowerOnlyAtTheTopAndTheBottom);
+        add(tests, "doorbell_does_not_pass_power_on", DoorbellTests::doesNotPassPowerOn);
+        add(tests, "doorbell_rings_two_notes", DoorbellTests::ringsTwoNotes);
+        add(tests, "doorbell_is_silent_without_power", DoorbellTests::isSilentWithoutPower);
+        add(tests, "doorbell_is_silent_during_an_overload", DoorbellTests::isSilentDuringAnOverload);
+        add(tests, "doorbell_has_a_button_only_at_the_front", DoorbellTests::hasAButtonOnlyAtTheFront);
+        add(tests, "doorbell_can_be_painted_while_it_rings", DoorbellTests::canBePaintedWhileItRings);
+        add(tests, "doorbell_front_faces_the_player", DoorbellTests::frontFacesThePlayer);
+        add(tests, "doorbell_corrects_a_wrong_state", DoorbellTests::correctsAWrongState);
+        add(tests, "doorbell_has_recipe", DoorbellTests::hasRecipe);
         add(tests, "uv_light_needs_a_wire_at_the_top", 600, UvLightTests::needsAWireAtTheTop);
         // No lamp of another test may shine into these.
         addAlone(tests, "uv_light_shines_only_downwards", 20_000, UvLightTests::shinesOnlyDownwards);
@@ -285,6 +295,7 @@ public final class ModGameTests {
         add(tests, "charging_station_can_overload_its_circuit", MachineTests::chargingStationCanOverloadItsCircuit);
         add(tests, "charging_station_charges", 200, MachineTests::chargingStationCharges);
         add(tests, "charging_station_holds_one_tool", MachineTests::chargingStationHoldsOneTool);
+        add(tests, "charging_station_dust_bin_can_only_be_emptied", MachineTests::chargingStationDustBinCanOnlyBeEmptied);
         add(tests, "machine_overload_does_not_flicker", 300, MachineTests::tooManyMachinesDoNotFlicker);
         add(tests, "machine_hoppers_fill_and_empty", 300, MachineTests::hoppersFillAndEmptyMachines);
         add(tests, "machine_drops_its_items", MachineTests::machinesDropTheirItems);
@@ -312,13 +323,15 @@ public final class ModGameTests {
         add(tests, "mower_has_recipe", RobotLawnmowerTests::hasRecipe);
         add(tests, "vacuum_fits_through_a_door", RoboticVacuumTests::fitsThroughADoor);
         add(tests, "vacuum_cleans_the_next_room", 6000, RoboticVacuumTests::cleansTheNextRoom);
-        add(tests, "vacuum_drives_through_an_open_door", 3000, RoboticVacuumTests::drivesThroughAnOpenDoor);
-        add(tests, "vacuum_stays_out_of_a_locked_room", 3000, RoboticVacuumTests::staysOutOfALockedRoom);
+        add(tests, "vacuum_does_not_open_doors", 6000, RoboticVacuumTests::doesNotOpenDoors);
         add(tests, "vacuum_takes_the_stairs", 9000, RoboticVacuumTests::takesTheStairs);
         addUnderTheSky(tests, "vacuum_never_leaves_the_house", 3000, RoboticVacuumTests::neverLeavesTheHouse);
         addUnderTheSky(tests, "vacuum_does_not_work_outdoors", DEFAULT_MAX_TICKS, RoboticVacuumTests::doesNotWorkOutdoors);
         add(tests, "vacuum_stays_within_twenty_blocks", 3000, RoboticVacuumTests::staysWithinTwentyBlocks);
         add(tests, "vacuum_waits_with_a_full_bin", 3000, RoboticVacuumTests::waitsWithAFullBin);
+        add(tests, "vacuum_empties_its_bin_into_the_station", 6000, RoboticVacuumTests::emptiesItsBinIntoTheStation);
+        add(tests, "vacuum_empties_its_bin_when_it_rests", 3000, RoboticVacuumTests::emptiesItsBinWhenItRests);
+        add(tests, "vacuum_waits_at_a_full_station", 6000, RoboticVacuumTests::waitsAtAFullStation);
         add(tests, "vacuum_charges_and_goes_on", 4000, RoboticVacuumTests::chargesAndGoesOn);
         add(tests, "vacuum_right_click_turns_it_off_and_on", RoboticVacuumTests::rightClickTurnsItOffAndOn);
         add(tests, "vacuum_sneaking_opens_the_dialog", RoboticVacuumTests::sneakingOpensTheDialog);
@@ -327,7 +340,7 @@ public final class ModGameTests {
         add(tests, "vacuum_has_recipe", RoboticVacuumTests::hasRecipe);
         add(tests, "paintbrush_keeps_kind_and_state", PaintbrushTests::keepsKindAndState);
         add(tests, "paintbrush_every_facade_works", PaintbrushTests::everyFacadeWorks);
-        add(tests, "paintbrush_paints_plain_outlets_and_switches", PaintbrushTests::paintsPlainOutletsAndSwitches);
+        add(tests, "paintbrush_paints_plain_blocks", PaintbrushTests::paintsPlainBlocks);
         add(tests, "paintbrush_leaves_other_blocks_alone", PaintbrushTests::leavesOtherBlocksAlone);
         add(tests, "paintbrush_sometimes_paints_nothing", PaintbrushTests::sometimesPaintsNothing);
         add(tests, "paintbrush_painted_line_keeps_working", PaintbrushTests::paintedLineKeepsWorking);

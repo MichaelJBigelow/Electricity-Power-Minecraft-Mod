@@ -9,6 +9,7 @@ import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
 import io.github.michaeljbigelow.electricitypower.registry.ModEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
+import io.github.michaeljbigelow.electricitypower.registry.ModSounds;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -35,6 +36,7 @@ public class ElectricityPower {
         ModBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModEntityTypes.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
+        ModSounds.SOUND_EVENTS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_smooth_quartz",
+  "ingredients": [
+    "minecraft:smooth_quartz",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_smooth_quartz_doorbell"
+  }
+}

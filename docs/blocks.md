@@ -108,7 +108,7 @@ It is made of three iron ingots and a copper ingot, and it never breaks:
 
 ### Painting them with the Paintbrush
 
-With the **Paintbrush**, you change which vanilla block a [wired copy](wired-blocks.md#changing-the-look-with-the-paintbrush) looks like. It also works on Outlets and Switches, but not on thin wires.
+With the **Paintbrush**, you change which vanilla block a [wired copy](wired-blocks.md#changing-the-look-with-the-paintbrush) looks like. It also works on Outlets, Switches and [Doorbells](#doorbell), but not on thin wires.
 
 ### In the code
 
@@ -141,7 +141,7 @@ It lets only a part of the power through, from 100 % down to 0 %, so that the li
 - It is at 100 % when you place it, and its front faces you. The knob on the front shows how it is set.
 - Power gets in and out through all five sides except the front, in both directions, as in a [Switch](#switch). At **0 %**, no power gets through.
 - [Lamps](#coal-generator-outlet-and-lamp), [Floor Lamps](#floor-lamp), [Chandeliers](#chandelier), [Exterior Wall Lamps](#exterior-wall-lamp), [UV Lights](#uv-light) and [Electric Fireplaces](#electric-fireplace) get darker and use fewer watts. A [Ceiling Fan](#ceiling-fan) turns more slowly. At 50 %, a Lamp uses 5 W instead of 10 W, so a generator can supply more of them.
-- [Machines](#machines), the [Vintage TV](#vintage-tv) and logic gates cannot be dimmed. They work as usual at every position except 0 %.
+- [Machines](#machines), the [Vintage TV](#vintage-tv), the [Doorbell](#doorbell) and logic gates cannot be dimmed. They work as usual at every position except 0 %.
 - Two dimmers in a line multiply: 50 % behind 50 % is 25 %. [The rule about dimmed power](power-network.md#11-dimmed-power) has the details.
 
 It is made of a copper ingot, redstone dust and a Wire Junction:
@@ -466,6 +466,32 @@ Crops grow when the game picks them for a random tick. It picks every block equa
 
 The light of the game has no color. The blue comes from the model: glowing tubes, and a faint shaft of light in the block below. `UvLightBlock.HOUSING` keeps the light from getting out at the top and at the sides.
 
+## Doorbell
+
+Press the button at its **front**, and it goes "ding-dong". You can hear it up to 32 blocks away.
+
+![A plain doorbell on the left, then bricks, oak planks, glass, ice, stone and a diamond block below a line of wired blocks. In front, the markers at the top of two more](images/doorbell.png)
+
+- Power only gets in at the **top** and at the **bottom**, where the markers with the black outline are. It comes from a wire that ends there, a [wired copy](wired-blocks.md) of a vanilla block, or anything else that gives power. One of the two sides is enough.
+- It does not pass power on, so a line does not go on behind it.
+- The ring around the button shines while there is enough power. It uses 5 W, whether it rings or not.
+- Without power, or if the circuit is overloaded, the button still moves, but there is no sound. You see the reason above the hotbar.
+- The front faces you when you place it, and it is always one of the four sides. A click on any other side does not ring, so you can place blocks there. To place one at the front, sneak.
+- To hide it in a wall, give it the look of a vanilla block with the [Paintbrush](#painting-them-with-the-paintbrush), or craft it together with that block. Only the plate with the button is left, and the markers at the top and at the bottom.
+- It ignores redstone.
+
+It is made of a stone button, a note block and a Wire:
+
+```text
+B
+N        B = stone button, N = note block, W = Wire
+W
+```
+
+### In the code
+
+The first note plays when the button goes in, and the second one half a second later, when it comes out again. Both are the bell of a note block. `ModSounds` has the sound, because the server plays it for everybody who is near. The Paintbrush turns the block into a different one, and the game then forgets that the button has to come out again. That is why `DoorbellBlock.onPlace` reminds it.
+
 ## Small Wind Turbine
 
 It supplies 20 W all the time, day and night, and needs no fuel. During a thunderstorm it supplies 40 W.
@@ -568,6 +594,8 @@ It also cooks **Rotten Flesh**, which a furnace cannot, and makes **Zombie Jerky
 It is as high as a slab and charges one tool at a time. The bar in the dialog shows the charge. An empty Flashlight is full after a minute.
 
 A [Robot Lawnmower](#robot-lawnmower) or a [Robotic Vacuum](#robotic-vacuum) drives onto the station and charges there, also while there is a tool inside.
+
+The station also has a **dust bin** with 27 slots, three times as many as the vacuum. Whenever a Robotic Vacuum stops on the station, it leaves everything that it has collected there, even if the station has no power. You take the items out in the dialog. A hopper below the station can do that too, but then the station gets no power there. Only a vacuum can put something in.
 
 Put it on any block that has an **electricity output at the top**:
 
@@ -793,18 +821,18 @@ A flat, round robot that cleans your house. Put it on the floor, and it starts r
 
 - It goes to every place in the house that it can reach, up to **20 blocks in every direction** from where you put it down: to the sides, up and down. When it has been everywhere, it starts again.
 - **It stays indoors.** It only drives where there is a roof above, no matter how high. Glass counts as a roof, but leaves do not. If you put it down outside, its light turns red.
-- It **opens doors and closes them behind it**. Doors that you left open stay open. It cannot open iron doors, and it needs a way of one block in width.
+- It **cannot open doors**. It drives through the ones that are open, so a closed door keeps it out of a room. It needs a way of one block in width.
 - It gets up and down **stairs, slabs and carpets**, so one vacuum is enough for several floors. It does not climb on furniture or fall from a ledge, and does not set off pressure plates.
 - It is a quarter of a block high, and also cleans below things that leave that much space.
 - It collects the **items that lie on the floor** in its dust bin, which has 9 slots.
 
 It works in the same way as the [Robot Lawnmower](#robot-lawnmower): **right-click** turns it off and on, **sneak and right-click** opens the dialog with **Always**, **Daytime** and **Schedule**, and **one hit** picks it up. The item keeps the charge and the settings, and what was in the bin drops.
 
-The button **Dust bin** in the dialog shows the second page, where you empty it. When something does not fit any more, the vacuum drives to its station and waits there with a red light until you take something out.
+The button **Dust bin** in the dialog shows the second page, with what is in the bin, and you can take it out there. You rarely have to: the vacuum **empties its bin into the [Charging Station](#charging-station)** every time it stops there. When something does not fit any more, it drives to the station right away and then goes on. If the bin of the station is full as well, or if there is no station, it waits with a red light until you make room.
 
 ### Battery
 
-A full battery lasts **5 minutes** of driving. At 20 %, the vacuum drives to the nearest [Charging Station](#charging-station) with power that it can reach, and goes on when the battery is **full**. The station has to be indoors as well, and within the same 20 blocks. The vacuum drives onto it from the floor, because the station is as low as a slab.
+A full battery lasts **5 minutes** of driving. At 20 %, the vacuum drives to the nearest [Charging Station](#charging-station) with power that it can reach, and goes on when the battery is **full**. The station has to be indoors as well, and within the same 20 blocks. The vacuum drives onto it from the floor, because the station is as low as a slab. A closed door between the two is in the way.
 
 The colors of the light mean the same as those of the mower. Red can also mean that there is no roof, or that the dust bin is full.
 

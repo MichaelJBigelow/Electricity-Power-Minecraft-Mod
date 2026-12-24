@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 public abstract class MachineScreen<T extends MachineMenu> extends AbstractContainerScreen<T> {
     public static final String OVERLOADED_KEY = "container.electricitypower.machine.overloaded";
     protected static final int BAR_COLOR = 0xFF48D054;
-    private static final int TEXT_COLOR = 0xFF404040;
+    protected static final int TEXT_COLOR = 0xFF404040;
     private static final int WARNING_COLOR = 0xFFA02020;
     private static final int STATUS_Y = 60;
     private static final int TEXTURE_SIZE = 256;
@@ -21,7 +21,11 @@ public abstract class MachineScreen<T extends MachineMenu> extends AbstractConta
     private final Identifier background;
 
     protected MachineScreen(T menu, Inventory inventory, Component title, String name) {
-        super(menu, inventory, title);
+        this(menu, inventory, title, name, DEFAULT_IMAGE_HEIGHT);
+    }
+
+    protected MachineScreen(T menu, Inventory inventory, Component title, String name, int height) {
+        super(menu, inventory, title, DEFAULT_IMAGE_WIDTH, height);
         background = ElectricityPower.id("textures/gui/container/" + name + ".png");
     }
 

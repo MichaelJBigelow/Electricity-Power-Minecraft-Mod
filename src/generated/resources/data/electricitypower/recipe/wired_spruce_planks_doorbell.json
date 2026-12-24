@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_spruce_planks",
+  "ingredients": [
+    "minecraft:spruce_planks",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_spruce_planks_doorbell"
+  }
+}

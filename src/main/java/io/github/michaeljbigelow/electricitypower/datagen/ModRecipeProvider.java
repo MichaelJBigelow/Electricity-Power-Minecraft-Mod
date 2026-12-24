@@ -30,6 +30,7 @@ public class ModRecipeProvider extends RecipeProvider {
             putWireInside(source, ModItems.WIRE_JUNCTION, copies.junction());
             putWireInside(source, ModItems.OUTLET, copies.outlet());
             putWireInside(source, ModItems.SWITCH, copies.toggle());
+            putWireInside(source, ModItems.DOORBELL, copies.doorbell());
         }
 
         shaped(RecipeCategory.REDSTONE, ModItems.WIRE, 6)
@@ -55,6 +56,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("L")
                 .pattern("J")
                 .unlockedBy(getHasName(ModItems.WIRE_JUNCTION), has(ModItems.WIRE_JUNCTION.get()))
+                .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.DOORBELL)
+                .define('B', Items.STONE_BUTTON)
+                .define('N', Items.NOTE_BLOCK)
+                .define('W', ModItems.WIRE)
+                .pattern("B")
+                .pattern("N")
+                .pattern("W")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.DIMMER_SWITCH)
                 .define('C', Items.COPPER_INGOT)

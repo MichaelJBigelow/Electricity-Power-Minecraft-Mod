@@ -38,6 +38,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> REDSTONE_RELAY = ITEMS.registerSimpleBlockItem(ModBlocks.REDSTONE_RELAY);
     public static final DeferredItem<BlockItem> COAL_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_GENERATOR);
     public static final DeferredItem<BlockItem> OUTLET = ITEMS.registerSimpleBlockItem(ModBlocks.OUTLET);
+    public static final DeferredItem<BlockItem> DOORBELL = ITEMS.registerSimpleBlockItem(ModBlocks.DOORBELL);
     public static final DeferredItem<BlockItem> LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.LAMP);
     /** Makes room for the upper half, like the item of a door. */
     public static final DeferredItem<DoubleHighBlockItem> FLOOR_LAMP = ITEMS.registerItem("floor_lamp",

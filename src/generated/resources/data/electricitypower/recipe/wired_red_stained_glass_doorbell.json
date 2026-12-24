@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_red_stained_glass",
+  "ingredients": [
+    "minecraft:red_stained_glass",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_red_stained_glass_doorbell"
+  }
+}

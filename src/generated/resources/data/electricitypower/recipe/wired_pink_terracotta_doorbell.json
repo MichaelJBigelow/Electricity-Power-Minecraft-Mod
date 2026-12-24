@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_pink_terracotta",
+  "ingredients": [
+    "minecraft:pink_terracotta",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_pink_terracotta_doorbell"
+  }
+}

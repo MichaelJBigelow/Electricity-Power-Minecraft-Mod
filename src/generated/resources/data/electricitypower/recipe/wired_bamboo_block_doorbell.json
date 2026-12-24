@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_bamboo_block",
+  "ingredients": [
+    "minecraft:bamboo_block",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_bamboo_block_doorbell"
+  }
+}

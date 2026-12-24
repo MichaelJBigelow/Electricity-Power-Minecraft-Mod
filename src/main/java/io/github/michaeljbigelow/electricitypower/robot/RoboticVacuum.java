@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.robot;
 
+import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.menu.RoboticVacuumMenu;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import java.util.ArrayDeque;
@@ -25,8 +26,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -35,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Drives through the whole house and collects the items that lie on the floor in its dust bin. The {@link HouseMap} says where it
- * can go. It never leaves the house, and closes the doors that it opens.
+ * can go. It never leaves the house and does not open doors. On a Charging Station, it empties the bin into the station.
  */
 public class RoboticVacuum extends Robot {
     /** How far it goes from the place where it was put down, in blocks. */
@@ -67,8 +66,6 @@ public class RoboticVacuum extends Robot {
     /** The places that it is driving to, one after the other. */
     private final Deque<BlockPos> route = new ArrayDeque<>();
     private Direction heading = Direction.NORTH;
-    /** The door that it opened and has to close again. */
-    private @Nullable BlockPos openDoor;
 
     public RoboticVacuum(EntityType<? extends RoboticVacuum> type, Level level) {
         super(type, level);
@@ -110,8 +107,18 @@ public class RoboticVacuum extends Robot {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        // Also when it has arrived at a station right behind the door.
-        closeDoorBehind();
+        if (isOn() && !status().isDriving()) {
+            emptyBin(level);
+        }
+    }
+
+    /** Leaves everything in the Charging Station below, or as much as fits. That needs no power. */
+    private void emptyBin(ServerLevel level) {
+        BlockPos current = bin.isEmpty() ? null : currentStation();
+        if (current != null && level.getBlockEntity(current) instanceof ChargingStationBlockEntity station
+                && station.collectDust(bin)) {
+            playSound(SoundEvents.BUNDLE_DROP_CONTENTS, 0.5F, 0.8F);
+        }
     }
 
     @Override
@@ -154,6 +161,8 @@ public class RoboticVacuum extends Robot {
             } else {
                 item.setItem(rest);
                 binFull = true;
+                // It comes back in the same round, as soon as the bin has room.
+                cleaned.remove(item.blockPosition());
             }
         }
     }
@@ -197,7 +206,9 @@ public class RoboticVacuum extends Robot {
     private Drive followRoute() {
         BlockPos next = route.peek();
         if (next != null && distanceTo(Vec3.atBottomCenterOf(next)) <= TOLERANCE) {
-            cleaned.add(next);
+            if (!binFull) {
+                cleaned.add(next);
+            }
             route.remove();
             BlockPos last = next;
             next = route.peek();
@@ -208,7 +219,6 @@ public class RoboticVacuum extends Robot {
         if (next == null) {
             return Drive.ARRIVED;
         }
-        openDoor(next);
         Vec3 middle = Vec3.atBottomCenterOf(next);
         if (isStuck() || distanceTo(middle) > 1.5) {
             blocked.add(next);
@@ -217,25 +227,6 @@ public class RoboticVacuum extends Robot {
         }
         steerTo(middle);
         return Drive.ON_THE_WAY;
-    }
-
-    private void openDoor(BlockPos place) {
-        BlockState state = level().getBlockState(place);
-        if (HouseMap.isClosedDoor(state) && state.getBlock() instanceof DoorBlock door && door.type().canOpenByHand()) {
-            door.setOpen(this, level(), state, place, true);
-            openDoor = place;
-        }
-    }
-
-    private void closeDoorBehind() {
-        if (openDoor == null || openDoor.equals(route.peek()) || getBoundingBox().intersects(new AABB(openDoor))) {
-            return;
-        }
-        BlockState state = level().getBlockState(openDoor);
-        if (state.getBlock() instanceof DoorBlock door) {
-            door.setOpen(this, level(), state, openDoor, false);
-        }
-        openDoor = null;
     }
 
     /** Otherwise, it would open doors with pressure plates. */

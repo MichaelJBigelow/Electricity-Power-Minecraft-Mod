@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.DoorbellBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
@@ -111,8 +112,8 @@ final class PaintbrushTests {
         helper.succeed();
     }
 
-    /** An Outlet and a Switch from the crafting table can be painted too, and turn in the same direction. */
-    static void paintsPlainOutletsAndSwitches(GameTestHelper helper) {
+    /** An Outlet, a Switch and a Doorbell from the crafting table can be painted too, and turn in the same direction. */
+    static void paintsPlainBlocks(GameTestHelper helper) {
         for (Direction front : Direction.values()) {
             helper.setBlock(POS, ModBlocks.OUTLET.get().defaultBlockState().setValue(OutletBlock.FACING, front));
             helper.assertTrue(paint(helper, POS, BRICKS) == BRICKS.outlet().block().get().defaultBlockState()
@@ -121,6 +122,11 @@ final class PaintbrushTests {
                     .setValue(SwitchBlock.ON, true));
             helper.assertTrue(paint(helper, POS, BRICKS) == BRICKS.toggle().block().get().defaultBlockState()
                     .setValue(SwitchBlock.FACING, front).setValue(SwitchBlock.ON, true), "switch to the " + front);
+        }
+        for (Direction front : Direction.Plane.HORIZONTAL) {
+            helper.setBlock(POS, ModBlocks.DOORBELL.get().defaultBlockState().setValue(DoorbellBlock.FACING, front));
+            helper.assertTrue(paint(helper, POS, BRICKS) == BRICKS.doorbell().block().get().defaultBlockState()
+                    .setValue(DoorbellBlock.FACING, front), "doorbell to the " + front);
         }
         helper.succeed();
     }
@@ -139,7 +145,7 @@ final class PaintbrushTests {
     /** Neither a brush without a facade nor one with the same facade turns a switch on. In adventure mode, nothing is painted. */
     static void sometimesPaintsNothing(GameTestHelper helper) {
         for (Block block : List.of(ModBlocks.SWITCH.get(), STONE.toggle().block().get(), STONE.outlet().block().get(),
-                STONE.straight().block().get())) {
+                STONE.doorbell().block().get(), STONE.straight().block().get())) {
             helper.setBlock(POS, block);
             BlockState before = helper.getBlockState(POS);
             helper.assertTrue(paint(helper, POS, null) == before, before + " was changed without a facade");

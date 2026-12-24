@@ -15,6 +15,12 @@ public abstract class MachineMenu extends SlotMenu {
         super(type, containerId, inventory, container, data, MachineBlockEntity.DATA_COUNT, slots);
     }
 
+    /** @param inventoryY where the inventory of the player begins, for a dialog that is higher than usual */
+    protected MachineMenu(MenuType<?> type, int containerId, Inventory inventory, int inventoryY, Container container,
+            ContainerData data, Slot... slots) {
+        super(type, containerId, inventory, inventoryY, container, data, MachineBlockEntity.DATA_COUNT, slots);
+    }
+
     /** How much of the work is done, from 0 to 1. */
     public float progress() {
         return (float) data.get(MachineBlockEntity.DATA_PROGRESS) / MachineBlockEntity.PROGRESS_DONE;

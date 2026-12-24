@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_deepslate_bricks",
+  "ingredients": [
+    "minecraft:deepslate_bricks",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_deepslate_bricks_doorbell"
+  }
+}

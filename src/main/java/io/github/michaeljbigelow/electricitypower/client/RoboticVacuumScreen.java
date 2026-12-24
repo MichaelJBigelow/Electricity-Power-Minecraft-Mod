@@ -5,6 +5,8 @@ import io.github.michaeljbigelow.electricitypower.menu.RoboticVacuumMenu;
 import io.github.michaeljbigelow.electricitypower.robot.RobotStatus;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -72,8 +74,21 @@ public class RoboticVacuumScreen extends RobotScreen<RoboticVacuumMenu> {
             return;
         }
         super.follow();
+        showSlots(menu.isBinPage());
         pageButton.setPosition(leftPos + imageWidth - LEFT - BUTTON_WIDTH,
                 topPos + (menu.isBinPage() ? BIN_BUTTON_Y : SETTINGS_BUTTON_Y));
         pageButton.setMessage(Component.translatable(menu.isBinPage() ? SETTINGS_KEY : BIN_KEY));
+    }
+
+    /**
+     * A group of slots catches every click in its area, even if none of its slots is active. On the page with the settings, the
+     * groups would lie in front of the buttons.
+     */
+    private void showSlots(boolean visible) {
+        for (GuiEventListener child : children()) {
+            if (child instanceof SlotGroup group) {
+                group.setVisible(visible);
+            }
+        }
     }
 }

@@ -613,14 +613,14 @@ final class MachineTests {
         ChargingStationBlockEntity station = helper.getBlockEntity(MACHINE, ChargingStationBlockEntity.class);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         AbstractContainerMenu menu = open(helper, station, player);
-        helper.assertValueEqual(menu.slots.size(), 1 + 36, "slots of the station and the player");
+        helper.assertValueEqual(menu.slots.size(), ChargingStationBlockEntity.SLOTS + 36, "slots of the station and the player");
         for (int slot = 0; slot < 2; slot++) {
             player.getInventory().setItem(slot, flashlight(slot));
         }
         player.getInventory().setItem(2, new ItemStack(Items.TORCH));
-        // Shift-click on the first three slots of the hotbar, which come after 1 + 27 others
+        // Shift-click on the first three slots of the hotbar, which come after the 27 of the inventory
         for (int slot = 0; slot < 3; slot++) {
-            menu.quickMoveStack(player, 28 + slot);
+            menu.quickMoveStack(player, ChargingStationBlockEntity.SLOTS + 27 + slot);
         }
         helper.assertValueEqual(charge(station.getItem(0)), 0, "charge of the tool in the station");
         helper.assertTrue(player.getInventory().getItem(0).isEmpty(), "the first tool was copied");
@@ -632,6 +632,34 @@ final class MachineTests {
         helper.assertValueEqual(state.getShape(helper.getLevel(), helper.absolutePos(MACHINE)).bounds(),
                 Blocks.STONE_SLAB.defaultBlockState().getShape(helper.getLevel(), helper.absolutePos(MACHINE)).bounds(), "size");
         helper.succeed();
+    }
+
+    /** By a player and by a hopper, but nothing except a vacuum can fill it. The tool stays until it is charged. */
+    static void chargingStationDustBinCanOnlyBeEmptied(GameTestHelper helper) {
+        helper.setBlock(MACHINE, ModBlocks.CHARGING_STATION.get());
+        ChargingStationBlockEntity station = helper.getBlockEntity(MACHINE, ChargingStationBlockEntity.class);
+        int first = ChargingStationBlockEntity.FIRST_DUST_SLOT;
+        station.setItem(ChargingStationBlockEntity.TOOL_SLOT, flashlight(3));
+        station.setItem(first, new ItemStack(Items.STRING, 10));
+        station.setItem(first + 26, new ItemStack(Items.BONE, 5));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(Items.STRING, 7));
+        AbstractContainerMenu menu = open(helper, station, player);
+        menu.quickMoveStack(player, ChargingStationBlockEntity.SLOTS + 27);
+        helper.assertValueEqual(station.getItem(first).getCount(), 10, "string after a shift-click");
+        helper.assertFalse(menu.getSlot(first + 1).mayPlace(new ItemStack(Items.STRING)), "a player can fill the bin");
+        helper.assertFalse(station.canPlaceItem(first + 1, new ItemStack(Items.STRING)), "a hopper can fill the bin");
+        menu.quickMoveStack(player, first);
+        helper.assertValueEqual(player.getInventory().countItem(Items.STRING), 17, "string of the player");
+        helper.setBlock(MACHINE.below(), Blocks.HOPPER);
+        helper.startSequence()
+                .thenExecuteAfter(60, () -> {
+                    helper.assertValueEqual(helper.getBlockEntity(MACHINE.below(), HopperBlockEntity.class).countItem(Items.BONE), 5,
+                            "bones in the hopper");
+                    helper.assertTrue(station.getItem(ChargingStationBlockEntity.TOOL_SLOT).is(ModItems.FLASHLIGHT.get()),
+                            "the hopper took the flashlight");
+                })
+                .thenSucceed();
     }
 
     /** A hopper below the oven takes the result, but not the raw food. */
