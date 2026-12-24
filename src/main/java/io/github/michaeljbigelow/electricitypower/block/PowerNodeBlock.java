@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
+import io.github.michaeljbigelow.electricitypower.power.FaceWirings;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerNode;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,7 @@ public abstract class PowerNodeBlock extends Block implements PowerNode {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         PowerNetwork.get(level).markDirty();
+        FaceWirings.blockReplaced(level, pos, state, level.getBlockState(pos));
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 

@@ -2,13 +2,14 @@ package io.github.michaeljbigelow.electricitypower.registry;
 
 import com.mojang.serialization.MapCodec;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.power.FaceWirings;
 import net.minecraft.util.Unit;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** What the mod remembers about players. */
+/** What the mod remembers about players and chunks. */
 public final class ModAttachments {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ElectricityPower.MOD_ID);
@@ -17,6 +18,11 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Unit>> GOT_HANDBOOK =
             ATTACHMENT_TYPES.register("got_handbook", () -> AttachmentType.builder(() -> Unit.INSTANCE)
                     .serialize(MapCodec.unit(Unit.INSTANCE)).copyOnDeath().build());
+
+    /** What players have changed about the blocks of a chunk with the Config Tool. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<FaceWirings>> FACE_WIRINGS =
+            ATTACHMENT_TYPES.register("face_wirings", () -> AttachmentType.builder(() -> FaceWirings.NONE)
+                    .serialize(FaceWirings.CODEC, wirings -> !wirings.blocks().isEmpty()).sync(new FaceWirings.Sync()).build());
 
     private ModAttachments() {
     }

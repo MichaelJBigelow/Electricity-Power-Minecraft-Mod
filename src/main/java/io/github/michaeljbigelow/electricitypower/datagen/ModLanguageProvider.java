@@ -9,6 +9,7 @@ import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.client.AutomaticTimerScreen;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
+import io.github.michaeljbigelow.electricitypower.client.ConfigToolScreen;
 import io.github.michaeljbigelow.electricitypower.client.DayBar;
 import io.github.michaeljbigelow.electricitypower.client.DaylightSensorScreen;
 import io.github.michaeljbigelow.electricitypower.client.DimmerSwitchScreen;
@@ -22,9 +23,11 @@ import io.github.michaeljbigelow.electricitypower.client.RobotScreen;
 import io.github.michaeljbigelow.electricitypower.client.RoboticVacuumScreen;
 import io.github.michaeljbigelow.electricitypower.client.TimeSlider;
 import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
+import io.github.michaeljbigelow.electricitypower.item.ConfigToolItem;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
 import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.radio.RadioProgram;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
@@ -66,6 +69,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("chargingStationLoad", "Charging Station load (watts)",
                 "How many watts a Charging Station uses while it charges a tool.");
         addSetting("uvLightLoad", "UV Light load (watts)", "How many watts a UV Light uses.");
+        addSetting("recessedLightLoad", "Recessed Light load (watts)", "How many watts a Recessed Light uses.");
         addSetting("exteriorWallLampLoad", "Exterior Wall Lamp load (watts)", "How many watts an Exterior Wall Lamp uses.");
         addSetting("solarPanelSupply", "Solar Panel supply (watts)", "How many watts a Solar Panel supplies while the sun shines on it.");
         addSetting("powerBankSupply", "Power Bank supply (watts)",
@@ -164,6 +168,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.CHANDELIER, "Chandelier");
         addBlock(ModBlocks.CEILING_FAN, "Ceiling Fan");
         addBlock(ModBlocks.EXTERIOR_WALL_LAMP, "Exterior Wall Lamp");
+        addBlock(ModBlocks.RECESSED_LIGHT, "Recessed Light");
         addBlock(ModBlocks.UV_LIGHT, "UV Light");
         addBlock(ModBlocks.SMALL_WIND_TURBINE, "Small Wind Turbine");
         addBlock(ModBlocks.SOLAR_PANEL, "Solar Panel");
@@ -263,6 +268,28 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModSoundDefinitionsProvider.MOWER_SUBTITLE, "Lawnmower hums");
         add(ModSoundDefinitionsProvider.VACUUM_SUBTITLE, "Vacuum hums");
         addItem(ModItems.WRENCH, "Wrench");
+        addItem(ModItems.CONFIG_TOOL, "Config Tool");
+        add(ConfigToolItem.NOT_CONFIGURABLE_KEY, "The sides of this block cannot be changed: %s");
+        for (FaceSetting setting : FaceSetting.values()) {
+            add(ConfigToolScreen.settingKey(setting), switch (setting) {
+                case DISABLED -> "Disabled";
+                case INPUT -> "Input";
+                case OUTPUT -> "Output";
+                case BOTH -> "Both";
+            });
+            add(ConfigToolScreen.tooltipKey(setting), switch (setting) {
+                case DISABLED -> "Nothing connects here";
+                case INPUT -> "Power goes in here";
+                case OUTPUT -> "Power comes out here";
+                case BOTH -> "Power goes in and out here";
+            });
+        }
+        add(ConfigToolScreen.SIDE_KEY, "%s: %s");
+        add(ConfigToolScreen.LOCKED_KEY, "Locked");
+        add(ConfigToolScreen.LOCKED_TOOLTIP_KEY, "This side cannot be changed");
+        add(ConfigToolScreen.CLICK_KEY, "Click a side to change what it does");
+        add(ConfigToolScreen.LOCKED_HINT_KEY, "Gray: cannot be changed");
+        add(ConfigToolScreen.FRONT_HINT_KEY, "Front: the side facing you");
         addItem(ModItems.WIRE_TOOL, "Wire Tool");
         add(WireToolItem.STARTED_KEY, "Now right-click the other end. Sneak and right-click to cancel");
         add(WireToolItem.BUILT_KEY, "Wires placed: %s");

@@ -56,7 +56,7 @@ final class PowerCommand {
             return 0;
         }
         PowerNetwork network = PowerNetwork.get(source.getLevel());
-        NodeDescriptor node = block.describeNode(state);
+        NodeDescriptor node = block.describeNode(state, FaceWirings.at(source.getLevel(), pos));
         Set<Direction> poweredInputs = network.poweredInputs(pos);
         boolean energized = network.isEnergized(pos);
         String text = ": " + (energized ? "energized, hops " + network.hops(pos) : "not energized")

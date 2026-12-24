@@ -200,6 +200,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern(" W ")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.RECESSED_LIGHT)
+                .define('#', Items.IRON_INGOT)
+                .define('W', ModItems.WIRE)
+                .define('D', Items.GLOWSTONE_DUST)
+                .define('G', Items.GLASS)
+                .pattern("#W#")
+                .pattern("WDW")
+                .pattern("#G#")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.UV_LIGHT)
                 .define('#', Items.IRON_INGOT)
                 .define('L', Items.LAPIS_LAZULI)
@@ -242,6 +252,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("# #")
                 .pattern(" # ")
                 .pattern(" C ")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
+        shaped(RecipeCategory.TOOLS, ModItems.CONFIG_TOOL)
+                .define('C', Items.COPPER_INGOT)
+                .define('#', Items.IRON_INGOT)
+                .define('G', Items.GLASS)
+                .define('R', Items.REDSTONE)
+                .pattern("C C")
+                .pattern("#G#")
+                .pattern("#R#")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
         shaped(RecipeCategory.TOOLS, ModItems.WIRE_TOOL)

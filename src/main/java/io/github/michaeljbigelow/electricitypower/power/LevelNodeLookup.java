@@ -28,6 +28,7 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
     // Positions that are looked up one after the other are mostly in the same chunk, so remember the last one.
     private long lastChunkPos = ChunkPos.INVALID_CHUNK_POS;
     private @Nullable LevelChunk lastChunk;
+    private FaceWirings lastWirings = FaceWirings.NONE;
 
     /** The appliances that were found, and what they use. */
     private final Long2IntOpenHashMap applianceLoads = new Long2IntOpenHashMap();
@@ -51,7 +52,7 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
             return null;
         }
         BlockState state = chunk.getBlockState(blockPos.set(pos));
-        return state.getBlock() instanceof PowerNode node ? node.describeNode(state) : null;
+        return state.getBlock() instanceof PowerNode node ? node.describeNode(state, lastWirings.get(blockPos)) : null;
     }
 
     @Override
@@ -128,6 +129,7 @@ final class LevelNodeLookup implements NodeLookup, LoadLookup {
         if (chunkPos != lastChunkPos) {
             lastChunkPos = chunkPos;
             lastChunk = level.getChunkSource().getChunkNow(x, z);
+            lastWirings = lastChunk == null ? FaceWirings.NONE : FaceWirings.in(lastChunk);
         }
         return lastChunk;
     }

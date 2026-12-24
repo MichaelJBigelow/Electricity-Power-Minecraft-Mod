@@ -157,7 +157,7 @@ final class PowerMeterTests {
         PowerSettings settings = PowerSettings.defaults();
         return new PowerSettings(settings.maxRange(), settings.limits(), settings.coalGeneratorSupply(), watts,
                 settings.smallWindTurbineSupply(), settings.washingMachineLoad(), settings.microwaveLoad(),
-                settings.chargingStationLoad(), settings.uvLightLoad(),
+                settings.chargingStationLoad(), settings.uvLightLoad(), settings.recessedLightLoad(),
                 settings.exteriorWallLampLoad(), settings.solarPanelSupply(), settings.powerBankSupply(),
                 settings.powerBankCapacity(), settings.vintageTvLoad(), settings.vintageRadioLoad(),
                 settings.electricFireplaceLoad(), settings.ceilingFanLoad(), settings.chandelierLoad(),

@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.EnumMap;
 import java.util.Map;
@@ -119,6 +120,18 @@ public class LogicGateBlock extends PowerNodeBlock implements PowerListener, Ent
                 network.tellAgain(pos);
             }
         }
+    }
+
+    /** Every side has a job of its own, so it can only be closed. */
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return side.getAxis().isVertical() ? FaceSetting.LOCKED
+                : side == state.getValue(FACING) ? FaceSetting.OUTPUT_ONLY : FaceSetting.INPUT_ONLY;
+    }
+
+    @Override
+    public Direction front(BlockState state) {
+        return state.getValue(FACING);
     }
 
     /** The output points where the player looks, as with a wire. */

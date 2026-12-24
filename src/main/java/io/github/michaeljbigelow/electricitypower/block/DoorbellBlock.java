@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -160,6 +161,16 @@ public class DoorbellBlock extends FacadeBlock implements PowerListener, EntityB
                 network.tellAgain(pos);
             }
         }
+    }
+
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return side == state.getValue(FACING) ? FaceSetting.LOCKED : FaceSetting.ANY;
+    }
+
+    @Override
+    public Direction front(BlockState state) {
+        return state.getValue(FACING);
     }
 
     @Override

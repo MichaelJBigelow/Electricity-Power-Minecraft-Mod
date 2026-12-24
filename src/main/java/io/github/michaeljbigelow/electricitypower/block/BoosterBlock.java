@@ -3,9 +3,13 @@ package io.github.michaeljbigelow.electricitypower.block;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerNode;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceWiring;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +38,14 @@ public class BoosterBlock extends StraightWiringBlock {
         return NODES.get(state.getValue(FACING));
     }
 
+    /** Power only ever gets through in one direction, so the ends can be closed but not turned around. */
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        Direction output = state.getValue(FACING);
+        return side == output ? FaceSetting.OUTPUT_ONLY
+                : side == output.getOpposite() ? FaceSetting.INPUT_ONLY : FaceSetting.LOCKED;
+    }
+
     /**
      * Its input goes where power arrives right now, because nothing else tells the direction of a line. A client only knows
      * that about blocks that make power. When it guesses wrong, the server corrects the placed block right away.
@@ -50,8 +62,7 @@ public class BoosterBlock extends StraightWiringBlock {
 
     /** Input and output change places while sneaking, and also when turning the block would change nothing. */
     @Override
-    public BlockState wrenched(BlockState state, Direction side, boolean isSneaking) {
-        return isSneaking || side.getAxis() == state.getValue(FACING).getAxis()
-                ? moveSides(state, Direction::getOpposite) : turned(state, side);
+    public UnaryOperator<Direction> wrenchMove(BlockState state, FaceWiring wiring, Direction side, boolean isSneaking) {
+        return isSneaking || side.getAxis() == state.getValue(FACING).getAxis() ? Direction::getOpposite : turnAround(side);
     }
 }

@@ -44,6 +44,8 @@ On full blocks, a square marker shows the sides where power gets through. Its **
 - **black outline**: input
 - **white outline**: output
 
+On a full block, the [Config Tool](#choosing-the-sides-with-the-config-tool) changes them.
+
 The scheme is defined in one place, `WiringModels.Marker` in the `datagen` package. The pictures are drawn by `tools/generate_textures.py`.
 
 ### Placing them
@@ -106,6 +108,29 @@ It is made of three iron ingots and a copper ingot, and it never breaks:
   C
 ```
 
+### Choosing the sides with the Config Tool
+
+With the **Config Tool**, you choose for each side of a block whether power goes in, comes out, does both or neither. Sneak and right-click a block with it to open a dialog that shows the block unwrapped, as if it was a paper box:
+
+![The dialog of the Config Tool for a wired block, with the settings Disabled, Input, Output and Both](images/config-tool.png)
+
+- **Click** a side to go to its next setting: Disabled, Input, Output, Both. A **right-click** goes back. The block changes right away, and its [marker](#markers) as well.
+- The front of a block is what the block itself has as its front. On blocks without one, it is the side facing you.
+- **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, or the bottom of a light.
+- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, Doorbells, Coal Generators, Power Banks, UV Lights, [Recessed Lights](#recessed-light) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
+- A generator can only have outputs. On a logic gate, a Booster and a Redstone Converter, each side keeps its job, but you can disable it. On a Redstone Relay, only the two copper ends can be changed.
+- If a block that only uses power, like a UV Light, gets an **output**, it passes on what arrives. It then counts like a wire for the [range](power-network.md#7-range).
+
+The settings stay when you paint the block, and turn with it when you use the Wrench. They are lost when the block is broken or pushed by a piston, and `/clone` and structure blocks do not copy them.
+
+It is made of two copper ingots, four iron ingots, glass and redstone dust:
+
+```text
+C   C
+# G #        # = iron ingot, C = copper ingot, G = glass, R = redstone dust
+# R #
+```
+
 ### Painting them with the Paintbrush
 
 With the **Paintbrush**, you change which vanilla block a [wired copy](wired-blocks.md#changing-the-look-with-the-paintbrush) looks like. It also works on Outlets, Switches and [Doorbells](#doorbell), but not on thin wires.
@@ -119,6 +144,8 @@ properties -> new CornerWiringBlock(WiringBlock.Form.WIRE, properties)         /
 properties -> new CornerWiringBlock(WiringBlock.Form.FULL_BLOCK, properties)   // the same as a full block
 properties -> new CornerWiringBlock(WiringBlock.Form.copyOf(stone), properties)  // the same inside of stone
 ```
+
+`PowerNode.faceOptions(state, side)` says what the Config Tool offers for a side. What a player has chosen is not in the block state, because that would need 4096 times as many of them. `FaceWirings` saves it with the chunk and sends it to the clients. There, `FaceWiringModel` replaces the markers: it takes the texture with `_blank` at the end of its name, if there is one, and puts the new marker on top.
 
 Wires used to have a direction, and worlds are still saved with it: `facing` of a Wire and a Junction, and `bend` of a Corner Wire. That is why several block states mean the same, for example `north_to_east` and `east_to_north`. Do not remove these properties or their values, or placed wires lose their sides.
 
@@ -140,7 +167,7 @@ It lets only a part of the power through, from 100 % down to 0 %, so that the li
 - Right-click it to open the **dial**. Click a tick mark, or hold the mouse button and drag. The knob always snaps to the tick mark that is closest to the mouse, in steps of 10 %. The left and right arrow keys turn it too.
 - It is at 100 % when you place it, and its front faces you. The knob on the front shows how it is set.
 - Power gets in and out through all five sides except the front, in both directions, as in a [Switch](#switch). At **0 %**, no power gets through.
-- [Lamps](#coal-generator-outlet-and-lamp), [Floor Lamps](#floor-lamp), [Chandeliers](#chandelier), [Exterior Wall Lamps](#exterior-wall-lamp), [UV Lights](#uv-light) and [Electric Fireplaces](#electric-fireplace) get darker and use fewer watts. A [Ceiling Fan](#ceiling-fan) turns more slowly. At 50 %, a Lamp uses 5 W instead of 10 W, so a generator can supply more of them.
+- [Lamps](#coal-generator-outlet-and-lamp), [Floor Lamps](#floor-lamp), [Chandeliers](#chandelier), [Exterior Wall Lamps](#exterior-wall-lamp), [Recessed Lights](#recessed-light), [UV Lights](#uv-light) and [Electric Fireplaces](#electric-fireplace) get darker and use fewer watts. A [Ceiling Fan](#ceiling-fan) turns more slowly. At 50 %, a Lamp uses 5 W instead of 10 W, so a generator can supply more of them.
 - [Machines](#machines), the [Vintage TV](#vintage-tv), the [Doorbell](#doorbell) and logic gates cannot be dimmed. They work as usual at every position except 0 %.
 - Two dimmers in a line multiply: 50 % behind 50 % is 25 %. [The rule about dimmed power](power-network.md#11-dimmed-power) has the details.
 
@@ -353,7 +380,7 @@ Behind a [Dimmer Switch](#dimmer-switch), a light gets only a part of the power.
 
 | Light | Full power | 50 % | 10 % | Made for |
 |---|---|---|---|---|
-| Lamp, Floor Lamp, Chandelier | 15 | 8 | 2 | a whole room |
+| Lamp, Floor Lamp, Chandelier, Recessed Light | 15 | 8 | 2 | a whole room |
 | Electric Fireplace | 14 | 7 | 1 | a room, and to keep it warm |
 | Exterior Wall Lamp | 12 | 6 | 1 | the ground around a door or a path |
 | UV Light | 4 | 2 | 1 | plants, not for seeing |
@@ -439,6 +466,25 @@ G D G        C = copper ingot, G = glass, D = glowstone dust, W = Wire
   W
 ```
 
+## Recessed Light
+
+A light that is a part of the ceiling. It lights up the room below as brightly as a Lamp.
+
+![A row of Recessed Lights in a ceiling, with power from the block next to them](images/recessed-light.png)
+
+- It needs **no outlet**. Power gets in and out on **all sides but the bottom**, so several of them can be next to each other without a wire in between. Each one on the way counts like a wire for the [range](power-network.md#7-range).
+- It uses 10 W, like a Lamp.
+- It only shines **downwards**. Above the ceiling, it stays dark.
+- With the [Config Tool](#choosing-the-sides-with-the-config-tool), you can disable sides, for example to keep two rows of lights apart.
+
+It is made of four iron ingots, three Wires, glowstone dust and glass:
+
+```text
+# W #
+W D W        # = iron ingot, W = Wire, D = glowstone dust, G = glass
+# G #
+```
+
 ## UV Light
 
 The crop **directly below it** grows twice as fast while the light is on. If the light is [dimmed](#dimmer-switch), it helps less: at 50 %, the crop grows one and a half times as fast.
@@ -446,7 +492,7 @@ The crop **directly below it** grows twice as fast while the light is on. If the
 ![A row of UV Lights above crops with a row of Wire Junctions on top, and a lit and a dark one from below and from above](images/uv-light.png)
 
 - It needs **no outlet**. It takes power directly from a wire that ends at it, a [wired copy](wired-blocks.md) of a vanilla block, or anything else that power comes out of. Power only gets in at the **top**, where the marker is. It uses 10 W, like a Lamp.
-- It does not pass power on to the next light. For a row of crops, put a row of UV Lights above them and a row of Wire Junctions or wired junction blocks on top. A straight Wire only gives power at its two ends, so it does not feed the lights below it.
+- It does not pass power on to the next light, unless you give it an output with the [Config Tool](#choosing-the-sides-with-the-config-tool). For a row of crops, put a row of UV Lights above them and a row of Wire Junctions or wired junction blocks on top. A straight Wire only gives power at its two ends, so it does not feed the lights below it.
 - It works on wheat, carrots, potatoes, beetroots, melon and pumpkin stems, torchflowers and pitcher plants: everything in the block tag `minecraft:crops`. A crop from another mod counts too if it has that tag.
 - There must be no gap between the light and the crop. A pitcher plant gets two blocks high in the end, so it cannot finish growing directly below a light.
 

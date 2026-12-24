@@ -69,8 +69,9 @@ public class SolarPanelBlock extends PowerNodeBlock implements EntityBlock {
         return level.isBrightOutside() && !level.isRaining() && level.canSeeSky(pos);
     }
 
-    private static boolean isWireThatTakesPowerFromAbove(BlockState below) {
-        return WiringBlock.isWire(below) && below.getBlock() instanceof PowerNode node && node.describeNode(below).accepts(Faces.face(Direction.UP));
+    private static boolean isWireThatTakesPowerFromAbove(BlockGetter level, BlockPos below) {
+        NodeDescriptor node = WiringBlock.isWire(level.getBlockState(below)) ? PowerNode.at(level, below) : null;
+        return node != null && node.accepts(Faces.face(Direction.UP));
     }
 
     @Override
@@ -80,7 +81,7 @@ public class SolarPanelBlock extends PowerNodeBlock implements EntityBlock {
 
     private static BlockState correctState(BlockState state, Level level, BlockPos pos) {
         return state.setValue(SUNNY, isSunny(level, pos))
-                .setValue(CONNECTED, isWireThatTakesPowerFromAbove(level.getBlockState(pos.below())));
+                .setValue(CONNECTED, isWireThatTakesPowerFromAbove(level, pos.below()));
     }
 
     /** Called when a block next to the panel has changed. */
@@ -89,7 +90,7 @@ public class SolarPanelBlock extends PowerNodeBlock implements EntityBlock {
             Direction directionToNeighbor, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState updated = super.updateShape(state, level, ticks, pos, directionToNeighbor, neighborPos, neighborState, random);
         return directionToNeighbor == Direction.DOWN
-                ? updated.setValue(CONNECTED, isWireThatTakesPowerFromAbove(neighborState)) : updated;
+                ? updated.setValue(CONNECTED, isWireThatTakesPowerFromAbove(level, neighborPos)) : updated;
     }
 
     /** Looks at the sky. Commands place the block without looking at what is below it, so that is corrected here as well. */

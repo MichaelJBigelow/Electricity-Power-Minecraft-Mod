@@ -87,12 +87,8 @@ public record WirePlan(List<Piece> pieces, @Nullable Problem problem, int availa
         if (!level.isLoaded(pos)) {
             return false;
         }
-        BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof PowerNode block)) {
-            return false;
-        }
-        NodeDescriptor node = block.describeNode(state);
-        return ((node.inputs() | node.outputs()) & Faces.mask(side)) != 0;
+        NodeDescriptor node = PowerNode.at(level, pos);
+        return node != null && ((node.inputs() | node.outputs()) & Faces.mask(side)) != 0;
     }
 
     /** One of the sides, but not the given one, or null if there is none. */

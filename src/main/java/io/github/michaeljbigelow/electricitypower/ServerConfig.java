@@ -45,6 +45,10 @@ public final class ServerConfig {
             .comment("How many watts a UV light uses.")
             .defineInRange("uvLightLoad", 10, 0, 1_000_000);
 
+    public static final ModConfigSpec.IntValue RECESSED_LIGHT_LOAD = BUILDER
+            .comment("How many watts a recessed light uses.")
+            .defineInRange("recessedLightLoad", 10, 0, 1_000_000);
+
     public static final ModConfigSpec.IntValue EXTERIOR_WALL_LAMP_LOAD = BUILDER
             .comment("How many watts an exterior wall lamp uses.")
             .defineInRange("exteriorWallLampLoad", 10, 0, 1_000_000);

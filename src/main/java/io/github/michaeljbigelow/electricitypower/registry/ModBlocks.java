@@ -24,6 +24,7 @@ import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
+import io.github.michaeljbigelow.electricitypower.block.RecessedLightBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneConverterBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
 import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlock;
@@ -128,6 +129,11 @@ public final class ModBlocks {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.METAL)
                     .noOcclusion());
 
+    public static final DeferredBlock<RecessedLightBlock> RECESSED_LIGHT = BLOCKS.registerBlock("recessed_light",
+            RecessedLightBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL)
+                    .lightLevel(state -> DimmableLight.lightLevel(state, RecessedLightBlock.LIGHT)));
+
     public static final DeferredBlock<UvLightBlock> UV_LIGHT = BLOCKS.registerBlock("uv_light", UvLightBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL)
                     .lightLevel(state -> DimmableLight.lightLevel(state, UvLightBlock.LIGHT)));
@@ -190,7 +196,7 @@ public final class ModBlocks {
     static Set<Block> withPowerNodeBlockEntity() {
         Set<Block> blocks = new HashSet<>(Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(),
                 OUTLET.get(), EXTERIOR_WALL_LAMP.get(), UV_LIGHT.get(), SOLAR_PANEL.get(), CREATIVE_POWER_SOURCE.get(),
-                DAYLIGHT_SENSOR.get(), ELECTRIC_FIREPLACE.get(), CHANDELIER.get()));
+                DAYLIGHT_SENSOR.get(), ELECTRIC_FIREPLACE.get(), CHANDELIER.get(), RECESSED_LIGHT.get()));
         for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             blocks.add(copies.outlet().block().get());
         }

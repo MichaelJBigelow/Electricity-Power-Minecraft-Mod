@@ -1,9 +1,11 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.Faces;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -50,6 +52,12 @@ public class RedstoneRelayBlock extends StraightWiringBlock {
     @Override
     public NodeDescriptor describeNode(BlockState state) {
         return state.getValue(POWERED) ? super.describeNode(state) : CLOSED.get(state.getValue(FACING));
+    }
+
+    /** The other sides are for redstone. */
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return isControlSide(state, side) ? FaceSetting.LOCKED : FaceSetting.ANY;
     }
 
     /** Whether redstone counts at this side of the block. */
