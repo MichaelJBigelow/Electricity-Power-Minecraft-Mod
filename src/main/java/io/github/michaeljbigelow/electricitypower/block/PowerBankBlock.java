@@ -2,10 +2,12 @@ package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -74,6 +76,16 @@ public class PowerBankBlock extends PowerNodeBlock implements EntityBlock {
     @Override
     public long intake(BlockState state, PowerSettings settings) {
         return state.getValue(BARS) == FULL ? 0 : settings.powerBankSupply();
+    }
+
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return side == state.getValue(FACING) ? FaceSetting.LOCKED : FaceSetting.ANY;
+    }
+
+    @Override
+    public Direction front(BlockState state) {
+        return state.getValue(FACING);
     }
 
     @Override

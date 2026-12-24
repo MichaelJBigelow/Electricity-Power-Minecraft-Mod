@@ -91,6 +91,7 @@ public final class Handbook {
                     titled("wires", ModItems.WIRE, ModItems.WIRE_CORNER, ModItems.WIRE_JUNCTION),
                     topic("wire_tool", ModItems.WIRE_TOOL),
                     topic("wrench", ModItems.WRENCH),
+                    topic("config_tool", ModItems.CONFIG_TOOL),
                     topic("outlet", ModItems.OUTLET),
                     topic("booster", ModItems.BOOSTER).with(settings -> List.of(
                             settings.maxRange() == 0 ? Component.translatable(ANY_NUMBER_KEY) : settings.maxRange())),
@@ -111,6 +112,7 @@ public final class Handbook {
                     topic("chandelier", ModItems.CHANDELIER).with(settings -> List.of(settings.chandelierLoad())),
                     topic("exterior_wall_lamp", ModItems.EXTERIOR_WALL_LAMP)
                             .with(settings -> List.of(settings.exteriorWallLampLoad())),
+                    topic("recessed_light", ModItems.RECESSED_LIGHT).with(settings -> List.of(settings.recessedLightLoad())),
                     topic("uv_light", ModItems.UV_LIGHT).with(settings -> List.of(settings.uvLightLoad()))),
             chapter("home",
                     topic("doorbell", ModItems.DOORBELL).with(settings -> List.of(settings.doorbellLoad())),

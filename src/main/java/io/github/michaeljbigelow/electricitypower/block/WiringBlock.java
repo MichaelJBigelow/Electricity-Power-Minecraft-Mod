@@ -1,12 +1,18 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
+import io.github.michaeljbigelow.electricitypower.power.FaceWirings;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerNode;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceWiring;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockTags;
+import java.util.List;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -58,6 +64,12 @@ public abstract class WiringBlock extends FacadeBlock {
     /** The sides that power gets in and out. */
     @Override
     public abstract NodeDescriptor describeNode(BlockState state);
+
+    /** A thin wire is as wide as its sides need, so there is no face that could be changed. */
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return form.isFullBlock() ? FaceSetting.ANY : FaceSetting.LOCKED;
+    }
 
     /**
      * One end is at a block that it can connect to, if there is one next to it. Otherwise that end faces the player, so that
@@ -116,41 +128,63 @@ public abstract class WiringBlock extends FacadeBlock {
 
     /** Whether the block next to the given side has an output there. It does not matter if it has power right now. */
     protected static boolean canGivePower(Level level, BlockPos pos, Direction side) {
-        BlockState neighbor = level.getBlockState(pos.relative(side));
-        return neighbor.getBlock() instanceof PowerNode node
-                && (node.describeNode(neighbor).outputs() & Faces.mask(side.getOpposite())) != 0;
+        NodeDescriptor neighbor = PowerNode.at(level, pos.relative(side));
+        return neighbor != null && (neighbor.outputs() & Faces.mask(side.getOpposite())) != 0;
     }
 
     /** Whether the block next to the given side has an input there. */
     protected static boolean canTakePower(Level level, BlockPos pos, Direction side) {
-        BlockState neighbor = level.getBlockState(pos.relative(side));
-        return neighbor.getBlock() instanceof PowerNode node
-                && node.describeNode(neighbor).accepts(Faces.face(side.getOpposite()));
+        NodeDescriptor neighbor = PowerNode.at(level, pos.relative(side));
+        return neighbor != null && neighbor.accepts(Faces.face(side.getOpposite()));
     }
 
     /** Moves the ends to other sides. Opposite sides must stay opposite. */
     protected abstract BlockState moveSides(BlockState state, UnaryOperator<Direction> move);
 
-    /** Turns the block by 90 degrees, clockwise for somebody who looks at the given side. */
-    protected final BlockState turned(BlockState state, Direction side) {
+    /** Turns by 90 degrees, clockwise for somebody who looks at the given side. */
+    protected static UnaryOperator<Direction> turnAround(Direction side) {
         Direction.Axis axis = side.getAxis();
-        return moveSides(state, side.getAxisDirection() == Direction.AxisDirection.POSITIVE
-                ? direction -> direction.getClockWise(axis) : direction -> direction.getCounterClockWise(axis));
+        return side.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                ? direction -> direction.getClockWise(axis) : direction -> direction.getCounterClockWise(axis);
     }
 
     /**
      * What a click with the Wrench does: it turns the block around the clicked side, clockwise or, while sneaking, the other
      * way. Around its own ends, a straight wire would stay the same, so it is turned to another side instead.
      *
-     * @return the same state if the block connects to the same sides no matter how it is turned
+     * @param wiring what a player has changed about the block with the Config Tool, which is turned as well
+     * @return where each side goes, or null if the block connects to the same sides no matter how it is turned
      */
-    public BlockState wrenched(BlockState state, Direction side, boolean isSneaking) {
+    public @Nullable UnaryOperator<Direction> wrenchMove(BlockState state, FaceWiring wiring, Direction side, boolean isSneaking) {
+        NodeDescriptor before = describeNode(state, wiring);
         // Clockwise around one side is counterclockwise around the opposite one.
-        BlockState turned = turned(state, isSneaking ? side.getOpposite() : side);
-        if (describeNode(turned).equals(describeNode(state))) {
-            turned = turned(state, side.getAxis().isVertical() ? Direction.NORTH : Direction.UP);
+        for (Direction around : List.of(isSneaking ? side.getOpposite() : side,
+                side.getAxis().isVertical() ? Direction.NORTH : Direction.UP)) {
+            UnaryOperator<Direction> turn = turnAround(around);
+            if (!describeNode(moveSides(state, turn), FaceWirings.moved(wiring, turn)).equals(before)) {
+                return turn;
+            }
         }
-        return describeNode(turned).equals(describeNode(state)) ? state : turned;
+        return null;
+    }
+
+    /** The state after {@link #wrenchMove}, for a block that no player has changed with the Config Tool. */
+    public final BlockState wrenched(BlockState state, Direction side, boolean isSneaking) {
+        UnaryOperator<Direction> move = wrenchMove(state, FaceWiring.DEFAULT, side, isSneaking);
+        return move == null ? state : moveSides(state, move);
+    }
+
+    /** Turns a placed block and everything that a player has changed about it with the Config Tool. */
+    public final BlockState wrench(ServerLevel level, BlockPos pos, BlockState state, UnaryOperator<Direction> move) {
+        BlockState changed = moveSides(state, move);
+        FaceWiring wiring = FaceWirings.at(level, pos);
+        // First of all, so that the blocks next to this one never see one without the other.
+        FaceWirings.store(level, pos, FaceWirings.moved(wiring, move));
+        level.setBlockAndUpdate(pos, changed);
+        if (!wiring.isDefault()) {
+            FaceWirings.changed(level, pos);
+        }
+        return changed;
     }
 
     @Override

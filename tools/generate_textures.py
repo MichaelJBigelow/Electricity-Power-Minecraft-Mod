@@ -99,9 +99,12 @@ def rivets(image, color, inset=2):
         put(image, x, y, color)
 
 
-def creative_power_source():
+def creative_power_source(connected=True):
+    """The bolt shows that power comes out. Without it, the face is disabled."""
     image = plate(COPPER, seed=4)
     rivets(image, (110, 55, 40))
+    if not connected:
+        return image
     bolt = {(4 + x, 3 + y) for y, row in enumerate(BOLT) for x, cell in enumerate(row) if cell == "#"}
     for x, y in sorted(bolt):
         for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
@@ -118,16 +121,14 @@ def generator_side():
     for y in (4, 7, 10):  # Cooling slots
         fill(image, 3, y, 12, y, (44, 46, 51))
         fill(image, 3, y + 1, 12, y + 1, STEEL["light"])
+    image.alpha_composite(marker(COPPER, WHITE))
     return image
 
 
 def generator_top():
     image = plate(STEEL, seed=8)
     rivets(image, STEEL["dark"], inset=1)
-    fill(image, 4, 4, 11, 11, COPPER["dark"])
-    fill(image, 5, 5, 10, 10, COPPER["base"][1])
-    fill(image, 5, 5, 10, 5, COPPER["light"])
-    fill(image, 7, 7, 8, 8, (60, 34, 26))
+    image.alpha_composite(marker(COPPER, WHITE))
     return image
 
 
@@ -465,9 +466,57 @@ def uv_light_glow():
     return image
 
 
+def recessed_light_side():
+    """A can of steel with a band at the top and at the bottom. Power gets in and out on all sides but the bottom."""
+    image = plate(STEEL, seed=201)
+    rivets(image, STEEL["dark"], inset=1)
+    for y in (3, 12):
+        fill(image, 3, y, 12, y, STEEL["dark"])
+    image.alpha_composite(marker(COPPER))
+    return image
+
+
+def recessed_light_top():
+    image = plate(STEEL, seed=202)
+    rivets(image, STEEL["dark"], inset=1)
+    image.alpha_composite(marker(COPPER))
+    return image
+
+
+def recessed_light_bottom(lit):
+    """A white trim around a round lens. The model puts the lens a little higher than the trim."""
+    image = plate(ENAMEL, seed=203)
+    # From the edge of the lens to its middle
+    tones = ([(236, 196, 120), (252, 224, 160), (255, 240, 200), (255, 250, 232)] if lit else
+             [(140, 144, 150), (168, 172, 176), (184, 187, 190), (196, 199, 201)])
+    fill(image, 2, 2, 13, 13, ENAMEL["dark"])
+    for y in range(2, 14):
+        for x in range(2, 14):
+            distance = math.hypot(x - 7.5, y - 7.5)
+            if distance <= 6:
+                put(image, x, y, tones[3 if distance < 2.6 else 2 if distance < 4 else 1 if distance < 5.2 else 0])
+    return image
+
+
+# Whether the pictures are drawn without the markers. See without_marker.
+hides_markers = False
+
+
+def without_marker(draw):
+    """The same picture without its marker, for a face that was changed with the Config Tool. The game adds the new marker."""
+    global hides_markers
+    hides_markers = True
+    try:
+        return draw()
+    finally:
+        hides_markers = False
+
+
 def marker(square, outline=None):
     """The square on the sides where power gets in or out: black outline in, white outline out, no outline both ways."""
     image = Image.new("RGBA", (SIZE, SIZE))
+    if hides_markers:
+        return image
     fill(image, 5, 5, 10, 10, outline or square["dark"])
     fill(image, 6, 6, 9, 9, square["base"][1])
     fill(image, 6, 6, 9, 6, square["light"])
@@ -764,6 +813,24 @@ def wire_tool():
                 put(image, x, y, COPPER["light" if lit else "dark"] if rim else COPPER["base"][1 if (x + y) % 2 else 2])
     for x, y in ((13, 2), (14, 1), (15, 0)):  # The end of the wire
         put(image, x, y, COPPER["light"])
+    return image
+
+
+def config_tool():
+    """A small device with two copper contacts at the top. Its screen shows the six sides of an unwrapped block."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for x in (5, 10):  # The contacts
+        fill(image, x, 0, x, 1, COPPER["light"])
+    fill(image, 3, 2, 12, 15, STEEL["dark"])  # The body
+    fill(image, 3, 2, 11, 14, STEEL["base"][1])
+    fill(image, 3, 2, 11, 2, STEEL["light"])
+    fill(image, 3, 2, 3, 14, STEEL["light"])
+    fill(image, 4, 3, 11, 10, BLACK)  # The screen
+    for x, y, color in ((6, 4, COPPER["light"]), (4, 6, WHITE), (6, 6, COPPER["light"]), (8, 6, WHITE), (10, 6, (110, 114, 120)),
+                        (6, 8, (110, 114, 120))):
+        fill(image, x, y, x + 1, y + 1, color)
+    for x, color in ((5, COPPER["base"][1]), (7, WHITE), (9, (44, 46, 51))):  # The buttons
+        fill(image, x, 12, x, 13, color)
     return image
 
 
@@ -1708,9 +1775,8 @@ def dialog(slots, bar=None, extra_height=0):
     return image
 
 
-def panel(height=166):
-    """An empty dialog: 176 pixels wide in a picture of 256 x 256, like those of the game."""
-    width = 176
+def panel(height=166, width=176):
+    """An empty dialog in a picture of 256 x 256, like those of the game."""
     image = Image.new("RGBA", (256, 256))
     fill(image, 2, 0, width - 3, height - 1, BLACK)
     fill(image, 0, 2, width - 1, height - 3, BLACK)
@@ -1744,6 +1810,15 @@ def robot_dialog(extra_height=0):
     """RobotScreen draws the rest."""
     image = panel(height=166 + extra_height)
     day_bar(image, top=121)
+    return image
+
+
+def config_tool_dialog():
+    """A field for each side of the block, unwrapped into a cross. ConfigToolScreen draws the sides."""
+    image = panel(height=184, width=228)
+    for column, row in ((1, 0), (0, 1), (1, 1), (2, 1), (3, 1), (1, 2)):
+        x, y = 10 + 52 * column, 20 + 52 * row
+        sunken(image, x, y, x + 51, y + 51, (139, 139, 139))
     return image
 
 
@@ -1975,13 +2050,25 @@ BLOCK_TEXTURES = {
     "solar_panel_bottom": solar_panel_bottom,
     "power_bank_side": power_bank_side,
     **{f"power_bank_front_{bars}": lambda bars=bars: power_bank_front(bars) for bars in range(11)},
+    "recessed_light_side": recessed_light_side,
+    "recessed_light_top": recessed_light_top,
+    "recessed_light_bottom": lambda: recessed_light_bottom(lit=False),
+    "recessed_light_bottom_on": lambda: recessed_light_bottom(lit=True),
 }
+
+# Every picture with a marker that belongs to a face which the Config Tool can change. FaceWiringModel finds them by the name.
+BLOCK_TEXTURES |= {f"{name}_blank": lambda draw=BLOCK_TEXTURES[name]: without_marker(draw) for name in (
+    "switch_side", "dimmer_switch_side", "automatic_timer_side", "outlet_side", "doorbell_end", "power_bank_side",
+    "charging_station_bottom", "coal_generator_side", "coal_generator_top", "redstone_relay_end", "booster_front", "booster_back",
+    "gate_front", "gate_side", "uv_light_top", "recessed_light_side", "recessed_light_top")}
+BLOCK_TEXTURES["creative_power_source_blank"] = lambda: creative_power_source(connected=False)
 
 
 ITEM_TEXTURES = {
     "wrench": wrench,
     "wire_tool": wire_tool,
     "paintbrush": paintbrush,
+    "config_tool": config_tool,
     "handbook": handbook,
     "small_wind_turbine": turbine_icon,
     "floor_lamp": floor_lamp_icon,
@@ -2025,6 +2112,7 @@ DIALOG_TEXTURES = {
         bar=(105, 18, 110, 53), extra_height=68),
     "redstone_converter": panel,
     "paintbrush": paintbrush_dialog,
+    "config_tool": config_tool_dialog,
     "dimmer_switch": dimmer_switch_dialog,
     "coal_generator": coal_generator_dialog,
     "automatic_timer": automatic_timer_dialog,

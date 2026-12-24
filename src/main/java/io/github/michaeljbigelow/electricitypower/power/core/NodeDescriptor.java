@@ -10,7 +10,8 @@ package io.github.michaeljbigelow.electricitypower.power.core;
  * @param boosting whether the block restarts the range counter; only useful on a conducting block
  * @param circuitInputs the inputs through which the block belongs to the same circuit as the block that feeds it, as
  *     {@link Face#bit() bits}; see the rule about supply and load in {@code docs/power-network.md}
- * @param isOutlet whether the block supplies an appliance, which it does even if it is too far away to pass power on
+ * @param isOutlet whether the block supplies an appliance or uses power itself, which it does even if it is too far away to
+ *     pass power on
  * @param percent how much of the power gets through a conducting block; less than {@link #ALL_POWER} only in a dimmer
  * @param isStorage whether the block stores the power that is left over in its circuit
  */
@@ -78,6 +79,11 @@ public record NodeDescriptor(int inputs, int outputs, boolean emitting, boolean 
     /** Takes power but never passes it on, such as a Charging Station. */
     public static NodeDescriptor receiver(int inputs) {
         return new NodeDescriptor(inputs, 0, false, false, false);
+    }
+
+    /** Uses power itself and also passes it on, such as a Recessed Light. */
+    public static NodeDescriptor consumer(int inputs, int outputs) {
+        return new NodeDescriptor(inputs, outputs, false, true, false, inputs, true, ALL_POWER);
     }
 
     /**

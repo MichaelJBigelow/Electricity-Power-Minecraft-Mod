@@ -1,9 +1,11 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.Faces;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -74,6 +76,16 @@ public class SwitchBlock extends FacadeBlock {
             level.gameEvent(player, on ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return side == state.getValue(FACING) ? FaceSetting.LOCKED : FaceSetting.ANY;
+    }
+
+    @Override
+    public Direction front(BlockState state) {
+        return state.getValue(FACING);
     }
 
     @Override

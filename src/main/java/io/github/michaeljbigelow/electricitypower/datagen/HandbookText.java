@@ -40,7 +40,7 @@ final class HandbookText {
                 Lamp, Floor Lamp, TV, Radio, Washing Machine, Microwave Oven
 
                 Directly at a wire:
-                Exterior Wall Lamp and UV Light, Chandelier and Ceiling Fan (top), Electric Fireplace (back or bottom), Charging Station (bottom)
+                Exterior Wall Lamp, Recessed Light and UV Light, Chandelier and Ceiling Fan (top), Electric Fireplace (back or bottom), Charging Station (bottom)
 
                 Everything connected by wires is one circuit and shares its power.""");
         titled("watts", "Watts and overload", """
@@ -57,7 +57,9 @@ final class HandbookText {
                 Black outline:
                 power goes in
                 White outline:
-                power comes out""");
+                power comes out
+
+                The Config Tool changes them.""");
 
         chapter("supply", "Making power");
         topic("coal_generator", """
@@ -100,6 +102,14 @@ final class HandbookText {
                 Right-click a wire, a Booster, a Redstone Relay or a wired block to turn it. Sneak to turn it the other way.
 
                 On a Redstone Converter, it opens the settings.""");
+        topic("config_tool", """
+                Sneak and right-click a full block to choose what its sides do: nothing, input, output or both.
+
+                You see the block unwrapped, as if it was a paper box. Click a side to change it, or right-click to go back.
+
+                Gray sides are needed for something else, like the socket of an Outlet.
+
+                A light with an input and an output passes power on to the next one.""");
         topic("outlet", """
                 Powers the one lamp or machine in front of its socket.
 
@@ -170,6 +180,12 @@ final class HandbookText {
                 A lantern for the outside of a house. It needs no Outlet.
 
                 Its back takes power from a wire, a wired block or anything else that gives power. It turns there by itself, and uses %s W.""");
+        topic("recessed_light", """
+                A light that is a part of the ceiling. It lights up the room below, and uses %s W.
+
+                Power goes in and out on all sides but the bottom, so several of them can be next to each other without a wire.
+
+                Each one on the way counts like a wire for the range.""");
         topic("uv_light", """
                 The crop directly below it grows twice as fast.
 

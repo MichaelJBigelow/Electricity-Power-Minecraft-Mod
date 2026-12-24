@@ -64,15 +64,16 @@ public class SmallWindTurbineBlock extends PowerNodeBlock implements EntityBlock
         return (long) settings.smallWindTurbineSupply() * (state.getValue(STORM) ? STORM_FACTOR : 1);
     }
 
-    private static boolean takesPowerFromAbove(BlockState below) {
-        return below.getBlock() instanceof PowerNode node && node.describeNode(below).accepts(Faces.face(Direction.UP));
+    private static boolean takesPowerFromAbove(BlockGetter level, BlockPos below) {
+        NodeDescriptor node = PowerNode.at(level, below);
+        return node != null && node.accepts(Faces.face(Direction.UP));
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite())
-                .setValue(CONNECTED, takesPowerFromAbove(level.getBlockState(context.getClickedPos().below())))
+                .setValue(CONNECTED, takesPowerFromAbove(level, context.getClickedPos().below()))
                 .setValue(STORM, level.isThundering());
     }
 
@@ -82,7 +83,7 @@ public class SmallWindTurbineBlock extends PowerNodeBlock implements EntityBlock
             Direction directionToNeighbor, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         BlockState updated = super.updateShape(state, level, ticks, pos, directionToNeighbor, neighborPos, neighborState, random);
         return directionToNeighbor == Direction.DOWN
-                ? updated.setValue(CONNECTED, takesPowerFromAbove(neighborState)) : updated;
+                ? updated.setValue(CONNECTED, takesPowerFromAbove(level, neighborPos)) : updated;
     }
 
     @Override

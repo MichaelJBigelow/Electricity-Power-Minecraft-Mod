@@ -2,6 +2,7 @@ package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
+import io.github.michaeljbigelow.electricitypower.item.ConfigToolItem;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.item.HandbookItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
@@ -46,6 +47,7 @@ public final class ModItems {
             () -> new Item.Properties().useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> CHANDELIER = ITEMS.registerSimpleBlockItem(ModBlocks.CHANDELIER);
     public static final DeferredItem<BlockItem> EXTERIOR_WALL_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.EXTERIOR_WALL_LAMP);
+    public static final DeferredItem<BlockItem> RECESSED_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.RECESSED_LIGHT);
     public static final DeferredItem<BlockItem> UV_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.UV_LIGHT);
     public static final DeferredItem<BlockItem> CEILING_FAN = ITEMS.registerSimpleBlockItem(ModBlocks.CEILING_FAN);
     public static final DeferredItem<BlockItem> SMALL_WIND_TURBINE = ITEMS.registerSimpleBlockItem(ModBlocks.SMALL_WIND_TURBINE);
@@ -72,6 +74,8 @@ public final class ModItems {
                     .component(ModDataComponents.BATTERY.get(), Battery.full(Robot.BATTERY_CAPACITY)));
     public static final DeferredItem<WrenchItem> WRENCH =
             ITEMS.registerItem("wrench", WrenchItem::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<ConfigToolItem> CONFIG_TOOL =
+            ITEMS.registerItem("config_tool", ConfigToolItem::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<WireToolItem> WIRE_TOOL =
             ITEMS.registerItem("wire_tool", WireToolItem::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<PaintbrushItem> PAINTBRUSH =

@@ -1,11 +1,14 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
+import io.github.michaeljbigelow.electricitypower.power.FaceWirings;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceWiring;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.EnumMap;
 import java.util.Map;
@@ -81,6 +84,13 @@ public class RedstoneConverterBlock extends PowerNodeBlock implements PowerListe
                 .get(state.getValue(ELECTRICITY));
     }
 
+    /** The dialog of the wrench decides which side it is and what it does, so here it can only be closed. */
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return side != state.getValue(ELECTRICITY) ? FaceSetting.LOCKED
+                : state.getValue(ELECTRICITY_INPUT) ? FaceSetting.INPUT_ONLY : FaceSetting.OUTPUT_ONLY;
+    }
+
     /** Otherwise a lever would be an endless source of power. */
     @Override
     public long supply(BlockState state, PowerSettings settings) {
@@ -114,6 +124,10 @@ public class RedstoneConverterBlock extends PowerNodeBlock implements PowerListe
      * of the tick, so that no signal gets out on a side where it does not belong.
      */
     public static void reconfigure(Level level, BlockPos pos, BlockState changed) {
+        if (level instanceof ServerLevel serverLevel) {
+            // Whoever chooses a side for the electricity wants it to be open.
+            FaceWirings.store(serverLevel, pos, FaceWiring.DEFAULT);
+        }
         level.setBlockAndUpdate(pos, changed.setValue(POWERED, false));
     }
 

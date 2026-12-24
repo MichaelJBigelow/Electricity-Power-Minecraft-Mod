@@ -2,8 +2,10 @@ package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.power.core.PowerLevel;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -51,6 +53,12 @@ public class UvLightBlock extends WiredLightBlock {
     @Override
     public NodeDescriptor describeNode(BlockState state) {
         return NODE;
+    }
+
+    /** The light comes out at the bottom. */
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return side == Direction.DOWN ? FaceSetting.LOCKED : FaceSetting.ANY;
     }
 
     @Override

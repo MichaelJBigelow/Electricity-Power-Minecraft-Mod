@@ -2,7 +2,11 @@ package io.github.michaeljbigelow.electricitypower.item;
 
 import io.github.michaeljbigelow.electricitypower.block.RedstoneConverterBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
+import io.github.michaeljbigelow.electricitypower.power.FaceWirings;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -37,12 +41,13 @@ public class WrenchItem extends Item {
         if (!(state.getBlock() instanceof WiringBlock wire)) {
             return InteractionResult.PASS;
         }
-        BlockState changed = wire.wrenched(state, context.getClickedFace(), context.isSecondaryUseActive());
-        if (changed == state) {
+        UnaryOperator<Direction> move = wire.wrenchMove(
+                state, FaceWirings.at(level, pos), context.getClickedFace(), context.isSecondaryUseActive());
+        if (move == null) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide()) {
-            level.setBlockAndUpdate(pos, changed);
+        if (level instanceof ServerLevel serverLevel) {
+            BlockState changed = wire.wrench(serverLevel, pos, state, move);
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(context.getPlayer(), changed));
         }

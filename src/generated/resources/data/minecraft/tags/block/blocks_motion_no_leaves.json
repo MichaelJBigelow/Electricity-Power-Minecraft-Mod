@@ -22,6 +22,7 @@
     "electricitypower:exterior_wall_lamp",
     "electricitypower:chandelier",
     "electricitypower:ceiling_fan",
+    "electricitypower:recessed_light",
     "electricitypower:uv_light",
     "electricitypower:small_wind_turbine",
     "electricitypower:solar_panel",

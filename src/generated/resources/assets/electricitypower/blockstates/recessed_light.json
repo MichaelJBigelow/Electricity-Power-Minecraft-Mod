@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "lit=false,power=1": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=false,power=10": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=false,power=2": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=false,power=3": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=false,power=4": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=false,power=5": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=false,power=6": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=false,power=7": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=false,power=8": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=false,power=9": {
+      "model": "electricitypower:block/recessed_light"
+    },
+    "lit=true,power=1": {
+      "model": "electricitypower:block/recessed_light_on_1"
+    },
+    "lit=true,power=10": {
+      "model": "electricitypower:block/recessed_light_on"
+    },
+    "lit=true,power=2": {
+      "model": "electricitypower:block/recessed_light_on_2"
+    },
+    "lit=true,power=3": {
+      "model": "electricitypower:block/recessed_light_on_3"
+    },
+    "lit=true,power=4": {
+      "model": "electricitypower:block/recessed_light_on_4"
+    },
+    "lit=true,power=5": {
+      "model": "electricitypower:block/recessed_light_on_5"
+    },
+    "lit=true,power=6": {
+      "model": "electricitypower:block/recessed_light_on_6"
+    },
+    "lit=true,power=7": {
+      "model": "electricitypower:block/recessed_light_on_7"
+    },
+    "lit=true,power=8": {
+      "model": "electricitypower:block/recessed_light_on_8"
+    },
+    "lit=true,power=9": {
+      "model": "electricitypower:block/recessed_light_on_9"
+    }
+  }
+}

@@ -271,11 +271,8 @@ public final class PowerNetwork {
 
     /** The faces that power leaves the block through right now. */
     public Set<Direction> poweredOutputs(BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        if (!isEnergized(pos) || !(state.getBlock() instanceof PowerNode block)) {
-            return Set.of();
-        }
-        return Faces.directions(block.describeNode(state).outputs());
+        NodeDescriptor node = isEnergized(pos) ? PowerNode.at(level, pos) : null;
+        return node == null ? Set.of() : Faces.directions(node.outputs());
     }
 
     /** Whether power arrives at one input face of the block. */
@@ -293,9 +290,11 @@ public final class PowerNetwork {
 
     /** Whether power arrives at the block but does not get through, because it has travelled too far without a booster. */
     public boolean isOutOfRange(BlockPos pos) {
-        return !isEnergized(pos) && evaluation.poweredInputs(pos.asLong()) != 0
-                && level.getBlockState(pos).getBlock() instanceof PowerNode node
-                && node.describeNode(level.getBlockState(pos)).conducting();
+        if (isEnergized(pos) || evaluation.poweredInputs(pos.asLong()) == 0) {
+            return false;
+        }
+        NodeDescriptor node = PowerNode.at(level, pos);
+        return node != null && node.conducting();
     }
 
     /** How many nodes the power has crossed since the last emitter or booster, or -1 without power. */

@@ -1,10 +1,12 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
+import io.github.michaeljbigelow.electricitypower.power.FaceWirings;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerNode;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -53,15 +55,22 @@ public class ChargingStationBlock extends MachineBlock implements PowerListener 
         return state.getValue(ON) && state.getValue(WIRED) ? settings.chargingStationLoad() : 0;
     }
 
-    private static boolean deliversPowerUpwards(BlockState below) {
-        return below.getBlock() instanceof PowerNode node
-                && (node.describeNode(below).outputs() & Faces.mask(Direction.UP)) != 0;
+    /** The only side that power can get in. */
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return side == Direction.DOWN ? FaceSetting.INPUT_ONLY : FaceSetting.LOCKED;
+    }
+
+    private static boolean deliversPowerUpwards(BlockGetter level, BlockPos below) {
+        NodeDescriptor node = PowerNode.at(level, below);
+        return node != null && (node.outputs() & Faces.mask(Direction.UP)) != 0;
     }
 
     /** The network tells the station when power arrives. Until then, it only loses power together with the output below. */
     @Override
     protected BlockState withPower(BlockState state, BlockGetter level, BlockPos pos) {
-        boolean wired = deliversPowerUpwards(level.getBlockState(pos.below()));
+        boolean isOpen = describeNode(state, FaceWirings.at(level, pos)).accepts(Faces.face(Direction.DOWN));
+        boolean wired = isOpen && deliversPowerUpwards(level, pos.below());
         return state.setValue(WIRED, wired).setValue(POWERED, wired && state.getValue(POWERED));
     }
 
@@ -90,6 +99,13 @@ public class ChargingStationBlock extends MachineBlock implements PowerListener 
                 && newState != correctState(serverLevel, pos, newState)) {
             PowerNetwork.get(serverLevel).tellAgain(pos);
         }
+    }
+
+    /** Forgets what a player has changed with the Config Tool. The network finds out by itself that the station is gone. */
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        FaceWirings.blockReplaced(level, pos, state, level.getBlockState(pos));
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override

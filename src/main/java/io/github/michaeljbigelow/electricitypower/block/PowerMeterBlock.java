@@ -96,12 +96,8 @@ public class PowerMeterBlock extends PowerNodeBlock implements PowerListener, En
 
     /** Whether the block next to the given side has an input or an output there. */
     private static boolean canConnect(LevelReader level, BlockPos pos, Direction side) {
-        BlockState neighbor = level.getBlockState(pos.relative(side));
-        if (!(neighbor.getBlock() instanceof PowerNode block)) {
-            return false;
-        }
-        NodeDescriptor node = block.describeNode(neighbor);
-        return ((node.inputs() | node.outputs()) & Faces.mask(side.getOpposite())) != 0;
+        NodeDescriptor node = PowerNode.at(level, pos.relative(side));
+        return node != null && ((node.inputs() | node.outputs()) & Faces.mask(side.getOpposite())) != 0;
     }
 
     /**

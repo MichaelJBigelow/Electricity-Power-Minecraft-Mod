@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.menu.AutomaticTimerMenu;
 import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
 import io.github.michaeljbigelow.electricitypower.menu.CoalGeneratorMenu;
+import io.github.michaeljbigelow.electricitypower.menu.ConfigToolMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DaylightSensorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DimmerSwitchMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DoorbellMenu;
@@ -18,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -54,6 +56,10 @@ public final class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<PaintbrushMenu>> PAINTBRUSH =
             register("paintbrush", PaintbrushMenu::new);
+
+    /** The client also has to know the position of the block. */
+    public static final DeferredHolder<MenuType<?>, MenuType<ConfigToolMenu>> CONFIG_TOOL =
+            MENU_TYPES.register("config_tool", () -> IMenuTypeExtension.create(ConfigToolMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<RobotLawnmowerMenu>> ROBOT_LAWNMOWER =
             register("robot_lawnmower", RobotLawnmowerMenu::new);

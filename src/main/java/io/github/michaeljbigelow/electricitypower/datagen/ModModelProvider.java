@@ -96,6 +96,7 @@ public class ModModelProvider extends ModelProvider {
         FloorLampModels.create(blockModels);
         ExteriorWallLampModels.create(blockModels);
         CeilingModels.create(blockModels);
+        createRecessedLight(blockModels);
         createUvLight(blockModels);
         createSmallWindTurbine(blockModels);
         PowerMeterModels.create(blockModels);
@@ -111,6 +112,7 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createAirLikeBlock(ModBlocks.BEAM_LIGHT.get(), TextureMapping.getBlockTexture(ModBlocks.LAMP.get(), "_on"));
 
         itemModels.generateFlatItem(ModItems.WRENCH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModels.generateFlatItem(ModItems.CONFIG_TOOL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.WIRE_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.PAINTBRUSH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.HANDBOOK.get(), ModelTemplates.FLAT_ITEM);
@@ -194,6 +196,46 @@ public class ModModelProvider extends ModelProvider {
                 face.texture(side.getAxis().isVertical() ? TextureSlot.END : TextureSlot.SIDE)));
     }
 
+    /** A full block with a round lens at the bottom, which is a little higher than the trim around it. */
+    private static void createRecessedLight(BlockModelGenerators blockModels) {
+        Block light = ModBlocks.RECESSED_LIGHT.get();
+        Material side = TextureMapping.getBlockTexture(light, "_side");
+        TextureMapping off = new TextureMapping().put(TextureSlot.PARTICLE, side).put(TextureSlot.SIDE, side)
+                .put(TextureSlot.TOP, TextureMapping.getBlockTexture(light, "_top"))
+                .put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(light, "_bottom"));
+        TextureMapping on = off.copyAndUpdate(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(light, "_bottom_on"));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(light).with(dimmableModels(light,
+                BlockModelGenerators.plainVariant(recessedLightShape(0).create(light, off, blockModels.modelOutput)),
+                (glow, suffix) -> recessedLightShape(glow).createWithSuffix(light, suffix, on, blockModels.modelOutput))));
+    }
+
+    /** @param light how much the lens glows, or 0 if it is off */
+    private static ModelTemplate recessedLightShape(int light) {
+        ExtendedModelTemplateBuilder shape = housing();
+        lightRim(shape, 0, 0, 16, 2, 1, Direction.SOUTH);
+        lightRim(shape, 0, 14, 16, 16, 1, Direction.NORTH);
+        lightRim(shape, 0, 2, 2, 14, 1, Direction.EAST);
+        lightRim(shape, 14, 2, 16, 14, 1, Direction.WEST);
+        shape.element(lens -> lens.from(2, 1, 2).to(14, 1, 14).lightEmission(light)
+                .face(Direction.DOWN, face -> face.texture(TextureSlot.BOTTOM)));
+        return shape.build();
+    }
+
+    /** The top and the four sides of a light that is a full block. */
+    private static ExtendedModelTemplateBuilder housing() {
+        ExtendedModelTemplateBuilder shape = ExtendedModelTemplateBuilder.builder()
+                .parent(Identifier.withDefaultNamespace("block/block")).requiredTextureSlot(TextureSlot.PARTICLE)
+                .requiredTextureSlot(TextureSlot.SIDE).requiredTextureSlot(TextureSlot.TOP)
+                .requiredTextureSlot(TextureSlot.BOTTOM);
+        return shape.element(housing -> {
+            housing.from(0, 0, 0).to(16, 16, 16);
+            housing.face(Direction.UP, face -> face.texture(TextureSlot.TOP).cullface(Direction.UP));
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                housing.face(side, face -> face.texture(TextureSlot.SIDE).cullface(side));
+            }
+        });
+    }
+
     /**
      * A metal housing that is open at the bottom, with three tubes in it. While it is on, there is a faint blue shaft of
      * light in the block below, because the light of the game itself has no color.
@@ -213,21 +255,11 @@ public class ModModelProvider extends ModelProvider {
 
     /** @param light how much the tubes glow, or 0 if they are off */
     private static ModelTemplate uvLightShape(int light) {
-        ExtendedModelTemplateBuilder shape = ExtendedModelTemplateBuilder.builder()
-                .parent(Identifier.withDefaultNamespace("block/block")).requiredTextureSlot(TextureSlot.PARTICLE)
-                .requiredTextureSlot(TextureSlot.SIDE).requiredTextureSlot(TextureSlot.TOP)
-                .requiredTextureSlot(TextureSlot.BOTTOM);
-        shape.element(housing -> {
-            housing.from(0, 0, 0).to(16, 16, 16);
-            housing.face(Direction.UP, face -> face.texture(TextureSlot.TOP).cullface(Direction.UP));
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                housing.face(side, face -> face.texture(TextureSlot.SIDE).cullface(side));
-            }
-        });
-        uvLightRim(shape, 0, 0, 16, 1, Direction.SOUTH);
-        uvLightRim(shape, 0, 15, 16, 16, Direction.NORTH);
-        uvLightRim(shape, 0, 1, 1, 15, Direction.EAST);
-        uvLightRim(shape, 15, 1, 16, 15, Direction.WEST);
+        ExtendedModelTemplateBuilder shape = housing();
+        lightRim(shape, 0, 0, 16, 1, 2, Direction.SOUTH);
+        lightRim(shape, 0, 15, 16, 16, 2, Direction.NORTH);
+        lightRim(shape, 0, 1, 1, 15, 2, Direction.EAST);
+        lightRim(shape, 15, 1, 16, 15, 2, Direction.WEST);
         // The reflector behind the tubes
         shape.element(panel -> panel.from(1, 2, 1).to(15, 2, 15).lightEmission(light)
                 .face(Direction.DOWN, face -> face.texture(TextureSlot.BOTTOM)));
@@ -247,9 +279,9 @@ public class ModModelProvider extends ModelProvider {
         return shape.build();
     }
 
-    /** One side of the lower edge of the housing. Only its bottom and the side towards the tubes can be seen. */
-    private static void uvLightRim(ExtendedModelTemplateBuilder shape, int x0, int z0, int x1, int z1, Direction inside) {
-        shape.element(rim -> rim.from(x0, 0, z0).to(x1, 2, z1)
+    /** One side of the lower edge of a housing. Only its bottom and the side towards the light can be seen. */
+    private static void lightRim(ExtendedModelTemplateBuilder shape, int x0, int z0, int x1, int z1, int height, Direction inside) {
+        shape.element(rim -> rim.from(x0, 0, z0).to(x1, height, z1)
                 .face(Direction.DOWN, face -> face.texture(TextureSlot.BOTTOM).cullface(Direction.DOWN))
                 .face(inside, face -> face.texture(TextureSlot.BOTTOM).uvs(0, 0, 16, 1)));
     }

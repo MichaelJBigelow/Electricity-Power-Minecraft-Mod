@@ -2,11 +2,13 @@ package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.menu.AutomaticTimerMenu;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.timer.TimerSchedule;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -85,6 +87,16 @@ public class AutomaticTimerBlock extends PowerNodeBlock implements EntityBlock {
     public MenuProvider dialog(Level level, BlockPos pos) {
         return new SimpleMenuProvider((containerId, inventory, player) ->
                 new AutomaticTimerMenu(containerId, ContainerLevelAccess.create(level, pos)), getName());
+    }
+
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return side == state.getValue(FACING) ? FaceSetting.LOCKED : FaceSetting.ANY;
+    }
+
+    @Override
+    public Direction front(BlockState state) {
+        return state.getValue(FACING);
     }
 
     @Override

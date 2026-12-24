@@ -16,6 +16,10 @@ Every electric block is a **node**. A node has a set of **input faces**, where p
 
 A **storage**, which is what a [Power Bank](blocks.md#power-bank) is, always conducts and boosts. While it has power, it emits as well.
 
+A [Recessed Light](blocks.md#recessed-light) conducts too, and uses power itself.
+
+Players can change the faces of full blocks with the [Config Tool](blocks.md#choosing-the-sides-with-the-config-tool). A receiver that gets an output that way conducts from then on, and still uses power.
+
 A node with inputs that neither emits nor conducts is a **receiver**, such as a Charging Station, an Exterior Wall Lamp, a UV Light, a Chandelier, a Ceiling Fan, an Electric Fireplace or a Doorbell.
 
 ### 2. Connections have a direction
@@ -104,7 +108,7 @@ A block can decide what it emits depending on its own powered inputs. Logic gate
 Power has an amount, measured in **watts**. A **circuit** is everything with power that is connected: energized nodes, and the outlets, Charging Stations, Exterior Wall Lamps, UV Lights, Chandeliers, Ceiling Fans, Electric Fireplaces and Doorbells that they feed. The direction of the connections does not matter for this. If two generators feed the same outlet, for example, everything on both sides is one circuit.
 
 - The **supply** of a circuit is what its generators make together. A burning Coal Generator supplies 100 W, a Small Wind Turbine 20 W, or 40 W during a thunderstorm, and a Solar Panel 40 W while the sun shines on it. A Power Bank adds the 100 W that it can supply, unless it is empty. A Creative Power Source is unlimited. A [Redstone Converter](blocks.md#redstone-converter) that turns redstone into electricity supplies 0 W, so its power can switch a gate but not run a lamp.
-- The **load** is what the appliances in front of its outlets use together. A Lamp or a [Floor Lamp](blocks.md#floor-lamp) uses 10 W. It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both. An [Exterior Wall Lamp](blocks.md#exterior-wall-lamp) and a [UV Light](blocks.md#uv-light) use 10 W too, but take them directly from a block next to them. An [Electric Fireplace](blocks.md#electric-fireplace) does the same with 50 W, a [Chandelier](blocks.md#chandelier) with 10 W, a [Ceiling Fan](blocks.md#ceiling-fan) with 20 W and a [Doorbell](blocks.md#doorbell) with 5 W.
+- The **load** is what the appliances in front of its outlets use together. A Lamp or a [Floor Lamp](blocks.md#floor-lamp) uses 10 W. It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both. An [Exterior Wall Lamp](blocks.md#exterior-wall-lamp) a [Recessed Light](blocks.md#recessed-light) and a [UV Light](blocks.md#uv-light) use 10 W too, but take them directly from a block next to them. An [Electric Fireplace](blocks.md#electric-fireplace) does the same with 50 W, a [Chandelier](blocks.md#chandelier) with 10 W, a [Ceiling Fan](blocks.md#ceiling-fan) with 20 W and a [Doorbell](blocks.md#doorbell) with 5 W.
 - A light that is [dimmed](#11-dimmed-power) counts with fewer watts.
 - A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station is not plugged in and counts in the circuit of the block below it. It pauses during an overload, like everything at the outlets.
 - What a Power Bank charges with is not part of the load, so a bank never overloads a circuit.
@@ -162,6 +166,7 @@ These settings are in the same file as the range (rule 7):
 | `washingMachineLoad` | 50 | What a Washing Machine uses while it washes, in watts |
 | `microwaveLoad` | 50 | What a Microwave Oven uses while it cooks, in watts |
 | `chargingStationLoad` | 10 | What a Charging Station uses while it charges a tool or a robot, in watts |
+| `recessedLightLoad` | 10 | What a Recessed Light uses, in watts |
 | `uvLightLoad` | 10 | What a UV Light uses, in watts |
 | `exteriorWallLampLoad` | 10 | What an Exterior Wall Lamp uses, in watts |
 | `vintageTvLoad` | 30 | What a Vintage TV uses while it is on, in watts |
@@ -227,7 +232,8 @@ Wires and Power Banks do not lose any power, and a generator burns its fuel at t
 |---|---|
 | `Face` | One side of a block. Sets of faces are an `int` with one bit per face: `Face.mask(...)`, `Face.allExcept(...)`, `Face.ALL` |
 | `PackedPos` | Block positions packed into a `long`, in the same layout as Minecraft's `BlockPos.asLong()` |
-| `NodeDescriptor` | What a node does. Create it with `emitter`, `conductor`, `dimmer`, `booster`, `receiver`, `outlet` or `storage` |
+| `NodeDescriptor` | What a node does. Create it with `emitter`, `conductor`, `dimmer`, `booster`, `receiver`, `consumer`, `outlet` or `storage` |
+| `FaceSetting`, `FaceWiring` | What a player can choose for a face with the Config Tool, and the choices for the six faces of a block |
 | `PowerLevel` | Calculates with the level of dimmed power (rule 11) |
 | `NodeLookup` | Tells the evaluator which node is at a position, and whether that position is loaded |
 | `PowerEvaluator` | `evaluate(lookup, emitters, maxRange, loads, meters)` works out the network |
@@ -244,7 +250,8 @@ These classes are in the package `power`, next to `power.core`:
 
 | Class | What it is for |
 |---|---|
-| `PowerNode` | Interface for every block in the network. `describeNode(state)` returns its `NodeDescriptor` |
+| `PowerNode` | Interface for every block in the network. `describeNode(state)` returns its `NodeDescriptor`, and `PowerNode.at(level, pos)` the one of a placed block with the choices of the player |
+| `FaceWirings` | What players have chosen with the Config Tool for the blocks of a chunk. It is saved with the chunk |
 | `PowerListener` | A `PowerNode` that is told when its powered inputs or the level of its power change, or when its circuit becomes overloaded or is no longer. A Power Meter is also told when its flow changes |
 | `Appliance` | Interface for blocks that use power from an outlet, such as the lamp. `load(state, settings)` returns the watts, and `plugsInto(state, side)` whether an outlet on that side counts, if its front faces the block |
 | `PowerSettings` | The settings that a network is worked out with |
@@ -275,8 +282,9 @@ Wires do not show whether they have power. As an operator you can use:
    | passes power on and restarts the range | `NodeDescriptor.booster(inputs, outputs)` |
    | stores power and passes it on | `NodeDescriptor.storage(sides, hasPower)` |
    | only uses power | `NodeDescriptor.receiver(inputs)` |
+   | uses power and passes it on | `NodeDescriptor.consumer(inputs, outputs)` |
 
-2. Extend `PowerNodeBlock`, which implements `PowerNode`, and return the descriptor from `describeNode(state)`. It may only depend on the block state. Create the descriptors once, for example in a map with one entry for each `facing`, because this method is called often. `Faces.mask(...)` and `Faces.allExcept(...)` build the sets of faces.
+2. Extend `PowerNodeBlock`, which implements `PowerNode`, and return the descriptor from `describeNode(state)`. It may only depend on the block state; what players change with the Config Tool is added afterwards. If the block is a full cube, override `faceOptions(state, side)` as well, so that the Config Tool works on it, and `front(state)` if it has a front. Create the descriptors once, for example in a map with one entry for each `facing`, because this method is called often. `Faces.mask(...)` and `Faces.allExcept(...)` build the sets of faces.
 
 3. If the block only passes power on, you are done. `StraightWiringBlock` is an example.
 
@@ -291,7 +299,7 @@ Wires do not show whether they have power. As an operator you can use:
 
 A block that stores power overrides `supply(state, settings)` with the most that it can give, and `intake(state, settings)` with the most that it can take in, or 0 if it is full. Both only depend on the block state. In every tick, its block entity asks `PowerNetwork.storedWatts(pos)` how many watts go in or out. `PowerBankBlock` and `PowerBankBlockEntity` are the example.
 
-A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. A light extends `WiredLightBlock`, like `ExteriorWallLampBlock`, `UvLightBlock` and `ElectricFireplaceBlock`. If it hangs from the ceiling, it extends `CeilingBlock`, like `ChandelierBlock` and `CeilingFanBlock`. `DoorbellBlock` is an example that is not a light, and `ChargingStationBlock` is another one. That one has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
+A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. A light extends `WiredLightBlock`, like `ExteriorWallLampBlock`, `RecessedLightBlock`, `UvLightBlock` and `ElectricFireplaceBlock`. If it hangs from the ceiling, it extends `CeilingBlock`, like `ChandelierBlock` and `CeilingFanBlock`. `DoorbellBlock` is an example that is not a light, and `ChargingStationBlock` is another one. That one has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
 
 A block that uses power from an outlet is not part of the network. It implements `Appliance`, and the outlet that faces it notices when it is placed or removed. `LampBlock` is an example. For an appliance that holds items and has a dialog, extend `FacingMachineBlock`, `MachineBlockEntity`, `MachineMenu` and `MachineScreen`. `MicrowaveBlock` is an example. `VintageTvBlock` extends `FacingMachineBlock` too, but has no items.
 

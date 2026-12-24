@@ -6,6 +6,7 @@ import io.github.michaeljbigelow.electricitypower.power.PowerListener;
 import io.github.michaeljbigelow.electricitypower.power.PowerNetwork;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
+import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.power.core.NodeDescriptor;
 import java.util.EnumMap;
 import java.util.Map;
@@ -184,6 +185,16 @@ public class OutletBlock extends FacadeBlock implements PowerListener, EntityBlo
             return Component.translatable(UNLIMITED_KEY, circuit.load());
         }
         return Component.translatable(circuit.isOverloaded() ? OVERLOADED_KEY : CIRCUIT_KEY, circuit.supply(), circuit.load());
+    }
+
+    @Override
+    public Set<FaceSetting> faceOptions(BlockState state, Direction side) {
+        return side == state.getValue(FACING) ? FaceSetting.LOCKED : FaceSetting.ANY;
+    }
+
+    @Override
+    public Direction front(BlockState state) {
+        return state.getValue(FACING);
     }
 
     @Override
