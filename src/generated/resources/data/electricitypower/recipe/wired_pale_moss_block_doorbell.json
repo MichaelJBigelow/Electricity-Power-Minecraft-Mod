@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_pale_moss_block",
+  "ingredients": [
+    "minecraft:pale_moss_block",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_pale_moss_block_doorbell"
+  }
+}

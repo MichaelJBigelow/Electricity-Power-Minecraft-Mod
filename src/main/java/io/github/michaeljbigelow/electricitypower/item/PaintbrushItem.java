@@ -25,8 +25,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Gives a wired copy, an Outlet or a Switch the facade of a different vanilla block. The block stays the same kind and keeps
- * its state. Sneaking and right-clicking opens a dialog to choose the facade, which the brush then remembers.
+ * Gives a wired copy, an Outlet, a Switch or a Doorbell the facade of a different vanilla block. The block stays the same kind
+ * and keeps its state. Sneaking and right-clicking opens a dialog to choose the facade, which the brush then remembers.
  */
 public class PaintbrushItem extends Item {
     public static final String FACADE_KEY = "item.electricitypower.paintbrush.facade";
@@ -48,7 +48,7 @@ public class PaintbrushItem extends Item {
                 ? Component.translatable(NO_FACADE_KEY) : Component.translatable(FACADE_KEY, facade.original().getName());
     }
 
-    /** Comes before the block gets the click. Otherwise a switch would turn on or off. */
+    /** Comes before the block gets the click. Otherwise a switch would turn on or off, and a doorbell would ring. */
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         Player player = context.getPlayer();

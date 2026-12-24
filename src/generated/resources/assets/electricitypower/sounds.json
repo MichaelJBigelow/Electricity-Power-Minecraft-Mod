@@ -1,4 +1,13 @@
 {
+  "block.doorbell": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.note_block.bell"
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.doorbell"
+  },
   "radio.americanism": {
     "sounds": [
       {

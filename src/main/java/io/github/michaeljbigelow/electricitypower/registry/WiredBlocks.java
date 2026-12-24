@@ -2,6 +2,7 @@ package io.github.michaeljbigelow.electricitypower.registry;
 
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
+import io.github.michaeljbigelow.electricitypower.block.DoorbellBlock;
 import io.github.michaeljbigelow.electricitypower.block.FacadeBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
@@ -33,9 +34,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Copies of vanilla blocks with a wire inside: a straight one, a corner, a junction, an outlet and a switch for each block in
- * the catalog {@code wired_blocks.json}. The mod never looks at the block registry to find out which blocks to copy, so the ids stay
- * the same no matter which other mods there are.
+ * Copies of vanilla blocks with a wire inside: a straight one, a corner, a junction, an outlet, a switch and a doorbell for
+ * each block in the catalog {@code wired_blocks.json}. The mod never looks at the block registry to find out which blocks to
+ * copy, so the ids stay the same no matter which other mods there are.
  */
 public final class WiredBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ElectricityPower.MOD_ID);
@@ -47,19 +48,23 @@ public final class WiredBlocks {
     public static final String JUNCTION_NAME_KEY = "block.electricitypower.wired_junction";
     public static final String OUTLET_NAME_KEY = "block.electricitypower.wired_outlet";
     public static final String SWITCH_NAME_KEY = "block.electricitypower.wired_switch";
+    public static final String DOORBELL_NAME_KEY = "block.electricitypower.wired_doorbell";
 
     /** What a wired copy does. */
     public enum Kind {
-        STRAIGHT, CORNER, JUNCTION, OUTLET, SWITCH;
+        STRAIGHT, CORNER, JUNCTION, OUTLET, SWITCH, DOORBELL;
 
         /** The kind of a block that can get a different facade, or null for all other blocks. */
         public static @Nullable Kind of(Block block) {
-            // These two can get one even if they are not a copy yet, because they are full blocks anyway.
+            // These three can get one even if they are not a copy yet, because they are full blocks anyway.
             if (block instanceof OutletBlock) {
                 return OUTLET;
             }
             if (block instanceof SwitchBlock) {
                 return SWITCH;
+            }
+            if (block instanceof DoorbellBlock) {
+                return DOORBELL;
             }
             if (!(block instanceof WiringBlock wire) || wire.original() == null) {
                 return null;
@@ -74,9 +79,10 @@ public final class WiredBlocks {
 
     /** The wired copies of one vanilla block. */
     public record Copies(WiredBlockEntry entry, Copy<StraightWiringBlock> straight, Copy<CornerWiringBlock> corner,
-            Copy<JunctionWiringBlock> junction, Copy<OutletBlock> outlet, Copy<SwitchBlock> toggle) {
+            Copy<JunctionWiringBlock> junction, Copy<OutletBlock> outlet, Copy<SwitchBlock> toggle,
+            Copy<DoorbellBlock> doorbell) {
         public List<Copy<? extends FacadeBlock>> all() {
-            return List.of(straight, corner, junction, outlet, toggle);
+            return List.of(straight, corner, junction, outlet, toggle, doorbell);
         }
 
         public Copy<? extends FacadeBlock> get(Kind kind) {
@@ -86,6 +92,7 @@ public final class WiredBlocks {
                 case JUNCTION -> junction;
                 case OUTLET -> outlet;
                 case SWITCH -> toggle;
+                case DOORBELL -> doorbell;
             };
         }
 
@@ -127,7 +134,8 @@ public final class WiredBlocks {
                 register(entry.source(), name + "_corner", CORNER_NAME_KEY, wiring(CornerWiringBlock::new)),
                 register(entry.source(), name + "_junction", JUNCTION_NAME_KEY, wiring(JunctionWiringBlock::new)),
                 register(entry.source(), name + "_outlet", OUTLET_NAME_KEY, OutletBlock::new),
-                register(entry.source(), name + "_switch", SWITCH_NAME_KEY, SwitchBlock::new));
+                register(entry.source(), name + "_switch", SWITCH_NAME_KEY, SwitchBlock::new),
+                register(entry.source(), name + "_doorbell", DOORBELL_NAME_KEY, DoorbellBlock::new));
     }
 
     private static <B extends WiringBlock> BiFunction<BlockState, BlockBehaviour.Properties, B> wiring(

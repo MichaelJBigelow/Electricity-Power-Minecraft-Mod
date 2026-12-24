@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_pale_oak_wood",
+  "ingredients": [
+    "minecraft:pale_oak_wood",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_pale_oak_wood_doorbell"
+  }
+}

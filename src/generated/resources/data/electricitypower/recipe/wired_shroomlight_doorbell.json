@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_shroomlight",
+  "ingredients": [
+    "minecraft:shroomlight",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_shroomlight_doorbell"
+  }
+}

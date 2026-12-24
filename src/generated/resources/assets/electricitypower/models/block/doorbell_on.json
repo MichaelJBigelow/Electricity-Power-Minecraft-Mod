@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "electricitypower:block/doorbell_end",
+    "front": "electricitypower:block/doorbell_front_on",
+    "side": "electricitypower:block/doorbell_side",
+    "top": "electricitypower:block/doorbell_end"
+  }
+}

@@ -96,7 +96,8 @@ public final class Handbook {
                             settings.maxRange() == 0 ? Component.translatable(ANY_NUMBER_KEY) : settings.maxRange())),
                     titled("wired_blocks", () -> WiredBlocks.ALL.getFirst().straight().item().get(),
                             () -> WiredBlocks.ALL.getFirst().outlet().item().get(),
-                            () -> WiredBlocks.ALL.getFirst().toggle().item().get()),
+                            () -> WiredBlocks.ALL.getFirst().toggle().item().get(),
+                            () -> WiredBlocks.ALL.getFirst().doorbell().item().get()),
                     topic("paintbrush", ModItems.PAINTBRUSH)),
             chapter("control",
                     topic("switch", ModItems.SWITCH),
@@ -112,6 +113,7 @@ public final class Handbook {
                             .with(settings -> List.of(settings.exteriorWallLampLoad())),
                     topic("uv_light", ModItems.UV_LIGHT).with(settings -> List.of(settings.uvLightLoad()))),
             chapter("home",
+                    topic("doorbell", ModItems.DOORBELL).with(settings -> List.of(settings.doorbellLoad())),
                     topic("ceiling_fan", ModItems.CEILING_FAN).with(settings -> List.of(settings.ceilingFanLoad())),
                     topic("electric_fireplace", ModItems.ELECTRIC_FIREPLACE)
                             .with(settings -> List.of(settings.electricFireplaceLoad())),

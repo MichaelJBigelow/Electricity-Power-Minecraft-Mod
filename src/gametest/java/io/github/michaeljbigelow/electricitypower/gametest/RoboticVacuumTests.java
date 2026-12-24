@@ -1,5 +1,6 @@
 package io.github.michaeljbigelow.electricitypower.gametest;
 
+import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.menu.RobotMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RoboticVacuumMenu;
@@ -119,10 +120,11 @@ final class RoboticVacuumTests {
         helper.succeed();
     }
 
-    /** It opens the door to the next room and closes it, and does not step on the pressure plate. */
+    /** Through an open door, which stays open. It does not step on the pressure plate. */
     static void cleansTheNextRoom(GameTestHelper helper) {
         house(helper);
         BlockPos door = wallWithDoor(helper, 6, Blocks.OAK_DOOR);
+        open(helper, door);
         BlockPos plate = new BlockPos(2, FLOOR, 7);
         helper.setBlock(plate, Blocks.STONE_PRESSURE_PLATE);
         helper.setBlock(new BlockPos(9, FLOOR, 9), Blocks.CRAFTING_TABLE);
@@ -136,9 +138,8 @@ final class RoboticVacuumTests {
         helper.placeAt(player, stack, HOME.below(), Direction.UP);
         helper.assertTrue(stack.isEmpty(), "the item is still there");
         RoboticVacuum vacuum = helper.findOneEntity(ModEntityTypes.ROBOTIC_VACUUM.get());
-        boolean[] opened = {false};
         helper.onEachTick(() -> {
-            opened[0] |= helper.getBlockState(door).getValue(DoorBlock.OPEN);
+            helper.assertBlockProperty(door, DoorBlock.OPEN, true);
             if (helper.getBlockState(plate).getValue(PressurePlateBlock.POWERED)) {
                 helper.fail("presses the plate", plate);
             }
@@ -146,28 +147,13 @@ final class RoboticVacuumTests {
         helper.succeedWhen(() -> {
             helper.assertValueEqual(inBin(vacuum, Items.STRING), 1, "string");
             helper.assertValueEqual(inBin(vacuum, Items.BONE), 1, "bone");
-            helper.assertTrue(opened[0], "the door was never open");
-            helper.assertBlockProperty(door, DoorBlock.OPEN, false);
         });
     }
 
-    static void drivesThroughAnOpenDoor(GameTestHelper helper) {
+    /** It never opens the door, but goes on behind it after somebody else has done that. */
+    static void doesNotOpenDoors(GameTestHelper helper) {
         house(helper);
-        BlockPos door = wallWithDoor(helper, 6, Blocks.OAK_DOOR);
-        open(helper, door);
-        drop(helper, Items.BONE, new BlockPos(8, FLOOR, 7));
-        RoboticVacuum vacuum = vacuum(helper, HOME);
-        helper.succeedWhen(() -> {
-            helper.assertValueEqual(inBin(vacuum, Items.BONE), 1, "bone");
-            // A door that somebody else opened stays open.
-            helper.assertBlockProperty(door, DoorBlock.OPEN, true);
-        });
-    }
-
-    /** Only redstone opens an iron door. */
-    static void staysOutOfALockedRoom(GameTestHelper helper) {
-        house(helper);
-        BlockPos door = wallWithDoor(helper, 5, Blocks.IRON_DOOR);
+        BlockPos door = wallWithDoor(helper, 5, Blocks.OAK_DOOR);
         drop(helper, Items.STRING, new BlockPos(1, FLOOR, 14));
         drop(helper, Items.BONE, new BlockPos(6, FLOOR, 7));
         RoboticVacuum vacuum = vacuum(helper, HOME);
@@ -177,7 +163,9 @@ final class RoboticVacuumTests {
                     assertStatus(helper, vacuum, RobotStatus.WORKING);
                     helper.assertValueEqual(inBin(vacuum, Items.BONE), 0, "bone");
                     helper.assertBlockProperty(door, DoorBlock.OPEN, false);
+                    open(helper, door);
                 })
+                .thenWaitUntil(() -> helper.assertValueEqual(inBin(vacuum, Items.BONE), 1, "bone"))
                 .thenSucceed();
     }
 
@@ -291,13 +279,89 @@ final class RoboticVacuumTests {
                 .thenSucceed();
     }
 
-    /** The station is in the next room, right behind a closed door. */
+    private static ChargingStationBlockEntity station(GameTestHelper helper, BlockPos pos) {
+        NetworkTests.source(helper, pos.below());
+        helper.setBlock(pos, ModBlocks.CHARGING_STATION.get());
+        return helper.getBlockEntity(pos, ChargingStationBlockEntity.class);
+    }
+
+    private static void fill(Container container, int firstSlot) {
+        for (int slot = firstSlot; slot < container.getContainerSize(); slot++) {
+            container.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+        }
+    }
+
+    /** It empties the full bin into the station, although the battery is full, and then picks up what did not fit. */
+    static void emptiesItsBinIntoTheStation(GameTestHelper helper) {
+        house(helper);
+        ChargingStationBlockEntity station = station(helper, HOME.east(5));
+        station.setItem(ChargingStationBlockEntity.FIRST_DUST_SLOT, new ItemStack(Items.COBBLESTONE, 60));
+        RoboticVacuum vacuum = vacuum(helper, HOME);
+        fill(vacuum.bin(), 0);
+        drop(helper, Items.STRING, HOME.south(2));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(vacuum.bin().isEmpty(), "the bin is not empty"))
+                .thenExecute(() -> {
+                    helper.assertValueEqual(station.countItem(Items.COBBLESTONE), 60 + 9 * 64, "stones in the station");
+                    // The stack that was already there is filled up first.
+                    helper.assertValueEqual(station.getItem(ChargingStationBlockEntity.FIRST_DUST_SLOT).getCount(), 64, "first stack");
+                    helper.assertTrue(station.getItem(ChargingStationBlockEntity.TOOL_SLOT).isEmpty(), "dust in the slot for the tool");
+                })
+                .thenWaitUntil(() -> {
+                    helper.assertValueEqual(inBin(vacuum, Items.STRING), 1, "string");
+                    assertStatus(helper, vacuum, RobotStatus.WORKING);
+                })
+                .thenSucceed();
+    }
+
+    /** The bin does not have to be full, and the station needs no power. */
+    static void emptiesItsBinWhenItRests(GameTestHelper helper) {
+        house(helper);
+        BlockPos pos = HOME.east(5);
+        helper.setBlock(pos, ModBlocks.CHARGING_STATION.get());
+        ChargingStationBlockEntity station = helper.getBlockEntity(pos, ChargingStationBlockEntity.class);
+        RoboticVacuum vacuum = vacuum(helper, HOME);
+        vacuum.setBattery(vacuum.battery().withCharge(50));
+        vacuum.bin().setItem(4, new ItemStack(Items.BONE, 3));
+        helper.succeedWhen(() -> {
+            assertStatus(helper, vacuum, RobotStatus.NO_POWER);
+            helper.assertValueEqual(station.countItem(Items.BONE), 3, "bones in the station");
+            helper.assertTrue(vacuum.bin().isEmpty(), "the bin is not empty");
+        });
+    }
+
+    /** If the station is full as well, the vacuum waits there until somebody makes room in the station. */
+    static void waitsAtAFullStation(GameTestHelper helper) {
+        house(helper);
+        ChargingStationBlockEntity station = station(helper, HOME.east(5));
+        fill(station, ChargingStationBlockEntity.FIRST_DUST_SLOT);
+        RoboticVacuum vacuum = vacuum(helper, HOME);
+        fill(vacuum.bin(), 0);
+        drop(helper, Items.STRING, HOME.south(2));
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    assertStatus(helper, vacuum, RobotStatus.BIN_FULL);
+                    helper.assertTrue(vacuum.currentStation() != null, "is not at the station");
+                })
+                .thenExecuteAfter(40, () -> {
+                    assertStatus(helper, vacuum, RobotStatus.BIN_FULL);
+                    helper.assertValueEqual(inBin(vacuum, Items.COBBLESTONE), 9 * 64, "stones in the bin");
+                    station.setItem(ChargingStationBlockEntity.FIRST_DUST_SLOT + 5, ItemStack.EMPTY);
+                })
+                .thenWaitUntil(() -> {
+                    helper.assertValueEqual(inBin(vacuum, Items.STRING), 1, "string");
+                    helper.assertValueEqual(inBin(vacuum, Items.COBBLESTONE), 8 * 64, "stones that are left");
+                })
+                .thenSucceed();
+    }
+
+    /** The station is in the next room, right behind an open door. */
     static void chargesAndGoesOn(GameTestHelper helper) {
         house(helper);
         BlockPos door = wallWithDoor(helper, 6, Blocks.OAK_DOOR);
+        open(helper, door);
         BlockPos station = door.east();
-        NetworkTests.source(helper, station.below());
-        helper.setBlock(station, ModBlocks.CHARGING_STATION.get());
+        station(helper, station);
         RoboticVacuum vacuum = vacuum(helper, HOME);
         vacuum.setBattery(vacuum.battery().withCharge(62));
         helper.startSequence()
@@ -306,7 +370,6 @@ final class RoboticVacuumTests {
                 .thenExecute(() -> helper.assertValueEqual(vacuum.battery().charge(), 60, "charge on the way back"))
                 .thenWaitUntil(() -> assertStatus(helper, vacuum, RobotStatus.CHARGING))
                 .thenExecute(() -> helper.assertValueEqual(vacuum.currentStation(), helper.absolutePos(station), "station"))
-                .thenExecuteAfter(5, () -> helper.assertBlockProperty(door, DoorBlock.OPEN, false))
                 .thenWaitUntil(() -> assertStatus(helper, vacuum, RobotStatus.WORKING))
                 .thenExecute(() -> helper.assertTrue(vacuum.battery().isFull(), "starts with " + vacuum.battery()))
                 .thenWaitUntil(() -> helper.assertTrue(vacuum.currentStation() == null, "is still at the station"))

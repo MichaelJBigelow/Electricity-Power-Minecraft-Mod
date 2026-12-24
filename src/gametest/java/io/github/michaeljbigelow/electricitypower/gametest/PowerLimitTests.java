@@ -48,7 +48,7 @@ final class PowerLimitTests {
     }
 
     /** Builds the three rows of outlets around a source and places lamps on top of them. Returns where the lamps are. */
-    private static List<BlockPos> outletsWithLamps(GameTestHelper helper, BlockPos center, int lampCount) {
+    static List<BlockPos> outletsWithLamps(GameTestHelper helper, BlockPos center, int lampCount) {
         List<BlockPos> lamps = new ArrayList<>();
         for (Direction arm : ARMS) {
             NetworkTests.wire(helper, center.relative(arm), arm);

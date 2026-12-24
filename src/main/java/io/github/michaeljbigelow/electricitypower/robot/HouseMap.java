@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where a {@link RoboticVacuum} can drive: on every floor with a roof above it, up to {@value #RANGE} blocks from the place where
- * it was put down. It gets up and down slabs and stairs, but not onto the furniture, and through every door that a hand can open.
+ * it was put down. It gets up and down slabs and stairs, but not onto the furniture, and only through doors that are open.
  *
  * <p>A place is the block that has the bottom of the robot in it. That is the one above a full block, or the carpet, slab or
  * Charging Station itself.
@@ -81,10 +81,6 @@ final class HouseMap {
         return false;
     }
 
-    static boolean isClosedDoor(BlockState state) {
-        return state.getBlock() instanceof DoorBlock door && !door.isOpen(state);
-    }
-
     /**
      * Finds the way to the closest place that is a goal.
      *
@@ -105,8 +101,7 @@ final class HouseMap {
                 if (next == null || cameFrom.containsKey(next) || blocked.contains(next)) {
                     continue;
                 }
-                // A closed door is only on the way to somewhere. So the robot does not open the one that leads out of the house.
-                boolean reached = !isClosedDoor(level.getBlockState(next)) && isGoal.test(next);
+                boolean reached = isGoal.test(next);
                 if (!reached && Robot.isStation(level, next)) {
                     continue;
                 }
@@ -158,9 +153,7 @@ final class HouseMap {
                 && (height > 0 ? isStairs(to, direction) : isStairs(from, direction.getOpposite())))) {
             return false;
         }
-        // A closed door will be open when the robot gets there.
-        return isClosedDoor(level.getBlockState(from)) || isClosedDoor(level.getBlockState(to))
-                || isFree(from, to, Math.max(fromFloor, toFloor));
+        return isFree(from, to, Math.max(fromFloor, toFloor));
     }
 
     /** Whether there are stairs below a place that lead up to it in this direction. */
@@ -189,8 +182,8 @@ final class HouseMap {
             return Double.NaN;
         }
         if (state.getBlock() instanceof DoorBlock door) {
-            boolean canPass = door.isOpen(state) || door.type().canOpenByHand();
-            return canPass && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER ? floorOn(level, place, below) : Double.NaN;
+            boolean canPass = door.isOpen(state) && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER;
+            return canPass ? floorOn(level, place, below) : Double.NaN;
         }
         VoxelShape shape = state.getCollisionShape(level, place);
         if (shape.isEmpty()) {

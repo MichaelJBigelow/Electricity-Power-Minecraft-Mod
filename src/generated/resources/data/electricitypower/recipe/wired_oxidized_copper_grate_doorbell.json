@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_oxidized_copper_grate",
+  "ingredients": [
+    "minecraft:oxidized_copper_grate",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_oxidized_copper_grate_doorbell"
+  }
+}

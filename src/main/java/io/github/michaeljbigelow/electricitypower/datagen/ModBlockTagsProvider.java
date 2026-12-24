@@ -35,6 +35,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.REDSTONE_CONVERTER.unwrapKey().orElseThrow(),
                 ModBlocks.REDSTONE_RELAY.unwrapKey().orElseThrow(),
                 ModBlocks.OUTLET.unwrapKey().orElseThrow(),
+                ModBlocks.DOORBELL.unwrapKey().orElseThrow(),
                 ModBlocks.LAMP.unwrapKey().orElseThrow(),
                 ModBlocks.FLOOR_LAMP.unwrapKey().orElseThrow(),
                 ModBlocks.CHANDELIER.unwrapKey().orElseThrow(),

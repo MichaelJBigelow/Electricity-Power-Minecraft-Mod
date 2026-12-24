@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_red_concrete",
+  "ingredients": [
+    "minecraft:red_concrete",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_red_concrete_doorbell"
+  }
+}

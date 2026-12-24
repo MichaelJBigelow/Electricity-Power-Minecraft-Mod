@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.AutomaticTimerBlock;
 import io.github.michaeljbigelow.electricitypower.block.DimmableLight;
 import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
+import io.github.michaeljbigelow.electricitypower.block.DoorbellBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
@@ -90,6 +91,7 @@ public class ModModelProvider extends ModelProvider {
                         overloaded ? outletOverloaded : powered ? outletOn : outletOff))
                 .with(BlockModelGenerators.ROTATION_FACING));
 
+        createDoorbell(blockModels);
         createLamp(blockModels);
         FloorLampModels.create(blockModels);
         ExteriorWallLampModels.create(blockModels);
@@ -364,6 +366,24 @@ public class ModModelProvider extends ModelProvider {
                         .generate(dial -> withFront(blockModels, dimmer, "_" + dial)))
                 .with(BlockModelGenerators.ROTATION_FACING));
         blockModels.registerSimpleItemModel(dimmer, ModelLocationUtils.getModelLocation(dimmer, "_" + PowerLevel.STEPS));
+    }
+
+    /** Unlike a switch, it only has markers at the top and at the bottom. */
+    private static void createDoorbell(BlockModelGenerators blockModels) {
+        Block doorbell = ModBlocks.DOORBELL.get();
+        Material end = TextureMapping.getBlockTexture(doorbell, "_end");
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(doorbell)
+                .with(PropertyDispatch.initial(DoorbellBlock.POWERED, DoorbellBlock.PRESSED).generate((powered, pressed) -> {
+                    String suffix = (powered ? "_on" : "") + (pressed ? "_pressed" : "");
+                    TextureMapping textures = new TextureMapping()
+                            .put(TextureSlot.FRONT, TextureMapping.getBlockTexture(doorbell, "_front" + suffix))
+                            .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(doorbell, "_side"))
+                            .put(TextureSlot.TOP, end)
+                            .put(TextureSlot.BOTTOM, end);
+                    return BlockModelGenerators.plainVariant(ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM
+                            .createWithSuffix(doorbell, suffix, textures, blockModels.modelOutput));
+                }))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
     }
 
     /** A cube with the texture {@code _front} on the north side and {@code _side} on all others. */

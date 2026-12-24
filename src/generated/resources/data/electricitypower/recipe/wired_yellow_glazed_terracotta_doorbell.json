@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_yellow_glazed_terracotta",
+  "ingredients": [
+    "minecraft:yellow_glazed_terracotta",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_yellow_glazed_terracotta_doorbell"
+  }
+}

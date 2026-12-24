@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_dirt",
+  "ingredients": [
+    "minecraft:dirt",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_dirt_doorbell"
+  }
+}

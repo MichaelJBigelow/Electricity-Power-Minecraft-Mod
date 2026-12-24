@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=east,powered=false,pressed=false": {
+      "model": "electricitypower:block/doorbell",
+      "y": 90
+    },
+    "facing=east,powered=false,pressed=true": {
+      "model": "electricitypower:block/doorbell_pressed",
+      "y": 90
+    },
+    "facing=east,powered=true,pressed=false": {
+      "model": "electricitypower:block/doorbell_on",
+      "y": 90
+    },
+    "facing=east,powered=true,pressed=true": {
+      "model": "electricitypower:block/doorbell_on_pressed",
+      "y": 90
+    },
+    "facing=north,powered=false,pressed=false": {
+      "model": "electricitypower:block/doorbell"
+    },
+    "facing=north,powered=false,pressed=true": {
+      "model": "electricitypower:block/doorbell_pressed"
+    },
+    "facing=north,powered=true,pressed=false": {
+      "model": "electricitypower:block/doorbell_on"
+    },
+    "facing=north,powered=true,pressed=true": {
+      "model": "electricitypower:block/doorbell_on_pressed"
+    },
+    "facing=south,powered=false,pressed=false": {
+      "model": "electricitypower:block/doorbell",
+      "y": 180
+    },
+    "facing=south,powered=false,pressed=true": {
+      "model": "electricitypower:block/doorbell_pressed",
+      "y": 180
+    },
+    "facing=south,powered=true,pressed=false": {
+      "model": "electricitypower:block/doorbell_on",
+      "y": 180
+    },
+    "facing=south,powered=true,pressed=true": {
+      "model": "electricitypower:block/doorbell_on_pressed",
+      "y": 180
+    },
+    "facing=west,powered=false,pressed=false": {
+      "model": "electricitypower:block/doorbell",
+      "y": 270
+    },
+    "facing=west,powered=false,pressed=true": {
+      "model": "electricitypower:block/doorbell_pressed",
+      "y": 270
+    },
+    "facing=west,powered=true,pressed=false": {
+      "model": "electricitypower:block/doorbell_on",
+      "y": 270
+    },
+    "facing=west,powered=true,pressed=true": {
+      "model": "electricitypower:block/doorbell_on_pressed",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_gold_ore",
+  "ingredients": [
+    "minecraft:gold_ore",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_gold_ore_doorbell"
+  }
+}

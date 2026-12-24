@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_blue_ice",
+  "ingredients": [
+    "minecraft:blue_ice",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_blue_ice_doorbell"
+  }
+}

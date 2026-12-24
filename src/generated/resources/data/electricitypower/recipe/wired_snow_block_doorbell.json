@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_snow_block",
+  "ingredients": [
+    "minecraft:snow_block",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_snow_block_doorbell"
+  }
+}

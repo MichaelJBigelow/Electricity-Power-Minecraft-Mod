@@ -115,13 +115,13 @@ final class HandbookText {
 
                 It works in one direction: from the black outline to the white one. Sneak and right-click it with the Wrench to swap them.""");
         titled("wired_blocks", "Wired blocks", """
-                Hide your wires in the wall! Craft a building block together with a Wire, Corner Wire, Wire Junction, Outlet or Switch.
+                Hide your wires in the wall! Craft a building block together with a Wire, Corner Wire, Wire Junction, Outlet, Switch or Doorbell.
 
                 The result looks like the block and works like the part inside. It counts as a wire for lamps that hang at one.
 
                 They have their own tab in the creative inventory.""");
         topic("paintbrush", """
-                Changes what a wired block looks like. It also works on Outlets and Switches.
+                Changes what a wired block looks like. It also works on Outlets, Switches and Doorbells.
 
                 Sneak and right-click to choose a look, then right-click the blocks. It costs nothing, and the power stays on.""");
 
@@ -178,6 +178,12 @@ final class HandbookText {
                 It is too weak to replace daylight. In the dark, crops also need a Lamp or a torch.""");
 
         chapter("home", "Around the house");
+        topic("doorbell", """
+                Rings when somebody presses the button at its front. You can hear it in the whole house, up to 32 blocks away.
+
+                It takes power at the top or the bottom, and uses %s W. The ring around the button shines while it has power.
+
+                To hide it in the wall, paint it with the Paintbrush.""");
         topic("ceiling_fan", """
                 Turns faster the more power it gets. Set the speed with a Dimmer Switch.
 
@@ -218,11 +224,11 @@ final class HandbookText {
                 When its battery is low, it drives to the nearest Charging Station with power within %s blocks, and goes on once it is full.""");
 
         topic("robotic_vacuum", """
-                Place it in your house. It cleans every floor up to %s blocks away, takes the stairs and closes doors behind it. It never leaves the roof.
+                Place it in your house. It cleans every floor up to %s blocks away, takes the stairs and never leaves the roof. It cannot open doors, so leave them open.
 
                 It collects items that lie around in its dust bin. Sneak and right-click to empty it or to choose when it works.
 
-                It charges like the Robot Lawnmower, so put a Charging Station on the floor.""");
+                It charges like the Robot Lawnmower, so put a Charging Station on the floor. It also empties its dust bin into the station.""");
 
         chapter("logic", "Redstone and logic");
         topic("redstone_relay", """

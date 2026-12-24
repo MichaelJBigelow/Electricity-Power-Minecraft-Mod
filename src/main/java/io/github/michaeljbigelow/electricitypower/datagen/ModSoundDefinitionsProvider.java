@@ -2,18 +2,20 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.client.RobotSound;
 import io.github.michaeljbigelow.electricitypower.radio.RadioProgram;
+import io.github.michaeljbigelow.electricitypower.registry.ModSounds;
 import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import net.minecraft.data.PackOutput;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.common.data.SoundDefinition;
 import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
 
-/** The sounds of the videos on the TV, of the programs on the radio and of the robots. */
+/** The sounds of the videos on the TV, of the programs on the radio, of the robots and of the doorbell. */
 public class ModSoundDefinitionsProvider extends SoundDefinitionsProvider {
     static final String TV_SUBTITLE = "subtitles.electricitypower.vintage_tv";
     static final String RADIO_SUBTITLE = "subtitles.electricitypower.vintage_radio";
     static final String MOWER_SUBTITLE = "subtitles.electricitypower.robot_lawnmower";
     static final String VACUUM_SUBTITLE = "subtitles.electricitypower.robotic_vacuum";
+    static final String DOORBELL_SUBTITLE = "subtitles.electricitypower.doorbell";
 
     public ModSoundDefinitionsProvider(PackOutput output) {
         super(output);
@@ -34,5 +36,8 @@ public class ModSoundDefinitionsProvider extends SoundDefinitionsProvider {
         // The air that rushes past somebody who flies.
         add(RobotSound.VACUUM, definition().subtitle(VACUUM_SUBTITLE)
                 .with(sound(SoundEvents.ELYTRA_FLYING.location(), SoundDefinition.SoundType.EVENT)));
+        // The bell of a note block. DoorbellBlock plays two notes with it.
+        add(ModSounds.DOORBELL, definition().subtitle(DOORBELL_SUBTITLE)
+                .with(sound(SoundEvents.NOTE_BLOCK_BELL.value().location(), SoundDefinition.SoundType.EVENT)));
     }
 }

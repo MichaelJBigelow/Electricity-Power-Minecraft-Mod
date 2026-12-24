@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_exposed_copper",
+  "ingredients": [
+    "minecraft:exposed_copper",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_exposed_copper_doorbell"
+  }
+}

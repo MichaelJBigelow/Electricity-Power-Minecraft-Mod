@@ -503,6 +503,39 @@ def switch_cover(on):
     return image
 
 
+def doorbell_end():
+    """The top and the bottom. Only there, power gets in."""
+    image = plate(PLASTIC, seed=23)
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
+def doorbell_front(powered, pressed):
+    image = plate(PLASTIC, seed=25)
+    image.alpha_composite(doorbell_cover(powered, pressed))
+    return image
+
+
+def doorbell_cover(powered, pressed):
+    """A narrow copper plate with a round button. In a wired copy, the vanilla block is around it."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    # The plate with its shadow, and a screw at both ends
+    fill(image, 5, 2, 11, 14, COPPER["dark"])
+    fill(image, 5, 2, 10, 13, COPPER["base"][1])
+    fill(image, 5, 2, 10, 2, COPPER["light"])
+    fill(image, 5, 2, 5, 13, COPPER["light"])
+    fill(image, 7, 3, 8, 3, COPPER["dark"])
+    fill(image, 7, 12, 8, 12, COPPER["dark"])
+    # The ring around the button shines while there is power
+    ring = (255, 206, 92) if powered else (74, 50, 40)
+    fill(image, 6, 6, 9, 9, ring)
+    fill(image, 7, 5, 8, 10, ring)
+    # The button is darker while it is pressed
+    fill(image, 7, 6, 8, 9, (176, 172, 162) if pressed else (244, 242, 234))
+    fill(image, 7, 6, 8, 6, (120, 116, 108) if pressed else (255, 255, 255))
+    return image
+
+
 DIAL_STEPS = 10
 
 
@@ -1663,11 +1696,11 @@ def dimmer_knob():
 GUI_LIGHT, GUI_GRAY, GUI_DARK = (255, 255, 255), (198, 198, 198), (85, 85, 85)
 
 
-def dialog(slots, bar=None):
+def dialog(slots, bar=None, extra_height=0):
     """The background of a dialog with slots, the inventory of the player and, if there is one, a sunken bar."""
-    image = panel()
-    inventory = [(8 + 18 * column, 84 + 18 * row) for row in range(3) for column in range(9)]
-    hotbar = [(8 + 18 * column, 142) for column in range(9)]
+    image = panel(height=166 + extra_height)
+    inventory = [(8 + 18 * column, 84 + extra_height + 18 * row) for row in range(3) for column in range(9)]
+    hotbar = [(8 + 18 * column, 142 + extra_height) for column in range(9)]
     for x, y in slots + inventory + hotbar:
         sunken(image, x, y, x + 15, y + 15, (139, 139, 139))
     if bar:
@@ -1675,9 +1708,9 @@ def dialog(slots, bar=None):
     return image
 
 
-def panel():
-    """An empty dialog: 176 x 166 pixels in a picture of 256 x 256, like those of the game."""
-    width, height = 176, 166
+def panel(height=166):
+    """An empty dialog: 176 pixels wide in a picture of 256 x 256, like those of the game."""
+    width = 176
     image = Image.new("RGBA", (256, 256))
     fill(image, 2, 0, width - 3, height - 1, BLACK)
     fill(image, 0, 2, width - 1, height - 3, BLACK)
@@ -1840,6 +1873,12 @@ BLOCK_TEXTURES = {
     "switch_front_on": lambda: switch_front(on=True),
     "switch_cover": lambda: switch_cover(on=False),
     "switch_cover_on": lambda: switch_cover(on=True),
+    "doorbell_side": lambda: plate(PLASTIC, seed=24),
+    "doorbell_end": doorbell_end,
+    **{f"doorbell_{part}{'_on' if powered else ''}{'_pressed' if pressed else ''}":
+           lambda draw=draw, powered=powered, pressed=pressed: draw(powered, pressed)
+       for part, draw in (("front", doorbell_front), ("cover", doorbell_cover))
+       for powered in (False, True) for pressed in (False, True)},
     "dimmer_switch_side": switch_side,
     **{f"dimmer_switch_front_{dial}": lambda dial=dial: dimmer_front(dial) for dial in range(DIAL_STEPS + 1)},
     "outlet_side": outlet_side,
@@ -1973,7 +2012,9 @@ ENTITY_TEXTURES = {
 DIALOG_TEXTURES = {
     "washing_machine": lambda: dialog(slots=[(20, 28), (44, 28)], bar=(69, 33, 106, 38)),
     "microwave": lambda: dialog(slots=[(44, 28), (116, 28)], bar=(69, 33, 106, 38)),
-    "charging_station": lambda: dialog(slots=[(80, 28)], bar=(105, 18, 110, 53)),
+    "charging_station": lambda: dialog(
+        slots=[(80, 28)] + [(8 + 18 * column, 84 + 18 * row) for row in range(3) for column in range(9)],
+        bar=(105, 18, 110, 53), extra_height=68),
     "redstone_converter": panel,
     "paintbrush": paintbrush_dialog,
     "dimmer_switch": dimmer_switch_dialog,

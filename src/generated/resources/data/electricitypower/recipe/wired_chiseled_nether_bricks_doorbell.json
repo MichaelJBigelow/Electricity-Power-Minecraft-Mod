@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_chiseled_nether_bricks",
+  "ingredients": [
+    "minecraft:chiseled_nether_bricks",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_chiseled_nether_bricks_doorbell"
+  }
+}

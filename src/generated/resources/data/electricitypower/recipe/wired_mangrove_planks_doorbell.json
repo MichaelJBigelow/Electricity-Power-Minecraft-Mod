@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_mangrove_planks",
+  "ingredients": [
+    "minecraft:mangrove_planks",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_mangrove_planks_doorbell"
+  }
+}

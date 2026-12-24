@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_netherite_block",
+  "ingredients": [
+    "minecraft:netherite_block",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_netherite_block_doorbell"
+  }
+}

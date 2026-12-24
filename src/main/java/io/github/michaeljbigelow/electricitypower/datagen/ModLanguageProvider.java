@@ -75,6 +75,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 "How many watts an Electric Fireplace uses at full power.");
         addSetting("ceilingFanLoad", "Ceiling Fan load (watts)", "How many watts a Ceiling Fan uses at full power.");
         addSetting("chandelierLoad", "Chandelier load (watts)", "How many watts a Chandelier uses.");
+        addSetting("doorbellLoad", "Doorbell load (watts)", "How many watts a Doorbell uses, whether it rings or not.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -142,6 +143,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add(OutletBlock.UNLIMITED_KEY, "Supply: unlimited, load: %s W");
         add(OutletBlock.CIRCUIT_KEY, "Supply: %s W, load: %s W");
         add(OutletBlock.OVERLOADED_KEY, "Overloaded! Supply: %s W, load: %s W");
+        addBlock(ModBlocks.DOORBELL, "Doorbell");
+        add(ModSoundDefinitionsProvider.DOORBELL_SUBTITLE, "Doorbell rings");
         addBlock(ModBlocks.LAMP, "Lamp");
         addBlock(ModBlocks.FLOOR_LAMP, "Floor Lamp");
         addBlock(ModBlocks.CHANDELIER, "Chandelier");
@@ -178,6 +181,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ChargingStationScreen.READY_KEY, "Add a tool to charge");
         add(ChargingStationScreen.CHARGING_KEY, "Charging: %s%%");
         add(ChargingStationScreen.FULL_KEY, "Fully charged");
+        add(ChargingStationScreen.DUST_BIN_KEY, "Dust bin");
         addBlock(ModBlocks.VINTAGE_TV, "Vintage TV");
         addChannelMessages(ModBlocks.VINTAGE_TV.get(), "Channel %s", "TV");
         add(ModSoundDefinitionsProvider.TV_SUBTITLE, "TV plays");
@@ -269,6 +273,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(WiredBlocks.JUNCTION_NAME_KEY, "Wired %s (Junction)");
         add(WiredBlocks.OUTLET_NAME_KEY, "Wired %s (Outlet)");
         add(WiredBlocks.SWITCH_NAME_KEY, "Wired %s (Switch)");
+        add(WiredBlocks.DOORBELL_NAME_KEY, "Wired %s (Doorbell)");
     }
 
     /** The messages after a right-click on the TV or the radio. */

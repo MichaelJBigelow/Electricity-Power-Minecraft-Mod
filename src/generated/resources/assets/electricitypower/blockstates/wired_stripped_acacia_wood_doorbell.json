@@ -1,0 +1,193 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "minecraft:block/stripped_acacia_wood"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_input",
+        "x": 270
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_marker_input",
+        "x": 90
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover"
+      },
+      "when": {
+        "facing": "north",
+        "powered": "false",
+        "pressed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_pressed"
+      },
+      "when": {
+        "facing": "north",
+        "powered": "false",
+        "pressed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_on"
+      },
+      "when": {
+        "facing": "north",
+        "powered": "true",
+        "pressed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_on_pressed"
+      },
+      "when": {
+        "facing": "north",
+        "powered": "true",
+        "pressed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "powered": "false",
+        "pressed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_pressed",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "powered": "false",
+        "pressed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_on",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "powered": "true",
+        "pressed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_on_pressed",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "powered": "true",
+        "pressed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "powered": "false",
+        "pressed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_pressed",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "powered": "false",
+        "pressed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_on",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "powered": "true",
+        "pressed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_on_pressed",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "powered": "true",
+        "pressed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "powered": "false",
+        "pressed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_pressed",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "powered": "false",
+        "pressed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_on",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "powered": "true",
+        "pressed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "electricitypower:block/wired_block_part_doorbell_cover_on_pressed",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "powered": "true",
+        "pressed": "true"
+      }
+    }
+  ]
+}

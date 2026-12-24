@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_dead_brain_coral_block",
+  "ingredients": [
+    "minecraft:dead_brain_coral_block",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_dead_brain_coral_block_doorbell"
+  }
+}

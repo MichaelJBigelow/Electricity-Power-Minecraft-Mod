@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_cherry_wood",
+  "ingredients": [
+    "minecraft:cherry_wood",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_cherry_wood_doorbell"
+  }
+}

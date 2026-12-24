@@ -12,7 +12,8 @@ import net.minecraft.world.item.ItemStack;
 /** The dialog of a block that holds items: the slots of the block, then the inventory of the player. */
 public abstract class SlotMenu extends AbstractContainerMenu {
     private static final int INVENTORY_X = 8;
-    private static final int INVENTORY_Y = 84;
+    /** In a dialog of the usual height. */
+    protected static final int INVENTORY_Y = 84;
 
     protected final Container container;
     protected final ContainerData data;
@@ -25,6 +26,12 @@ public abstract class SlotMenu extends AbstractContainerMenu {
      */
     protected SlotMenu(MenuType<?> type, int containerId, Inventory inventory, Container container, ContainerData data,
             int dataCount, Slot... slots) {
+        this(type, containerId, inventory, INVENTORY_Y, container, data, dataCount, slots);
+    }
+
+    /** @param inventoryY where the inventory of the player begins, for a dialog that is higher than usual */
+    protected SlotMenu(MenuType<?> type, int containerId, Inventory inventory, int inventoryY, Container container,
+            ContainerData data, int dataCount, Slot... slots) {
         super(type, containerId);
         checkContainerDataCount(data, dataCount);
         this.container = container;
@@ -33,8 +40,13 @@ public abstract class SlotMenu extends AbstractContainerMenu {
         for (Slot slot : slots) {
             addSlot(slot);
         }
-        addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
+        addStandardInventorySlots(inventory, INVENTORY_X, inventoryY);
         addDataSlots(data);
+    }
+
+    /** How many slots of the block a shift-click can fill. The other ones have to come after them. */
+    protected int fillableSlots() {
+        return blockSlots;
     }
 
     @Override
@@ -52,7 +64,7 @@ public abstract class SlotMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
         boolean moved = slotIndex < blockSlots ? moveItemStackTo(stack, blockSlots, slots.size(), true)
-                : moveItemStackTo(stack, 0, blockSlots, false);
+                : moveItemStackTo(stack, 0, fillableSlots(), false);
         if (!moved) {
             return ItemStack.EMPTY;
         }

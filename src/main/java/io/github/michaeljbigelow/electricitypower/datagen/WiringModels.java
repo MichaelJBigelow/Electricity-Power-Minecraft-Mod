@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 import com.google.common.collect.Iterables;
 import com.mojang.math.Quadrant;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
+import io.github.michaeljbigelow.electricitypower.block.DoorbellBlock;
 import io.github.michaeljbigelow.electricitypower.block.FacadeBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
@@ -48,8 +49,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Looks of the wiring blocks. A thin wire is a cable from the centre to every connected side, so a line of them looks like
- * one long cable. A copy of a vanilla block is the model of that block with a square marker on every connected side. Outlets and
- * switches also have their cover plate at the front.
+ * one long cable. A copy of a vanilla block is the model of that block with a square marker on every connected side. Outlets,
+ * switches and doorbells also have their cover plate at the front.
  */
 final class WiringModels {
     /**
@@ -74,12 +75,13 @@ final class WiringModels {
     private static final TextureSlot MARKER = TextureSlot.create("marker");
     private static final TextureSlot OTHER_MARKER = TextureSlot.create("other_marker");
 
-    // The textures of the front of an outlet and a switch, without the block around them.
+    // The textures of the front of an outlet, a switch and a doorbell, without the block around them.
     private static final String OUTLET_COVER = "outlet_cover";
     private static final String OUTLET_COVER_ON = "outlet_cover_on";
     private static final String OUTLET_COVER_OVERLOADED = "outlet_cover_overloaded";
     private static final String SWITCH_COVER = "switch_cover";
     private static final String SWITCH_COVER_ON = "switch_cover_on";
+    private static final String DOORBELL_COVER = "doorbell_cover";
 
     private static final Map<Direction, VariantMutator> FROM_NORTH = Map.of(
             Direction.DOWN, BlockModelGenerators.X_ROT_90,
@@ -125,6 +127,7 @@ final class WiringModels {
                     case WiringBlock wire -> addToSides(parts, wire, looks.marker, true);
                     case OutletBlock outlet -> addOutlet(parts, looks);
                     case SwitchBlock toggle -> addSwitch(parts, looks);
+                    case DoorbellBlock doorbell -> addDoorbell(parts, looks);
                     default -> throw new IllegalStateException("No look for " + copy.block().getId());
                 }
                 blockModels.blockStateOutput.accept(parts);
@@ -137,18 +140,26 @@ final class WiringModels {
     /**
      * What is drawn on top of the vanilla models. The models for blocks are made for the north side.
      *
-     * @param covers the cover plates of outlets and switches, by the names of their textures
+     * @param marker for sides where power gets in and out
+     * @param inputMarker for sides where it only gets in
+     * @param covers the cover plates of outlets, switches and doorbells, by the names of their textures
      * @param items everything that an item has on its sides. All copies of one kind have the same default state
      */
-    private record CopyParts(MultiVariant marker, Map<String, MultiVariant> covers, Map<WiredBlocks.Kind, Identifier> items) {
+    private record CopyParts(MultiVariant marker, MultiVariant inputMarker, Map<String, MultiVariant> covers,
+            Map<WiredBlocks.Kind, Identifier> items) {
         static CopyParts create(BlockModelGenerators blockModels, boolean isTranslucent) {
             String suffix = isTranslucent ? "_translucent" : "";
             ModelTemplate north = markers(Faces.mask(Direction.NORTH), 0);
             MultiVariant marker = BlockModelGenerators.plainVariant(north.create(
                     ElectricityPower.id("block/wired_block_part_marker" + suffix),
                     copyTextures(Marker.BOTH_WAYS.texture, null, isTranslucent), blockModels.modelOutput));
+            MultiVariant inputMarker = BlockModelGenerators.plainVariant(north.create(
+                    ElectricityPower.id("block/wired_block_part_marker_input" + suffix),
+                    copyTextures(Marker.INPUT.texture, null, isTranslucent), blockModels.modelOutput));
             Map<String, MultiVariant> covers = new HashMap<>();
-            for (String cover : List.of(OUTLET_COVER, OUTLET_COVER_ON, OUTLET_COVER_OVERLOADED, SWITCH_COVER, SWITCH_COVER_ON)) {
+            for (String cover : List.of(OUTLET_COVER, OUTLET_COVER_ON, OUTLET_COVER_OVERLOADED, SWITCH_COVER, SWITCH_COVER_ON,
+                    doorbellCover(false, false), doorbellCover(false, true), doorbellCover(true, false),
+                    doorbellCover(true, true))) {
                 covers.put(cover, BlockModelGenerators.plainVariant(north.create(
                         ElectricityPower.id("block/wired_block_part_" + cover + suffix),
                         copyTextures(coverTexture(cover), null, isTranslucent), blockModels.modelOutput)));
@@ -161,13 +172,15 @@ final class WiringModels {
                     case STRAIGHT, CORNER, JUNCTION -> null;
                     case OUTLET -> coverTexture(OUTLET_COVER);
                     case SWITCH -> coverTexture(SWITCH_COVER);
+                    case DOORBELL -> coverTexture(DOORBELL_COVER);
                 };
+                Marker endMarker = kind == WiredBlocks.Kind.DOORBELL ? Marker.INPUT : Marker.BOTH_WAYS;
                 int front = cover == null ? 0 : Faces.mask(Direction.NORTH);
                 items.put(kind, markers(ends & ~front, front).create(
                         ElectricityPower.id("item/wired_block_markers_" + kind.name().toLowerCase(Locale.ROOT) + suffix),
-                        copyTextures(Marker.BOTH_WAYS.texture, cover, isTranslucent), blockModels.modelOutput));
+                        copyTextures(endMarker.texture, cover, isTranslucent), blockModels.modelOutput));
             }
-            return new CopyParts(marker, covers, items);
+            return new CopyParts(marker, inputMarker, covers, items);
         }
     }
 
@@ -195,6 +208,24 @@ final class WiringModels {
             parts.with(BlockModelGenerators.condition().term(SwitchBlock.FACING, front).term(SwitchBlock.ON, true),
                     onSide(looks.covers.get(SWITCH_COVER_ON), front));
         }
+    }
+
+    /** Power only gets in at the top and at the bottom, no matter where the front is. */
+    private static void addDoorbell(MultiPartGenerator parts, CopyParts looks) {
+        parts.with(onSide(looks.inputMarker, Direction.UP)).with(onSide(looks.inputMarker, Direction.DOWN));
+        for (Direction front : Direction.Plane.HORIZONTAL) {
+            for (boolean powered : List.of(false, true)) {
+                for (boolean pressed : List.of(false, true)) {
+                    parts.with(BlockModelGenerators.condition().term(DoorbellBlock.FACING, front)
+                                    .term(DoorbellBlock.POWERED, powered).term(DoorbellBlock.PRESSED, pressed),
+                            onSide(looks.covers.get(doorbellCover(powered, pressed)), front));
+                }
+            }
+        }
+    }
+
+    private static String doorbellCover(boolean powered, boolean pressed) {
+        return DOORBELL_COVER + (powered ? "_on" : "") + (pressed ? "_pressed" : "");
     }
 
     private static void addMarkersExceptFront(MultiPartGenerator parts, Property<Direction> facing, MultiVariant marker) {

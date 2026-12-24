@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wired_acacia_planks",
+  "ingredients": [
+    "minecraft:acacia_planks",
+    "electricitypower:doorbell"
+  ],
+  "result": {
+    "id": "electricitypower:wired_acacia_planks_doorbell"
+  }
+}
