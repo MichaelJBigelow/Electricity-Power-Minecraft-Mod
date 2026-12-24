@@ -2024,6 +2024,7 @@ DIALOG_TEXTURES = {
     "robotic_vacuum": lambda: dialog(slots=[(8 + 18 * column, 34) for column in range(9)]),
     "daylight_sensor": panel,
     "electric_fireplace": panel,
+    "doorbell": panel,
 }
 
 

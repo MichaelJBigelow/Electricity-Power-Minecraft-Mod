@@ -93,7 +93,10 @@ public final class ModGameTests {
         add(tests, "lamp_between_two_outlets", OutletTests::lampBetweenTwoOutlets);
         add(tests, "doorbell_takes_power_only_at_the_top_and_the_bottom", 200, DoorbellTests::takesPowerOnlyAtTheTopAndTheBottom);
         add(tests, "doorbell_does_not_pass_power_on", DoorbellTests::doesNotPassPowerOn);
-        add(tests, "doorbell_rings_two_notes", DoorbellTests::ringsTwoNotes);
+        add(tests, "doorbell_rings_once_for_every_press", DoorbellTests::ringsOnceForEveryPress);
+        add(tests, "doorbell_dialog_changes_the_chime", DoorbellTests::dialogChangesTheChime);
+        add(tests, "doorbell_sneaking_opens_the_dialog", DoorbellTests::sneakingOpensTheDialog);
+        add(tests, "doorbell_keeps_its_chime", DoorbellTests::keepsItsChime);
         add(tests, "doorbell_is_silent_without_power", DoorbellTests::isSilentWithoutPower);
         add(tests, "doorbell_is_silent_during_an_overload", DoorbellTests::isSilentDuringAnOverload);
         add(tests, "doorbell_has_a_button_only_at_the_front", DoorbellTests::hasAButtonOnlyAtTheFront);

@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.block.AutomaticTimerBlockEntit
 import io.github.michaeljbigelow.electricitypower.block.CeilingFanBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.DoorbellBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
@@ -71,6 +72,9 @@ public final class ModBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VintageRadioBlockEntity>> VINTAGE_RADIO =
             BLOCK_ENTITY_TYPES.register("vintage_radio",
                     () -> new BlockEntityType<>(VintageRadioBlockEntity::new, Set.of(ModBlocks.VINTAGE_RADIO.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DoorbellBlockEntity>> DOORBELL =
+            BLOCK_ENTITY_TYPES.register("doorbell", () -> new BlockEntityType<>(DoorbellBlockEntity::new, ModBlocks.doorbells()));
 
     private ModBlockEntityTypes() {
     }

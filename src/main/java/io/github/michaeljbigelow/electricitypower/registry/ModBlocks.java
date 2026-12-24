@@ -190,9 +190,17 @@ public final class ModBlocks {
     static Set<Block> withPowerNodeBlockEntity() {
         Set<Block> blocks = new HashSet<>(Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(),
                 OUTLET.get(), EXTERIOR_WALL_LAMP.get(), UV_LIGHT.get(), SOLAR_PANEL.get(), CREATIVE_POWER_SOURCE.get(),
-                DAYLIGHT_SENSOR.get(), ELECTRIC_FIREPLACE.get(), CHANDELIER.get(), DOORBELL.get()));
+                DAYLIGHT_SENSOR.get(), ELECTRIC_FIREPLACE.get(), CHANDELIER.get()));
         for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             blocks.add(copies.outlet().block().get());
+        }
+        return blocks;
+    }
+
+    /** The doorbell with every look. */
+    static Set<Block> doorbells() {
+        Set<Block> blocks = new HashSet<>(Set.of(DOORBELL.get()));
+        for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             blocks.add(copies.doorbell().block().get());
         }
         return blocks;

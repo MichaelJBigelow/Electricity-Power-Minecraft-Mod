@@ -468,7 +468,7 @@ The light of the game has no color. The blue comes from the model: glowing tubes
 
 ## Doorbell
 
-Press the button at its **front**, and it goes "ding-dong". You can hear it up to 32 blocks away.
+Press the button at its **front**, and it rings. You can hear it up to 32 blocks away, and choose between four chimes.
 
 ![A plain doorbell on the left, then bricks, oak planks, glass, ice, stone and a diamond block below a line of wired blocks. In front, the markers at the top of two more](images/doorbell.png)
 
@@ -477,6 +477,7 @@ Press the button at its **front**, and it goes "ding-dong". You can hear it up t
 - The ring around the button shines while there is enough power. It uses 5 W, whether it rings or not.
 - Without power, or if the circuit is overloaded, the button still moves, but there is no sound. You see the reason above the hotbar.
 - The front faces you when you place it, and it is always one of the four sides. A click on any other side does not ring, so you can place blocks there. To place one at the front, sneak.
+- **Sneak and right-click** any side to open the dialog with the [chimes](#the-chimes). That also works with a tool in your hand, but not with a block, because sneaking places it.
 - To hide it in a wall, give it the look of a vanilla block with the [Paintbrush](#painting-them-with-the-paintbrush), or craft it together with that block. Only the plate with the button is left, and the markers at the top and at the bottom.
 - It ignores redstone.
 
@@ -488,9 +489,34 @@ N        B = stone button, N = note block, W = Wire
 W
 ```
 
+### The chimes
+
+![The dialog with the four chimes. Big Ben is chosen](images/doorbell-chimes.png)
+
+A click on a chime in the dialog chooses it and plays it, but only you hear it then. The doorbell keeps its chime when you paint it, and forgets it when you break it.
+
+| Chime | What you hear |
+|---|---|
+| Ding-dong, the default | Two metal bars, first E and then C |
+| Three notes | C, E and G, soft like a vibraphone |
+| Electric bell | A hammer that hits a steel bell again and again, twice |
+| Big Ben | A recording of the real bells in London: the eight notes of half past, and one stroke of the hour. It takes 11 seconds |
+
+If you press the button again while the chime still plays, it does not start from the beginning.
+
+`tools/make_doorbell_chimes.py` calculates the first three, so nobody else has rights to them.
+
+**Big Ben** is made of two recordings from the app Pretend Big Ben, `big_ben_westminster_chime_pixabay_30.mp3` and `big_ben_chime_pixabay_single_strike.mp3`, with the stroke right after the notes. They come from [Pixabay](https://pixabay.com/en/service/license/), so they are not in the public domain. Its license allows them as a part of something larger, such as a game, but not to sell or share them on their own.
+
 ### In the code
 
-The first note plays when the button goes in, and the second one half a second later, when it comes out again. Both are the bell of a note block. `ModSounds` has the sound, because the server plays it for everybody who is near. The Paintbrush turns the block into a different one, and the game then forgets that the button has to come out again. That is why `DoorbellBlock.onPlace` reminds it.
+`DoorbellChime` lists the chimes, and `ModSounds` has their sounds, because the server plays them for everybody who is near. `DoorbellBlockEntity` keeps the chime. It is not in the block state, because all 343 looks of the doorbell would then have four times as many states.
+
+The Paintbrush turns the block into a different one. The block entity stays (`shouldChangedStateKeepBlockEntity`), and so does the chime. But the game forgets that the button has to come out again, so `DoorbellBlock.onPlace` reminds it.
+
+When a player sneaks with something in the hands, the game does not tell the block about the click. `DoorbellClicks` changes that for the doorbell.
+
+To change a chime, edit `tools/make_doorbell_chimes.py`, run it and compare the lengths with `DoorbellChime`.
 
 ## Small Wind Turbine
 
