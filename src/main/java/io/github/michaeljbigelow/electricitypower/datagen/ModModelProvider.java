@@ -107,6 +107,7 @@ public class ModModelProvider extends ModelProvider {
         createFacingMachine(blockModels, ModBlocks.MICROWAVE.get(), "_side", "_side", "_side");
         createChargingStation(blockModels);
         VintageTvModels.create(blockModels);
+        VcrModels.create(blockModels);
         VintageRadioModels.create(blockModels);
         ElectricFireplaceModels.create(blockModels);
         createSolarPanel(blockModels);
@@ -122,6 +123,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.WASHING_DETERGENT.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.ZOMBIE_JERKY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.NAVIGATION_TABLET.get(), ModelTemplates.FLAT_ITEM);
+        ModItems.VHS_TAPES.values().forEach(tape -> itemModels.generateFlatItem(tape.get(), ModelTemplates.FLAT_ITEM));
         Item flashlight = ModItems.FLASHLIGHT.get();
         itemModels.generateBooleanDispatch(flashlight, ItemModelUtils.hasComponent(ModDataComponents.SWITCHED_ON.get()),
                 ItemModelUtils.plainModel(itemModels.createFlatItemModel(flashlight, "_on", ModelTemplates.FLAT_HANDHELD_ITEM)),

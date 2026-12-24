@@ -6,6 +6,8 @@ import io.github.michaeljbigelow.electricitypower.block.FireplaceStyle;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.VcrBlock;
+import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.client.AutomaticTimerScreen;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
@@ -42,6 +44,7 @@ import io.github.michaeljbigelow.electricitypower.robot.RobotStatus;
 import io.github.michaeljbigelow.electricitypower.robot.RoboticVacuum;
 import io.github.michaeljbigelow.electricitypower.teleporter.TeleporterTexts;
 import io.github.michaeljbigelow.electricitypower.teleporter.TeleporterTrips;
+import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import io.github.michaeljbigelow.electricitypower.wiring.WirePlan;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.Level;
@@ -82,6 +85,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("powerBankCapacity", "Power Bank capacity (watt-minutes)",
                 "How much a Power Bank stores. With 1000, it supplies 100 watts for 10 minutes.");
         addSetting("vintageTvLoad", "Vintage TV load (watts)", "How many watts a Vintage TV uses while it is turned on.");
+        addSetting("vcrLoad", "VCR load (watts)", "How many watts a VCR uses while there is a tape in it.");
         addSetting("vintageRadioLoad", "Vintage Radio load (watts)", "How many watts a Vintage Radio uses while it is turned on.");
         addSetting("electricFireplaceLoad", "Electric Fireplace load (watts)",
                 "How many watts an Electric Fireplace uses at full power.");
@@ -209,7 +213,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ChargingStationScreen.DUST_BIN_KEY, "Dust bin");
         addBlock(ModBlocks.VINTAGE_TV, "Vintage TV");
         addChannelMessages(ModBlocks.VINTAGE_TV.get(), "Channel %s", "TV");
+        add(ModBlocks.VINTAGE_TV.get().getDescriptionId() + VintageTvBlock.TAPE_SUFFIX, "VCR: %s");
         add(ModSoundDefinitionsProvider.TV_SUBTITLE, "TV plays");
+        addVcr();
         addBlock(ModBlocks.VINTAGE_RADIO, "Vintage Radio");
         addChannelMessages(ModBlocks.VINTAGE_RADIO.get(), "Channel %s: %s", "radio");
         for (RadioProgram program : RadioProgram.values()) {
@@ -359,6 +365,34 @@ public class ModLanguageProvider extends LanguageProvider {
         add(block.getDescriptionId() + ChannelMachineBlock.NO_POWER_SUFFIX,
                 "No power. The front of an outlet has to face the back of the " + name);
         add(block.getDescriptionId() + ChannelMachineBlock.OVERLOADED_SUFFIX, "Overloaded. The " + name + " needs more power");
+    }
+
+    private void addVcr() {
+        addBlock(ModBlocks.VCR, "VCR");
+        String key = ModBlocks.VCR.get().getDescriptionId();
+        add(key + VcrBlock.PLAYING_SUFFIX, "Now playing: %s");
+        add(key + VcrBlock.TV_OFF_SUFFIX, "Turn on the TV to see the tape");
+        add(key + VcrBlock.NO_TV_SUFFIX, "No TV. The VCR has to be on the left, right or top of a Vintage TV");
+        add(key + VcrBlock.EMPTY_SUFFIX, "The VCR is empty. Right-click it with a VHS Tape");
+        add(key + VcrBlock.NO_POWER_SUFFIX, "No power. The front of an outlet has to face the back of the VCR");
+        add(key + VcrBlock.OVERLOADED_SUFFIX, "Overloaded. The VCR needs more power");
+        for (TvVideo video : TvVideo.TAPES) {
+            String title = switch (video) {
+                case THE_SUNSHINE_MAKERS -> "The Sunshine Makers (1935)";
+                case BALLOON_LAND -> "Balloon Land (1935)";
+                case THE_GOLDEN_EGG -> "The Goose That Laid the Golden Egg (1936)";
+                case THE_COBWEB_HOTEL -> "The Cobweb Hotel (1936)";
+                case PLAY_SAFE -> "Play Safe (1936)";
+                case CHRISTMAS_ONCE_A_YEAR -> "Christmas Comes But Once a Year (1936)";
+                case PIGS_IN_A_POLKA -> "Pigs in a Polka (1943)";
+                case THE_FRIENDLY_GHOST -> "The Friendly Ghost (1945)";
+                case DOGGONE_TIRED -> "Doggone Tired (1949)";
+                case A_IS_FOR_ATOM -> "A Is for Atom (1953)";
+                default -> throw new IllegalStateException("The tape " + video + " has no title");
+            };
+            add(video.titleKey(), title);
+            addItem(ModItems.VHS_TAPES.get(video), "VHS Tape: " + title);
+        }
     }
 
     /** The name of a setting from {@code ServerConfig} and the text that explains it on the settings screen. */

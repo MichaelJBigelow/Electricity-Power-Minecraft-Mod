@@ -1,8 +1,8 @@
 package io.github.michaeljbigelow.electricitypower.client;
 
 import com.mojang.logging.LogUtils;
-import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
+import io.github.michaeljbigelow.electricitypower.tv.TvProgram;
 import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,11 +33,14 @@ public final class TvPlayers {
         eventBus.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
     }
 
-    /** Every TV that shows a video calls this in every tick. */
+    /** Every TV that is on calls this in every tick. */
     public static void play(VintageTvBlockEntity tv) {
-        TvVideo video = VintageTvBlock.playing(tv.getBlockState());
-        if (video != null && !PLAYERS.containsKey(tv)) {
-            PLAYERS.put(tv, new TvPlayer(tv, video, PICTURES.computeIfAbsent(video, TvPlayers::load)));
+        if (PLAYERS.containsKey(tv)) {
+            return;
+        }
+        TvProgram program = tv.program();
+        if (program != null) {
+            PLAYERS.put(tv, new TvPlayer(tv, program, PICTURES.computeIfAbsent(program.video(), TvPlayers::load)));
         }
     }
 

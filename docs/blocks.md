@@ -708,6 +708,7 @@ A right-click turns the TV on, and every further one goes to the next channel. A
 - A video starts from the beginning whenever the TV comes on or somebody changes the channel. All players see the same part of it, also those who come later.
 - The sound comes from the TV and can be heard up to 16 blocks away. The slider **Jukebox/Note Blocks** in the sound settings changes how loud it is.
 - A new TV starts on channel 1.
+- A [VCR](#vcr-and-vhs-tapes) next to it or on top of it shows a tape instead of the channel.
 
 It is made of five planks, a block of glass, redstone dust, a copper ingot and a wire:
 
@@ -734,7 +735,7 @@ The static is an animated texture. `VintageTvRenderer` draws the picture of a vi
 
 The videos of the mod are in `TvVideo`. The game has nothing that can play a video file, so `tools/convert_tv_video.py` makes two files that it can read: all pictures as JPEG files, one after the other, and the sound as Ogg Vorbis. The server only knows when the video started, in `ChannelMachineBlockEntity`. Everything else happens on the client, in the package `client`: `TvPlayers` has a `TvPlayer` for every TV that plays, `LoopingAudioStream` starts the sound at the right place, and `PlaybackClock` makes the pictures follow the sound.
 
-To add another video, run the script and give it an entry with its channel in `TvVideo`. Then run `./gradlew runData`. One minute needs about 5 MB. With `--start` and `--length`, the script only keeps a part of a video, and `--louder` adds decibels to the sound. These commands made the files of the movies:
+To add another video, run the script and give it an entry with its channel in `TvVideo`. Then run `./gradlew runData`. One minute needs about 5 MB. With `--start` and `--length`, the script only keeps a part of a video, `--louder` adds decibels to the sound, and `--crop` cuts off black bars. These commands made the files of the movies:
 
 ```bash
 python3 tools/convert_tv_video.py https://archive.org/download/FLIP_FROG-FIDDLESTICKS/FLIP_FROG-FIDDLESTICKS_DVD.mpeg fiddlesticks --start 1.5 --length 68.6
@@ -745,6 +746,90 @@ python3 tools/convert_tv_video.py https://archive.org/download/white_zombie/whit
 python3 tools/convert_tv_video.py https://archive.org/download/disorder_in_the_court/disorder_in_the_court.mp4 disorder_in_the_court --start 194.9 --length 106.1 --louder 6
 python3 tools/convert_tv_video.py https://archive.org/download/the-little-princess-1939/The%20Little%20Princess%20%281939%29.mp4 the_little_princess --start 3488.4 --length 65.2
 python3 tools/convert_tv_video.py https://archive.org/download/gullivers_travels1939/gullivers_travels1939.mp4 gullivers_travels --start 2100.8 --length 73.3 --louder 9
+```
+
+## VCR and VHS Tapes
+
+A video cassette recorder that shows cartoons on the [Vintage TV](#vintage-tv).
+
+![VCRs on top of a Vintage TV, on its left and on its right, each with another cartoon](images/vcr.png)
+
+The VCR has to touch the TV, and it only works in three places: **on top** of the TV, or directly on its **left** or **right**. Behind, below or in front of the TV, nothing happens. The front of the VCR can face any way.
+
+1. Select a VHS Tape in the hotbar and right-click the VCR. The tape goes in and starts.
+2. Turn on the TV. It shows the tape instead of its channel, whichever channel that is.
+3. Right-click the VCR again to take the tape out. With another tape in your hand, you swap the two.
+
+- The VCR takes power only at its **back**, where the plug is, so it needs an [Outlet](#coal-generator-outlet-and-lamp) of its own directly behind it. The front of the outlet has to face the VCR. The front of the VCR faces you when you place it.
+- It uses 15 W while there is a tape in it, and nothing while it is empty.
+- The display shows a blinking 12:00 while the VCR is empty and a green arrow while it plays. Without power, it is dark.
+- A tape starts from the beginning when you put it in, when the power comes back and after its last picture. All players see the same part of it.
+- While a tape plays, a right-click on the TV only turns it off and on. The channel stays the same.
+- If there is a VCR with a tape on several sides, the one on top comes first, then the left one, as you see them from the front.
+- One VCR between two TVs plays on both of them.
+- The tape drops when the VCR breaks.
+
+The VCR is made of five iron ingots, a block of glass, redstone dust, a copper ingot and a wire:
+
+```text
+I I I
+G R C        I = iron ingot, G = glass, R = redstone dust, C = copper ingot, W = Wire
+I W I
+```
+
+### The tapes
+
+There are ten tapes. Each holds a scene of one to one and a half minutes from a cartoon in color:
+
+| Tape | Scene | Made by | Dye |
+|---|---|---|---|
+| [The Sunshine Makers](https://archive.org/details/the-sunshine-makers-1935) | Gnomes catch the sunshine and fill it into bottles | Van Beuren Studios, 1935 | Yellow |
+| [Balloon Land](https://archive.org/details/ComicolorBalloonLand1935UbIwerksCartoon) | Two children are made of balloons and hear about the Pincushion Man | Ub Iwerks, 1935 | Red |
+| [The Goose That Laid the Golden Egg](https://archive.org/details/felix_the_cat_the_goos_that_laid_the_golden_egg) | Felix the Cat fights a pirate captain, and it rains gold | Van Beuren Studios, 1936 | Orange |
+| [The Cobweb Hotel](https://archive.org/details/the-cobweb-hotel-1936_202501) | The guests of the hotel, all of them flies, defeat the spider | Fleischer Studios, 1936 | Purple |
+| [Play Safe](https://archive.org/details/Play_Safe_1936) | A boy dreams that he drives a train | Fleischer Studios, 1936 | Blue |
+| [Christmas Comes But Once a Year](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Professor Grampy makes toys out of things from the kitchen | Fleischer Studios, 1936 | Green |
+| [Pigs in a Polka](https://archive.org/details/PigsInAPolka1943) | The three little pigs build their houses to a dance by Brahms | Warner Bros., 1943 | Pink |
+| [The Friendly Ghost](https://archive.org/details/casper-the-friendly-ghost-1945_202609) | Casper leaves home and looks for friends | Famous Studios, 1945 | White |
+| [Doggone Tired](https://archive.org/details/DoggoneTired) | A rabbit keeps a hunting dog awake all night | Tex Avery, MGM, 1949 | Brown |
+| [A Is for Atom](https://archive.org/details/0159_A_is_for_Atom_01_00_48_00) | How a nuclear power plant makes electricity | John Sutherland, 1953 | Lime |
+
+A tape is made of two iron nuggets, two dried kelp, paper and a dye. The dye gives the label its color and decides which cartoon it is:
+
+```text
+N D N        N = iron nugget, D = dye, K = dried kelp, P = paper
+K P K
+```
+
+### Where the cartoons come from
+
+All ten cartoons are in the public domain in the United States. At that time, the owner had to renew the copyright after 28 years, and nobody did:
+
+- Eight of them are in Wikipedia's [list of such cartoons](https://en.wikipedia.org/wiki/List_of_animated_films_in_the_public_domain_in_the_United_States). There is more in the articles on [Color Classics](https://en.wikipedia.org/wiki/Color_Classics), [Pigs in a Polka](https://en.wikipedia.org/wiki/Pigs_in_a_Polka) and [Doggone Tired](https://en.wikipedia.org/wiki/Doggone_Tired).
+- [The Friendly Ghost](https://en.wikipedia.org/wiki/The_Friendly_Ghost) was not renewed either. A court looked at that in *Harvey Cartoons v. Columbia Pictures* (645 F. Supp. 1564).
+- [A Is for Atom](https://en.wikipedia.org/wiki/A_Is_for_Atom) is in the public domain according to Wikipedia, which does not say why.
+
+As with the [movies of the TV](#where-the-movies-come-from), the music can have a copyright of its own. The characters can too, and names like Casper and Felix the Cat are trademarks. **Other countries have other rules.**
+
+### In the code
+
+`VcrBlock` has the properties `on` (there is a tape in it) and `powered`, and `VcrBlockEntity` holds the tape. A `VhsTapeItem` knows its `TvVideo`. The tapes are the entries of `TvVideo` without a channel.
+
+The TV looks for the tape, not the other way round: `VintageTvBlockEntity.program()` asks the VCRs on the sides from `VintageTvBlock.vcrSides()` and then its own channel. The `TvProgram` that it returns has the video and the block entity that knows when it started. `PlayingBlockEntity` is the part that the TV, the radio and the VCR have in common.
+
+To add another tape, convert a video as described for the [Vintage TV](#vintage-tv) and give it an entry with a color in `TvVideo`, a title in `ModLanguageProvider` and a label in `tools/generate_textures.py`. These commands made the files of the ten cartoons:
+
+```bash
+python3 tools/convert_tv_video.py https://archive.org/download/the-sunshine-makers-1935/The%20Sunshine%20Makers%20%281935%29.mp4 the_sunshine_makers --start 68 --length 60.9
+python3 tools/convert_tv_video.py https://archive.org/download/ComicolorBalloonLand1935UbIwerksCartoon/Comicolor%20-%20Balloon%20Land%20%281935%29%20-%20Ub%20Iwerks%20Cartoon.mp4 balloon_land --start 53.5 --length 74.1 --louder 5
+python3 tools/convert_tv_video.py https://archive.org/download/felix_the_cat_the_goos_that_laid_the_golden_egg/felix_the_cat_the_goos_that_laid_the_golden_egg.mpeg the_golden_egg --start 327 --length 93.3 --louder 4 --crop 704:476
+python3 tools/convert_tv_video.py https://archive.org/download/the-cobweb-hotel-1936_202501/The%20Cobweb%20Hotel%20%281936%29.mp4 the_cobweb_hotel --start 374.9 --length 90 --louder -5
+python3 tools/convert_tv_video.py https://archive.org/download/Play_Safe_1936/Play_Safe_1936.mpg play_safe --start 247.3 --length 101.6 --louder -8
+python3 tools/convert_tv_video.py https://archive.org/download/christmas-comes-but-once-a-year-1936_202501/Christmas%20Comes%20But%20Once%20a%20Year%20%281936%29.mp4 christmas_once_a_year --start 242.45 --length 94.5 --louder 3 --crop 472:354
+python3 tools/convert_tv_video.py https://archive.org/download/PigsInAPolka1943/Pigs%20in%20a%20Polka%20%281943%29.mp4 pigs_in_a_polka --start 57.5 --length 74.8 --louder 6
+python3 tools/convert_tv_video.py https://archive.org/download/casper-the-friendly-ghost-1945_202609/Casper%20The%20Friendly%20Ghost%20%281945%29.mp4 the_friendly_ghost --start 172.2 --length 78 --louder -5
+python3 tools/convert_tv_video.py https://archive.org/download/DoggoneTired/Doggone%20Tired.mp4 doggone_tired --start 98.7 --length 98.3 --louder 8 --crop 480:360
+python3 tools/convert_tv_video.py https://archive.org/download/0159_A_is_for_Atom_01_00_48_00/0159_A_is_for_Atom_01_00_48_00.mp4 a_is_for_atom --start 635.6 --length 67 --louder -2
 ```
 
 ## Vintage Radio

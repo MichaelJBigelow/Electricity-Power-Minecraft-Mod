@@ -159,7 +159,7 @@ final class PowerMeterTests {
                 settings.smallWindTurbineSupply(), settings.washingMachineLoad(), settings.microwaveLoad(),
                 settings.chargingStationLoad(), settings.uvLightLoad(), settings.recessedLightLoad(),
                 settings.exteriorWallLampLoad(), settings.solarPanelSupply(), settings.powerBankSupply(),
-                settings.powerBankCapacity(), settings.vintageTvLoad(), settings.vintageRadioLoad(),
+                settings.powerBankCapacity(), settings.vintageTvLoad(), settings.vcrLoad(), settings.vintageRadioLoad(),
                 settings.electricFireplaceLoad(), settings.ceilingFanLoad(), settings.chandelierLoad(),
                 settings.doorbellLoad(), settings.teleporterLoad());
     }

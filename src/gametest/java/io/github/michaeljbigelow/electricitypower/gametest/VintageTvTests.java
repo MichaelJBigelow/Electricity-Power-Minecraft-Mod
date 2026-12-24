@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
+import io.github.michaeljbigelow.electricitypower.tv.TvProgram;
 import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -153,7 +154,8 @@ final class VintageTvTests {
     }
 
     private static void assertPlaying(GameTestHelper helper, @Nullable TvVideo video, String when) {
-        helper.assertTrue(VintageTvBlock.playing(helper.getBlockState(TV)) == video, "wrong video " + when);
+        TvProgram program = helper.getBlockEntity(TV, VintageTvBlockEntity.class).program();
+        helper.assertTrue((program == null ? null : program.video()) == video, "The TV shows " + program + " " + when);
     }
 
     /** The video starts from the beginning after every change of the channel and when the power comes back, but not in between. */

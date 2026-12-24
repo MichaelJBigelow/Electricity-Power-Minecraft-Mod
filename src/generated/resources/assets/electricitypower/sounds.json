@@ -131,6 +131,15 @@
     ],
     "subtitle": "subtitles.electricitypower.robotic_vacuum"
   },
+  "tv.a_is_for_atom": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/a_is_for_atom",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
   "tv.animal_crackers": {
     "sounds": [
       {
@@ -140,10 +149,37 @@
     ],
     "subtitle": "subtitles.electricitypower.vintage_tv"
   },
+  "tv.balloon_land": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/balloon_land",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.christmas_once_a_year": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/christmas_once_a_year",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
   "tv.disorder_in_the_court": {
     "sounds": [
       {
         "name": "electricitypower:tv/disorder_in_the_court",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.doggone_tired": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/doggone_tired",
         "stream": true
       }
     ],
@@ -176,6 +212,24 @@
     ],
     "subtitle": "subtitles.electricitypower.vintage_tv"
   },
+  "tv.pigs_in_a_polka": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/pigs_in_a_polka",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.play_safe": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/play_safe",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
   "tv.potato_jetpacks": {
     "sounds": [
       {
@@ -194,10 +248,46 @@
     ],
     "subtitle": "subtitles.electricitypower.vintage_tv"
   },
+  "tv.the_cobweb_hotel": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/the_cobweb_hotel",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.the_friendly_ghost": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/the_friendly_ghost",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.the_golden_egg": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/the_golden_egg",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
   "tv.the_little_princess": {
     "sounds": [
       {
         "name": "electricitypower:tv/the_little_princess",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.electricitypower.vintage_tv"
+  },
+  "tv.the_sunshine_makers": {
+    "sounds": [
+      {
+        "name": "electricitypower:tv/the_sunshine_makers",
         "stream": true
       }
     ],

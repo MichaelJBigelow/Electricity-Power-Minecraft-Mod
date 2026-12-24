@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
+import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -295,6 +296,30 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("PWP")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.VCR)
+                .define('#', Items.IRON_INGOT)
+                .define('G', Items.GLASS)
+                .define('R', Items.REDSTONE)
+                .define('C', Items.COPPER_INGOT)
+                .define('W', ModItems.WIRE)
+                .pattern("###")
+                .pattern("GRC")
+                .pattern("#W#")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
+        // The dye is the label. The dried kelp is the tape on its two reels.
+        for (TvVideo video : TvVideo.TAPES) {
+            shaped(RecipeCategory.MISC, ModItems.VHS_TAPES.get(video))
+                    .define('N', Items.IRON_NUGGET)
+                    .define('D', Items.DYE.pick(video.label()))
+                    .define('K', Items.DRIED_KELP)
+                    .define('P', Items.PAPER)
+                    .pattern("NDN")
+                    .pattern("KPK")
+                    .group("vhs_tape")
+                    .unlockedBy(getHasName(ModItems.VCR), has(ModItems.VCR.get()))
+                    .save(output);
+        }
         shaped(RecipeCategory.REDSTONE, ModItems.VINTAGE_RADIO)
                 .define('P', ItemTags.PLANKS)
                 .define('F', ItemTags.WOOL)

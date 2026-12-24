@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "vhs_tape",
+  "key": {
+    "D": "minecraft:lime_dye",
+    "K": "minecraft:dried_kelp",
+    "N": "minecraft:iron_nugget",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    "NDN",
+    "KPK"
+  ],
+  "result": {
+    "id": "electricitypower:vhs_tape_a_is_for_atom"
+  }
+}

@@ -37,7 +37,7 @@ final class HandbookText {
                 The recipe book shows how to make everything.""");
         titled("connections", "What plugs in where", """
                 In front of an Outlet:
-                Lamp, Floor Lamp, TV, Radio, Washing Machine, Microwave Oven
+                Lamp, Floor Lamp, TV, VCR, Radio, Washing Machine, Microwave Oven
 
                 Directly at a wire:
                 Exterior Wall Lamp, Recessed Light and UV Light, Chandelier and Ceiling Fan (top), Electric Fireplace (back or bottom), Charging Station (bottom), Teleporter (all sides but the top)
@@ -147,7 +147,7 @@ final class HandbookText {
 
                 Lights get darker, Ceiling Fans slower and Electric Fireplaces cooler, and they use fewer watts.
 
-                Machines, the TV and the Radio cannot be dimmed. They only stop at 0%%.""");
+                Machines, the TV, the VCR and the Radio cannot be dimmed. They only stop at 0%%.""");
         topic("automatic_timer", """
                 Turns power on and off at two times of the day. Right-click it to set them.
 
@@ -216,6 +216,18 @@ final class HandbookText {
                 Shows old movies on ten channels. Right-click it for the next channel. After the last one, it turns off.
 
                 The Outlet goes behind it, with the socket facing it. It uses %s W.""");
+        topic("vcr", """
+                Shows cartoons on a Vintage TV. Place it on top of the TV, or directly on its left or right. It does not work anywhere else.
+
+                The TV has to be on. It shows the tape instead of its channel.
+
+                Select a VHS Tape in the hotbar and right-click the VCR to put it in. Right-click again without a tape to take it out.
+
+                The VCR needs an Outlet of its own behind it, with the socket facing it. It uses %s W.""");
+        titled("vhs_tapes", "VHS Tapes", """
+                Each of the ten tapes has a scene from another cartoon. The color of its label is the dye that you need to make it.
+
+                A tape plays again and again.""");
         topic("vintage_radio", """
                 Plays recordings from the 1920s on ten channels. Right-click it for the next channel. After the last one, it turns off.
 

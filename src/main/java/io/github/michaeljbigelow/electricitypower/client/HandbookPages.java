@@ -28,8 +28,10 @@ final class HandbookPages {
     static final int LINE_HEIGHT = 9;
     private static final int LINES = 14;
     private static final int WIDTH = 114;
-    /** The empty lines that make room for the pictures of a topic. */
-    private static final int ICON_LINES = 2;
+    /** The empty lines that make room for a row of pictures. */
+    static final int ICON_LINES = 2;
+    /** How many pictures fit next to each other. */
+    static final int ICONS_PER_ROW = 5;
 
     private static final int TITLE_COLOR = 0x8C4834;
     private static final int LINK_COLOR = 0x1F4E9E;
@@ -85,7 +87,8 @@ final class HandbookPages {
     private void add(Component title, List<ItemStack> icons, Component text) {
         List<Component> lines = new ArrayList<>(split(title.copy().withStyle(ChatFormatting.BOLD).withColor(TITLE_COLOR)));
         int iconLine = lines.size();
-        for (int i = 0; i < (icons.isEmpty() ? 0 : ICON_LINES); i++) {
+        int iconRows = Math.ceilDiv(icons.size(), ICONS_PER_ROW);
+        for (int i = 0; i < iconRows * ICON_LINES; i++) {
             lines.add(CommonComponents.EMPTY);
         }
         lines.addAll(split(text));

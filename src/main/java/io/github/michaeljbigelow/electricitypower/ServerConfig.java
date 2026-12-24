@@ -69,6 +69,10 @@ public final class ServerConfig {
             .comment("How many watts a vintage TV uses while it is turned on.")
             .defineInRange("vintageTvLoad", 30, 0, 1_000_000);
 
+    public static final ModConfigSpec.IntValue VCR_LOAD = BUILDER
+            .comment("How many watts a VCR uses while there is a tape in it.")
+            .defineInRange("vcrLoad", 15, 0, 1_000_000);
+
     public static final ModConfigSpec.IntValue VINTAGE_RADIO_LOAD = BUILDER
             .comment("How many watts a vintage radio uses while it is turned on.")
             .defineInRange("vintageRadioLoad", 20, 0, 1_000_000);

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "electricitypower:item/vhs_tape_the_friendly_ghost"
+  }
+}

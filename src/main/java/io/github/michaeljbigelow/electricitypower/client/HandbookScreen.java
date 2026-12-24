@@ -79,14 +79,16 @@ public class HandbookScreen extends BookViewScreen {
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
         HandbookPages.Page shown = pages.get(page);
-        int x = (width - IMAGE_WIDTH) / 2 + PAGE_TEXT_X_OFFSET;
-        int y = menuControlsTop() - IMAGE_HEIGHT - 2 + PAGE_TEXT_Y_OFFSET + shown.iconLine() * HandbookPages.LINE_HEIGHT;
-        for (ItemStack icon : shown.icons()) {
+        int left = (width - IMAGE_WIDTH) / 2 + PAGE_TEXT_X_OFFSET;
+        int top = menuControlsTop() - IMAGE_HEIGHT - 2 + PAGE_TEXT_Y_OFFSET + shown.iconLine() * HandbookPages.LINE_HEIGHT;
+        for (int i = 0; i < shown.icons().size(); i++) {
+            ItemStack icon = shown.icons().get(i);
+            int x = left + i % HandbookPages.ICONS_PER_ROW * ICON_DISTANCE;
+            int y = top + i / HandbookPages.ICONS_PER_ROW * HandbookPages.ICON_LINES * HandbookPages.LINE_HEIGHT;
             graphics.fakeItem(icon, x, y);
             if (mouseX >= x && mouseX < x + ICON_SIZE && mouseY >= y && mouseY < y + ICON_SIZE) {
                 graphics.setTooltipForNextFrame(font, icon.getHoverName(), mouseX, mouseY);
             }
-            x += ICON_DISTANCE;
         }
     }
 }

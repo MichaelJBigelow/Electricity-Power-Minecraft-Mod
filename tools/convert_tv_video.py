@@ -12,7 +12,8 @@ Run it from the root of the project. It needs ffmpeg and oggenc (on a Mac: brew 
 With --length, the rest of the video is cut off. The last 15 seconds of this one are only a grey screen without sound.
 
 Instead of a file, it can also be a link. Together with --start, only the part that is needed is downloaded, and --louder
-helps with the quiet sound of old movies. docs/blocks.md has the commands for all movies on the TV.
+helps with the quiet sound of old movies. --crop removes black bars that are a part of the video. docs/blocks.md has the
+commands for all movies on the TV and all cartoons on the VHS tapes.
 
 Every video also needs an entry in TvVideo.java. Afterwards, run ./gradlew runData. Commit the two files, but not the
 original video.
@@ -40,13 +41,14 @@ def run(*command):
     subprocess.run([str(part) for part in command], check=True)
 
 
-def convert_pictures(video, start, length, output):
+def convert_pictures(video, start, length, crop, output):
     """Returns how many pictures there are. The length is in seconds, or None for everything after the start."""
+    cut = "" if crop is None else f"crop={crop},"
     end = [] if length is None else ["-t", str(length)]
     result = subprocess.run(
         ["ffmpeg", "-v", "error", "-stats", "-y", "-ss", str(start), "-i", video, "-an",
          # Videos from a DVD can have half pictures and pixels that are not square.
-         "-vf", f"yadif=deint=interlaced,fps={FRAMES_PER_SECOND},scale=iw*sar:ih,setsar=1,"
+         "-vf", f"yadif=deint=interlaced,fps={FRAMES_PER_SECOND},{cut}scale=iw*sar:ih,setsar=1,"
                 f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease:flags=lanczos,"
                 f"pad={WIDTH}:{HEIGHT}:-1:-1",
          "-c:v", "mjpeg", "-q:v", str(JPEG_QUALITY), *end, "-f", "mjpeg", str(output)],
@@ -76,10 +78,13 @@ def main():
     parser.add_argument("name", help="small letters, digits and _, for example potato_jetpacks")
     parser.add_argument("--start", type=float, default=0, help="the second of the video where it begins, for example 95.5")
     parser.add_argument("--length", type=float, help="how many seconds to keep, for example 150.7. Otherwise everything after the start")
-    parser.add_argument("--louder", type=float, default=0, help="how many decibels to add to the sound, for example 6")
+    parser.add_argument("--louder", type=float, default=0, help="how many decibels to add to the sound, for example 6, or -6 for less")
+    parser.add_argument("--crop", help="the width and height of the part in the middle to keep, for example 480:360")
     arguments = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9_]+", arguments.name):
         parser.error("the name can only have small letters, digits and _")
+    if arguments.crop is not None and not re.fullmatch(r"[0-9]+:[0-9]+", arguments.crop):
+        parser.error("the part to keep needs a width and a height, for example 480:360")
     if arguments.start < 0:
         parser.error("the start cannot be before the beginning of the video")
     if arguments.length is not None and arguments.length <= 0:
@@ -89,7 +94,7 @@ def main():
     sound = ASSETS / "sounds" / "tv" / f"{arguments.name}.ogg"
     pictures.parent.mkdir(parents=True, exist_ok=True)
     sound.parent.mkdir(parents=True, exist_ok=True)
-    frames = convert_pictures(arguments.video, arguments.start, arguments.length, pictures)
+    frames = convert_pictures(arguments.video, arguments.start, arguments.length, arguments.crop, pictures)
     convert_sound(arguments.video, arguments.start, arguments.louder, frames, sound)
     print(f"{frames} pictures, {frames / FRAMES_PER_SECOND:.1f} seconds")
     for file in (pictures, sound):
