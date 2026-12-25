@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Builds a line of wires between two sides that the player picks, with the wires from their inventory. {@link WirePlan} decides
- * where the wires go. Sneaking and right-clicking forgets the first side.
+ * where the wires go. Esc forgets the first side, and so does sneaking and right-clicking.
  */
 public class WireToolItem extends Item {
     public static final String STARTED_KEY = "item.electricitypower.wire_tool.started";
@@ -38,6 +38,17 @@ public class WireToolItem extends Item {
     public static @Nullable WireEnd start(ItemStack stack, Level level) {
         WireEnd start = stack.get(ModDataComponents.WIRE_START.get());
         return start != null && start.isIn(level) ? start : null;
+    }
+
+    /** The Wire Tool in the hands of a player with the line that they see, or an empty stack if there is none. */
+    public static ItemStack findStarted(Player player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (start(stack, player.level()) != null) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     /** Comes before the block gets the click. Otherwise a generator would open its dialog and a switch would turn on. */
@@ -68,12 +79,19 @@ public class WireToolItem extends Item {
         return player.isSecondaryUseActive() ? cancel(player.getItemInHand(hand), level, player) : InteractionResult.PASS;
     }
 
+    /** Forgets the first side of the line that a player sees, if there is one. */
+    public static void cancel(Player player) {
+        cancel(findStarted(player), player.level(), player);
+    }
+
     private static InteractionResult cancel(ItemStack stack, Level level, Player player) {
         if (!stack.has(ModDataComponents.WIRE_START.get())) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
             stack.remove(ModDataComponents.WIRE_START.get());
+            // Otherwise the client may still show the line for a moment, and its message instead of this one.
+            player.containerMenu.broadcastChanges();
             player.sendOverlayMessage(Component.translatable(CANCELED_KEY));
         }
         return InteractionResult.SUCCESS;

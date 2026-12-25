@@ -112,6 +112,12 @@ public record WirePlan(List<Piece> pieces, @Nullable Problem problem, int availa
         if (first.equals(second)) {
             return new WirePlan(List.of(), Problem.SAME_SIDE, available);
         }
+        int range = ServerConfig.MAX_WIRE_RANGE.get();
+        int maxLength = range == 0 ? WireRoute.MAX_LENGTH : Math.min(range, WireRoute.MAX_LENGTH);
+        // The player can be far away from the first block by now. Looking at it would load its chunk, so this comes before.
+        if (first.wirePos().distManhattan(second.wirePos()) + 1 > maxLength || !level.isLoaded(first.block().pos())) {
+            return new WirePlan(List.of(), Problem.TOO_FAR, available);
+        }
         Problem problem = check(level, first);
         if (problem == null) {
             problem = check(level, second);
@@ -122,11 +128,6 @@ public record WirePlan(List<Piece> pieces, @Nullable Problem problem, int availa
 
         End start = End.of(level, first);
         End finish = End.of(level, second);
-        int range = ServerConfig.MAX_WIRE_RANGE.get();
-        int maxLength = range == 0 ? WireRoute.MAX_LENGTH : Math.min(range, WireRoute.MAX_LENGTH);
-        if (start.pos.distManhattan(finish.pos) + 1 > maxLength) {
-            return new WirePlan(List.of(), Problem.TOO_FAR, available);
-        }
         List<Piece> pieces = start.pos.equals(finish.pos)
                 ? List.of(singlePiece(start, finish)) : line(level, start, finish, maxLength);
         return new WirePlan(pieces, findProblem(level, player, pieces, available), available);

@@ -305,7 +305,7 @@ public final class PowerEvaluator {
             }
         });
         Long2LongOpenHashMap result = new Long2LongOpenHashMap();
-        flows.trace(circuits.size(), (number, watts) -> result.put(circuits.position(number), watts));
+        flows.trace(circuits.size(), circuits::circuitOf, (number, watts) -> result.put(circuits.position(number), watts));
         return result;
     }
 

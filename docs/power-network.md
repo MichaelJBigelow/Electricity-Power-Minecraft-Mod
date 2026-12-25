@@ -241,10 +241,11 @@ Wires and Power Banks do not lose any power, and a generator burns its fuel at t
 | `PowerEvaluator` | `evaluate(lookup, emitters, maxRange, loads, meters)` works out the network |
 | `LoadLookup` | Tells the evaluator what the emitters supply, what a storage can take in and which appliances are at a receiver |
 | `FlowTracer` | Works out the power flow (rule 10). It only runs if there are meters |
+| `FlowGraph` | Makes the circuits smaller for the `FlowTracer`, without changing what the meters show |
 | `Circuit` | Supply and load of a circuit, and `isOverloaded()` |
 | `Evaluation` | The result: `isEnergized(pos)`, `hops(pos)`, `level(pos)`, `poweredInputs(pos)`, `energized()`, `withPoweredInputs()`, `unloadedFrontier()`, `circuit(pos)`, `flow(pos)` and `storedWatts(pos)` |
 
-The time an evaluation takes grows with the number of nodes that power reaches, not with the size of the world. 50,000 nodes take around 10 to 35 milliseconds. In a circuit with a Power Meter, the time also grows with the number of generators: 200 of them with 5,000 wires take around 40 milliseconds.
+The time an evaluation takes grows with the number of nodes that power reaches, not with the size of the world. 50,000 nodes take around 10 to 35 milliseconds. A Power Meter adds little to that: a circuit with 5,000 wires, 200 generators and a meter takes around 2 milliseconds. Only if the meter is part of a loop, the time also grows with the number of generators: 500 of them in a loop of 4,000 wires take around 10 to 20 milliseconds.
 
 ### In the Minecraft world
 

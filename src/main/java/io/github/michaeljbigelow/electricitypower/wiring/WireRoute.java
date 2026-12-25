@@ -2,11 +2,14 @@ package io.github.michaeljbigelow.electricitypower.wiring;
 
 import it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.Queue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -34,6 +37,48 @@ final class WireRoute {
     /** A wire of a possible way, and the direction in which the line gets there. */
     private record Step(BlockPos pos, @Nullable Direction direction, int length, int cost, int estimate, int order,
             @Nullable Step previous) {
+    }
+
+    /**
+     * Spreads out from the end of the line at the same time as the search from the start, and notices if it cannot get there.
+     * If the end is walled in, that only takes a few steps, while the search would look everywhere around the wall.
+     */
+    private final class Flood {
+        private record Place(BlockPos pos, int length) {
+        }
+
+        /** The closest places come first, so each one is found with its shortest length. */
+        private final Queue<Place> open = new ArrayDeque<>();
+        private final IntOpenHashSet found = new IntOpenHashSet();
+        private boolean hasArrived;
+
+        Flood() {
+            open.add(new Place(to, 1));
+            found.add(key(to, null));
+        }
+
+        /** Goes on from one more place. Returns false if there is no way to the start. */
+        boolean spread() {
+            if (hasArrived) {
+                return true;
+            }
+            Place place = open.poll();
+            if (place == null) {
+                return false;
+            }
+            int length = place.length + 1;
+            for (Direction direction : DIRECTIONS) {
+                BlockPos next = place.pos.relative(direction);
+                if (next.equals(from)) {
+                    hasArrived = true;
+                    return true;
+                }
+                if (length + next.distManhattan(from) <= maxLength && found.add(key(next, null)) && hasRoom(level, next)) {
+                    open.add(new Place(next, length));
+                }
+            }
+            return true;
+        }
     }
 
     private final Level level;
@@ -74,9 +119,10 @@ final class WireRoute {
                 .thenComparing(Comparator.comparingInt(Step::length).reversed()).thenComparingInt(Step::order));
         Int2IntOpenHashMap costs = new Int2IntOpenHashMap();
         costs.defaultReturnValue(Integer.MAX_VALUE);
+        Flood flood = new Flood();
         int order = 0;
         open.add(new Step(from, departure, 1, 0, 0, order++, null));
-        for (int i = 0; i < MAX_STEPS && !open.isEmpty(); i++) {
+        for (int i = 0; i < MAX_STEPS && !open.isEmpty() && flood.spread(); i++) {
             Step step = open.remove();
             if (step.pos.equals(to)) {
                 return positions(step);

@@ -97,7 +97,7 @@ final class HandbookText {
 
                 You see the line before you build it: green if it works, red if not. It uses the wires in your inventory.
 
-                Sneak and right-click to start over.""");
+                Press Esc to start over, or sneak and right-click.""");
         topic("wrench", """
                 Right-click a wire, a Booster, a Redstone Relay or a wired block to turn it. Sneak to turn it the other way.
 

@@ -324,7 +324,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ConfigToolScreen.LOCKED_HINT_KEY, "Gray: cannot be changed");
         add(ConfigToolScreen.FRONT_HINT_KEY, "Front: the side facing you");
         addItem(ModItems.WIRE_TOOL, "Wire Tool");
-        add(WireToolItem.STARTED_KEY, "Now right-click the other end. Sneak and right-click to cancel");
+        add(WireToolItem.STARTED_KEY, "Now right-click the other end. Press Esc to cancel");
         add(WireToolItem.BUILT_KEY, "Wires placed: %s");
         add(WireToolItem.CANCELED_KEY, "Canceled");
         add(WirePlan.READY_KEY, "Wires: %s (you have %s)");
