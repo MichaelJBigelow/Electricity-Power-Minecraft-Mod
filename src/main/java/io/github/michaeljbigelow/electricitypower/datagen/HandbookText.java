@@ -91,7 +91,7 @@ final class HandbookText {
 
                 Every part that is missing lets a quarter of the damage through.
 
-                The suit wears out within %s blocks of the reactor. It lasts %s minutes there. Repair it with slimeballs in an anvil.""");
+                The suit wears out within %s blocks of the reactor. It lasts %s minutes there. Repair it with slimeballs in an anvil, or in a Washing Machine.""");
         topic("power_bank", """
                 Stores the power that nobody uses, and gives it back when the generators are too weak or stop.
 

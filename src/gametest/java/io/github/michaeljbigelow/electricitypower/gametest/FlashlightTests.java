@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -235,6 +236,15 @@ final class FlashlightTests {
             assertDark(helper);
             helper.succeed();
         });
+    }
+
+    static void hasRecipe(GameTestHelper helper) {
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+        ItemStack none = ItemStack.EMPTY;
+        CraftingInput input = CraftingInput.of(3, 3, List.of(none, new ItemStack(Items.GLASS), none,
+                iron, new ItemStack(Items.GLOWSTONE_DUST), iron, none, new ItemStack(Items.REDSTONE), none));
+        FloorLampTests.assertRecipe(helper, input, ModItems.FLASHLIGHT.get());
+        helper.succeed();
     }
 
     static void lightCannotBeObtained(GameTestHelper helper) {

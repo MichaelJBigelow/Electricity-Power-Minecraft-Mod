@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "electricitypower:washing_detergent"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_washing_machine": {
+      "conditions": {
+        "items": [
+          {
+            "items": "electricitypower:washing_machine"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_washing_machine"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "electricitypower:washing_detergent"
+    ]
+  }
+}

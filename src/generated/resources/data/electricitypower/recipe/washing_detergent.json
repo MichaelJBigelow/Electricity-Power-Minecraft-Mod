@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:slime_ball",
+    "minecraft:bone_meal",
+    "minecraft:blue_dye"
+  ],
+  "result": {
+    "id": "electricitypower:washing_detergent"
+  }
+}

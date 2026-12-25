@@ -670,7 +670,7 @@ With this suit, you can work at a running [Portable Reactor](#portable-reactor) 
 
 - Every part that you wear **wears out** while you are less than **4 blocks** away from a running reactor. That is one block further than the radiation hurts, so step back a little more to save the suit.
 - A new suit lasts for **10 minutes** at a reactor. All parts wear out equally fast. Several reactors together do not wear it out faster than one.
-- Repair the parts with **slimeballs** in an anvil. They can also be enchanted and trimmed like any other armor, and Unbreaking makes them last longer.
+- Repair the parts with **slimeballs** in an anvil, or in the [Washing Machine](#washing-machine). They can also be enchanted and trimmed like any other armor, and Unbreaking makes them last longer.
 - Against everything else, the suit is as good as leather armor, and hits wear it out too.
 
 Each part is made of the same part of leather armor, two iron ingots, two slimeballs and yellow dye. The hood needs a block of glass as well:
@@ -746,6 +746,16 @@ It repairs armor. Put in a damaged helmet, chestplate, leggings or boots and a *
 - Every wash uses up one detergent, no matter how damaged the armor is.
 - If you take the armor out early, it keeps what is repaired so far, but the detergent is gone.
 
+The machine is made of five iron ingots, a bucket, glass, a copper ingot and a Wire:
+
+```text
+# # #
+G B C        # = iron ingot, G = glass, B = bucket, C = copper ingot, W = Wire
+# W #
+```
+
+A Washing Detergent is made of a glass bottle, a slimeball, bone meal and blue dye, in any order.
+
 ### Microwave Oven
 
 A Small Wind Turbine alone is too weak for it: it supplies 20 W, and the oven needs 50 W.
@@ -753,6 +763,14 @@ A Small Wind Turbine alone is too weak for it: it supplies 20 W, and the oven ne
 It cooks all food that a furnace can cook, with the same result, in half the time: 5 seconds. It starts by itself. Anything that is not food stays out.
 
 It also cooks **Rotten Flesh**, which a furnace cannot, and makes **Zombie Jerky** out of it. That is half as good as a steak.
+
+It is made of five iron ingots, glass, glowstone dust, redstone dust and a Wire:
+
+```text
+# # #
+G D R        # = iron ingot, G = glass, D = glowstone dust, R = redstone dust, W = Wire
+# W #
+```
 
 ### Charging Station
 
@@ -772,6 +790,13 @@ Put it on any block that has an **electricity output at the top**:
 A [Redstone Converter](#redstone-converter) supplies 0 W, which is not enough to charge anything.
 
 Every item with the component `battery` can be charged. Those are the Flashlight, the Navigation Tablet, the Robot Lawnmower and the Robotic Vacuum.
+
+It is made of two copper ingots, redstone dust, two iron ingots and a Wire:
+
+```text
+C R C        C = copper ingot, R = redstone dust, # = iron ingot, W = Wire
+# W #
+```
 
 ## Vintage TV
 
@@ -1052,6 +1077,14 @@ The model puts the circle on top of the block as a second layer, which glows. `T
 A right-click turns it on and off. While it is on **and selected in the hotbar**, it lights up what you look at, up to 24 blocks away, and everybody can see the light. In the other hand it does nothing.
 
 A full battery lasts 10 minutes. It only loses charge while it shines. The bar below the icon shows what is left.
+
+It is made of glass, glowstone dust, redstone dust and two iron ingots:
+
+```text
+  G
+# D #        G = glass, # = iron ingot, D = glowstone dust, R = redstone dust
+  R
+```
 
 ### In the code
 

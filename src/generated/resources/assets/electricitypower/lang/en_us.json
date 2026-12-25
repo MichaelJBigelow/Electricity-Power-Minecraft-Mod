@@ -303,7 +303,7 @@
   "handbook.electricitypower.topic.floor_lamp": "A Lamp on a pole, two blocks tall. The socket of the Outlet has to face the lower block.\n\nIt uses %s W.",
   "handbook.electricitypower.topic.gates": "A gate needs power at its back all the time. The signals on its left and right decide whether power comes out at the front.\n\nAND: both have power\nOR: at least one has power\nNOT: none has power\n\nThe output changes after a tenth of a second.",
   "handbook.electricitypower.topic.gates.title": "Logic gates",
-  "handbook.electricitypower.topic.hazmat_suit": "Wear all four parts to work at a running Portable Reactor without getting hurt.\n\nEvery part that is missing lets a quarter of the damage through.\n\nThe suit wears out within %s blocks of the reactor. It lasts %s minutes there. Repair it with slimeballs in an anvil.",
+  "handbook.electricitypower.topic.hazmat_suit": "Wear all four parts to work at a running Portable Reactor without getting hurt.\n\nEvery part that is missing lets a quarter of the damage through.\n\nThe suit wears out within %s blocks of the reactor. It lasts %s minutes there. Repair it with slimeballs in an anvil, or in a Washing Machine.",
   "handbook.electricitypower.topic.hazmat_suit.title": "Hazmat Suit",
   "handbook.electricitypower.topic.lamp": "Lights up a whole room. It needs an Outlet with the socket facing it, and uses %s W.\n\nBehind a Dimmer Switch it gets darker, like all lights.",
   "handbook.electricitypower.topic.large_wind_turbine": "Two blocks tall, and twice as strong as the small one: %s W day and night, and %s W during a thunderstorm.\n\nPower comes out at the bottom, so put it on a wire or an Outlet. If the blades stand still, it is not connected.",

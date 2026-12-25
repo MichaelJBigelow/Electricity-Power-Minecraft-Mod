@@ -9,8 +9,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
@@ -36,6 +38,15 @@ final class HandbookTests {
         topics().forEach(topic -> topic.stacks().forEach(stack -> covered.add(stack.getItem())));
         ModItems.ITEMS.getEntries().forEach(item -> helper.assertTrue(
                 item.get() == ModItems.HANDBOOK.get() || covered.contains(item.get()), item.getId() + " is not in the handbook"));
+        helper.succeed();
+    }
+
+    /** The handbook says that the recipe book shows how to make everything. */
+    static void everythingHasARecipe(GameTestHelper helper) {
+        Set<Item> withoutRecipe = Set.of(ModItems.CREATIVE_POWER_SOURCE.get().asItem(), ModItems.ZOMBIE_JERKY.get());
+        ModItems.ITEMS.getEntries().forEach(item -> helper.assertTrue(withoutRecipe.contains(item.get())
+                || helper.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, item.getId())).isPresent(),
+                item.getId() + " has no recipe"));
         helper.succeed();
     }
 
