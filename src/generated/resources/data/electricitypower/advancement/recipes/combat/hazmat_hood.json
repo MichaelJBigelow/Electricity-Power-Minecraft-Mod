@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_portable_reactor": {
+      "conditions": {
+        "items": [
+          {
+            "items": "electricitypower:portable_reactor"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "electricitypower:hazmat_hood"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_portable_reactor"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "electricitypower:hazmat_hood"
+    ]
+  }
+}

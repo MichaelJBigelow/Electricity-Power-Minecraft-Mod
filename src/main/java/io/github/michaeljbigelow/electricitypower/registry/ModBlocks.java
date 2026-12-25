@@ -19,9 +19,11 @@ import io.github.michaeljbigelow.electricitypower.block.ExteriorWallLampBlock;
 import io.github.michaeljbigelow.electricitypower.block.FloorLampBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.LampBlock;
+import io.github.michaeljbigelow.electricitypower.block.LargeWindTurbineBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.PortableReactorBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
 import io.github.michaeljbigelow.electricitypower.block.RecessedLightBlock;
@@ -104,6 +106,11 @@ public final class ModBlocks {
                     .mapColor(MapColor.STONE).strength(3.5F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
                     .lightLevel(state -> state.getValue(CoalGeneratorBlock.LIT) ? 13 : 0));
 
+    public static final DeferredBlock<PortableReactorBlock> PORTABLE_REACTOR = BLOCKS.registerBlock(
+            "portable_reactor", PortableReactorBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).strength(3.5F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
+                    .lightLevel(state -> state.getValue(PortableReactorBlock.LIT) ? 10 : 0));
+
     public static final DeferredBlock<OutletBlock> OUTLET = BLOCKS.registerBlock("outlet", OutletBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
 
@@ -143,6 +150,11 @@ public final class ModBlocks {
     public static final DeferredBlock<SmallWindTurbineBlock> SMALL_WIND_TURBINE = BLOCKS.registerBlock(
             "small_wind_turbine", SmallWindTurbineBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ).strength(2.0F).sound(BlockSoundSets.METAL).noOcclusion());
+
+    public static final DeferredBlock<LargeWindTurbineBlock> LARGE_WIND_TURBINE = BLOCKS.registerBlock(
+            "large_wind_turbine", LargeWindTurbineBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ).strength(2.0F).sound(BlockSoundSets.METAL).noOcclusion()
+                    .pushReaction(PushReaction.POPPED));
 
     public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = BLOCKS.registerBlock("solar_panel", SolarPanelBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.5F).sound(BlockSoundSets.METAL));
@@ -206,7 +218,8 @@ public final class ModBlocks {
     static Set<Block> withPowerNodeBlockEntity() {
         Set<Block> blocks = new HashSet<>(Set.of(NOT_GATE.get(), AND_GATE.get(), OR_GATE.get(), REDSTONE_CONVERTER.get(),
                 OUTLET.get(), EXTERIOR_WALL_LAMP.get(), UV_LIGHT.get(), SOLAR_PANEL.get(), CREATIVE_POWER_SOURCE.get(),
-                DAYLIGHT_SENSOR.get(), ELECTRIC_FIREPLACE.get(), CHANDELIER.get(), RECESSED_LIGHT.get()));
+                DAYLIGHT_SENSOR.get(), ELECTRIC_FIREPLACE.get(), CHANDELIER.get(), RECESSED_LIGHT.get(),
+                PORTABLE_REACTOR.get()));
         for (WiredBlocks.Copies copies : WiredBlocks.ALL) {
             blocks.add(copies.outlet().block().get());
         }

@@ -9,16 +9,18 @@ import io.github.michaeljbigelow.electricitypower.block.DoorbellBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
-import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.TeleporterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VcrBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VintageRadioBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.WindTurbineBlock;
+import io.github.michaeljbigelow.electricitypower.block.WindTurbineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -47,9 +49,11 @@ public final class ModBlockEntityTypes {
             BLOCK_ENTITY_TYPES.register("coal_generator",
                     () -> new BlockEntityType<>(CoalGeneratorBlockEntity::new, Set.of(ModBlocks.COAL_GENERATOR.get())));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmallWindTurbineBlockEntity>> SMALL_WIND_TURBINE =
-            BLOCK_ENTITY_TYPES.register("small_wind_turbine", () -> new BlockEntityType<>(
-                    SmallWindTurbineBlockEntity::new, Set.of(ModBlocks.SMALL_WIND_TURBINE.get())));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WindTurbineBlockEntity>> SMALL_WIND_TURBINE =
+            windTurbine("small_wind_turbine", ModBlocks.SMALL_WIND_TURBINE);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WindTurbineBlockEntity>> LARGE_WIND_TURBINE =
+            windTurbine("large_wind_turbine", ModBlocks.LARGE_WIND_TURBINE);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WashingMachineBlockEntity>> WASHING_MACHINE =
             BLOCK_ENTITY_TYPES.register("washing_machine", () -> new BlockEntityType<>(
@@ -87,5 +91,11 @@ public final class ModBlockEntityTypes {
                     () -> new BlockEntityType<>(TeleporterBlockEntity::new, Set.of(ModBlocks.TELEPORTER.get())));
 
     private ModBlockEntityTypes() {
+    }
+
+    private static DeferredHolder<BlockEntityType<?>, BlockEntityType<WindTurbineBlockEntity>> windTurbine(String name,
+            DeferredBlock<? extends WindTurbineBlock> block) {
+        return BLOCK_ENTITY_TYPES.register(name, () -> new BlockEntityType<>(
+                (pos, state) -> new WindTurbineBlockEntity(block.get().blockEntityType(), pos, state), Set.of(block.get())));
     }
 }

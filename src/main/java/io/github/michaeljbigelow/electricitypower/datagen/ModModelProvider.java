@@ -38,7 +38,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
@@ -57,6 +56,7 @@ public class ModModelProvider extends ModelProvider {
         WiringModels.createWires(blockModels, ModBlocks.WIRE.get(), ModBlocks.WIRE_CORNER.get(), ModBlocks.WIRE_JUNCTION.get());
         WiringModels.createWiredCopies(blockModels, WiredBlocks.ALL);
         blockModels.createFurnace(ModBlocks.COAL_GENERATOR.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(ModBlocks.PORTABLE_REACTOR.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createTrivialCube(ModBlocks.CREATIVE_POWER_SOURCE.get());
 
         createWithFront(blockModels, ModBlocks.SWITCH.get(), SwitchBlock.ON);
@@ -101,7 +101,7 @@ public class ModModelProvider extends ModelProvider {
         createRecessedLight(blockModels);
         createUvLight(blockModels);
         createTeleporter(blockModels);
-        createSmallWindTurbine(blockModels);
+        WindTurbineModels.create(blockModels);
         PowerMeterModels.create(blockModels);
         createFacingMachine(blockModels, ModBlocks.WASHING_MACHINE.get(), "_side", "_back", "_top");
         createFacingMachine(blockModels, ModBlocks.MICROWAVE.get(), "_side", "_side", "_side");
@@ -120,6 +120,9 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.WIRE_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.PAINTBRUSH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.HANDBOOK.get(), ModelTemplates.FLAT_ITEM);
+        ModItems.HAZMAT_SUIT.values().forEach(part -> itemModels.createFlatItemModel(part.get(), ModelTemplates.FLAT_ITEM));
+        itemModels.generateDynamicTrimmableArmorSet(ModItems.HAZMAT_HOOD.get(), ModItems.HAZMAT_JACKET.get(),
+                ModItems.HAZMAT_PANTS.get(), ModItems.HAZMAT_BOOTS.get(), null);
         itemModels.generateFlatItem(ModItems.WASHING_DETERGENT.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.ZOMBIE_JERKY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.NAVIGATION_TABLET.get(), ModelTemplates.FLAT_ITEM);
@@ -322,26 +325,6 @@ public class ModModelProvider extends ModelProvider {
         shape.element(rim -> rim.from(x0, 0, z0).to(x1, height, z1)
                 .face(Direction.DOWN, face -> face.texture(TextureSlot.BOTTOM).cullface(Direction.DOWN))
                 .face(inside, face -> face.texture(TextureSlot.BOTTOM).uvs(0, 0, 16, 1)));
-    }
-
-    /** The foot, the pole and the housing. The blades move, so SmallWindTurbineRenderer draws them. */
-    private static void createSmallWindTurbine(BlockModelGenerators blockModels) {
-        TextureSlot metal = TextureSlot.create("metal");
-        TextureSlot housing = TextureSlot.create("housing");
-        ModelTemplate shape = ExtendedModelTemplateBuilder.builder().parent(Identifier.withDefaultNamespace("block/block"))
-                .requiredTextureSlot(TextureSlot.PARTICLE).requiredTextureSlot(metal).requiredTextureSlot(housing)
-                .element(foot -> foot.from(4, 0, 4).to(12, 2, 12).allFaces((side, face) -> face.texture(metal)))
-                .element(pole -> pole.from(7, 2, 7).to(9, 10, 9).allFaces((side, face) -> face.texture(metal)))
-                .element(box -> box.from(6, 10, 4.5F).to(10, 14, 13).allFaces((side, face) -> face.texture(housing)))
-                .build();
-        Block turbine = ModBlocks.SMALL_WIND_TURBINE.get();
-        Material iron = TextureMapping.getBlockTexture(Blocks.IRON_BLOCK);
-        TextureMapping textures = new TextureMapping().put(TextureSlot.PARTICLE, iron).put(metal, iron)
-                .put(housing, new Material(Identifier.withDefaultNamespace("block/cut_copper")));
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(turbine,
-                        BlockModelGenerators.plainVariant(shape.create(turbine, textures, blockModels.modelOutput)))
-                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
-        blockModels.registerSimpleFlatItemModel(turbine.asItem());
     }
 
     /** A machine whose front changes while it is running. The suffixes are those of the textures. */

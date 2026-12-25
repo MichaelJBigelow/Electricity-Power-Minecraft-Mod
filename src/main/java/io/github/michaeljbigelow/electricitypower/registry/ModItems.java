@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.item.Battery;
 import io.github.michaeljbigelow.electricitypower.item.ConfigToolItem;
 import io.github.michaeljbigelow.electricitypower.item.FlashlightItem;
 import io.github.michaeljbigelow.electricitypower.item.HandbookItem;
+import io.github.michaeljbigelow.electricitypower.item.HazmatSuit;
 import io.github.michaeljbigelow.electricitypower.item.NavigationTabletItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
 import io.github.michaeljbigelow.electricitypower.item.RobotItem;
@@ -15,10 +16,12 @@ import io.github.michaeljbigelow.electricitypower.robot.Robot;
 import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
 import java.util.EnumMap;
 import java.util.Map;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -43,6 +46,18 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> REDSTONE_CONVERTER = ITEMS.registerSimpleBlockItem(ModBlocks.REDSTONE_CONVERTER);
     public static final DeferredItem<BlockItem> REDSTONE_RELAY = ITEMS.registerSimpleBlockItem(ModBlocks.REDSTONE_RELAY);
     public static final DeferredItem<BlockItem> COAL_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_GENERATOR);
+    public static final DeferredItem<BlockItem> PORTABLE_REACTOR = ITEMS.registerSimpleBlockItem(ModBlocks.PORTABLE_REACTOR);
+    public static final DeferredItem<Item> HAZMAT_HOOD =
+            ITEMS.registerSimpleItem("hazmat_hood", () -> HazmatSuit.part(ArmorType.HELMET));
+    public static final DeferredItem<Item> HAZMAT_JACKET =
+            ITEMS.registerSimpleItem("hazmat_jacket", () -> HazmatSuit.part(ArmorType.CHESTPLATE));
+    public static final DeferredItem<Item> HAZMAT_PANTS =
+            ITEMS.registerSimpleItem("hazmat_pants", () -> HazmatSuit.part(ArmorType.LEGGINGS));
+    public static final DeferredItem<Item> HAZMAT_BOOTS =
+            ITEMS.registerSimpleItem("hazmat_boots", () -> HazmatSuit.part(ArmorType.BOOTS));
+    /** All parts of the suit, and where they are worn. */
+    public static final Map<EquipmentSlot, DeferredItem<Item>> HAZMAT_SUIT = Map.of(EquipmentSlot.HEAD, HAZMAT_HOOD,
+            EquipmentSlot.CHEST, HAZMAT_JACKET, EquipmentSlot.LEGS, HAZMAT_PANTS, EquipmentSlot.FEET, HAZMAT_BOOTS);
     public static final DeferredItem<BlockItem> OUTLET = ITEMS.registerSimpleBlockItem(ModBlocks.OUTLET);
     public static final DeferredItem<BlockItem> DOORBELL = ITEMS.registerSimpleBlockItem(ModBlocks.DOORBELL);
     public static final DeferredItem<BlockItem> LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.LAMP);
@@ -56,6 +71,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> UV_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.UV_LIGHT);
     public static final DeferredItem<BlockItem> CEILING_FAN = ITEMS.registerSimpleBlockItem(ModBlocks.CEILING_FAN);
     public static final DeferredItem<BlockItem> SMALL_WIND_TURBINE = ITEMS.registerSimpleBlockItem(ModBlocks.SMALL_WIND_TURBINE);
+    public static final DeferredItem<DoubleHighBlockItem> LARGE_WIND_TURBINE = ITEMS.registerItem("large_wind_turbine",
+            properties -> new DoubleHighBlockItem(ModBlocks.LARGE_WIND_TURBINE.get(), properties),
+            () -> new Item.Properties().useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> SOLAR_PANEL = ITEMS.registerSimpleBlockItem(ModBlocks.SOLAR_PANEL);
     public static final DeferredItem<BlockItem> POWER_BANK = ITEMS.registerSimpleBlockItem(ModBlocks.POWER_BANK);
     public static final DeferredItem<BlockItem> WASHING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.WASHING_MACHINE);

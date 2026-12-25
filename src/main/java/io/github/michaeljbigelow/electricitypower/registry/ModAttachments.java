@@ -28,6 +28,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> SNEAKED =
             ATTACHMENT_TYPES.register("sneaked", () -> AttachmentType.builder(() -> false).build());
 
+    /** The game time when a reactor last wore out the hazmat suit of a player. Not saved, because it only matters for one tick. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> LAST_IRRADIATED =
+            ATTACHMENT_TYPES.register("last_irradiated", () -> AttachmentType.builder(() -> -1L).build());
+
     private ModAttachments() {
     }
 }

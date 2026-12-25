@@ -60,6 +60,10 @@ final class HandbookTests {
         assertText(helper, "booster", settings.withMaxRange(0), "crosses any number of wires");
         assertText(helper, "watts", settings.withoutLimits(), "limits are turned off");
         assertText(helper, "small_wind_turbine", settings, 2 * settings.smallWindTurbineSupply() + " W during");
+        assertText(helper, "large_wind_turbine", settings, 2 * settings.largeWindTurbineSupply() + " W during");
+        assertText(helper, "portable_reactor", settings, "Supplies 1000 W");
+        assertText(helper, "portable_reactor", settings, "within 3 blocks");
+        assertText(helper, "hazmat_suit", settings, "within 4 blocks of the reactor. It lasts 10 minutes");
         assertText(helper, "dimmer_switch", settings, "at 0%.");
         helper.assertFalse(text("watts", settings).contains("limits are turned off"), "Power limits are on");
         helper.succeed();

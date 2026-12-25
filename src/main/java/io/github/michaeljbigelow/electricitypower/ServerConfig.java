@@ -29,6 +29,14 @@ public final class ServerConfig {
             .comment("How many watts a small wind turbine supplies. It is twice as much during a thunderstorm.")
             .defineInRange("smallWindTurbineSupply", 20, 0, 1_000_000);
 
+    public static final ModConfigSpec.IntValue LARGE_WIND_TURBINE_SUPPLY = BUILDER
+            .comment("How many watts a large wind turbine supplies. It is twice as much during a thunderstorm.")
+            .defineInRange("largeWindTurbineSupply", 40, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue PORTABLE_REACTOR_SUPPLY = BUILDER
+            .comment("How many watts a running portable reactor supplies.")
+            .defineInRange("portableReactorSupply", 1000, 0, 1_000_000);
+
     public static final ModConfigSpec.IntValue WASHING_MACHINE_LOAD = BUILDER
             .comment("How many watts a washing machine uses while it is turned on.")
             .defineInRange("washingMachineLoad", 50, 0, 1_000_000);

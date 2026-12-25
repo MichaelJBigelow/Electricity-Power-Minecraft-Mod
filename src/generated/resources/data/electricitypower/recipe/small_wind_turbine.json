@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "# #",
+    " C ",
+    "#W#"
+  ],
+  "result": {
+    "id": "electricitypower:small_wind_turbine"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "electricitypower:large_wind_turbine",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "electricitypower:large_wind_turbine"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "electricitypower:blocks/large_wind_turbine"
+}

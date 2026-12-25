@@ -23,6 +23,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     protected void addTags(HolderLookup.Provider registries) {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
                 ModBlocks.COAL_GENERATOR.unwrapKey().orElseThrow(),
+                ModBlocks.PORTABLE_REACTOR.unwrapKey().orElseThrow(),
                 ModBlocks.SWITCH.unwrapKey().orElseThrow(),
                 ModBlocks.DIMMER_SWITCH.unwrapKey().orElseThrow(),
                 ModBlocks.AUTOMATIC_TIMER.unwrapKey().orElseThrow(),
@@ -44,6 +45,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.RECESSED_LIGHT.unwrapKey().orElseThrow(),
                 ModBlocks.UV_LIGHT.unwrapKey().orElseThrow(),
                 ModBlocks.SMALL_WIND_TURBINE.unwrapKey().orElseThrow(),
+                ModBlocks.LARGE_WIND_TURBINE.unwrapKey().orElseThrow(),
                 ModBlocks.SOLAR_PANEL.unwrapKey().orElseThrow(),
                 ModBlocks.POWER_BANK.unwrapKey().orElseThrow(),
                 ModBlocks.WASHING_MACHINE.unwrapKey().orElseThrow(),

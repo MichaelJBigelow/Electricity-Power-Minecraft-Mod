@@ -11,6 +11,7 @@ import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.PortableReactorBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlockEntity;
@@ -290,6 +291,8 @@ final class MachineTests {
         blocks.put(toggle.setValue(SwitchBlock.FACING, Direction.UP).setValue(SwitchBlock.ON, true), false);
         blocks.put(ModBlocks.CREATIVE_POWER_SOURCE.get().defaultBlockState(), true);
         blocks.put(ModBlocks.COAL_GENERATOR.get().defaultBlockState(), false);
+        blocks.put(ModBlocks.PORTABLE_REACTOR.get().defaultBlockState(), false);
+        blocks.put(ModBlocks.PORTABLE_REACTOR.get().defaultBlockState().setValue(PortableReactorBlock.LIT, true), true);
         blocks.put(ModBlocks.SMALL_WIND_TURBINE.get().defaultBlockState(), false);
         blocks.put(Blocks.STONE.defaultBlockState(), false);
         NetworkTests.source(helper, source);

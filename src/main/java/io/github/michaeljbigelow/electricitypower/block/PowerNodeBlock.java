@@ -7,6 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +23,12 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class PowerNodeBlock extends Block implements PowerNode {
     protected PowerNodeBlock(Properties properties) {
         super(properties);
+    }
+
+    /** Whether a click on a generator with this item places it, without sneaking. */
+    protected static boolean isPlacedAtGenerators(ItemStack stack) {
+        return stack.getItem() instanceof BlockItem item
+                && (item.getBlock() instanceof WiringBlock || item.getBlock() instanceof ChargingStationBlock);
     }
 
     /** Called when this block was replaced by a different one, in the ways that also notify the blocks around it. */

@@ -1,5 +1,7 @@
 package io.github.michaeljbigelow.electricitypower.handbook;
 
+import io.github.michaeljbigelow.electricitypower.block.PortableReactorBlock;
+import io.github.michaeljbigelow.electricitypower.item.HazmatSuit;
 import io.github.michaeljbigelow.electricitypower.power.PowerSettings;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
@@ -83,7 +85,13 @@ public final class Handbook {
                             .with(settings -> List.of(settings.coalGeneratorSupply())),
                     topic("small_wind_turbine", ModItems.SMALL_WIND_TURBINE)
                             .with(settings -> List.of(settings.smallWindTurbineSupply(), 2 * settings.smallWindTurbineSupply())),
+                    topic("large_wind_turbine", ModItems.LARGE_WIND_TURBINE)
+                            .with(settings -> List.of(settings.largeWindTurbineSupply(), 2 * settings.largeWindTurbineSupply())),
                     topic("solar_panel", ModItems.SOLAR_PANEL).with(settings -> List.of(settings.solarPanelSupply())),
+                    topic("portable_reactor", ModItems.PORTABLE_REACTOR).with(settings -> List.of(
+                            settings.portableReactorSupply(), PortableReactorBlock.RADIATION_RANGE)),
+                    titled("hazmat_suit", ModItems.HAZMAT_HOOD, ModItems.HAZMAT_JACKET, ModItems.HAZMAT_PANTS, ModItems.HAZMAT_BOOTS)
+                            .with(settings -> List.of(PortableReactorBlock.SUIT_RANGE, HazmatSuit.DURABILITY / 60)),
                     topic("power_bank", ModItems.POWER_BANK)
                             .with(settings -> List.of(settings.powerBankSupply(), settings.powerBankCapacity())),
                     topic("creative_power_source", ModItems.CREATIVE_POWER_SOURCE)),

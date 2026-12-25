@@ -118,7 +118,7 @@ With the **Config Tool**, you choose for each side of a block whether power goes
 - **Click** a side to go to its next setting: Disabled, Input, Output, Both. A **right-click** goes back. The block changes right away, and its [marker](#markers) as well.
 - The front of a block is what the block itself has as its front. On blocks without one, it is the side facing you.
 - **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, the bottom of a light, or the top of a Teleporter.
-- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, Doorbells, Coal Generators, Power Banks, UV Lights, [Recessed Lights](#recessed-light), [Teleporters](#teleporter) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
+- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, Doorbells, Coal Generators, Portable Reactors, Power Banks, UV Lights, [Recessed Lights](#recessed-light), [Teleporters](#teleporter) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
 - A generator can only have outputs. On a logic gate, a Booster and a Redstone Converter, each side keeps its job, but you can disable it. On a Redstone Relay, only the two copper ends can be changed.
 - If a block that only uses power, like a UV Light, gets an **output**, it passes on what arrives. It then counts like a wire for the [range](power-network.md#7-range).
 
@@ -572,6 +572,34 @@ It supplies 20 W all the time, day and night, and needs no fuel. During a thunde
 - The power comes out at the **bottom** only, so put it on a wire or on an outlet.
 - The blades turn while the block below takes the power, and twice as fast during a thunderstorm. If they stand still, the turbine is not connected.
 
+It is made of four iron ingots, a copper ingot and a Wire:
+
+```text
+#   #
+  C          # = iron ingot, C = copper ingot, W = Wire
+# W #
+```
+
+## Large Wind Turbine
+
+It is two blocks tall and supplies **twice as much** as a [Small Wind Turbine](#small-wind-turbine): 40 W all the time, and 80 W during a thunderstorm.
+
+- The power comes out at the **bottom** of the lower block, so put it on a wire or on an outlet. Its blades show whether it is connected, in the same way as those of the small one.
+- It needs room for both blocks. If one of them is broken, the other one goes too, and you get one turbine back.
+- The blades go a little further than the block, to the sides and to the top. They turn through other blocks, so leave some room if you care about how it looks.
+
+It is made of five iron ingots, a block of copper and a Wire:
+
+```text
+# # #
+  B          # = iron ingot, B = block of copper, W = Wire
+# W #
+```
+
+### In the code
+
+`WindTurbineBlock` has everything that the two turbines have in common, and `WindTurbineRenderer` draws the blades of both. In the large one, the lower half does all the work: it is the node of the power network, and only it has a block entity. `TwoBlocksTall` has the rules for the two halves, which the Floor Lamp uses too.
+
 ## Solar Panel
 
 It supplies 40 W while the sun shines on it, enough for four lamps, and needs no fuel. It is as big as a slab.
@@ -592,6 +620,70 @@ L L L        # = iron ingot, G = glass, L = lapis lazuli, W = Wire
 ### In the code
 
 `SolarPanelBlock` has two properties: `sunny`, and `connected` if a suitable wire is below it. It only emits power if both are true. Commands place a block without looking at the one below, so the check of the sky corrects both.
+
+## Portable Reactor
+
+It supplies **1000 W**, as much as ten Coal Generators, and needs no fuel. But it is dangerous to be close to it.
+
+![A Portable Reactor that is off, one that runs and shines green, a Small and a Large Wind Turbine](images/reactor-and-turbines.png)
+
+- **Right-click** it to turn it on or off. A click with a wire or a Charging Station in your hand places it next to the reactor. To place any other block there, sneak. It ignores redstone.
+- While it runs, its window glows green, and it hums.
+- The power comes out on **all sides except the front**, where the window is. The front faces you when you place it. With the [Config Tool](#choosing-the-sides-with-the-config-tool), you can disable sides.
+
+**Radiation**: while the reactor runs, it hurts every player who is less than **3 blocks** away, by **one and a half hearts** per second.
+
+- Only the [Hazmat Suit](#hazmat-suit) helps. Other armor does not, not even with enchantments, and walls do not either.
+- Only the distance counts, also to the top and to the bottom.
+- You can just reach the reactor from a safe place, so step back before you turn it on.
+- Several reactors together do not hurt more than one.
+- In peaceful mode, the game heals about half of that right away. A player who is not hungry survives there for about 15 seconds.
+- Animals, monsters and players in creative mode are safe.
+
+It is made of four blocks of iron, two blocks of redstone, glowstone, a diamond and a Wire:
+
+```text
+B G B
+R D R        B = block of iron, G = glowstone, R = block of redstone, D = diamond, W = Wire
+B W B
+```
+
+### In the code
+
+`PortableReactorBlock` only has a ticker while it is on. All reactors hurt in the same game tick, so the game itself makes sure that two of them do not count twice. The kind of damage is `ModDamageTypes.RADIATION`, and `ModDamageTypeTagsProvider` says that armor and enchantments do not help against it.
+
+## Hazmat Suit
+
+With this suit, you can work at a running [Portable Reactor](#portable-reactor) without getting hurt. It has four parts: the **Hazmat Hood**, the **Hazmat Jacket**, the **Hazmat Pants** and the **Hazmat Boots**.
+
+![A player in a hazmat suit next to a running Portable Reactor](images/hazmat-suit.png)
+
+- Each part takes **a quarter** of the radiation. With all four, you lose no health at all:
+
+| Parts that you wear | Hearts that you lose per second |
+|---|---|
+| 0 | 1 1/2 |
+| 1 | 1 1/8 |
+| 2 | 3/4 |
+| 3 | 3/8 |
+| 4 | none |
+
+- Every part that you wear **wears out** while you are less than **4 blocks** away from a running reactor. That is one block further than the radiation hurts, so step back a little more to save the suit.
+- A new suit lasts for **10 minutes** at a reactor. All parts wear out equally fast. Several reactors together do not wear it out faster than one.
+- Repair the parts with **slimeballs** in an anvil. They can also be enchanted and trimmed like any other armor, and Unbreaking makes them last longer.
+- Against everything else, the suit is as good as leather armor, and hits wear it out too.
+
+Each part is made of the same part of leather armor, two iron ingots, two slimeballs and yellow dye. The hood needs a block of glass as well:
+
+```text
+# Y #
+S L S        # = iron ingot, Y = yellow dye, S = slimeball, L = leather armor, G = glass (only for the hood)
+  G
+```
+
+### In the code
+
+`HazmatSuit` in the `item` package has the material of the armor, how much radiation gets through, and how it wears out. `PortableReactorBlock.radiate` uses it once a second. The attachment `last_irradiated` makes sure that several reactors only count once.
 
 ## Power Bank
 

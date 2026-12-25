@@ -1,13 +1,13 @@
 package io.github.michaeljbigelow.electricitypower.block;
 
 import io.github.michaeljbigelow.electricitypower.power.PowerNodeBlockEntity;
-import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Watches the weather and turns the blades. */
-public class SmallWindTurbineBlockEntity extends PowerNodeBlockEntity {
+public class WindTurbineBlockEntity extends PowerNodeBlockEntity {
     private static final float DEGREES_PER_TICK = 9;
     private static final float DEGREES_PER_TICK_IN_A_STORM = 18;
 
@@ -15,19 +15,19 @@ public class SmallWindTurbineBlockEntity extends PowerNodeBlockEntity {
     private float angle;
     private float turnedPerTick;
 
-    public SmallWindTurbineBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntityTypes.SMALL_WIND_TURBINE.get(), pos, state);
+    public WindTurbineBlockEntity(BlockEntityType<WindTurbineBlockEntity> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     public void tick(Level level) {
         BlockState state = getBlockState();
-        boolean storm = state.getValue(SmallWindTurbineBlock.STORM);
+        boolean storm = state.getValue(WindTurbineBlock.STORM);
         if (level.isClientSide()) {
-            turnedPerTick = !state.getValue(SmallWindTurbineBlock.CONNECTED) ? 0
+            turnedPerTick = !state.getValue(WindTurbineBlock.CONNECTED) ? 0
                     : storm ? DEGREES_PER_TICK_IN_A_STORM : DEGREES_PER_TICK;
             angle = (angle + turnedPerTick) % 360;
         } else if (level.isThundering() != storm) {
-            level.setBlockAndUpdate(getBlockPos(), state.setValue(SmallWindTurbineBlock.STORM, !storm));
+            level.setBlockAndUpdate(getBlockPos(), state.setValue(WindTurbineBlock.STORM, !storm));
         }
     }
 

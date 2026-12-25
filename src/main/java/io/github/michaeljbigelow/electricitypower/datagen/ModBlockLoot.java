@@ -1,6 +1,5 @@
 package io.github.michaeljbigelow.electricitypower.datagen;
 
-import io.github.michaeljbigelow.electricitypower.block.FloorLampBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import java.util.Set;
@@ -9,6 +8,7 @@ import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** What each block drops when it is broken. */
 public class ModBlockLoot extends BlockLootSubProvider {
@@ -19,8 +19,8 @@ public class ModBlockLoot extends BlockLootSubProvider {
     @Override
     protected void generate() {
         for (Block block : getKnownBlocks()) {
-            if (block instanceof FloorLampBlock) {
-                // One lamp for both halves
+            if (block.defaultBlockState().hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+                // One item for both halves
                 add(block, this::createDoorTable);
             } else {
                 dropSelf(block);

@@ -11,6 +11,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
@@ -145,6 +146,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("#C#")
                 .unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.PORTABLE_REACTOR)
+                .define('B', Items.IRON_BLOCK)
+                .define('G', Items.GLOWSTONE)
+                .define('R', Items.REDSTONE_BLOCK)
+                .define('D', Items.DIAMOND)
+                .define('W', ModItems.WIRE)
+                .pattern("BGB")
+                .pattern("RDR")
+                .pattern("BWB")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.OUTLET)
                 .define('#', Items.IRON_INGOT)
                 .define('W', ModItems.WIRE)
@@ -220,6 +232,62 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("LDL")
                 .pattern("GGG")
                 .unlockedBy(getHasName(Items.GLOWSTONE_DUST), has(Items.GLOWSTONE_DUST))
+                .save(output);
+        shaped(RecipeCategory.COMBAT, ModItems.HAZMAT_HOOD)
+                .define('#', Items.IRON_INGOT)
+                .define('Y', Items.DYE.pick(DyeColor.YELLOW))
+                .define('S', Items.SLIME_BALL)
+                .define('L', Items.LEATHER_HELMET)
+                .define('G', Items.GLASS)
+                .pattern("#Y#")
+                .pattern("SLS")
+                .pattern(" G ")
+                .unlockedBy(getHasName(ModItems.PORTABLE_REACTOR), has(ModItems.PORTABLE_REACTOR.get()))
+                .save(output);
+        shaped(RecipeCategory.COMBAT, ModItems.HAZMAT_JACKET)
+                .define('#', Items.IRON_INGOT)
+                .define('Y', Items.DYE.pick(DyeColor.YELLOW))
+                .define('S', Items.SLIME_BALL)
+                .define('L', Items.LEATHER_CHESTPLATE)
+                .pattern("#Y#")
+                .pattern("SLS")
+                .unlockedBy(getHasName(ModItems.PORTABLE_REACTOR), has(ModItems.PORTABLE_REACTOR.get()))
+                .save(output);
+        shaped(RecipeCategory.COMBAT, ModItems.HAZMAT_PANTS)
+                .define('#', Items.IRON_INGOT)
+                .define('Y', Items.DYE.pick(DyeColor.YELLOW))
+                .define('S', Items.SLIME_BALL)
+                .define('L', Items.LEATHER_LEGGINGS)
+                .pattern("#Y#")
+                .pattern("SLS")
+                .unlockedBy(getHasName(ModItems.PORTABLE_REACTOR), has(ModItems.PORTABLE_REACTOR.get()))
+                .save(output);
+        shaped(RecipeCategory.COMBAT, ModItems.HAZMAT_BOOTS)
+                .define('#', Items.IRON_INGOT)
+                .define('Y', Items.DYE.pick(DyeColor.YELLOW))
+                .define('S', Items.SLIME_BALL)
+                .define('L', Items.LEATHER_BOOTS)
+                .pattern("#Y#")
+                .pattern("SLS")
+                .unlockedBy(getHasName(ModItems.PORTABLE_REACTOR), has(ModItems.PORTABLE_REACTOR.get()))
+                .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.SMALL_WIND_TURBINE)
+                .define('#', Items.IRON_INGOT)
+                .define('C', Items.COPPER_INGOT)
+                .define('W', ModItems.WIRE)
+                .pattern("# #")
+                .pattern(" C ")
+                .pattern("#W#")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.LARGE_WIND_TURBINE)
+                .define('#', Items.IRON_INGOT)
+                .define('B', Items.COPPER_BLOCK.weathering().unaffected())
+                .define('W', ModItems.WIRE)
+                .pattern("###")
+                .pattern(" B ")
+                .pattern("#W#")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.SOLAR_PANEL)
                 .define('G', Items.GLASS)
