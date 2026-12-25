@@ -13,10 +13,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -29,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * so the light comes from there. It always copies the lower one.
  */
 public class FloorLampBlock extends LampBlock {
-    public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+    public static final EnumProperty<DoubleBlockHalf> HALF = TwoBlocksTall.HALF;
 
     /** The foot and the pole. */
     private static final VoxelShape LOWER_SHAPE = Shapes.or(Block.column(12, 0, 2), Block.column(8, 2, 3), Block.column(2, 3, 16));
@@ -69,20 +67,14 @@ public class FloorLampBlock extends LampBlock {
             return super.withPower(state, level, pos);
         }
         BlockState lower = level.getBlockState(pos.below());
-        return isOtherHalf(state, lower) ? state.setValue(LIT, lower.getValue(LIT)).setValue(POWER, lower.getValue(POWER)) : state;
-    }
-
-    private boolean isOtherHalf(BlockState state, BlockState neighbor) {
-        return neighbor.is(this) && neighbor.getValue(HALF) != state.getValue(HALF);
+        return TwoBlocksTall.isOtherHalf(state, lower)
+                ? state.setValue(LIT, lower.getValue(LIT)).setValue(POWER, lower.getValue(POWER)) : state;
     }
 
     /** There has to be room for both halves. */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockPos pos = context.getClickedPos();
-        Level level = context.getLevel();
-        return pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)
-                ? super.getStateForPlacement(context) : null;
+        return TwoBlocksTall.hasRoom(context) ? super.getStateForPlacement(context) : null;
     }
 
     @Override
@@ -94,22 +86,15 @@ public class FloorLampBlock extends LampBlock {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
             Direction directionToNeighbor, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-        if (directionToNeighbor == state.getValue(HALF).getDirectionToOther() && !isOtherHalf(state, neighborState)) {
+        if (TwoBlocksTall.hasLostOtherHalf(state, directionToNeighbor, neighborState)) {
             return Blocks.AIR.defaultBlockState();
         }
         return super.updateShape(state, level, ticks, pos, directionToNeighbor, neighborPos, neighborState, random);
     }
 
-    /** Only the lower half drops the lamp. In creative mode, it must not do that if a player breaks the upper half. */
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        BlockPos lowerPos = pos.below();
-        BlockState lower = level.getBlockState(lowerPos);
-        if (!level.isClientSide() && player.preventsBlockDrops() && state.getValue(HALF) == DoubleBlockHalf.UPPER
-                && isOtherHalf(state, lower)) {
-            level.setBlock(lowerPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
-            level.levelEvent(player, LevelEvent.PARTICLES_DESTROY_BLOCK, lowerPos, Block.getId(lower));
-        }
+        TwoBlocksTall.preventCreativeDrop(level, pos, state, player);
         return super.playerWillDestroy(level, pos, state, player);
     }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "minecraft:iron_block",
+    "D": "minecraft:diamond",
+    "G": "minecraft:glowstone",
+    "R": "minecraft:redstone_block",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "BGB",
+    "RDR",
+    "BWB"
+  ],
+  "result": {
+    "id": "electricitypower:portable_reactor"
+  }
+}

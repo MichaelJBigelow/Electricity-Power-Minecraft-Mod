@@ -14,6 +14,10 @@ public final class ModItemTags {
     /** All copies of vanilla blocks with a wire inside. */
     public static final TagKey<Item> WIRED_BLOCKS = TagKey.create(Registries.ITEM, ElectricityPower.id("wired_blocks"));
 
+    /** What repairs the parts of a hazmat suit in an anvil. */
+    public static final TagKey<Item> REPAIRS_HAZMAT_SUIT =
+            TagKey.create(Registries.ITEM, ElectricityPower.id("repairs_hazmat_suit"));
+
     private ModItemTags() {
     }
 }

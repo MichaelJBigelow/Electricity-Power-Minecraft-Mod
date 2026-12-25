@@ -1,6 +1,7 @@
 {
   "values": [
     "electricitypower:coal_generator",
+    "electricitypower:portable_reactor",
     "electricitypower:switch",
     "electricitypower:dimmer_switch",
     "electricitypower:automatic_timer",
@@ -22,6 +23,7 @@
     "electricitypower:recessed_light",
     "electricitypower:uv_light",
     "electricitypower:small_wind_turbine",
+    "electricitypower:large_wind_turbine",
     "electricitypower:solar_panel",
     "electricitypower:power_bank",
     "electricitypower:washing_machine",

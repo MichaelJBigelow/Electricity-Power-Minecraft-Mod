@@ -9,8 +9,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
@@ -39,6 +41,15 @@ final class HandbookTests {
         helper.succeed();
     }
 
+    /** The handbook says that the recipe book shows how to make everything. */
+    static void everythingHasARecipe(GameTestHelper helper) {
+        Set<Item> withoutRecipe = Set.of(ModItems.CREATIVE_POWER_SOURCE.get().asItem(), ModItems.ZOMBIE_JERKY.get());
+        ModItems.ITEMS.getEntries().forEach(item -> helper.assertTrue(withoutRecipe.contains(item.get())
+                || helper.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, item.getId())).isPresent(),
+                item.getId() + " has no recipe"));
+        helper.succeed();
+    }
+
     static void hasAllTexts(GameTestHelper helper) {
         Language language = Language.getInstance();
         Stream.of(Handbook.INTRO_KEY, Handbook.CONTENTS_KEY, Handbook.ANY_NUMBER_KEY, Handbook.NO_LIMITS_KEY)
@@ -60,6 +71,10 @@ final class HandbookTests {
         assertText(helper, "booster", settings.withMaxRange(0), "crosses any number of wires");
         assertText(helper, "watts", settings.withoutLimits(), "limits are turned off");
         assertText(helper, "small_wind_turbine", settings, 2 * settings.smallWindTurbineSupply() + " W during");
+        assertText(helper, "large_wind_turbine", settings, 2 * settings.largeWindTurbineSupply() + " W during");
+        assertText(helper, "portable_reactor", settings, "Supplies 1000 W");
+        assertText(helper, "portable_reactor", settings, "within 3 blocks");
+        assertText(helper, "hazmat_suit", settings, "within 4 blocks of the reactor. It lasts 10 minutes");
         assertText(helper, "dimmer_switch", settings, "at 0%.");
         helper.assertFalse(text("watts", settings).contains("limits are turned off"), "Power limits are on");
         helper.succeed();

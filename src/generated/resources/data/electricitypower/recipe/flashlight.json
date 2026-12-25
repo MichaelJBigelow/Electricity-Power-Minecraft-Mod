@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "D": "minecraft:glowstone_dust",
+    "G": "minecraft:glass",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " G ",
+    "#D#",
+    " R "
+  ],
+  "result": {
+    "id": "electricitypower:flashlight"
+  }
+}

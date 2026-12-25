@@ -35,6 +35,7 @@ import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.radio.RadioProgram;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModCreativeTabs;
+import io.github.michaeljbigelow.electricitypower.registry.ModDamageTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
@@ -72,6 +73,10 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("lampLoad", "Lamp load (watts)", "How many watts a Lamp or a Floor Lamp uses.");
         addSetting("smallWindTurbineSupply", "Small Wind Turbine supply (watts)",
                 "How many watts a Small Wind Turbine supplies. It supplies twice as much during a thunderstorm.");
+        addSetting("largeWindTurbineSupply", "Large Wind Turbine supply (watts)",
+                "How many watts a Large Wind Turbine supplies. It supplies twice as much during a thunderstorm.");
+        addSetting("portableReactorSupply", "Portable Reactor supply (watts)",
+                "How many watts a running Portable Reactor supplies.");
         addSetting("washingMachineLoad", "Washing Machine load (watts)", "How many watts a Washing Machine uses while it washes.");
         addSetting("microwaveLoad", "Microwave Oven load (watts)", "How many watts a Microwave Oven uses while it cooks.");
         addSetting("chargingStationLoad", "Charging Station load (watts)",
@@ -154,6 +159,14 @@ public class ModLanguageProvider extends LanguageProvider {
         add(CoalGeneratorScreen.OUTPUT_KEY, "Output: %s W");
         add(CoalGeneratorScreen.TIME_LEFT_KEY, "Burn time left: %s");
         add(CoalGeneratorScreen.NOT_BURNING_KEY, "Add coal to burn");
+        addBlock(ModBlocks.PORTABLE_REACTOR, "Portable Reactor");
+        // %1$s is the one who died and %2$s the one who fought them.
+        add("death.attack." + ModDamageTypes.messageId(), "%1$s stood too close to a reactor");
+        add("death.attack." + ModDamageTypes.messageId() + ".player", "%1$s got too close to a reactor while fighting %2$s");
+        addItem(ModItems.HAZMAT_HOOD, "Hazmat Hood");
+        addItem(ModItems.HAZMAT_JACKET, "Hazmat Jacket");
+        addItem(ModItems.HAZMAT_PANTS, "Hazmat Pants");
+        addItem(ModItems.HAZMAT_BOOTS, "Hazmat Boots");
         addBlock(ModBlocks.OUTLET, "Outlet");
         add(OutletBlock.NO_POWER_KEY, "No power arrives here");
         add(OutletBlock.NO_LIMITS_KEY, "Power arrives here. Power limits are turned off");
@@ -181,6 +194,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.RECESSED_LIGHT, "Recessed Light");
         addBlock(ModBlocks.UV_LIGHT, "UV Light");
         addBlock(ModBlocks.SMALL_WIND_TURBINE, "Small Wind Turbine");
+        addBlock(ModBlocks.LARGE_WIND_TURBINE, "Large Wind Turbine");
         addBlock(ModBlocks.SOLAR_PANEL, "Solar Panel");
         addBlock(ModBlocks.POWER_BANK, "Power Bank");
         for (PowerBankBlockEntity.Status status : PowerBankBlockEntity.Status.values()) {

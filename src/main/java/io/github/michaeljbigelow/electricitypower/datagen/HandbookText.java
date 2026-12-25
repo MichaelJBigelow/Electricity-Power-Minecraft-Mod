@@ -70,12 +70,28 @@ final class HandbookText {
                 Supplies %s W day and night without fuel, and %s W during a thunderstorm.
 
                 Power comes out at the bottom, so put it on a wire or an Outlet. If the blades stand still, it is not connected.""");
+        topic("large_wind_turbine", """
+                Two blocks tall, and twice as strong as the small one: %s W day and night, and %s W during a thunderstorm.
+
+                Power comes out at the bottom, so put it on a wire or an Outlet. If the blades stand still, it is not connected.""");
         topic("solar_panel", """
                 Supplies %s W while the sun shines on it. It needs a free sky above it. Glass is fine.
 
                 Power comes out at the bottom, and only into a wire.
 
                 A Power Bank keeps the lights on at night.""");
+        topic("portable_reactor", """
+                Supplies %s W without fuel. Right-click it to turn it on and off.
+
+                Power comes out on all sides but the front.
+
+                Careful! While it runs, it hurts every player within %s blocks. Walls and normal armor do not help. Step back, or wear a Hazmat Suit.""");
+        titled("hazmat_suit", "Hazmat Suit", """
+                Wear all four parts to work at a running Portable Reactor without getting hurt.
+
+                Every part that is missing lets a quarter of the damage through.
+
+                The suit wears out within %s blocks of the reactor. It lasts %s minutes there. Repair it with slimeballs in an anvil, or in a Washing Machine.""");
         topic("power_bank", """
                 Stores the power that nobody uses, and gives it back when the generators are too weak or stop.
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "L": "minecraft:leather_helmet",
+    "S": "minecraft:slime_ball",
+    "Y": "minecraft:yellow_dye"
+  },
+  "pattern": [
+    "#Y#",
+    "SLS",
+    " G "
+  ],
+  "result": {
+    "id": "electricitypower:hazmat_hood"
+  }
+}

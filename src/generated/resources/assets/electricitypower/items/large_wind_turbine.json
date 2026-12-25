@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "electricitypower:item/large_wind_turbine"
+  }
+}

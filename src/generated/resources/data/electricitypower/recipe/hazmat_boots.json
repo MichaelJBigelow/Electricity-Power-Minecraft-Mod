@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "L": "minecraft:leather_boots",
+    "S": "minecraft:slime_ball",
+    "Y": "minecraft:yellow_dye"
+  },
+  "pattern": [
+    "#Y#",
+    "SLS"
+  ],
+  "result": {
+    "id": "electricitypower:hazmat_boots"
+  }
+}

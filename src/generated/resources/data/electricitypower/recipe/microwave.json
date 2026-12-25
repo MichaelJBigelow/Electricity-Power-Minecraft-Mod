@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "D": "minecraft:glowstone_dust",
+    "G": "minecraft:glass",
+    "R": "minecraft:redstone",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "###",
+    "GDR",
+    "#W#"
+  ],
+  "result": {
+    "id": "electricitypower:microwave"
+  }
+}

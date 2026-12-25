@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "B": "minecraft:bucket",
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:glass",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "###",
+    "GBC",
+    "#W#"
+  ],
+  "result": {
+    "id": "electricitypower:washing_machine"
+  }
+}

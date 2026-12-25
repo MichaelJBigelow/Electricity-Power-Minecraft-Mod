@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone",
+    "W": "electricitypower:wire"
+  },
+  "pattern": [
+    "CRC",
+    "#W#"
+  ],
+  "result": {
+    "id": "electricitypower:charging_station"
+  }
+}

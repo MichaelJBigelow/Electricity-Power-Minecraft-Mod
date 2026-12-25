@@ -182,6 +182,7 @@ public final class ModGameTests {
         add(tests, "handbook_has_all_texts", HandbookTests::hasAllTexts);
         add(tests, "handbook_uses_the_settings", HandbookTests::usesTheSettings);
         add(tests, "handbook_can_be_used_on_a_server", HandbookTests::canBeUsedOnAServer);
+        add(tests, "handbook_everything_has_a_recipe", HandbookTests::everythingHasARecipe);
         add(tests, "handbook_has_recipe", HandbookTests::hasRecipe);
         add(tests, "handbook_is_given_on_the_first_join", HandbookTests::isGivenOnTheFirstJoin);
         add(tests, "handbook_is_given_only_once", HandbookTests::isGivenOnlyOnce);
@@ -310,6 +311,7 @@ public final class ModGameTests {
         add(tests, "meter_can_be_turned_and_mirrored", PowerMeterTests::canBeTurnedAndMirrored);
         add(tests, "meter_shortens_big_numbers", PowerMeterTests::shortensBigNumbers);
         add(tests, "meter_sends_its_display", PowerMeterTests::sendsItsDisplay);
+        add(tests, "machines_have_recipes", MachineTests::haveRecipes);
         add(tests, "washing_needs_the_start_button", MachineTests::washingNeedsTheStartButton);
         add(tests, "washing_takes_time_per_durability", 300, MachineTests::washingTakesTimePerDurability);
         add(tests, "washing_needs_power_and_detergent", 300, MachineTests::washingNeedsPowerAndDetergent);
@@ -341,6 +343,7 @@ public final class ModGameTests {
         add(tests, "flashlight_light_leaves_the_world_as_it_was", FlashlightTests::lightLeavesTheWorldAsItWas);
         add(tests, "flashlight_blocks_can_be_placed_in_the_light", FlashlightTests::blocksCanBePlacedInTheLight);
         add(tests, "flashlight_left_over_light_goes_away", FlashlightTests::leftOverLightGoesAway);
+        add(tests, "flashlight_has_recipe", FlashlightTests::hasRecipe);
         add(tests, "flashlight_light_cannot_be_obtained", FlashlightTests::lightCannotBeObtained);
         add(tests, "navigation_tablet_right_click_opens_the_map", NavigationTabletTests::rightClickOpensTheMap);
         add(tests, "navigation_tablet_loses_charge_only_while_open", 300, NavigationTabletTests::losesChargeOnlyWhileOpen);
@@ -394,10 +397,39 @@ public final class ModGameTests {
         add(tests, "paintbrush_dialog_chooses_the_facade", PaintbrushTests::dialogChoosesTheFacade);
         add(tests, "paintbrush_has_recipe", PaintbrushTests::hasRecipe);
         add(tests, "turbine_powers_two_lamps", WindTurbineTests::powersTwoLamps);
-        add(tests, "turbine_power_comes_out_at_the_bottom", WindTurbineTests::powerComesOutAtTheBottom);
-        add(tests, "turbine_turns_only_while_connected", WindTurbineTests::turnsOnlyWhileConnected);
-        addAlone(tests, "turbine_supplies_twice_as_much_in_a_thunderstorm", DEFAULT_MAX_TICKS,
-                WindTurbineTests::suppliesTwiceAsMuchInAThunderstorm);
+        add(tests, "turbine_power_comes_out_at_the_bottom",
+                helper -> WindTurbineTests.powerComesOutAtTheBottom(helper, ModBlocks.SMALL_WIND_TURBINE.get()));
+        add(tests, "turbine_turns_only_while_connected",
+                helper -> WindTurbineTests.turnsOnlyWhileConnected(helper, ModBlocks.SMALL_WIND_TURBINE.get()));
+        addAlone(tests, "turbine_supplies_twice_as_much_in_a_thunderstorm", DEFAULT_MAX_TICKS, helper ->
+                WindTurbineTests.suppliesTwiceAsMuchInAThunderstorm(helper, ModBlocks.SMALL_WIND_TURBINE.get(), 20, 3));
+        add(tests, "large_turbine_power_comes_out_at_the_bottom",
+                helper -> WindTurbineTests.powerComesOutAtTheBottom(helper, ModBlocks.LARGE_WIND_TURBINE.get()));
+        add(tests, "large_turbine_turns_only_while_connected",
+                helper -> WindTurbineTests.turnsOnlyWhileConnected(helper, ModBlocks.LARGE_WIND_TURBINE.get()));
+        addAlone(tests, "large_turbine_supplies_twice_as_much_in_a_thunderstorm", DEFAULT_MAX_TICKS, helper ->
+                WindTurbineTests.suppliesTwiceAsMuchInAThunderstorm(helper, ModBlocks.LARGE_WIND_TURBINE.get(), 40, 5));
+        add(tests, "large_turbine_has_two_halves", WindTurbineTests::largeOneHasTwoHalves);
+        add(tests, "large_turbine_breaks_as_one_block", WindTurbineTests::largeOneBreaksAsOneBlock);
+        add(tests, "small_turbine_has_recipe", WindTurbineTests::smallOneHasRecipe);
+        add(tests, "large_turbine_has_recipe", WindTurbineTests::largeOneHasRecipe);
+        add(tests, "reactor_right_click_turns_it_on_and_off", PortableReactorTests::rightClickTurnsItOnAndOff);
+        add(tests, "reactor_powers_all_sides_but_the_front", PortableReactorTests::powersAllSidesButTheFront);
+        add(tests, "reactor_supplies_1000_watts", PortableReactorTests::supplies1000Watts);
+        add(tests, "reactor_hurts_players_nearby", 200, PortableReactorTests::hurtsPlayersNearby);
+        add(tests, "reactor_two_hurt_like_one", PortableReactorTests::twoReactorsHurtLikeOne);
+        add(tests, "reactor_armor_does_not_help", PortableReactorTests::armorDoesNotHelp);
+        add(tests, "reactor_has_death_messages", PortableReactorTests::hasDeathMessages);
+        add(tests, "reactor_has_recipe", PortableReactorTests::hasRecipe);
+        add(tests, "reactor_drops_itself", PortableReactorTests::dropsItself);
+        add(tests, "hazmat_whole_suit_protects", HazmatSuitTests::wholeSuitProtects);
+        add(tests, "hazmat_part_of_the_suit_protects_partly", HazmatSuitTests::partOfTheSuitProtectsPartly);
+        add(tests, "hazmat_wears_out_within_4_blocks", HazmatSuitTests::wearsOutWithin4Blocks);
+        add(tests, "hazmat_does_not_wear_out_at_a_reactor_that_is_off", HazmatSuitTests::doesNotWearOutWhileTheReactorIsOff);
+        add(tests, "hazmat_two_reactors_wear_it_out_like_one", HazmatSuitTests::twoReactorsWearItOutLikeOne);
+        add(tests, "hazmat_breaks", HazmatSuitTests::breaks);
+        add(tests, "hazmat_is_armor", HazmatSuitTests::isArmor);
+        add(tests, "hazmat_has_recipes", HazmatSuitTests::hasRecipes);
         // These change the time and the weather.
         addAlone(tests, "solar_panel_works_by_day", 300, SolarPanelTests::worksByDay);
         addAlone(tests, "solar_panel_needs_a_clear_sky", 20_000, SolarPanelTests::needsAClearSky);

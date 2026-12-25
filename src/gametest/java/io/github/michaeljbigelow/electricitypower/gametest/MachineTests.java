@@ -11,6 +11,7 @@ import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
+import io.github.michaeljbigelow.electricitypower.block.PortableReactorBlock;
 import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.WashingMachineBlockEntity;
@@ -42,9 +43,11 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -235,9 +238,27 @@ final class MachineTests {
         return BlockEntity.loadStatic(blockEntity.getBlockPos(), blockEntity.getBlockState(), tag, helper.getLevel().registryAccess());
     }
 
+    static void haveRecipes(GameTestHelper helper) {
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+        ItemStack copper = new ItemStack(Items.COPPER_INGOT);
+        ItemStack redstone = new ItemStack(Items.REDSTONE);
+        ItemStack glass = new ItemStack(Items.GLASS);
+        ItemStack wire = new ItemStack(ModItems.WIRE.get());
+        FloorLampTests.assertRecipe(helper, CraftingInput.of(3, 3, List.of(iron, iron, iron,
+                glass, new ItemStack(Items.BUCKET), copper, iron, wire, iron)), ModItems.WASHING_MACHINE.get());
+        FloorLampTests.assertRecipe(helper, CraftingInput.of(3, 3, List.of(iron, iron, iron,
+                glass, new ItemStack(Items.GLOWSTONE_DUST), redstone, iron, wire, iron)), ModItems.MICROWAVE.get());
+        FloorLampTests.assertRecipe(helper, CraftingInput.of(3, 2, List.of(copper, redstone, copper, iron, wire, iron)),
+                ModItems.CHARGING_STATION.get());
+        FloorLampTests.assertRecipe(helper, CraftingInput.of(2, 2, List.of(new ItemStack(Items.BONE_MEAL),
+                new ItemStack(Items.DYE.pick(DyeColor.BLUE)), new ItemStack(Items.SLIME_BALL), new ItemStack(Items.GLASS_BOTTLE))),
+                ModItems.WASHING_DETERGENT.get());
+        helper.succeed();
+    }
+
     static void washingMachineTakesOnlyArmorAndDetergent(GameTestHelper helper) {
         for (Item armor : List.of(Items.LEATHER_HELMET, Items.IRON_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.NETHERITE_BOOTS,
-                Items.TURTLE_HELMET, Items.CHAINMAIL_BOOTS)) {
+                Items.TURTLE_HELMET, Items.CHAINMAIL_BOOTS, ModItems.HAZMAT_JACKET.get())) {
             helper.assertTrue(WashingMachineBlockEntity.accepts(WashingMachineBlockEntity.ARMOR_SLOT, new ItemStack(armor)),
                     armor + " is not accepted");
         }
@@ -290,6 +311,8 @@ final class MachineTests {
         blocks.put(toggle.setValue(SwitchBlock.FACING, Direction.UP).setValue(SwitchBlock.ON, true), false);
         blocks.put(ModBlocks.CREATIVE_POWER_SOURCE.get().defaultBlockState(), true);
         blocks.put(ModBlocks.COAL_GENERATOR.get().defaultBlockState(), false);
+        blocks.put(ModBlocks.PORTABLE_REACTOR.get().defaultBlockState(), false);
+        blocks.put(ModBlocks.PORTABLE_REACTOR.get().defaultBlockState().setValue(PortableReactorBlock.LIT, true), true);
         blocks.put(ModBlocks.SMALL_WIND_TURBINE.get().defaultBlockState(), false);
         blocks.put(Blocks.STONE.defaultBlockState(), false);
         NetworkTests.source(helper, source);

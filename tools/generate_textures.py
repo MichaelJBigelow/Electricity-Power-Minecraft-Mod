@@ -45,6 +45,7 @@ BRONZE = {"base": [(62, 46, 40), (67, 50, 43), (57, 42, 37), (71, 53, 46)],
           "light": (98, 76, 64), "dark": (38, 28, 25)}
 BLACK = (20, 20, 22)
 WHITE = (240, 240, 240)
+HAZARD_YELLOW = (232, 184, 32)
 
 LETTERS = {"A": [".#.", "#.#", "###", "#.#", "#.#"],
            "D": ["##.", "#.#", "#.#", "#.#", "##."],
@@ -156,6 +157,243 @@ def generator_front(turn=None):
                 put(image, 4 + column, 12 - level, color)
     for x in (5, 8, 10):  # Grate
         fill(image, x, 7, x, 12, (58, 60, 66))
+    return image
+
+
+def reactor_housing(seed):
+    """Dark steel between two strips with black and yellow stripes."""
+    image = plate(SLATE, seed)
+    for y in (1, 2, 13, 14):
+        for x in range(1, SIZE - 1):
+            put(image, x, y, HAZARD_YELLOW if (x + y) % 4 < 2 else BLACK)
+    return image
+
+
+def reactor_side():
+    image = reactor_housing(seed=221)
+    image.alpha_composite(marker(COPPER, WHITE))
+    return image
+
+
+def reactor_top():
+    image = plate(SLATE, seed=222)
+    rivets(image, SLATE["light"], inset=1)
+    image.alpha_composite(marker(COPPER, WHITE))
+    return image
+
+
+REACTOR_SIZE = 32  # Twice as many pixels as usual, so that the window is round.
+
+
+def reactor_front(turn=None):
+    """A round window with the sign for radiation. While the reactor runs, turn goes from 0 to 1 for one pulse of its glow."""
+    image = reactor_housing(seed=223).resize((REACTOR_SIZE, REACTOR_SIZE), Image.Resampling.NEAREST)
+    middle = (REACTOR_SIZE - 1) / 2
+    pulse = 0 if turn is None else 0.5 - 0.5 * math.cos(2 * math.pi * turn)
+    for y in range(REACTOR_SIZE):
+        for x in range(REACTOR_SIZE):
+            dx, dy = x - middle, y - middle
+            radius = math.hypot(dx, dy)
+            if radius >= 12:
+                continue
+            # Three blades, one of them at the bottom
+            angle = math.degrees(math.atan2(dy, dx)) % 120
+            is_sign = radius < 1.8 or 3.2 < radius < 8.6 and 0 <= (angle - 90 + 30) % 120 < 60
+            if radius >= 10.4:
+                color = STEEL["light"] if dx + dy < 0 else STEEL["dark"]
+            elif turn is None:
+                color = (150, 128, 34) if is_sign else (28, 34, 30)
+            elif is_sign:
+                color = (18, 44, 20)
+            else:
+                strength = (1 - radius / 14) * (0.75 + 0.25 * pulse)
+                color = tuple(round(low + (high - low) * strength) for low, high in zip((26, 120, 34), (206, 255, 150)))
+            put(image, x, y, color)
+    return image
+
+
+RUBBER = {"base": [(236, 194, 44), (231, 188, 39), (240, 200, 51)], "light": (255, 226, 108), "dark": (178, 134, 24)}
+VISOR = {"base": [(44, 58, 66)], "light": (142, 180, 194), "dark": (26, 34, 40)}
+TAPE = {"base": [(168, 172, 178)], "light": (206, 210, 214), "dark": (112, 116, 124)}
+GLOVE = {"base": [(44, 46, 52), (40, 42, 48)], "light": (74, 78, 86), "dark": (24, 25, 29)}
+
+
+def unfold(image, corner, size, paint, seed):
+    """Paints the six sides of a box where the models of the game look for them. paint gets the name of a side, a pixel on it
+    and its size, and returns a material and which of its colors to use, or None to leave the pixel out."""
+    rng = random.Random(seed)
+    (u, v), (width, height, depth) = corner, size
+    sides = {"top": (depth, 0, width, depth), "bottom": (depth + width, 0, width, depth), "right": (0, depth, depth, height),
+             "front": (depth, depth, width, height), "left": (depth + width, depth, depth, height),
+             "back": (2 * depth + width, depth, width, height)}
+    for side, (left, top, columns, rows) in sides.items():
+        for y in range(rows):
+            for x in range(columns):
+                painted = paint(side, x, y, columns, rows)
+                if painted:
+                    material, shade = painted
+                    put(image, u + left + x, v + top + y, rng.choice(material["base"]) if shade == "base" else material[shade])
+
+
+def hazmat_cloth(x, y, columns, rows):
+    """Yellow rubber with a light upper edge, and a seam at the lower one."""
+    return RUBBER, "light" if y == 0 and rows > 2 else "dark" if y == rows - 1 and rows > 2 else "base"
+
+
+def hazmat_hood(side, x, y, columns, rows):
+    if side == "bottom":
+        return None
+    if side == "front":
+        inside = 1 <= x <= columns - 2
+        if inside and 2 <= y <= 4:
+            return VISOR, "light" if x + y in (4, 5) else "dark" if y == 2 else "base"
+        if y in (1, 5) or not inside and 2 <= y <= 4:
+            return GLOVE, "base"
+        if y >= 6 and abs(x - (columns - 1) / 2) < 1.5:  # The filter that the player breathes through
+            return TAPE, "light" if y == 6 else "dark"
+    return hazmat_cloth(x, y, columns, rows)
+
+
+def hazmat_jacket(side, x, y, columns, rows):
+    if side == "front" and y < rows - 2 and x in (columns // 2 - 1, columns // 2):  # The zipper, and its cover
+        return (TAPE, "dark" if y % 2 else "base") if x == columns // 2 else (RUBBER, "dark")
+    if side == "front" and rows >= 12 and 3 <= y <= 4 and columns - 3 <= x <= columns - 2:  # A badge
+        return GLOVE, "dark"
+    if side == "back" and 2 <= y <= rows - 5 and 2 <= x <= columns - 3:  # The air tank
+        return TAPE, "light" if x == 2 else "dark" if x == columns - 3 or y == rows - 5 else "base"
+    if side not in ("top", "bottom") and y == rows - 2:
+        return GLOVE, "base"
+    return hazmat_cloth(x, y, columns, rows)
+
+
+def hazmat_sleeve(side, x, y, columns, rows):
+    glove = max(1, rows // 4)
+    if side == "bottom" or side != "top" and y >= rows - glove:
+        return GLOVE, "light" if side != "bottom" and y == rows - glove and rows > 6 else "base"
+    if side != "top" and y == rows - glove - 1:
+        return TAPE, "base"
+    return hazmat_cloth(x, y, columns, rows)
+
+
+def hazmat_leg(side, x, y, columns, rows):
+    if side == "bottom":
+        return RUBBER, "dark"
+    if side == "front" and rows >= 12 and 4 <= y <= 6 and 0 < x < columns - 1:  # The knee
+        return RUBBER, "dark" if y == 6 else "light"
+    return hazmat_cloth(x, y, columns, rows)
+
+
+def hazmat_waist(side, x, y, columns, rows):
+    if side in ("top", "bottom") or y < rows - 5:
+        return None
+    return (GLOVE, "base") if y == rows - 5 else (RUBBER, "base")
+
+
+def hazmat_boot(side, x, y, columns, rows):
+    if side == "top" and rows > 3 or side not in ("top", "bottom") and y < rows - 5:
+        return None
+    if side not in ("top", "bottom") and rows > 1 and y == rows - 5:
+        return TAPE, "base"
+    return GLOVE, "dark" if side == "bottom" or rows > 1 and y == rows - 1 else "base"
+
+
+def hazmat_suit():
+    """The hood, the jacket and the boots on a player."""
+    image = Image.new("RGBA", (64, 32))
+    unfold(image, (0, 0), (8, 8, 8), hazmat_hood, seed=231)
+    unfold(image, (16, 16), (8, 12, 4), hazmat_jacket, seed=232)
+    unfold(image, (40, 16), (4, 12, 4), hazmat_sleeve, seed=233)
+    unfold(image, (0, 16), (4, 12, 4), hazmat_boot, seed=234)
+    return image
+
+
+def hazmat_suit_pants():
+    """The pants on a player. They are thinner than the rest, so the game wants them in a picture of their own."""
+    image = Image.new("RGBA", (64, 32))
+    unfold(image, (0, 16), (4, 12, 4), hazmat_leg, seed=235)
+    unfold(image, (16, 16), (8, 12, 4), hazmat_waist, seed=236)
+    return image
+
+
+def hazmat_suit_baby():
+    """All parts on a small mob, for example a zombie that has picked them up."""
+    image = Image.new("RGBA", (64, 64))
+    unfold(image, (0, 0), (9, 8, 8), hazmat_hood, seed=237)
+    unfold(image, (0, 17), (6, 5, 3), hazmat_jacket, seed=238)
+    for corner in ((30, 17), (30, 25)):
+        unfold(image, corner, (2, 5, 3), hazmat_sleeve, seed=239)
+    for corner in ((18, 17), (18, 24)):
+        unfold(image, corner, (3, 4, 3), hazmat_leg, seed=240)
+    for corner in ((0, 25), (0, 29)):
+        unfold(image, corner, (3, 1, 3), hazmat_boot, seed=241)
+    unfold(image, (0, 36), (6, 2, 3), hazmat_waist, seed=242)
+    return image
+
+
+HAZMAT_ICONS = {
+    "hood": ["....oooooooo....",
+             "...olllyyyyyo...",
+             "..ollyyyyyyydo..",
+             "..olyyyyyyyydo..",
+             "..oggggggggggo..",
+             "..ogvvwwvvvvgo..",
+             "..ogvwwvvvvvgo..",
+             "..ogwwvvvvvvgo..",
+             "..oggggggggggo..",
+             "..olyyttttyydo..",
+             "..olyytTTtyydo..",
+             "...oyyyttyydo...",
+             "....oooooooo...."],
+    "jacket": ["..oooo....oooo..",
+               ".ollyyooooyyydo.",
+               "ollyyyyyyyyyyydo",
+               "olyyyyydtyyyyydo",
+               "olyyyyydTybbyydo",
+               "olyoyyydtybboydo",
+               "otoolyydTyydooto",
+               "ogoolyydtyydoogo",
+               ".o.olyydTyydo.o.",
+               "...olyydtyydo...",
+               "...oggggggggo...",
+               "...olyydtyddo...",
+               "....oooooooo...."],
+    "pants": ["..oooooooooooo..",
+              "..oggggggggggo..",
+              "..ollyyyyyyydo..",
+              "..olyyyyyyyydo..",
+              "..olyyydoyyydo..",
+              "..olyydooyyydo..",
+              "..olyydooyyydo..",
+              "..ollldoollldo..",
+              "..oddddooddddo..",
+              "..olyydooyyydo..",
+              "..olyydooyyydo..",
+              "..olyydooyyydo..",
+              "..oddddooddddo..",
+              "..oooooooooooo.."],
+    "boots": ["..ooooo..ooooo..",
+              "..olydo..olydo..",
+              "..ottTo..ottTo..",
+              "..ohggo..ohggo..",
+              "..ohggo..ohggo..",
+              ".oohggo..ohggoo.",
+              "ohhgggo..ogggggo",
+              "oggggbo..ogggbbo",
+              "ooooooo..ooooooo"],
+}
+
+
+def hazmat_icon(part):
+    colors = {"o": (52, 38, 12), "y": RUBBER["base"][0], "l": RUBBER["light"], "d": RUBBER["dark"], "g": GLOVE["base"][0],
+              "h": GLOVE["light"], "b": GLOVE["dark"], "v": VISOR["base"][0], "w": VISOR["light"], "t": TAPE["base"][0],
+              "T": TAPE["dark"]}
+    image = Image.new("RGBA", (SIZE, SIZE))
+    rows = HAZMAT_ICONS[part]
+    top = (SIZE - len(rows)) // 2
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            if cell != ".":
+                put(image, x, top + y, colors[cell])
     return image
 
 
@@ -1670,6 +1908,45 @@ def turbine_blades():
     return image
 
 
+def large_turbine_blades():
+    """Like the blades of the small turbine: the hub in the first eight rows, a blade below it."""
+    image = Image.new("RGBA", (32, 32))
+    rng = random.Random(82)
+    fill(image, 0, 0, 15, 7, COPPER["base"][1])
+    fill(image, 4, 0, 11, 0, COPPER["light"])
+    fill(image, 0, 7, 15, 7, COPPER["dark"])
+    for y in range(8, 23):
+        for x in range(8):
+            put(image, x, y, rng.choice(ENAMEL["base"]))
+    fill(image, 0, 8, 0, 22, ENAMEL["dark"])
+    fill(image, 4, 8, 4, 22, ENAMEL["dark"])
+    for y in (18, 19, 21, 22):  # Two red stripes at the tip
+        fill(image, 0, y, 7, y, (206, 60, 48))
+    return image
+
+
+def large_turbine_icon():
+    """Longer blades and a thicker pole than on the icon of the small turbine."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 7, 5, 8, 14, STEEL["base"][0])
+    fill(image, 9, 5, 9, 14, STEEL["dark"])
+    fill(image, 4, 14, 12, 15, STEEL["dark"])
+    fill(image, 4, 14, 12, 14, STEEL["light"])
+    for y in range(4):
+        put(image, 7, y, ENAMEL["base"][0])
+        put(image, 8, y, ENAMEL["dark"])
+    for step in range(6):
+        y = 6 + (step + 1) // 2
+        for x in (5 - step, 10 + step):
+            put(image, x, y, ENAMEL["base"][0])
+            put(image, x, y + 1, ENAMEL["dark"])
+    for x, y in ((7, 0), (8, 0), (0, 9), (0, 10), (15, 9), (15, 10)):
+        put(image, x, y, (206, 60, 48))
+    fill(image, 6, 4, 9, 6, COPPER["base"][1])
+    fill(image, 6, 4, 9, 4, COPPER["light"])
+    return image
+
+
 def turbine_icon():
     image = Image.new("RGBA", (SIZE, SIZE))
     fill(image, 7, 6, 8, 14, STEEL["base"][0])
@@ -2192,6 +2469,10 @@ BLOCK_TEXTURES = {
     "coal_generator_top": generator_top,
     "coal_generator_front": generator_front,
     "coal_generator_front_on": lambda: animation(generator_front, frames=16),
+    "portable_reactor_side": reactor_side,
+    "portable_reactor_top": reactor_top,
+    "portable_reactor_front": reactor_front,
+    "portable_reactor_front_on": lambda: animation(reactor_front, frames=16, size=REACTOR_SIZE),
     "booster_side": booster_side,
     "booster_front": lambda: gate_side(outline=WHITE),
     "booster_back": lambda: gate_side(outline=BLACK),
@@ -2329,7 +2610,8 @@ BLOCK_TEXTURES = {
 # Every picture with a marker that belongs to a face which the Config Tool can change. FaceWiringModel finds them by the name.
 BLOCK_TEXTURES |= {f"{name}_blank": lambda draw=BLOCK_TEXTURES[name]: without_marker(draw) for name in (
     "switch_side", "dimmer_switch_side", "automatic_timer_side", "outlet_side", "doorbell_end", "power_bank_side",
-    "charging_station_bottom", "coal_generator_side", "coal_generator_top", "redstone_relay_end", "booster_front", "booster_back",
+    "charging_station_bottom", "coal_generator_side", "coal_generator_top", "portable_reactor_side",
+    "portable_reactor_top", "redstone_relay_end", "booster_front", "booster_back",
     "gate_front", "gate_side", "uv_light_top", "recessed_light_side", "recessed_light_top",
     "teleporter_side", "teleporter_bottom")}
 BLOCK_TEXTURES["creative_power_source_blank"] = lambda: creative_power_source(connected=False)
@@ -2341,7 +2623,12 @@ ITEM_TEXTURES = {
     "paintbrush": paintbrush,
     "config_tool": config_tool,
     "handbook": handbook,
+    "hazmat_hood": lambda: hazmat_icon("hood"),
+    "hazmat_jacket": lambda: hazmat_icon("jacket"),
+    "hazmat_pants": lambda: hazmat_icon("pants"),
+    "hazmat_boots": lambda: hazmat_icon("boots"),
     "small_wind_turbine": turbine_icon,
+    "large_wind_turbine": large_turbine_icon,
     "floor_lamp": floor_lamp_icon,
     "ceiling_fan": ceiling_fan_icon,
     "washing_detergent": washing_detergent,
@@ -2375,6 +2662,7 @@ for number, (video, label) in enumerate(VHS_TAPES.items()):
 
 ENTITY_TEXTURES = {
     "small_wind_turbine_blades": turbine_blades,
+    "large_wind_turbine_blades": large_turbine_blades,
     "ceiling_fan_blades": ceiling_fan_blades,
 }
 
@@ -2444,6 +2732,9 @@ FOLDERS = {
     "block": BLOCK_TEXTURES,
     "item": ITEM_TEXTURES,
     "entity": ENTITY_TEXTURES,
+    "entity/equipment/humanoid": {"hazmat": hazmat_suit},
+    "entity/equipment/humanoid_leggings": {"hazmat": hazmat_suit_pants},
+    "entity/equipment/humanoid_baby": {"hazmat": hazmat_suit_baby},
     "gui/container": DIALOG_TEXTURES,
     "gui/sprites/container/slot": SLOT_TEXTURES,
     "gui/sprites/container/coal_generator": COAL_GENERATOR_TEXTURES,
@@ -2456,6 +2747,7 @@ FOLDERS = {
 # Animated block textures, and for how many game ticks every frame is shown.
 FRAME_TIMES = {
     "coal_generator_front_on": 2,
+    "portable_reactor_front_on": 3,
     "washing_machine_front_on": 2,
     "microwave_front_on": 4,
     "vintage_tv_screen_on": 2,

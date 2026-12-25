@@ -4,8 +4,8 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.CeilingFanBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
-import io.github.michaeljbigelow.electricitypower.block.SmallWindTurbineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.WindTurbineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModMenuTypes;
@@ -41,8 +41,10 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.TELEPORTER, TeleporterScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOT_LAWNMOWER, RobotLawnmowerScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOTIC_VACUUM, RoboticVacuumScreen::new);
-        RENDERERS.<SmallWindTurbineBlockEntity, SmallWindTurbineRenderer.State>registerRenderer(
-                ModBlockEntityTypes.SMALL_WIND_TURBINE, SmallWindTurbineRenderer::new);
+        RENDERERS.<WindTurbineBlockEntity, WindTurbineRenderer.State>registerRenderer(ModBlockEntityTypes.SMALL_WIND_TURBINE,
+                context -> new WindTurbineRenderer(WindTurbineRenderer.Size.SMALL, context));
+        RENDERERS.<WindTurbineBlockEntity, WindTurbineRenderer.State>registerRenderer(ModBlockEntityTypes.LARGE_WIND_TURBINE,
+                context -> new WindTurbineRenderer(WindTurbineRenderer.Size.LARGE, context));
         RENDERERS.<CeilingFanBlockEntity, CeilingFanRenderer.State>registerRenderer(
                 ModBlockEntityTypes.CEILING_FAN, CeilingFanRenderer::new);
         RENDERERS.<PowerMeterBlockEntity, PowerMeterRenderer.State>registerRenderer(
@@ -64,7 +66,8 @@ public final class ModScreensAndRenderers {
         RENDERERS.register(modEventBus);
         ENTITY_RENDERERS.register(modEventBus);
         modEventBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> {
-            event.registerLayerDefinition(SmallWindTurbineRenderer.BLADES, SmallWindTurbineRenderer::createBlades);
+            event.registerLayerDefinition(WindTurbineRenderer.Size.SMALL.blades, WindTurbineRenderer::createSmallBlades);
+            event.registerLayerDefinition(WindTurbineRenderer.Size.LARGE.blades, WindTurbineRenderer::createLargeBlades);
             event.registerLayerDefinition(CeilingFanRenderer.BLADES, CeilingFanRenderer::createBlades);
         });
         FaceWiringModel.register(modEventBus);
