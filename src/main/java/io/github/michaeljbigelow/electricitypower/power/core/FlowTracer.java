@@ -2,19 +2,24 @@ package io.github.michaeljbigelow.electricitypower.power.core;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongHeapPriorityQueue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.IntUnaryOperator;
 
 /**
  * Works out how many watts flow through single nodes, for the Power Meter.
  *
  * <p>Every source of a circuit covers the same part of its supply, and its power takes the shortest way to each appliance.
  * Equally short ways share it. See the rule about the power flow in {@code docs/power-network.md}.
+ *
+ * <p>A {@link FlowGraph} makes the circuit smaller first, because this looks for the ways of one source after the other.
  *
  * <p>The nodes have the same numbers as in the {@link CircuitBuilder}.
  */
@@ -35,6 +40,21 @@ final class FlowTracer {
         /** The receivers of each appliance, by its position. */
         final Long2ObjectMap<Appliance> appliances = new Long2ObjectOpenHashMap<>();
         boolean isUnlimited;
+
+        void addTo(FlowGraph graph) {
+            meters.forEach(graph::addMeter);
+            // One at several receivers takes the same from each of them.
+            appliances.values().forEach(appliance ->
+                    appliance.receivers.forEach(number -> graph.addLoad(number, appliance.load / appliance.receivers.size())));
+            for (int i = 0; i < sources.size(); i++) {
+                graph.addSource(sources.getInt(i), weight(supplies.get(i)));
+            }
+        }
+
+        /** The share of a source compared to the others. Next to an unlimited one, all others do not matter. */
+        private double weight(double supply) {
+            return !isUnlimited ? supply : Double.isInfinite(supply) ? 1 : 0;
+        }
     }
 
     private static final class Appliance {
@@ -87,13 +107,27 @@ final class FlowTracer {
         return circuits.computeIfAbsent(circuit, key -> new CircuitParts());
     }
 
-    /** Passes the number of every meter and the watts that flow through it to {@code result}. */
-    void trace(int nodeCount, FlowConsumer result) {
+    /**
+     * Passes the number of every meter and the watts that flow through it to {@code result}. Can only be called once.
+     *
+     * @param circuitOf returns the number of the circuit of a node
+     */
+    void trace(int nodeCount, IntUnaryOperator circuitOf, FlowConsumer result) {
         makeRoomFor(nodeCount);
-        Calculation calculation = new Calculation();
+        circuits.values().removeIf(circuit -> circuit.meters.isEmpty());
+        FlowGraph graph = new FlowGraph(targets);
+        for (int node = 0; node < nodeCount; node++) {
+            if (circuits.containsKey(circuitOf.applyAsInt(node))) {
+                graph.add(node);
+            }
+        }
+        circuits.values().forEach(circuit -> circuit.addTo(graph));
+        graph.simplify();
+        Calculation calculation = new Calculation(graph, targets.size());
+        calculation.run();
         for (CircuitParts circuit : circuits.values()) {
-            if (!circuit.meters.isEmpty()) {
-                calculation.run(circuit, result);
+            for (int meter : circuit.meters) {
+                result.accept(meter, calculation.flow(meter));
             }
         }
     }
@@ -103,64 +137,60 @@ final class FlowTracer {
         void accept(int number, long watts);
     }
 
-    /** Everything that is worked out about the nodes. No node is in two circuits, so all circuits share the arrays. */
-    private final class Calculation {
-        /** What the appliances at each receiver use. One at several receivers takes the same from each of them. */
-        private final double[] loads = new double[targets.size()];
+    /** Everything that is worked out about the nodes. No node is in two circuits, so all circuits are worked out together. */
+    private static final class Calculation {
+        private final FlowGraph graph;
         /** For each node, the weights of all sources that reach it, and how many these are. */
-        private final double[] reachingWeights = new double[targets.size()];
-        private final int[] reachingSources = new int[targets.size()];
+        private final double[] reachingWeights;
+        private final int[] reachingSources;
 
         /** How far each node is from the current source. */
-        private final int[] distances = new int[targets.size()];
-        /** From how many nodes the shortest ways from the current source lead into each node. */
-        private final int[] waysIn = new int[targets.size()];
+        private final int[] distances;
+        /** Through how many connections the shortest ways from the current source lead into each node. */
+        private final int[] waysIn;
         /** The nodes that the current source reaches, the closest ones first. */
         private final IntArrayList reached = new IntArrayList();
+        /** The nodes to go on from that were found through a connection of length 1. The closest ones come first on their own. */
+        private final IntArrayFIFOQueue waiting = new IntArrayFIFOQueue();
+        /** The same for longer connections, with the distance in the upper half. */
+        private final LongHeapPriorityQueue waitingFar = new LongHeapPriorityQueue();
 
-        /** What flows through each node, and through a meter towards {@link #forward}. */
-        private final double[] throughput = new double[targets.size()];
-        private final double[] netFlow = new double[targets.size()];
-        /** For each meter, one of the two nodes next to it, so that power in opposite directions cancels out. */
-        private final int[] forward = new int[targets.size()];
+        private final double[] throughput;
+        /** What leaves each node through its first connection, minus what leaves through the others. */
+        private final double[] netFlow;
 
-        Calculation() {
+        Calculation(FlowGraph graph, int nodeCount) {
+            this.graph = graph;
+            reachingWeights = new double[nodeCount];
+            reachingSources = new int[nodeCount];
+            distances = new int[nodeCount];
             Arrays.fill(distances, NOT_REACHED);
-            Arrays.fill(forward, NOT_REACHED);
+            waysIn = new int[nodeCount];
+            throughput = new double[nodeCount];
+            netFlow = new double[nodeCount];
         }
 
-        void run(CircuitParts circuit, FlowConsumer result) {
-            for (Appliance appliance : circuit.appliances.values()) {
-                for (int receiver : appliance.receivers) {
-                    loads[receiver] += appliance.load / appliance.receivers.size();
+        void run() {
+            IntList sources = graph.sources();
+            for (int source : sources) {
+                findWays(source);
+                for (int i = 0; i < reached.size(); i++) {
+                    int node = reached.getInt(i);
+                    reachingWeights[node] += graph.weight(source);
+                    reachingSources[node] += graph.sourceCount(source);
                 }
             }
-            if (!circuit.appliances.isEmpty()) {
-                for (int i = 0; i < circuit.sources.size(); i++) {
-                    findWays(circuit.sources.getInt(i));
-                    for (int j = 0; j < reached.size(); j++) {
-                        int node = reached.getInt(j);
-                        reachingWeights[node] += weight(circuit, i);
-                        reachingSources[node]++;
-                    }
-                }
-                for (int i = 0; i < circuit.sources.size(); i++) {
-                    findWays(circuit.sources.getInt(i));
-                    followBack(weight(circuit, i));
-                }
-            }
-            for (int meter : circuit.meters) {
-                result.accept(meter, Math.round(Math.abs(netFlow[meter]) + ROUNDING_ERROR));
+            for (int source : sources) {
+                findWays(source);
+                followBack(source);
             }
         }
 
-        /** The share of a source compared to the others. Next to an unlimited one, all others do not matter. */
-        private static double weight(CircuitParts circuit, int source) {
-            double supply = circuit.supplies.get(source);
-            return !circuit.isUnlimited ? supply : Double.isInfinite(supply) ? 1 : 0;
+        long flow(int meter) {
+            return Math.round(Math.abs(netFlow[meter]) + ROUNDING_ERROR);
         }
 
-        /** Finds the shortest ways from a source to all nodes. */
+        /** Finds the shortest ways from a node with sources to all nodes. */
         private void findWays(int source) {
             for (int i = 0; i < reached.size(); i++) {
                 int node = reached.getInt(i);
@@ -169,44 +199,67 @@ final class FlowTracer {
                 throughput[node] = 0;
             }
             reached.clear();
-            reached.add(source);
             distances[source] = 0;
-            for (int i = 0; i < reached.size(); i++) {
-                int node = reached.getInt(i);
-                IntArrayList nodeTargets = targets.get(node);
-                for (int j = 0; j < nodeTargets.size(); j++) {
-                    int next = nodeTargets.getInt(j);
-                    if (distances[next] == NOT_REACHED) {
-                        distances[next] = distances[node] + 1;
-                        reached.add(next);
-                    }
-                    if (distances[next] == distances[node] + 1) {
+            waiting.enqueue(source);
+            for (int node = nextWaiting(); node != FlowGraph.NONE; node = nextWaiting()) {
+                reached.add(node);
+                IntArrayList nodeTargets = graph.targets(node);
+                IntArrayList nodeLengths = graph.lengths(node);
+                for (int i = 0; i < nodeTargets.size(); i++) {
+                    int next = nodeTargets.getInt(i);
+                    int length = nodeLengths.getInt(i);
+                    int distance = distances[node] + length;
+                    if (distances[next] == NOT_REACHED || distance < distances[next]) {
+                        distances[next] = distance;
+                        waysIn[next] = 1;
+                        if (length == 1) {
+                            waiting.enqueue(next);
+                        } else {
+                            waitingFar.enqueue((long) distance << Integer.SIZE | next);
+                        }
+                    } else if (distance == distances[next]) {
                         waysIn[next]++;
                     }
                 }
             }
         }
 
+        /** Takes out the closest node to go on from, or returns {@link FlowGraph#NONE}. */
+        private int nextWaiting() {
+            while (!waitingFar.isEmpty()) {
+                long far = waitingFar.firstLong();
+                int distance = (int) (far >> Integer.SIZE);
+                if (!waiting.isEmpty() && distances[waiting.firstInt()] <= distance) {
+                    break;
+                }
+                waitingFar.dequeueLong();
+                // Otherwise, there was a shorter way.
+                if (distances[(int) far] == distance) {
+                    return (int) far;
+                }
+            }
+            return waiting.isEmpty() ? FlowGraph.NONE : waiting.dequeueInt();
+        }
+
         /** Adds up what the source delivers, from the most distant nodes back to the source. */
-        private void followBack(double weight) {
+        private void followBack(int source) {
             for (int i = reached.size() - 1; i >= 0; i--) {
                 int node = reached.getInt(i);
                 // Sources without any supply share the load if there are no others.
-                double share = reachingWeights[node] > 0 ? weight / reachingWeights[node] : 1.0 / reachingSources[node];
+                double share = reachingWeights[node] > 0
+                        ? graph.weight(source) / reachingWeights[node] : (double) graph.sourceCount(source) / reachingSources[node];
                 double passedOn = 0;
-                IntArrayList nodeTargets = targets.get(node);
+                IntArrayList nodeTargets = graph.targets(node);
+                IntArrayList nodeLengths = graph.lengths(node);
                 for (int j = 0; j < nodeTargets.size(); j++) {
                     int next = nodeTargets.getInt(j);
-                    if (distances[next] == distances[node] + 1) {
+                    if (distances[next] == distances[node] + nodeLengths.getInt(j)) {
                         double flow = throughput[next] / waysIn[next];
                         passedOn += flow;
-                        if (forward[node] == NOT_REACHED) {
-                            forward[node] = next;
-                        }
-                        netFlow[node] += forward[node] == next ? flow : -flow;
+                        netFlow[node] += j == 0 ? flow : -flow;
                     }
                 }
-                throughput[node] = passedOn + loads[node] * share;
+                throughput[node] = passedOn + graph.load(node) * share;
             }
         }
     }

@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 
 /** The watts that flow through a meter. */
 class FlowTest {
+    private static final Face[] SIDES = {Face.NORTH, Face.SOUTH, Face.WEST, Face.EAST};
+
     /** A wire or a meter: power flows between all of the given sides. */
     private static TestNetwork cable(TestNetwork network, long pos, Face... ends) {
         return network.put(pos, NodeDescriptor.conductor(Face.mask(ends), Face.mask(ends)));
@@ -173,6 +175,66 @@ class FlowTest {
         Evaluation result = network.evaluateFlows(at(1), at(11));
         assertEquals(40, result.flow(at(1)));
         assertEquals(70, result.flow(at(11)));
+    }
+
+    /** Power gets out at the front of an outlet, but not in. So one way of this loop has a direction, and the other has none. */
+    @Test
+    void outletWithoutApplianceInALoop() {
+        // The order in which the nodes are looked at depends on where they are.
+        for (int x = 0; x < 50; x++) {
+            TestNetwork network = cablesEast(new TestNetwork().source(at(x), 100), x + 1, x + 1).booster(at(x + 2), Face.EAST)
+                    .passingOutlet(at(x + 3), Face.EAST);
+            cable(network, at(x + 3, 0, -1), Face.SOUTH, Face.EAST);
+            cable(network, at(x + 4, 0, -1), Face.WEST, Face.SOUTH);
+            cable(network, at(x + 4), Face.WEST, Face.NORTH, Face.EAST);
+            cablesEast(network, x + 5, x + 5).outlet(at(x + 6), 50);
+            Evaluation result = network.evaluateFlows(at(x + 1), at(x + 5));
+            assertEquals(50, result.flow(at(x + 1)));
+            assertEquals(50, result.flow(at(x + 5)));
+        }
+    }
+
+    /** Small networks with loops, branches, dead ends and boosters. */
+    @Test
+    void followsTheRuleInRandomNetworks() {
+        Random random = new Random(7);
+        int flowing = 0;
+        for (int i = 0; i < 4000; i++) {
+            // Some are full of loops, others mostly have single lines.
+            int lines = random.nextInt(8);
+            TestNetwork network = new TestNetwork();
+            List<Long> sources = new ArrayList<>();
+            LongList meters = new LongArrayList();
+            for (int x = 0; x < 6; x++) {
+                for (int z = 0; z < 6; z++) {
+                    long pos = at(x, 0, z);
+                    Face face = SIDES[random.nextInt(SIDES.length)];
+                    Face other = SIDES[random.nextInt(SIDES.length)];
+                    switch (random.nextInt(20)) {
+                        case 0 -> {
+                            sources.add(pos);
+                            network.source(pos, 1 + random.nextInt(200));
+                        }
+                        case 1, 2 -> network.passingOutlet(pos, face).appliance(pos, pos, 1 + random.nextInt(100));
+                        // Nothing is plugged in. Power gets out at the front of an outlet, but not in.
+                        case 6, 7 -> network.passingOutlet(pos, face);
+                        case 3 -> network.booster(pos, face);
+                        case 4, 5 -> {
+                            meters.add(pos);
+                            cable(network, pos, face, other);
+                        }
+                        default -> cable(network, pos, random.nextInt(8) < lines ? new Face[] {face, other} : SIDES);
+                    }
+                }
+            }
+            Evaluation result = network.evaluateFlows(meters.toLongArray());
+            for (long meter : meters) {
+                long expected = ReferenceEvaluator.flow(network, sources, meter);
+                assertEquals(expected, result.flow(meter), "network " + i + ", meter at " + meter);
+                flowing += expected > 0 ? 1 : 0;
+            }
+        }
+        assertTrue(flowing > 500, "only " + flowing + " meters show anything");
     }
 
     @Test

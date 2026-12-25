@@ -69,5 +69,6 @@ public final class ModScreensAndRenderers {
         });
         FaceWiringModel.register(modEventBus);
         WirePreview.register(NeoForge.EVENT_BUS);
+        WireToolEscKey.register(NeoForge.EVENT_BUS);
     }
 }

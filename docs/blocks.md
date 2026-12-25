@@ -72,7 +72,7 @@ With the **Wire Tool**, you pick the two ends of a line, and it places all the w
 2. Look at the side of the second block, for example an outlet. You see the wires before they are there: **green** if the line can be built, **red** if it cannot. The reason and the number of wires are above the hotbar.
 3. Right-click to build the line.
 
-To start over, sneak and right-click.
+To start over, press Esc, or sneak and right-click. Esc only opens the game menu if there is no line to cancel.
 
 - It makes no difference which end you click first.
 - It uses the Wires and Corner Wires in your inventory. It does not matter which of the two you have, because they can be crafted into each other. In creative mode, you need none.
@@ -138,7 +138,7 @@ With the **Paintbrush**, you change which vanilla block a [wired copy](wired-blo
 
 ### In the code
 
-`StraightWiringBlock`, `CornerWiringBlock` and `JunctionWiringBlock` decide which sides are connected, and which block state has its ends on certain sides. `WiringBlock` does the rest: it finds the sides for a new block and turns placed ones. `BoosterBlock` is a straight one with a direction. `WirePlan` in the `wiring` package decides where the Wire Tool puts its wires, and `WireRoute` finds the way. The client draws the same plan as a preview. `WiringBlock.Form` decides whether the block is a thin wire, a full cube or a [copy of a vanilla block](wired-blocks.md). The two are independent of each other:
+`StraightWiringBlock`, `CornerWiringBlock` and `JunctionWiringBlock` decide which sides are connected, and which block state has its ends on certain sides. `WiringBlock` does the rest: it finds the sides for a new block and turns placed ones. `BoosterBlock` is a straight one with a direction. `WirePlan` in the `wiring` package decides where the Wire Tool puts its wires, and `WireRoute` finds the way. The client draws the same plan as a preview. `WireToolEscKey` notices the Esc key and sends a `CancelWirePayload`. `WiringBlock.Form` decides whether the block is a thin wire, a full cube or a [copy of a vanilla block](wired-blocks.md). The two are independent of each other:
 
 ```java
 properties -> new CornerWiringBlock(WiringBlock.Form.WIRE, properties)         // the Corner Wire

@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.WiringBlock;
+import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
 import io.github.michaeljbigelow.electricitypower.power.Faces;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import io.github.michaeljbigelow.electricitypower.registry.ModDataComponents;
@@ -15,6 +16,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -261,6 +263,22 @@ final class WireToolTests {
         helper.succeed();
     }
 
+    /** The player picks one side, travels far away and clicks again. The first block must not be loaded because of that. */
+    static void doesNotLoadTheChunkOfAFarAwayStart(GameTestHelper helper) {
+        placeGeneratorAndOutlet(helper);
+        Player player = player(helper, 20, 0);
+        BlockPos far = helper.absolutePos(GENERATOR).east(20_000);
+        helper.assertFalse(helper.getLevel().isLoaded(far), "The chunk is loaded before the click");
+        WireEnd start = new WireEnd(GlobalPos.of(helper.getLevel().dimension(), far), Direction.EAST);
+        player.getMainHandItem().set(ModDataComponents.WIRE_START.get(), start);
+        click(helper, player, OUTLET, Direction.WEST);
+        helper.assertFalse(helper.getLevel().isLoaded(far), "The click loads the chunk");
+        helper.assertTrue(hasStart(player), "The first side is not picked any more");
+        helper.assertValueEqual(WirePlan.create(helper.getLevel(), player, start, end(helper, OUTLET, Direction.WEST)).problem(),
+                WirePlan.Problem.TOO_FAR, "problem");
+        helper.succeed();
+    }
+
     static void picksNothingWhereNoWireConnects(GameTestHelper helper) {
         placeGeneratorAndOutlet(helper);
         helper.setBlock(CENTER, ModBlocks.LAMP.get());
@@ -281,6 +299,29 @@ final class WireToolTests {
         click(helper, player, OUTLET, Direction.WEST);
         helper.assertFalse(hasStart(player), "The first side is still picked");
         helper.assertValueEqual(countWires(helper), 0, "wires");
+        helper.succeed();
+    }
+
+    /** This is what the server does when a player presses Esc. */
+    static void escCancels(GameTestHelper helper) {
+        placeGeneratorAndOutlet(helper);
+        Player player = player(helper, 8, 0);
+        WireToolItem.cancel(player);
+        click(helper, player, GENERATOR, Direction.EAST);
+        helper.assertTrue(hasStart(player), "The first click picks nothing");
+        WireToolItem.cancel(player);
+        helper.assertFalse(hasStart(player), "The first side is still picked");
+        helper.assertTrue(player.getMainHandItem().is(ModItems.WIRE_TOOL.get()), "The tool is gone");
+
+        // The next click is a first one again, also if the tool is in the other hand after that.
+        click(helper, player, OUTLET, Direction.WEST);
+        helper.assertValueEqual(countWires(helper), 0, "wires");
+        ItemStack tool = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.OFF_HAND, tool);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertTrue(WireToolItem.findStarted(player) == tool, "The tool in the other hand has no line");
+        WireToolItem.cancel(player);
+        helper.assertFalse(tool.has(ModDataComponents.WIRE_START.get()), "The first side is still picked in the other hand");
         helper.succeed();
     }
 

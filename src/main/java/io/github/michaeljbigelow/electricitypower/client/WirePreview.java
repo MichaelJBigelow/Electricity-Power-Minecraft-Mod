@@ -107,8 +107,7 @@ final class WirePreview {
     }
 
     private static @Nullable WireEnd findStart(LocalPlayer player, Level level) {
-        WireEnd start = WireToolItem.start(player.getMainHandItem(), level);
-        return start != null ? start : WireToolItem.start(player.getOffhandItem(), level);
+        return WireToolItem.start(WireToolItem.findStarted(player), level);
     }
 
     private void submit(SubmitNodeCollector collector, PoseStack poseStack, Vec3 camera) {

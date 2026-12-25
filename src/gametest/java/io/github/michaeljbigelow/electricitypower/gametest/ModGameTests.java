@@ -285,8 +285,10 @@ public final class ModGameTests {
         add(tests, "wire_tool_takes_both_kinds_of_wire", WireToolTests::takesBothKindsOfWire);
         add(tests, "wire_tool_joins_two_generators", WireToolTests::joinsTwoGenerators);
         add(tests, "wire_tool_refuses_what_cannot_work", WireToolTests::refusesWhatCannotWork);
+        add(tests, "wire_tool_does_not_load_the_chunk_of_a_far_away_start", WireToolTests::doesNotLoadTheChunkOfAFarAwayStart);
         add(tests, "wire_tool_picks_nothing_where_no_wire_connects", WireToolTests::picksNothingWhereNoWireConnects);
         add(tests, "wire_tool_sneaking_cancels", WireToolTests::sneakingCancels);
+        add(tests, "wire_tool_esc_cancels", WireToolTests::escCancels);
         add(tests, "wire_tool_does_not_build_into_animals", WireToolTests::doesNotBuildIntoAnimals);
         add(tests, "wire_tool_respects_protected_land", WireToolTests::respectsProtectedLand);
         add(tests, "wire_tool_has_recipe", WireToolTests::hasRecipe);
