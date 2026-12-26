@@ -56,6 +56,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.COMPUTER.unwrapKey().orElseThrow(),
                 ModBlocks.PRINTER.unwrapKey().orElseThrow(),
                 ModBlocks.TELEPORTER.unwrapKey().orElseThrow(),
+                ModBlocks.VARIABLE_PISTON.unwrapKey().orElseThrow(),
+                ModBlocks.VARIABLE_PISTON_ARM.unwrapKey().orElseThrow(),
                 ModBlocks.CREATIVE_POWER_SOURCE.unwrapKey().orElseThrow());
 
         tag(BlockTags.MINEABLE_WITH_AXE).add(
@@ -66,6 +68,13 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         // The game finds out from this tag whether a block is solid. Without it, rain falls through a roof, for example.
         ModBlocks.BLOCKS.getEntries().forEach(block -> tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).add(block.unwrapKey().orElseThrow()));
         tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).addTag(ModBlockTags.WIRED_BLOCKS);
+        tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).add(ModBlocks.VARIABLE_PISTON_ARM.unwrapKey().orElseThrow(),
+                ModBlocks.VARIABLE_PISTON_MOVING.unwrapKey().orElseThrow());
+
+        // Like the moving blocks of a normal piston
+        tag(BlockTags.DRAGON_IMMUNE).add(ModBlocks.VARIABLE_PISTON_MOVING.unwrapKey().orElseThrow());
+        tag(BlockTags.WITHER_IMMUNE).add(ModBlocks.VARIABLE_PISTON_MOVING.unwrapKey().orElseThrow());
+        tag(BlockTags.MAINTAINS_FARMLAND).add(ModBlocks.VARIABLE_PISTON_MOVING.unwrapKey().orElseThrow());
 
         // The light of a flashlight behaves like air: blocks can be placed there, and water flows through it.
         tag(BlockTags.REPLACEABLE).add(ModBlocks.BEAM_LIGHT.unwrapKey().orElseThrow());

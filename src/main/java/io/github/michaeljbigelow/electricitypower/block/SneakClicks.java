@@ -11,8 +11,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Lets a player who sneaks open the dialog of a Doorbell or a Teleporter with something in the hands. The game would not tell the
- * block about the click. With a block in one of the hands it stays that way, so that the player can place it next to the other one.
+ * Lets a player who sneaks open the dialog of a Doorbell, a Teleporter or a Variable Piston with something in the hands. The game
+ * would not tell the block about the click. With a block in one of the hands it stays that way, so that the player can place it
+ * next to the other one.
  */
 @EventBusSubscriber(modid = ElectricityPower.MOD_ID)
 final class SneakClicks {
@@ -29,7 +30,8 @@ final class SneakClicks {
     }
 
     private static boolean opensDialog(Block block) {
-        return block instanceof DoorbellBlock || block instanceof TeleporterBlock;
+        return block instanceof DoorbellBlock || block instanceof TeleporterBlock
+                || block instanceof VariablePistonBlock || block instanceof VariablePistonArmBlock;
     }
 
     private static boolean holdsBlock(Player player, InteractionHand hand) {

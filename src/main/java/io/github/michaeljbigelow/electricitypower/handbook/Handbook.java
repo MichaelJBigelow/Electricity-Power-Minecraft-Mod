@@ -144,6 +144,8 @@ public final class Handbook {
                             .with(settings -> List.of(settings.chargingStationLoad())),
                     topic("navigation_tablet", ModItems.NAVIGATION_TABLET),
                     topic("teleporter", ModItems.TELEPORTER).with(settings -> List.of(settings.teleporterLoad())),
+                    topic("variable_piston", ModItems.VARIABLE_PISTON)
+                            .with(settings -> List.of(settings.variablePistonLoad())),
                     topic("robot_lawnmower", ModItems.ROBOT_LAWNMOWER).with(settings -> List.of(RobotLawnmower.STATION_RANGE)),
                     topic("robotic_vacuum", ModItems.ROBOTIC_VACUUM).with(settings -> List.of(RoboticVacuum.RANGE))),
             chapter("logic",

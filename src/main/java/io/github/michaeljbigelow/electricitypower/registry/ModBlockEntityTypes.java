@@ -13,6 +13,8 @@ import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PrinterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.TeleporterBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.VariablePistonBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.VariablePistonMovingBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VcrBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VintageRadioBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
@@ -104,6 +106,14 @@ public final class ModBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TeleporterBlockEntity>> TELEPORTER =
             BLOCK_ENTITY_TYPES.register("teleporter",
                     () -> new BlockEntityType<>(TeleporterBlockEntity::new, Set.of(ModBlocks.TELEPORTER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VariablePistonBlockEntity>> VARIABLE_PISTON =
+            BLOCK_ENTITY_TYPES.register("variable_piston",
+                    () -> new BlockEntityType<>(VariablePistonBlockEntity::new, Set.of(ModBlocks.VARIABLE_PISTON.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VariablePistonMovingBlockEntity>> VARIABLE_PISTON_MOVING =
+            BLOCK_ENTITY_TYPES.register("variable_piston_moving", () -> new BlockEntityType<>(
+                    VariablePistonMovingBlockEntity::new, Set.of(ModBlocks.VARIABLE_PISTON_MOVING.get())));
 
     private ModBlockEntityTypes() {
     }

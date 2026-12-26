@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.block.CeilingFanBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.VariablePistonMovingBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.WindTurbineBlockEntity;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
@@ -42,6 +43,7 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.TELEPORTER, TeleporterScreen::new);
         SCREENS.registerScreen(ModMenuTypes.COMPUTER, ComputerScreen::new);
         SCREENS.registerScreen(ModMenuTypes.PRINTER, PrinterScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.VARIABLE_PISTON, VariablePistonScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOT_LAWNMOWER, RobotLawnmowerScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOTIC_VACUUM, RoboticVacuumScreen::new);
         RENDERERS.<WindTurbineBlockEntity, WindTurbineRenderer.State>registerRenderer(ModBlockEntityTypes.SMALL_WIND_TURBINE,
@@ -56,6 +58,8 @@ public final class ModScreensAndRenderers {
                 ModBlockEntityTypes.POWER_BANK, PowerBankRenderer::new);
         RENDERERS.<VintageTvBlockEntity, VintageTvRenderer.State>registerRenderer(
                 ModBlockEntityTypes.VINTAGE_TV, VintageTvRenderer::new);
+        RENDERERS.<VariablePistonMovingBlockEntity, VariablePistonMovingRenderer.State>registerRenderer(
+                ModBlockEntityTypes.VARIABLE_PISTON_MOVING, VariablePistonMovingRenderer::new);
         ENTITY_RENDERERS.registerRenderer(ModEntityTypes.ROBOT_LAWNMOWER, context -> new RobotRenderer(context, 1));
         // As wide as an open door.
         ENTITY_RENDERERS.registerRenderer(ModEntityTypes.ROBOTIC_VACUUM, context -> new RobotRenderer(context, 0.625F));

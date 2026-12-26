@@ -117,8 +117,8 @@ With the **Config Tool**, you choose for each side of a block whether power goes
 - While you hold the tool, a right-click does not use the block itself: it does not turn a Switch on or off, for example. While you sneak, the tool does nothing.
 - **Click** a side to go to its next setting: Disabled, Input, Output, Both. A **right-click** goes back. The block changes right away, and its [marker](#markers) as well.
 - The front of a block is what the block itself has as its front. On blocks without one, it is the side facing you.
-- **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, the bottom of a light, the top of a Teleporter, or the front and the back of a Motion Sensor. If power gets through a locked side, it still says how, for example Input.
-- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, [Motion Sensors](#motion-sensor), Doorbells, Coal Generators, Portable Reactors, Power Banks, UV Lights, [Recessed Lights](#recessed-light), [Teleporters](#teleporter) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
+- **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, the bottom of a light, the top of a Teleporter, the plate of a Variable Piston, or the front and the back of a Motion Sensor. If power gets through a locked side, it still says how, for example Input.
+- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, [Motion Sensors](#motion-sensor), Doorbells, Coal Generators, Portable Reactors, Power Banks, UV Lights, [Recessed Lights](#recessed-light), [Teleporters](#teleporter), [Variable Pistons](#variable-piston) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
 - A generator can only have outputs. On a logic gate, a Booster and a Redstone Converter, each side keeps its job, but you can disable it. On a Redstone Relay, only the two copper ends can be changed.
 - If a block that only uses power, like a UV Light, gets an **output**, it passes on what arrives. It then counts like a wire for the [range](power-network.md#7-range).
 
@@ -593,7 +593,7 @@ If you press the button again while the chime still plays, it does not start fro
 
 The Paintbrush turns the block into a different one. The block entity stays (`shouldChangedStateKeepBlockEntity`), and so does the chime. But the game forgets that the button has to come out again, so `DoorbellBlock.onPlace` reminds it.
 
-When a player sneaks with something in the hands, the game does not tell the block about the click. `SneakClicks` changes that for the doorbell and the [Teleporter](#teleporter).
+When a player sneaks with something in the hands, the game does not tell the block about the click. `SneakClicks` changes that for the doorbell, the [Teleporter](#teleporter) and the [Variable Piston](#variable-piston).
 
 To change a chime, edit `tools/make_doorbell_chimes.py`, run it and compare the lengths with `DoorbellChime`.
 
@@ -1158,6 +1158,43 @@ R W R        C = copper ingot, E = ender pearl, R = redstone dust, W = Wire, # =
 The server sends the list once, when the dialog opens. A click only sends the index, like in the other dialogs. The name is a text, so it has a message of its own: `RenameTeleporterPayload`.
 
 The model puts the circle on top of the block as a second layer, which glows. `TeleporterBlock.HOUSING` lets the light only out at the top.
+
+## Variable Piston
+
+A piston that runs on power instead of redstone. You choose how far it extends, and how fast it moves out and back in.
+
+![Variable Pistons that extend by 1 to 5 blocks, and the dialog](images/variable-piston.png)
+
+- It extends **while it has power** and goes back in when the power is gone. A Switch in front of it is enough to control it.
+- It uses **50 W**, all the time and not only while it moves. It needs no outlet: power gets in from a wire or a wired block on **all sides but the top**, which is the copper plate that pushes.
+- The plate faces you when you place it, like that of a normal piston. It can point in all six directions.
+- It pushes up to **12 blocks**, and the same ones as a normal piston. They stay where they are when it goes back: it is not sticky.
+- It moves one block at a time. If something is in the way that it cannot push, it waits there and goes on as soon as the way is free.
+- It also pushes and lifts players, animals and items.
+- If you break any part of it, all of it is gone, and you get the piston back.
+- With the [Config Tool](#choosing-the-sides-with-the-config-tool), you can disable sides, or let it pass power on.
+
+**Sneak and right-click** any part of it to open its dialog. That also works with a tool in your hand, but not with a block, because sneaking places it.
+
+- **Extends by**: 1 to 5 blocks. If it is already extended, it moves to the new distance right away.
+- **Speed on the way out** and **Speed on the way in**: 0.25, 0.5, 1, 2, 4, 5 or 10 blocks per second. A change counts from the next block on. A new one has the highest speed both ways.
+- The last line says whether it has power, and whether something is in the way.
+
+It is made of a piston, two pieces of redstone dust, a Wire and five iron ingots:
+
+```text
+# # #
+R P R        # = iron ingot, R = redstone dust, P = piston, W = Wire
+# W #
+```
+
+### In the code
+
+`VariablePistonBlockEntity` moves the piston. For each block of the way, it asks the game's own `PistonStructureResolver` what is in front of the plate, and turns all of that into `VariablePistonMovingBlock`s, which move for as many ticks as the speed says. The game's own moving block always takes two ticks, so it is no use here. `PistonSettings` in the `piston` package has the distance and the speeds. A player cannot be pushed by more than half a block per tick, so 10 blocks per second is the limit.
+
+What sticks out is made of `VariablePistonArmBlock`s: rods, and a plate at the end. The piston changes them without telling the blocks around, because an arm that disappears in any other way takes the whole piston with it.
+
+The client moves the blocks by itself and draws them with `VariablePistonMovingRenderer`, so the server only sends something when the next block of the way begins.
 
 ## Flashlight
 

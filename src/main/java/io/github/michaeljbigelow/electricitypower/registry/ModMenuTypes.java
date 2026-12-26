@@ -19,6 +19,7 @@ import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RobotLawnmowerMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RoboticVacuumMenu;
 import io.github.michaeljbigelow.electricitypower.menu.TeleporterMenu;
+import io.github.michaeljbigelow.electricitypower.menu.VariablePistonMenu;
 import io.github.michaeljbigelow.electricitypower.menu.WashingMachineMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
@@ -81,6 +82,9 @@ public final class ModMenuTypes {
     /** The client also has to know the other Teleporters. */
     public static final DeferredHolder<MenuType<?>, MenuType<TeleporterMenu>> TELEPORTER =
             MENU_TYPES.register("teleporter", () -> IMenuTypeExtension.create(TeleporterMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<VariablePistonMenu>> VARIABLE_PISTON =
+            register("variable_piston", VariablePistonMenu::new);
 
     public static final DeferredHolder<MenuType<?>, MenuType<RobotLawnmowerMenu>> ROBOT_LAWNMOWER =
             register("robot_lawnmower", RobotLawnmowerMenu::new);
