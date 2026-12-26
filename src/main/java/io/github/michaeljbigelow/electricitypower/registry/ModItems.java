@@ -88,6 +88,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> VCR = ITEMS.registerSimpleBlockItem(ModBlocks.VCR);
     public static final Map<TvVideo, DeferredItem<VhsTapeItem>> VHS_TAPES = vhsTapes();
     public static final DeferredItem<BlockItem> VINTAGE_RADIO = ITEMS.registerSimpleBlockItem(ModBlocks.VINTAGE_RADIO);
+    public static final DeferredItem<BlockItem> COMPUTER = ITEMS.registerSimpleBlockItem(ModBlocks.COMPUTER);
+    public static final DeferredItem<BlockItem> PRINTER = ITEMS.registerSimpleBlockItem(ModBlocks.PRINTER);
     public static final DeferredItem<BlockItem> ELECTRIC_FIREPLACE = ITEMS.registerSimpleBlockItem(ModBlocks.ELECTRIC_FIREPLACE);
     public static final DeferredItem<BlockItem> TELEPORTER = ITEMS.registerSimpleBlockItem(ModBlocks.TELEPORTER);
     public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.registerItem("flashlight", FlashlightItem::new,

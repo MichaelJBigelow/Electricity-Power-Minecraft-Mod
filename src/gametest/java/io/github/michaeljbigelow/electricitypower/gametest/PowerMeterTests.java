@@ -161,6 +161,7 @@ final class PowerMeterTests {
                 settings.chargingStationLoad(), settings.uvLightLoad(), settings.recessedLightLoad(),
                 settings.exteriorWallLampLoad(), settings.solarPanelSupply(), settings.powerBankSupply(),
                 settings.powerBankCapacity(), settings.vintageTvLoad(), settings.vcrLoad(), settings.vintageRadioLoad(),
+                settings.computerLoad(), settings.printerLoad(),
                 settings.electricFireplaceLoad(), settings.ceilingFanLoad(), settings.chandelierLoad(),
                 settings.doorbellLoad(), settings.teleporterLoad(), settings.motionSensorLoadPerBlock());
     }

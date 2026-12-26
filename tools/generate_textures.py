@@ -1773,6 +1773,244 @@ def motion_sensor_back():
     return image
 
 
+SILVER = {"base": [(184, 186, 189), (189, 191, 194), (179, 181, 184)], "light": (220, 222, 225), "dark": (128, 130, 134)}
+COMPUTER_SIZE = 64  # The front and the keyboard have 4 pixels for each one of a normal texture.
+
+
+def noise(material, seed, size=TV_SIZE):
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (size, size))
+    for y in range(size):
+        for x in range(size):
+            put(image, x, y, rng.choice(material["base"]))
+    return image
+
+
+def computer_front():
+    """The whole front. The keyboard hides the rows below 52. The screen is a picture of its own."""
+    image = noise(SILVER, seed=211, size=COMPUTER_SIZE)
+    fill(image, 0, 8, 63, 8, SILVER["light"])
+    # The black frame, which gets brighter towards the glass where light falls into it
+    fill(image, 4, 12, 41, 47, (26, 26, 29))
+    fill(image, 4, 12, 41, 12, (58, 58, 63))
+    fill(image, 4, 12, 4, 47, (44, 44, 48))
+    fill(image, 6, 45, 39, 45, (62, 62, 68))
+    fill(image, 39, 14, 39, 45, (50, 50, 55))
+    for top in (13, 32):
+        floppy_drive(image, 45, top)
+    # The plate with the name, between the drives
+    fill(image, 45, 28, 60, 31, (38, 38, 42))
+    fill(image, 46, 29, 59, 30, SILVER["light"])
+    for x in (47, 49, 50, 52, 54, 55, 57):
+        put(image, x, 29 + x % 2, (70, 72, 78))
+    return image
+
+
+def floppy_drive(image, left, top):
+    """16 x 15 pixels: a slot with a latch in its middle, and a red light."""
+    fill(image, left, top, left + 15, top + 14, (30, 30, 33))
+    fill(image, left, top, left + 15, top, (66, 66, 72))
+    fill(image, left, top + 14, left + 15, top + 14, (16, 16, 18))
+    fill(image, left + 1, top + 6, left + 14, top + 7, (6, 6, 8))
+    fill(image, left + 1, top + 8, left + 14, top + 8, (72, 72, 78))
+    fill(image, left + 6, top + 4, left + 9, top + 9, (52, 52, 57))
+    fill(image, left + 6, top + 4, left + 9, top + 4, (92, 92, 99))
+    fill(image, left + 2, top + 11, left + 3, top + 12, (214, 44, 34))
+
+
+def computer_side(vents):
+    """All sides that are not special, with or without slots for the air."""
+    image = noise(SILVER, seed=212)
+    fill(image, 0, 4, 31, 4, SILVER["light"])
+    fill(image, 0, 31, 31, 31, SILVER["dark"])
+    if vents:
+        for x in range(21, 30, 2):
+            fill(image, x, 9, x, 18, (78, 80, 84))
+            fill(image, x - 1, 9, x - 1, 18, SILVER["light"])
+    return image
+
+
+def computer_top():
+    """From above. The front is at the top."""
+    image = noise(SILVER, seed=213)
+    fill(image, 0, 31, 31, 31, SILVER["dark"])
+    for y in range(21, 29, 2):
+        fill(image, 5, y, 26, y, (78, 80, 84))
+        fill(image, 5, y + 1, 26, y + 1, SILVER["light"])
+    return image
+
+
+def computer_back():
+    """The plug shows that power gets in here."""
+    image = noise(SILVER, seed=214)
+    fill(image, 0, 4, 31, 4, SILVER["light"])
+    fill(image, 0, 31, 31, 31, SILVER["dark"])
+    for y in range(7, 15, 2):
+        fill(image, 5, y, 26, y, (78, 80, 84))
+    fill(image, 11, 18, 20, 27, STEEL["dark"])
+    fill(image, 12, 19, 19, 26, (44, 46, 51))
+    for x in (13, 17):
+        fill(image, x, 20, x + 1, 23, COPPER["light"])
+    fill(image, 15, 24, 16, 25, COPPER["base"][1])
+    # The socket for the cable of a printer
+    fill(image, 23, 23, 29, 26, (44, 46, 51))
+    fill(image, 24, 24, 28, 24, BRASS["light"])
+    return image
+
+
+def computer_keyboard():
+    """As the player in front of it sees it. Only the upper 30 rows can be seen, the lower ones are silver for the edges."""
+    image = noise(SILVER, seed=215, size=COMPUTER_SIZE)
+    fill(image, 0, 29, 63, 29, SILVER["light"])
+    fill(image, 2, 3, 61, 27, (22, 22, 25))
+    fill(image, 2, 3, 61, 3, (12, 12, 14))
+    fill(image, 2, 27, 61, 27, (52, 52, 57))
+    for row, y in enumerate((6, 10, 14, 18)):
+        shift = row % 2
+        for x in range(4 + shift, 44 + shift, 4):
+            key(image, x, y, 3)
+        key(image, 44 + shift, y, 4 - shift, enter=row == 2)
+        for x in (50, 54, 58):
+            key(image, x, y, 3, enter=row >= 2 and x == 58)
+    key(image, 14, 22, 22)
+    return image
+
+
+def key(image, x, y, width, enter=False):
+    light, face, dark = ((250, 250, 248), (222, 222, 218), (150, 150, 146)) if enter else ((104, 105, 112), (70, 71, 77), (40, 41, 45))
+    fill(image, x, y, x + width - 1, y + 2, face)
+    fill(image, x, y, x + width - 1, y, light)
+    fill(image, x, y + 2, x + width - 1, y + 2, dark)
+    if width == 3:
+        put(image, x + 1, y + 1, (210, 210, 206) if not enter else (90, 90, 88))
+
+
+SCREEN_BLUE, SCREEN_WHITE, SCREEN_BLACK, SCREEN_ORANGE = (28, 85, 168), (244, 244, 240), (16, 16, 24), (244, 154, 48)
+
+
+def computer_screen(on):
+    """The glass, 32 x 30 pixels. While the computer is on, it shows a tiny desktop with two icons and a window."""
+    image = Image.new("RGBA", (TV_SIZE, TV_SIZE))
+    for y in range(TV_SIZE):
+        for x in range(TV_SIZE):
+            shine = max(0, 1 - math.hypot(x - 9, y - 7) / 14)
+            put(image, x, y, tuple(round(tone + 40 * shine) for tone in (32, 40, 37)))
+    if on:
+        for y in range(30):
+            fill(image, 0, y, 31, y, SCREEN_BLUE if y % 2 else (23, 74, 150))
+        fill(image, 0, 0, 31, 2, SCREEN_WHITE)
+        fill(image, 2, 1, 9, 1, SCREEN_BLACK)
+        fill(image, 25, 1, 29, 1, SCREEN_BLACK)
+        fill(image, 2, 5, 6, 8, (255, 214, 64))
+        fill(image, 3, 7, 7, 9, SCREEN_WHITE)
+        fill(image, 2, 13, 7, 17, SCREEN_WHITE)
+        for x, y, color in ((3, 14, (206, 52, 44)), (5, 14, (64, 126, 214)), (4, 16, (232, 184, 32)), (6, 16, (64, 160, 72))):
+            put(image, x, y, color)
+        fill(image, 11, 6, 28, 25, SCREEN_BLACK)
+        fill(image, 12, 7, 27, 8, SCREEN_WHITE)
+        put(image, 13, 7, SCREEN_BLACK)
+        fill(image, 12, 10, 27, 24, SCREEN_WHITE)
+        for i, color in enumerate(((206, 52, 44), SCREEN_ORANGE, (64, 160, 72), (64, 126, 214))):
+            fill(image, 14, 12 + 3 * i, 20 + 2 * (i % 3), 12 + 3 * i, color)
+    # The corners are round, and behind them is the frame.
+    for x, y in ((0, 0), (1, 0), (0, 1)):
+        for corner in ((x, y), (31 - x, y), (x, 29 - y), (31 - x, 29 - y)):
+            put(image, *corner, (26, 26, 29))
+    return image
+
+
+BEIGE = {"base": [(208, 199, 176), (212, 203, 181), (203, 194, 171)], "light": (234, 227, 208), "dark": (150, 141, 118)}
+PARCHMENT = {"base": [(222, 206, 160), (226, 211, 167), (216, 199, 152)], "light": (240, 228, 192), "dark": (168, 148, 100)}
+
+
+def printer_front():
+    """The whole front. The printer is between the rows 18 and 31, and the slot for the maps is in its middle."""
+    image = noise(BEIGE, seed=221)
+    fill(image, 0, 20, 31, 20, BEIGE["light"])
+    fill(image, 0, 31, 31, 31, BEIGE["dark"])
+    # A dark strip below the lid
+    fill(image, 1, 21, 30, 22, (92, 84, 70))
+    # The slot
+    fill(image, 4, 26, 21, 28, (52, 47, 40))
+    fill(image, 4, 28, 21, 28, (28, 26, 22))
+    fill(image, 4, 29, 21, 29, BEIGE["light"])
+    # The buttons on the right, next to the light
+    fill(image, 23, 25, 29, 29, (74, 70, 62))
+    for x, color in ((26, (196, 188, 166)), (28, (206, 52, 44))):
+        fill(image, x, 27, x, 28, color)
+    return image
+
+
+def printer_side():
+    image = noise(BEIGE, seed=222)
+    fill(image, 0, 20, 31, 20, BEIGE["light"])
+    fill(image, 0, 31, 31, 31, BEIGE["dark"])
+    fill(image, 0, 22, 31, 22, (170, 161, 138))
+    for x in range(8, 25, 2):
+        fill(image, x, 25, x, 28, (120, 112, 92))
+    return image
+
+
+def printer_top():
+    """From above, with the front at the top. The lid has a dark window over the print head."""
+    image = noise(BEIGE, seed=223)
+    fill(image, 1, 8, 30, 8, BEIGE["light"])
+    fill(image, 1, 31, 30, 31, BEIGE["dark"])
+    fill(image, 4, 12, 27, 20, (58, 54, 50))
+    fill(image, 4, 12, 27, 12, (34, 32, 30))
+    fill(image, 4, 16, 27, 16, (112, 108, 102))  # The rod of the print head
+    fill(image, 14, 15, 18, 18, (24, 24, 26))
+    for x in range(6, 26, 4):
+        put(image, x, 13, (104, 100, 94))
+    return image
+
+
+def printer_back():
+    """The plug shows that power gets in here."""
+    image = noise(BEIGE, seed=224)
+    fill(image, 0, 20, 31, 20, BEIGE["light"])
+    fill(image, 0, 31, 31, 31, BEIGE["dark"])
+    fill(image, 12, 22, 19, 29, STEEL["dark"])
+    fill(image, 13, 23, 18, 28, (44, 46, 51))
+    for x in (14, 17):
+        fill(image, x, 24, x, 26, COPPER["light"])
+    fill(image, 3, 24, 9, 27, (44, 46, 51))
+    fill(image, 4, 25, 8, 25, BRASS["light"])
+    return image
+
+
+def printer_knob():
+    """The knob that turns the roller. The dark rows are its grip."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        fill(image, 0, y, 15, y, (52, 50, 48) if y % 4 < 2 else (82, 79, 75))
+    fill(image, 4, 4, 11, 11, (104, 101, 96))
+    return image
+
+
+def printer_paper(printed):
+    """An empty map, or one with a small picture."""
+    rng = random.Random(225)
+    image = noise(PARCHMENT, seed=225, size=SIZE)
+    for i in range(SIZE):
+        put(image, i, 0, PARCHMENT["light"])
+        put(image, 0, i, rng.choice((PARCHMENT["light"], PARCHMENT["dark"])))
+        put(image, 15, i, rng.choice((PARCHMENT["dark"], PARCHMENT["base"][0])))
+    if printed:
+        fill(image, 2, 2, 13, 15, SCREEN_WHITE)
+        fill(image, 2, 11, 13, 15, (0, 124, 0))
+        fill(image, 9, 4, 11, 6, (229, 229, 51))
+        fill(image, 3, 8, 7, 12, (102, 76, 51))
+        fill(image, 3, 7, 7, 7, (255, 0, 0))
+    return image
+
+
+def printer_light(on):
+    image = Image.new("RGBA", (SIZE, SIZE))
+    fill(image, 0, 0, 15, 15, (96, 255, 112) if on else (32, 72, 36))
+    return image
+
+
 MANTEL = {"base": [(232, 226, 212), (236, 230, 217), (228, 222, 207)], "light": (250, 246, 236), "dark": (176, 166, 146)}
 SLATE = {"base": [(52, 54, 60), (57, 59, 65), (47, 49, 55)], "light": (78, 81, 88), "dark": (32, 33, 38)}
 
@@ -2490,6 +2728,155 @@ def moon_icon():
     return image
 
 
+def map_slot():
+    """The outline of a map, for an empty slot."""
+    image = Image.new("RGBA", (SIZE, SIZE))
+    gray = (85, 85, 85)
+    fill(image, 2, 2, 13, 2, gray)
+    fill(image, 2, 13, 13, 13, gray)
+    fill(image, 2, 2, 2, 13, gray)
+    fill(image, 13, 2, 13, 13, gray)
+    # The torn edges
+    for x, y in ((2, 5), (2, 10), (13, 4), (13, 9)):
+        image.putpixel((x, y), (0, 0, 0, 0))
+        put(image, x + (1 if x == 2 else -1), y, gray)
+    fill(image, 5, 6, 7, 6, gray)
+    fill(image, 8, 9, 10, 9, gray)
+    return image
+
+
+ICON_SIZE = 32
+CLOUD = [(10, 9, 6), (17, 7, 7), (24, 10, 5), (14, 12, 5), (20, 12, 5)]  # The middle and the radius of each part
+
+
+def in_cloud(x, y, shift_x=0, shift_y=0, grow=0.0):
+    return any(math.hypot(x - middle_x - shift_x, y - middle_y - shift_y) <= radius + grow for middle_x, middle_y, radius in CLOUD) \
+        and y <= 14 + shift_y + grow
+
+
+def cloud(image, color, shade, shift_x=0, shift_y=0, outline=None):
+    for y in range(ICON_SIZE):
+        for x in range(ICON_SIZE):
+            if in_cloud(x, y, shift_x, shift_y):
+                put(image, x, y, shade if y >= 12 + shift_y else color)
+            elif outline and in_cloud(x, y, shift_x, shift_y, grow=1.0):
+                put(image, x, y, outline)
+
+
+def disc(image, middle_x, middle_y, radius, color):
+    for y in range(image.height):
+        for x in range(image.width):
+            if math.hypot(x - middle_x, y - middle_y) <= radius:
+                put(image, x, y, color)
+
+
+def weather_icon():
+    """The icon on the desktop: the sun behind a cloud."""
+    image = Image.new("RGBA", (ICON_SIZE, ICON_SIZE))
+    disc(image, 21, 11, 8, SCREEN_BLACK)
+    disc(image, 21, 11, 7, (255, 206, 56))
+    for x0, y0, x1, y1 in ((20, 0, 21, 1), (30, 10, 31, 11), (28, 3, 28, 3), (13, 3, 13, 3), (28, 18, 28, 18)):
+        fill(image, x0, y0, x1, y1, (255, 206, 56))
+    cloud(image, SCREEN_WHITE, (190, 200, 214), shift_x=-3, shift_y=13, outline=SCREEN_BLACK)
+    return image
+
+
+def paint_icon():
+    """The icon on the desktop: a palette with a brush."""
+    image = Image.new("RGBA", (ICON_SIZE, ICON_SIZE))
+    for y in range(ICON_SIZE):
+        for x in range(ICON_SIZE):
+            distance = math.hypot((x - 14.5) / 14.5, (y - 18.5) / 12.5)
+            if distance <= 1 and math.hypot(x - 18, y - 25) > 2.6:
+                edge = distance > 0.91 or math.hypot(x - 18, y - 25) <= 3.6
+                put(image, x, y, SCREEN_BLACK if edge else (222, 178, 112))
+    for x, y, color in ((7, 13, (255, 0, 0)), (14, 10, (229, 229, 51)), (5, 20, (64, 64, 255)), (10, 26, (0, 124, 0)),
+                        (22, 13, (127, 63, 178))):
+        disc(image, x, y, 2.3, color)
+    # The brush goes from the top right to the middle.
+    for i in range(12):
+        x, y = 30 - i, 1 + i
+        for dx, dy in ((-1, 0), (0, 0), (0, 1), (1, 1), (-1, -1)):
+            if 0 <= x + dx < ICON_SIZE and 0 <= y + dy < ICON_SIZE:
+                put(image, x + dx, y + dy, SCREEN_BLACK if (dx, dy) in ((-1, -1), (1, 1)) else (244, 154, 48))
+    fill(image, 16, 13, 18, 15, (150, 154, 162))
+    fill(image, 13, 15, 16, 18, SCREEN_BLACK)
+    fill(image, 14, 15, 16, 17, (206, 52, 44))
+    return image
+
+
+def landscape(sky, ground):
+    image = Image.new("RGBA", (ICON_SIZE, ICON_SIZE))
+    fill(image, 0, 0, 31, 31, sky)
+    for x in range(ICON_SIZE):
+        hill = 27 - round(2.4 * math.sin(x / 31 * math.pi * 1.4 + 0.5))
+        fill(image, x, hill, x, 31, ground)
+    return image
+
+
+def weather_clear(night):
+    image = landscape((22, 28, 62) if night else (92, 164, 240), (20, 62, 40) if night else (62, 160, 60))
+    if night:
+        for x, y in ((4, 4), (9, 13), (13, 3), (27, 6), (24, 18), (3, 20), (29, 14)):
+            put(image, x, y, SCREEN_WHITE)
+        for y in range(ICON_SIZE):
+            for x in range(ICON_SIZE):
+                if math.hypot(x - 17, y - 11) <= 7 and math.hypot(x - 20.5, y - 8.5) > 6:
+                    put(image, x, y, (236, 236, 206))
+        return image
+    disc(image, 16, 12, 6, (255, 206, 56))
+    for turn in range(8):
+        for distance in (8, 9, 10):
+            x, y = 16 + distance * math.cos(turn * math.pi / 4), 12 + distance * math.sin(turn * math.pi / 4)
+            put(image, round(x), round(y), (255, 206, 56))
+    return image
+
+
+def weather_cloudy():
+    image = landscape((150, 172, 194), (150, 148, 72))
+    cloud(image, (246, 246, 246), (206, 212, 220), shift_x=-7, shift_y=6)
+    cloud(image, (226, 230, 234), (186, 194, 204), shift_x=4)
+    return image
+
+
+def weather_rain(turn, thunder=False, flash=False):
+    """The drops fall by 8 pixels, and then the animation starts again."""
+    image = landscape((150, 150, 178) if flash else (52, 56, 78) if thunder else (104, 122, 146), (30, 74, 44) if thunder else (48, 112, 54))
+    for column, x in enumerate(range(3, 31, 4)):
+        for y in range(-8, ICON_SIZE, 8):
+            top = y + round(turn * 8) + column * 3 % 8
+            for drop in range(top, top + 3):
+                if 12 <= drop < 28:
+                    put(image, x, drop, (120, 170, 250))
+    if flash:
+        for x, y in ((17, 14), (16, 15), (15, 16), (14, 17), (15, 18), (16, 18), (17, 18), (16, 19), (15, 20), (14, 21), (13, 22), (12, 23)):
+            fill(image, x, y, x + 1, y, (255, 240, 120))
+    cloud(image, (108, 112, 128) if thunder else (196, 202, 212), (78, 82, 98) if thunder else (156, 164, 178))
+    return image
+
+
+def weather_snow(turn):
+    image = landscape((150, 166, 190), (244, 246, 250))
+    for column, x in enumerate(range(3, 31, 4)):
+        for y in range(-8, ICON_SIZE, 8):
+            flake = y + round(turn * 8) + column * 3 % 8
+            if 12 <= flake < 27:
+                put(image, x + (1 if (flake // 2) % 2 else 0), flake, (255, 255, 255))
+    cloud(image, (222, 226, 232), (184, 192, 204))
+    return image
+
+
+def weather_none():
+    """A question mark."""
+    image = Image.new("RGBA", (ICON_SIZE, ICON_SIZE))
+    fill(image, 0, 0, 31, 31, (58, 20, 26))
+    for y, row in enumerate([".####.", "##..##", "##..##", "....##", "...##.", "..##..", "..##..", "......", "..##..", "..##.."]):
+        for x, cell in enumerate(row):
+            if cell == "#":
+                fill(image, 10 + 2 * x, 6 + 2 * y, 11 + 2 * x, 7 + 2 * y, SCREEN_ORANGE)
+    return image
+
+
 def animation(draw, frames, size=SIZE):
     """All frames of an animated texture below each other. The game needs an .mcmeta file as well."""
     image = Image.new("RGBA", (size, size * frames))
@@ -2614,6 +3001,24 @@ BLOCK_TEXTURES = {
     "vintage_radio_dial_on": lambda: radio_dial(lit=True),
     "vintage_radio_knob": radio_knob,
     "vintage_radio_needle": radio_needle,
+    "computer_front": computer_front,
+    "computer_side": lambda: computer_side(vents=False),
+    "computer_side_vents": lambda: computer_side(vents=True),
+    "computer_top": computer_top,
+    "computer_back": computer_back,
+    "computer_keyboard": computer_keyboard,
+    "computer_screen": lambda: computer_screen(on=False),
+    "computer_screen_on": lambda: computer_screen(on=True),
+    "printer_front": printer_front,
+    "printer_side": printer_side,
+    "printer_top": printer_top,
+    "printer_back": printer_back,
+    "printer_knob": printer_knob,
+    "printer_paper": lambda: printer_paper(printed=False),
+    "printer_paper_printed": lambda: printer_paper(printed=True),
+    "printer_light": lambda: printer_light(on=False),
+    "printer_light_on": lambda: printer_light(on=True),
+    "printer_light_blinking": lambda: animation(lambda turn: printer_light(on=turn == 0), frames=2),
     "automatic_timer_side": switch_side,
     "automatic_timer_front": lambda: automatic_timer_front(on=False),
     "automatic_timer_front_on": lambda: automatic_timer_front(on=True),
@@ -2742,11 +3147,13 @@ DIALOG_TEXTURES = {
     "electric_fireplace": panel,
     "doorbell": panel,
     "teleporter": teleporter_dialog,
+    "printer": lambda: dialog(slots=[(80, 22)], bar=(69, 46, 106, 51)),
 }
 
 
 SLOT_TEXTURES = {
     "detergent": detergent_slot,
+    "map": map_slot,
 }
 
 
@@ -2780,6 +3187,24 @@ ELECTRIC_FIREPLACE_TEXTURES = {
 }
 
 
+COMPUTER_TEXTURES = {
+    "weather": weather_icon,
+    "paint": paint_icon,
+}
+
+
+WEATHER_TEXTURES = {
+    "clear": lambda: weather_clear(night=False),
+    "clear_night": lambda: weather_clear(night=True),
+    "cloudy": weather_cloudy,
+    "rain": lambda: animation(weather_rain, frames=4, size=ICON_SIZE),
+    "snow": lambda: animation(weather_snow, frames=8, size=ICON_SIZE),
+    # The drops fall four times in the same time as there is lightning once.
+    "thunderstorm": lambda: animation(lambda turn: weather_rain(turn * 4 % 1, thunder=True, flash=turn < 0.1), frames=16, size=ICON_SIZE),
+    "none": weather_none,
+}
+
+
 FOLDERS = {
     "block": BLOCK_TEXTURES,
     "item": ITEM_TEXTURES,
@@ -2794,17 +3219,23 @@ FOLDERS = {
     "gui/sprites/container/navigation_tablet": NAVIGATION_TABLET_TEXTURES,
     "gui/sprites/container/daylight_sensor": DAYLIGHT_SENSOR_TEXTURES,
     "gui/sprites/container/electric_fireplace": ELECTRIC_FIREPLACE_TEXTURES,
+    "gui/sprites/container/computer": COMPUTER_TEXTURES,
+    "gui/sprites/container/computer/weather": WEATHER_TEXTURES,
 }
 
-# Animated block textures, and for how many game ticks every frame is shown.
+# Animated textures, and for how many game ticks every frame is shown.
 FRAME_TIMES = {
-    "coal_generator_front_on": 2,
-    "portable_reactor_front_on": 3,
-    "washing_machine_front_on": 2,
-    "microwave_front_on": 4,
-    "vintage_tv_screen_on": 2,
-    "vcr_display_clock": 10,
-    "electric_fireplace_flames": 2,
+    "block/coal_generator_front_on": 2,
+    "block/portable_reactor_front_on": 3,
+    "block/washing_machine_front_on": 2,
+    "block/microwave_front_on": 4,
+    "block/vintage_tv_screen_on": 2,
+    "block/vcr_display_clock": 10,
+    "block/electric_fireplace_flames": 2,
+    "block/printer_light_blinking": 4,
+    "gui/sprites/container/computer/weather/rain": 3,
+    "gui/sprites/container/computer/weather/snow": 5,
+    "gui/sprites/container/computer/weather/thunderstorm": 3,
 }
 
 
@@ -2815,7 +3246,7 @@ def main():
             draw().save(OUTPUT / folder / f"{name}.png", optimize=True)
     for name, ticks in FRAME_TIMES.items():
         settings = json.dumps({"animation": {"frametime": ticks}}, indent=2)
-        (OUTPUT / "block" / f"{name}.png.mcmeta").write_text(settings + "\n")
+        (OUTPUT / f"{name}.png.mcmeta").write_text(settings + "\n")
     print(f"Wrote {sum(map(len, FOLDERS.values()))} textures to {OUTPUT}")
 
 

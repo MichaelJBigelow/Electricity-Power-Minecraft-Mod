@@ -53,6 +53,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.MICROWAVE.unwrapKey().orElseThrow(),
                 ModBlocks.CHARGING_STATION.unwrapKey().orElseThrow(),
                 ModBlocks.VCR.unwrapKey().orElseThrow(),
+                ModBlocks.COMPUTER.unwrapKey().orElseThrow(),
+                ModBlocks.PRINTER.unwrapKey().orElseThrow(),
                 ModBlocks.TELEPORTER.unwrapKey().orElseThrow(),
                 ModBlocks.CREATIVE_POWER_SOURCE.unwrapKey().orElseThrow());
 

@@ -1024,6 +1024,61 @@ These are records, not recordings of broadcasts. In the United States, a recordi
 
 To replace a recording, run `tools/convert_radio_recording.py` and change the entry in `RadioProgram`, the title in `ModLanguageProvider` and the table above. Then run `./gradlew runData`. One minute needs about 0.25 MB.
 
+## Computer
+
+A computer from the 1980s in a silver case, with a big screen, two floppy drives and a keyboard.
+
+![Two Computers with a Printer between them, which is printing. Above it hangs a printed map with a house](images/computer-and-printer.png)
+
+A right-click opens its screen, which fills the whole window. The power button is at the lower right. Click an icon on the desktop to open a program, and the small box at the top left of its window to close it. Esc closes the whole dialog, and the Computer stays on.
+
+![The desktop with the Paint program and a painting of a house](images/computer-paint.png)
+
+- **Weather** shows the weather at the place of the Computer: clear, cloudy, rain, snow or a thunderstorm. It is cloudy where it never rains, such as in a desert, while it rains elsewhere. There is no weather in the Nether and in the End.
+- **Paint** has a canvas of 128 × 128 pixels, exactly like a map. The toolbar on the right has three tips (1, 3 and 7 pixels wide) and ten colors, which are all colors of vanilla maps: black, gray, white, red, orange, yellow, green, blue, purple and brown. **Clear** makes the canvas white again. **Print** needs a [Printer](#printer).
+- The Computer keeps the painting, also while it is off and when the world is saved. If somebody breaks the Computer, the painting is gone. Everybody who looks at the same Computer sees and changes the same painting.
+- It takes power only at its **back**, like the [Vintage TV](#vintage-tv). An [Outlet](#coal-generator-outlet-and-lamp) has to be directly behind it, and the front of the outlet has to face the Computer.
+- It uses 40 W while it is on, and nothing while it is off. If the power goes out, it is on again as soon as the power is back.
+
+It is made of three iron ingots, glass, redstone dust, a copper ingot, two stone buttons and a wire:
+
+```text
+# # #        # = iron ingot, G = glass, R = redstone dust, C = copper ingot
+G R C        B = stone button, W = Wire
+B W B
+```
+
+### In the code
+
+`ComputerBlock` has the properties `on` and `powered`, and `ComputerBlockEntity` holds the `Canvas`. The canvas stores the same color numbers as a map, so that printing only has to copy them. `PaintColor` has the ten colors, and `PaintTip` the three tips.
+
+`PaintCanvasWidget` paints at once on the client and sends its strokes in a `PaintPayload`, at most once per tick. The server paints the same strokes on its own canvas and passes them on to the other players who look at this Computer.
+
+To add another program, extend `ComputerProgram` and add it to the desktop in `ComputerScreen`. `WeatherProgram` is a short example. The icon is drawn in `tools/generate_textures.py`.
+
+## Printer
+
+A printer from the 1980s that prints the painting of a [Computer](#computer) onto an empty map.
+
+- It has to be directly on the **left or right** of the Computer, as you see it from the front of the Computer. Between two Computers, it prints for both of them. A Computer with a Printer on each side has the buttons **Print left** and **Print right**.
+- Right-click it with empty maps to put them in, up to 64. With anything else in the hand, or with nothing, a right-click opens its dialog. The dialog has one slot, which only takes empty maps. Hoppers can put empty maps in too, but not take them out.
+- One print takes 4 seconds and uses up one empty map. The printed map comes out at the front, or at the top if there is a block in front of the Printer.
+- The printed map is a normal vanilla map. It can be copied and hung up in an item frame. It is locked, so it never changes into a map of the land.
+- It prints the painting as it was at the click. Without power or without empty maps, it pauses and goes on later.
+- It takes power only at its **back**, from an [Outlet](#coal-generator-outlet-and-lamp) whose front faces it, like the Computer. It uses 20 W while it prints, and nothing otherwise.
+
+It is made of four iron ingots, paper, a copper ingot, black dye, redstone dust and a wire:
+
+```text
+# P #        # = iron ingot, P = paper, C = copper ingot, I = black dye
+C I R        R = redstone dust, W = Wire
+# W #
+```
+
+### In the code
+
+`PrinterBlockEntity` is a `MachineBlockEntity` like that of the [Microwave Oven](#microwave-oven). `print(colors)` starts a print, and `status()` tells the Computers whether it is ready. `ComputerBlockEntity.Side` knows where the left and the right side of a Computer are.
+
 ## Electric Fireplace
 
 A white mantel with a fire that is not real, so nothing can burn down. It gives light and heat, and the more power it gets, the more of both.

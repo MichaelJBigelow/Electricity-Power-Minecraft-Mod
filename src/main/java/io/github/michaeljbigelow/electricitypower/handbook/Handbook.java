@@ -134,6 +134,8 @@ public final class Handbook {
                     topic("vcr", ModItems.VCR).with(settings -> List.of(settings.vcrLoad())),
                     new Topic("vhs_tapes", true, List.copyOf(ModItems.VHS_TAPES.values()), settings -> List.of()),
                     topic("vintage_radio", ModItems.VINTAGE_RADIO).with(settings -> List.of(settings.vintageRadioLoad())),
+                    topic("computer", ModItems.COMPUTER).with(settings -> List.of(settings.computerLoad())),
+                    topic("printer", ModItems.PRINTER).with(settings -> List.of(settings.printerLoad())),
                     titled("washing_machine", ModItems.WASHING_MACHINE, ModItems.WASHING_DETERGENT)
                             .with(settings -> List.of(settings.washingMachineLoad())),
                     titled("microwave", ModItems.MICROWAVE, ModItems.ZOMBIE_JERKY)

@@ -4,6 +4,7 @@ import io.github.michaeljbigelow.electricitypower.ElectricityPower;
 import io.github.michaeljbigelow.electricitypower.menu.AutomaticTimerMenu;
 import io.github.michaeljbigelow.electricitypower.menu.ChargingStationMenu;
 import io.github.michaeljbigelow.electricitypower.menu.CoalGeneratorMenu;
+import io.github.michaeljbigelow.electricitypower.menu.ComputerMenu;
 import io.github.michaeljbigelow.electricitypower.menu.ConfigToolMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DaylightSensorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DimmerSwitchMenu;
@@ -13,6 +14,7 @@ import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MotionSensorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.NavigationTabletMenu;
 import io.github.michaeljbigelow.electricitypower.menu.PaintbrushMenu;
+import io.github.michaeljbigelow.electricitypower.menu.PrinterMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RobotLawnmowerMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RoboticVacuumMenu;
@@ -69,6 +71,12 @@ public final class ModMenuTypes {
     /** The client also has to know the position of the block. */
     public static final DeferredHolder<MenuType<?>, MenuType<ConfigToolMenu>> CONFIG_TOOL =
             MENU_TYPES.register("config_tool", () -> IMenuTypeExtension.create(ConfigToolMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<PrinterMenu>> PRINTER = register("printer", PrinterMenu::new);
+
+    /** The client also has to know the painting. */
+    public static final DeferredHolder<MenuType<?>, MenuType<ComputerMenu>> COMPUTER =
+            MENU_TYPES.register("computer", () -> IMenuTypeExtension.create(ComputerMenu::new));
 
     /** The client also has to know the other Teleporters. */
     public static final DeferredHolder<MenuType<?>, MenuType<TeleporterMenu>> TELEPORTER =

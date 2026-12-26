@@ -37,7 +37,7 @@ final class HandbookText {
                 The recipe book shows how to make everything.""");
         titled("connections", "What plugs in where", """
                 In front of an Outlet:
-                Lamp, Floor Lamp, TV, VCR, Radio, Washing Machine, Microwave Oven
+                Lamp, Floor Lamp, TV, VCR, Radio, Computer, Printer, Washing Machine, Microwave Oven
 
                 Directly at a wire:
                 Exterior Wall Lamp, Recessed Light and UV Light, Chandelier and Ceiling Fan (top), Electric Fireplace (back or bottom), Charging Station (bottom), Teleporter (all sides but the top)
@@ -163,7 +163,7 @@ final class HandbookText {
 
                 Lights get darker, Ceiling Fans slower and Electric Fireplaces cooler, and they use fewer watts.
 
-                Machines, the TV, the VCR and the Radio cannot be dimmed. They only stop at 0%%.""");
+                Machines, the TV, the VCR, the Radio, the Computer and the Printer cannot be dimmed. They only stop at 0%%.""");
         topic("automatic_timer", """
                 Turns power on and off at two times of the day. Right-click it to set them.
 
@@ -254,6 +254,20 @@ final class HandbookText {
                 Plays recordings from the 1920s on ten channels. Right-click it for the next channel. After the last one, it turns off.
 
                 The Outlet goes behind it, with the socket facing it. It uses %s W.""");
+        topic("computer", """
+                Right-click it to look at its screen. The power button is at the lower right. Click an icon to open a program.
+
+                Weather shows the weather at this place. Paint has a canvas as big as a map, with three tips and ten colors. The painting stays in the Computer.
+
+                The Outlet goes behind it, with the socket facing it. It uses %s W while it is on.""");
+        topic("printer", """
+                Prints the painting of a Computer onto an Empty Map. Place it directly on the left or right of the Computer. Between two Computers, it prints for both.
+
+                Right-click it with Empty Maps to put them in, up to 64. Right-click it with anything else to look inside.
+
+                Then press Print in the Paint program. The map comes out at the front.
+
+                The Printer needs an Outlet of its own behind it, with the socket facing it. It uses %s W while it prints.""");
         titled("washing_machine", "Washing Machine", """
                 Repairs armor. Put in a damaged piece and a Washing Detergent, and press Start.
 

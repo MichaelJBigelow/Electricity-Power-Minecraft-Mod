@@ -40,6 +40,8 @@ public final class ModScreensAndRenderers {
         SCREENS.registerScreen(ModMenuTypes.NAVIGATION_TABLET, NavigationTabletScreen::new);
         SCREENS.registerScreen(ModMenuTypes.CONFIG_TOOL, ConfigToolScreen::new);
         SCREENS.registerScreen(ModMenuTypes.TELEPORTER, TeleporterScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.COMPUTER, ComputerScreen::new);
+        SCREENS.registerScreen(ModMenuTypes.PRINTER, PrinterScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOT_LAWNMOWER, RobotLawnmowerScreen::new);
         SCREENS.registerScreen(ModMenuTypes.ROBOTIC_VACUUM, RoboticVacuumScreen::new);
         RENDERERS.<WindTurbineBlockEntity, WindTurbineRenderer.State>registerRenderer(ModBlockEntityTypes.SMALL_WIND_TURBINE,

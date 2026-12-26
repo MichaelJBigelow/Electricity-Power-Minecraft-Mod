@@ -8,6 +8,7 @@ import io.github.michaeljbigelow.electricitypower.block.CeilingFanBlock;
 import io.github.michaeljbigelow.electricitypower.block.ChandelierBlock;
 import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlock;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlock;
+import io.github.michaeljbigelow.electricitypower.block.ComputerBlock;
 import io.github.michaeljbigelow.electricitypower.block.CornerWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.CreativePowerSourceBlock;
 import io.github.michaeljbigelow.electricitypower.block.DaylightSensorBlock;
@@ -27,6 +28,7 @@ import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PortableReactorBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
+import io.github.michaeljbigelow.electricitypower.block.PrinterBlock;
 import io.github.michaeljbigelow.electricitypower.block.RecessedLightBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneConverterBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
@@ -191,6 +193,14 @@ public final class ModBlocks {
             "vintage_radio", VintageRadioBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion()
                     .lightLevel(state -> VintageRadioBlock.isRunning(state) ? VintageRadioBlock.LIGHT : 0));
+
+    public static final DeferredBlock<ComputerBlock> COMPUTER = BLOCKS.registerBlock("computer", ComputerBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(BlockSoundSets.METAL).noOcclusion()
+                    .lightLevel(state -> ComputerBlock.isRunning(state) ? ComputerBlock.LIGHT : 0));
+
+    public static final DeferredBlock<PrinterBlock> PRINTER = BLOCKS.registerBlock("printer", PrinterBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.5F).sound(BlockSoundSets.METAL)
+                    .noOcclusion());
 
     public static final DeferredBlock<ElectricFireplaceBlock> ELECTRIC_FIREPLACE = BLOCKS.registerBlock(
             "electric_fireplace", ElectricFireplaceBlock::new, () -> BlockBehaviour.Properties.of()

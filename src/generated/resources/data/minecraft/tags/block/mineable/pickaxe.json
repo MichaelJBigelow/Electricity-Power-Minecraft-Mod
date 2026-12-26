@@ -31,6 +31,8 @@
     "electricitypower:microwave",
     "electricitypower:charging_station",
     "electricitypower:vcr",
+    "electricitypower:computer",
+    "electricitypower:printer",
     "electricitypower:teleporter",
     "electricitypower:creative_power_source",
     "electricitypower:wired_amethyst_block",

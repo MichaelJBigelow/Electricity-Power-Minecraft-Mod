@@ -5,11 +5,13 @@ import io.github.michaeljbigelow.electricitypower.block.AutomaticTimerBlockEntit
 import io.github.michaeljbigelow.electricitypower.block.CeilingFanBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.ComputerBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.DoorbellBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.MotionSensorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.PrinterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.TeleporterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VcrBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VintageRadioBlockEntity;
@@ -87,6 +89,14 @@ public final class ModBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VintageRadioBlockEntity>> VINTAGE_RADIO =
             BLOCK_ENTITY_TYPES.register("vintage_radio",
                     () -> new BlockEntityType<>(VintageRadioBlockEntity::new, Set.of(ModBlocks.VINTAGE_RADIO.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ComputerBlockEntity>> COMPUTER =
+            BLOCK_ENTITY_TYPES.register("computer",
+                    () -> new BlockEntityType<>(ComputerBlockEntity::new, Set.of(ModBlocks.COMPUTER.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PrinterBlockEntity>> PRINTER =
+            BLOCK_ENTITY_TYPES.register("printer",
+                    () -> new BlockEntityType<>(PrinterBlockEntity::new, Set.of(ModBlocks.PRINTER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DoorbellBlockEntity>> DOORBELL =
             BLOCK_ENTITY_TYPES.register("doorbell", () -> new BlockEntityType<>(DoorbellBlockEntity::new, ModBlocks.doorbells()));
