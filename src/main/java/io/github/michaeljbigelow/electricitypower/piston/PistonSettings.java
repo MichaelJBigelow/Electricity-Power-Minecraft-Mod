@@ -6,8 +6,9 @@ package io.github.michaeljbigelow.electricitypower.piston;
  * @param distance how many blocks it extends
  * @param outward the speed on the way out, as a step from 1 to {@link #SPEEDS}
  * @param inward the speed on the way back, in the same way
+ * @param sticky whether it pulls the block in front of it back
  */
-public record PistonSettings(int distance, int outward, int inward) {
+public record PistonSettings(int distance, int outward, int inward, boolean sticky) {
     public static final int MAX_DISTANCE = 5;
 
     /**
@@ -19,8 +20,13 @@ public record PistonSettings(int distance, int outward, int inward) {
     public static final int SPEEDS = 7;
     private static final int TICKS_PER_SECOND = 20;
 
-    /** As far and about as fast as a normal piston. */
+    /** As far and about as fast as a normal piston, and not sticky. */
     public static final PistonSettings DEFAULT = new PistonSettings(1, SPEEDS, SPEEDS);
+
+    /** Not sticky. */
+    public PistonSettings(int distance, int outward, int inward) {
+        this(distance, outward, inward, false);
+    }
 
     /** One of the numbers. */
     public enum Setting {
@@ -65,7 +71,11 @@ public record PistonSettings(int distance, int outward, int inward) {
 
     public PistonSettings with(Setting setting, int value) {
         return new PistonSettings(setting == Setting.DISTANCE ? value : distance, setting == Setting.OUTWARD ? value : outward,
-                setting == Setting.INWARD ? value : inward);
+                setting == Setting.INWARD ? value : inward, sticky);
+    }
+
+    public PistonSettings withSticky(boolean sticky) {
+        return new PistonSettings(distance, outward, inward, sticky);
     }
 
     /** How many game ticks it takes to move by one block. */

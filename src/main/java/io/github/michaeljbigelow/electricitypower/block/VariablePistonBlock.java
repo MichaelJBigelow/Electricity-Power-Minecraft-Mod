@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A piston that is out while it has power. It gets it on all sides but the one that pushes. Sneaking and right-clicking opens a
- * dialog for how far it extends, and how fast it moves out and back in. The {@link VariablePistonBlockEntity} moves it, and what
+ * dialog for how far it extends, how fast it moves out and back in, and whether it is sticky. The {@link VariablePistonBlockEntity} moves it, and what
  * sticks out is made of {@link VariablePistonArmBlock}s.
  */
 public class VariablePistonBlock extends PowerNodeBlock implements PowerListener, EntityBlock {
@@ -51,6 +51,9 @@ public class VariablePistonBlock extends PowerNodeBlock implements PowerListener
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     /** Whether the plate at the front is somewhere else, no matter how far away. */
     public static final BooleanProperty EXTENDED = BlockStateProperties.EXTENDED;
+
+    /** Whether the plate pulls blocks back. Only for the look: the settings of the block entity decide. */
+    public static final BooleanProperty STICKY = BooleanProperty.create("sticky");
 
     private static final Map<Direction, NodeDescriptor> NODES = new EnumMap<>(Direction.class);
     /** The housing without the plate, and the beginning of the rod. */
@@ -65,12 +68,13 @@ public class VariablePistonBlock extends PowerNodeBlock implements PowerListener
 
     public VariablePistonBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(EXTENDED, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(EXTENDED, false)
+                .setValue(STICKY, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, EXTENDED);
+        builder.add(FACING, EXTENDED, STICKY);
     }
 
     @Override
@@ -117,7 +121,7 @@ public class VariablePistonBlock extends PowerNodeBlock implements PowerListener
         return InteractionResult.SUCCESS;
     }
 
-    /** The dialog with the distance and the speeds. */
+    /** The dialog with the settings. */
     public MenuProvider dialog(Level level, BlockPos pos) {
         return new SimpleMenuProvider((containerId, inventory, player) ->
                 new VariablePistonMenu(containerId, ContainerLevelAccess.create(level, pos)), getName());

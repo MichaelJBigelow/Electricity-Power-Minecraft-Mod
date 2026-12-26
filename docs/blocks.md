@@ -1161,14 +1161,14 @@ The model puts the circle on top of the block as a second layer, which glows. `T
 
 ## Variable Piston
 
-A piston that runs on power instead of redstone. You choose how far it extends, and how fast it moves out and back in.
+A piston that runs on power instead of redstone. You choose how far it extends, how fast it moves out and back in, and whether it is sticky.
 
 ![Variable Pistons that extend by 1 to 5 blocks, and the dialog](images/variable-piston.png)
 
 - It extends **while it has power** and goes back in when the power is gone. A Switch in front of it is enough to control it.
 - It uses **50 W**, all the time and not only while it moves. It needs no outlet: power gets in from a wire or a wired block on **all sides but the top**, which is the copper plate that pushes.
 - The plate faces you when you place it, like that of a normal piston. It can point in all six directions.
-- It pushes up to **12 blocks**, and the same ones as a normal piston. They stay where they are when it goes back: it is not sticky.
+- It pushes up to **12 blocks**, and the same ones as a normal piston. They stay where they are when it goes back, unless it is **sticky**.
 - It moves one block at a time. If something is in the way that it cannot push, it waits there and goes on as soon as the way is free.
 - It also pushes and lifts players, animals and items.
 - If you break any part of it, all of it is gone, and you get the piston back.
@@ -1178,6 +1178,7 @@ A piston that runs on power instead of redstone. You choose how far it extends, 
 
 - **Extends by**: 1 to 5 blocks. If it is already extended, it moves to the new distance right away.
 - **Speed on the way out** and **Speed on the way in**: 0.25, 0.5, 1, 2, 4, 5 or 10 blocks per second. A change counts from the next block on. A new one has the highest speed both ways.
+- **Sticky**: a switch that is off at first. With it, the plate is green and pulls the block in front of it back, all the way in. It takes the same blocks along as the game's Sticky Piston. What it cannot pull stays there, and the piston goes back without it.
 - The last line says whether it has power, and whether something is in the way.
 
 It is made of a piston, two pieces of redstone dust, a Wire and five iron ingots:
@@ -1190,7 +1191,7 @@ R P R        # = iron ingot, R = redstone dust, P = piston, W = Wire
 
 ### In the code
 
-`VariablePistonBlockEntity` moves the piston. For each block of the way, it asks the game's own `PistonStructureResolver` what is in front of the plate, and turns all of that into `VariablePistonMovingBlock`s, which move for as many ticks as the speed says. The game's own moving block always takes two ticks, so it is no use here. `PistonSettings` in the `piston` package has the distance and the speeds. A player cannot be pushed by more than half a block per tick, so 10 blocks per second is the limit.
+`VariablePistonBlockEntity` moves the piston. For each block of the way, it asks the game's own `PistonStructureResolver` what is in front of the plate, and turns all of that into `VariablePistonMovingBlock`s, which move for as many ticks as the speed says. The game's own moving block always takes two ticks, so it is no use here. A sticky piston asks the same on the way back. The first block that it pulls comes to where the plate still is, so the `VariablePistonMovingBlockEntity` there carries both. `PistonSettings` in the `piston` package has everything that a player can choose. A player cannot be pushed by more than half a block per tick, so 10 blocks per second is the limit.
 
 What sticks out is made of `VariablePistonArmBlock`s: rods, and a plate at the end. The piston changes them without telling the blocks around, because an arm that disappears in any other way takes the whole piston with it.
 

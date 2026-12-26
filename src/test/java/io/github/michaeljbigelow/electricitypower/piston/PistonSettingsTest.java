@@ -40,6 +40,14 @@ class PistonSettingsTest {
     }
 
     @Test
+    void theSwitchIsIndependentOfTheNumbers() {
+        assertFalse(PistonSettings.DEFAULT.sticky());
+        PistonSettings sticky = new PistonSettings(2, 3, 4).withSticky(true);
+        assertEquals(new PistonSettings(2, 3, 4, true), sticky);
+        assertTrue(sticky.with(Setting.DISTANCE, 5).sticky());
+    }
+
+    @Test
     void oneNumberCanBeChanged() {
         PistonSettings settings = new PistonSettings(2, 3, 4);
         for (Setting setting : Setting.values()) {

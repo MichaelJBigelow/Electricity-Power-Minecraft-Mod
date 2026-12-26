@@ -13,11 +13,12 @@ import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-/** The dialog of the Variable Piston: a slider for how far it extends, and one for the speed in each direction. */
+/** The dialog of the Variable Piston: a slider for how far it extends, one for the speed in each direction, and a sticky switch. */
 public class VariablePistonScreen extends AbstractContainerScreen<VariablePistonMenu> {
     private static final String KEY = "container.electricitypower.variable_piston.";
     public static final String ONE_BLOCK_KEY = KEY + "one_block";
@@ -25,12 +26,13 @@ public class VariablePistonScreen extends AbstractContainerScreen<VariablePiston
     public static final String SPEED_KEY = KEY + "speed";
     public static final String LESS_KEY = KEY + "less";
     public static final String MORE_KEY = KEY + "more";
+    public static final String STICKY_KEY = KEY + "sticky";
     public static final String LOAD_KEY = KEY + "load";
 
     private static final Identifier BACKGROUND = ElectricityPower.id("textures/gui/container/variable_piston.png");
     private static final int TEXTURE_SIZE = 256;
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 152;
+    private static final int HEIGHT = 182;
     private static final int TEXT_COLOR = 0xFF404040;
 
     private static final int LEFT = 8;
@@ -39,8 +41,11 @@ public class VariablePistonScreen extends AbstractContainerScreen<VariablePiston
     private static final int DISTANCE_Y = 34;
     /** From a line of text to the slider below it. */
     private static final int TEXT_HEIGHT = 11;
-    private static final int LOAD_Y = 123;
-    private static final int STATUS_Y = 135;
+    private static final int STICKY_Y = 123;
+    /** Between the switch and its position in words. */
+    private static final int STICKY_GAP = 6;
+    private static final int LOAD_Y = 153;
+    private static final int STATUS_Y = 165;
 
     private static final Setting[] SETTINGS = Setting.values();
 
@@ -68,11 +73,14 @@ public class VariablePistonScreen extends AbstractContainerScreen<VariablePiston
             slider.addTo(this::addRenderableWidget);
             sliders.add(slider);
         }
+        addRenderableWidget(new ToggleSwitch(leftPos + WIDTH - LEFT - ToggleSwitch.WIDTH, topPos + STICKY_Y,
+                Component.translatable(STICKY_KEY), CommonComponents.OPTION_OFF, CommonComponents.OPTION_ON,
+                () -> menu.settings().sticky(), sticky -> choose(
+                        sticky ? VariablePistonMenu.STICKY_BUTTON : VariablePistonMenu.NOT_STICKY_BUTTON)));
         setInitialFocus(sliders.getFirst());
     }
 
-    private void choose(Setting setting, int value) {
-        int button = VariablePistonMenu.button(setting, value);
+    private void choose(int button) {
         if (menu.clickMenuButton(minecraft.player, button)) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
         }
@@ -97,6 +105,11 @@ public class VariablePistonScreen extends AbstractContainerScreen<VariablePiston
         for (int i = 0; i < SETTINGS.length; i++) {
             graphics.text(font, Component.translatable(settingKey(SETTINGS[i])), LEFT, FIRST_Y + i * DISTANCE_Y, TEXT_COLOR, false);
         }
+        int stickyTextY = STICKY_Y + (ToggleSwitch.HEIGHT - font.lineHeight) / 2 + 1;
+        graphics.text(font, Component.translatable(STICKY_KEY), LEFT, stickyTextY, TEXT_COLOR, false);
+        Component position = menu.settings().sticky() ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
+        graphics.text(font, position, WIDTH - LEFT - ToggleSwitch.WIDTH - STICKY_GAP - font.width(position), stickyTextY, TEXT_COLOR,
+                false);
         graphics.text(font, Component.translatable(LOAD_KEY, PowerSettings.configured().variablePistonLoad()), LEFT, LOAD_Y,
                 TEXT_COLOR, false);
         graphics.text(font, Component.translatable(statusKey(menu.status())), LEFT, STATUS_Y, TEXT_COLOR, false);
@@ -108,7 +121,7 @@ public class VariablePistonScreen extends AbstractContainerScreen<VariablePiston
 
         SettingSlider(int x, int y, Setting setting) {
             super(x, y, SLIDER_WIDTH, settingKey(setting), LESS_KEY, MORE_KEY, setting.first(), setting.last(),
-                    () -> menu.settings().get(setting), value -> choose(setting, value));
+                    () -> menu.settings().get(setting), value -> choose(VariablePistonMenu.button(setting, value)));
             this.setting = setting;
             // The first time was before the setting was known.
             updateMessage();

@@ -1,54 +1,106 @@
 {
   "variants": {
-    "facing=down,head=false": {
+    "facing=down,head=false,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_rod",
       "x": 180
     },
-    "facing=down,head=true": {
+    "facing=down,head=false,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_rod",
+      "x": 180
+    },
+    "facing=down,head=true,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_head",
       "x": 180
     },
-    "facing=east,head=false": {
+    "facing=down,head=true,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_head_sticky",
+      "x": 180
+    },
+    "facing=east,head=false,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_rod",
       "x": 90,
       "y": 90
     },
-    "facing=east,head=true": {
+    "facing=east,head=false,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_rod",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,head=true,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_head",
       "x": 90,
       "y": 90
     },
-    "facing=north,head=false": {
+    "facing=east,head=true,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_head_sticky",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,head=false,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_rod",
       "x": 90
     },
-    "facing=north,head=true": {
+    "facing=north,head=false,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_rod",
+      "x": 90
+    },
+    "facing=north,head=true,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_head",
       "x": 90
     },
-    "facing=south,head=false": {
+    "facing=north,head=true,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_head_sticky",
+      "x": 90
+    },
+    "facing=south,head=false,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_rod",
       "x": 90,
       "y": 180
     },
-    "facing=south,head=true": {
+    "facing=south,head=false,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_rod",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,head=true,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_head",
       "x": 90,
       "y": 180
     },
-    "facing=up,head=false": {
+    "facing=south,head=true,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_head_sticky",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up,head=false,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_rod"
     },
-    "facing=up,head=true": {
+    "facing=up,head=false,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_rod"
+    },
+    "facing=up,head=true,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_head"
     },
-    "facing=west,head=false": {
+    "facing=up,head=true,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_head_sticky"
+    },
+    "facing=west,head=false,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_rod",
       "x": 90,
       "y": 270
     },
-    "facing=west,head=true": {
+    "facing=west,head=false,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_rod",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,head=true,sticky=false": {
       "model": "electricitypower:block/variable_piston_arm_head",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,head=true,sticky=true": {
+      "model": "electricitypower:block/variable_piston_arm_head_sticky",
       "x": 90,
       "y": 270
     }

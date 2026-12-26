@@ -4,7 +4,9 @@ import io.github.michaeljbigelow.electricitypower.block.VariablePistonArmBlock;
 import io.github.michaeljbigelow.electricitypower.block.VariablePistonBlock;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
 import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
+import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
@@ -35,19 +37,32 @@ final class VariablePistonModels {
         TextureMapping parts = whole.copyAndUpdate(ROD, TextureMapping.getBlockTexture(piston, "_rod"))
                 .put(TextureSlot.PARTICLE, side).put(TextureSlot.INSIDE, TextureMapping.getBlockTexture(piston, "_inside"));
 
+        // A sticky one only has a different plate.
+        Material stickyTop = TextureMapping.getBlockTexture(piston, "_top_sticky");
+        TextureMapping stickyWhole = whole.copyAndUpdate(TextureSlot.TOP, stickyTop);
+        TextureMapping stickyParts = parts.copyAndUpdate(TextureSlot.TOP, stickyTop);
+
+        MultiVariant housing = BlockModelGenerators.plainVariant(
+                housing().build().createWithSuffix(piston, "_extended", parts, blockModels.modelOutput));
+        MultiVariant wholeNormal = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUBE_BOTTOM_TOP.create(piston, whole, blockModels.modelOutput));
+        MultiVariant wholeSticky = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(piston, "_sticky", stickyWhole, blockModels.modelOutput));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(piston)
-                .with(BlockModelGenerators.createBooleanModelDispatch(VariablePistonBlock.EXTENDED,
-                        BlockModelGenerators.plainVariant(
-                                housing().build().createWithSuffix(piston, "_extended", parts, blockModels.modelOutput)),
-                        BlockModelGenerators.plainVariant(
-                                ModelTemplates.CUBE_BOTTOM_TOP.create(piston, whole, blockModels.modelOutput))))
+                .with(PropertyDispatch.initial(VariablePistonBlock.EXTENDED, VariablePistonBlock.STICKY).generate(
+                        (extended, sticky) -> extended ? housing : sticky ? wholeSticky : wholeNormal))
                 .with(BlockModelGenerators.ROTATIONS_COLUMN_WITH_FACING));
 
         Block arm = ModBlocks.VARIABLE_PISTON_ARM.get();
+        MultiVariant headNormal = BlockModelGenerators.plainVariant(
+                head().build().createWithSuffix(arm, "_head", parts, blockModels.modelOutput));
+        MultiVariant headSticky = BlockModelGenerators.plainVariant(
+                head().build().createWithSuffix(arm, "_head_sticky", stickyParts, blockModels.modelOutput));
+        MultiVariant rod = BlockModelGenerators.plainVariant(
+                rod().build().createWithSuffix(arm, "_rod", parts, blockModels.modelOutput));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(arm)
-                .with(BlockModelGenerators.createBooleanModelDispatch(VariablePistonArmBlock.HEAD,
-                        BlockModelGenerators.plainVariant(head().build().createWithSuffix(arm, "_head", parts, blockModels.modelOutput)),
-                        BlockModelGenerators.plainVariant(rod().build().createWithSuffix(arm, "_rod", parts, blockModels.modelOutput))))
+                .with(PropertyDispatch.initial(VariablePistonArmBlock.HEAD, VariablePistonArmBlock.STICKY).generate(
+                        (isHead, sticky) -> !isHead ? rod : sticky ? headSticky : headNormal))
                 .with(BlockModelGenerators.ROTATIONS_COLUMN_WITH_FACING));
         blockModels.createAirLikeBlock(ModBlocks.VARIABLE_PISTON_MOVING.get(), side);
     }

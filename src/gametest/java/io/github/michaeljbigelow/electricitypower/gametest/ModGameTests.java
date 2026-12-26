@@ -111,6 +111,10 @@ public final class ModGameTests {
         add(tests, "variable_piston_keeps_the_sides_of_the_config_tool", 300, VariablePistonTests::keepsTheSidesOfTheConfigTool);
         add(tests, "variable_piston_uses_power_all_the_time", VariablePistonTests::usesPowerAllTheTime);
         add(tests, "variable_piston_pushes_blocks_and_leaves_them_there", 200, VariablePistonTests::pushesBlocksAndLeavesThemThere);
+        add(tests, "variable_piston_sticky_pulls_blocks_back", 400, VariablePistonTests::stickyPullsBlocksBack);
+        add(tests, "variable_piston_sticky_leaves_what_it_cannot_pull", 400, VariablePistonTests::stickyLeavesWhatItCannotPull);
+        add(tests, "variable_piston_sticky_loses_nothing_on_the_way_back", 400, VariablePistonTests::stickyLosesNothingOnTheWayBack);
+        add(tests, "variable_piston_switch_makes_it_sticky", 400, VariablePistonTests::switchMakesItSticky);
         add(tests, "variable_piston_waits_until_the_way_is_free", 200, VariablePistonTests::waitsUntilTheWayIsFree);
         add(tests, "variable_piston_pushes_twelve_blocks_at_most", 200, VariablePistonTests::pushesTwelveBlocksAtMost);
         add(tests, "variable_piston_turns_back_when_the_power_is_gone", 300, VariablePistonTests::turnsBackWhenThePowerIsGone);

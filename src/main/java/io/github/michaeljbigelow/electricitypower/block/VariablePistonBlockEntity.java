@@ -18,15 +18,17 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Moves a Variable Piston, one block at a time. Before each of these steps, it looks at what is in front of the plate, in the
- * same way as a normal piston. During a step, everything that moves is a {@link VariablePistonMovingBlockEntity}. If something
+ * same way as a normal piston. A sticky one does that on the way back as well. During a step, everything that moves is a {@link VariablePistonMovingBlockEntity}. If something
  * cannot be pushed, the piston waits where it is and tries again.
  */
 public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
@@ -78,6 +80,22 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
         this.settings = settings;
         nextTry = 0;
         setChanged();
+        if (level instanceof ServerLevel serverLevel && !isRemoved()) {
+            showSticky(serverLevel);
+        }
+    }
+
+    /** Lets the plate look as it should. One that moves follows when it arrives. */
+    private void showSticky(ServerLevel level) {
+        BlockState state = getBlockState();
+        if (state.getValue(VariablePistonBlock.STICKY) != settings.sticky()) {
+            level.setBlock(worldPosition, state.setValue(VariablePistonBlock.STICKY, settings.sticky()), CHANGE_ARM);
+        }
+        BlockPos plate = inFront(extension);
+        BlockState plateState = level.getBlockState(plate);
+        if (extension > 0 && plateState.is(ModBlocks.VARIABLE_PISTON_ARM) && !plateState.equals(arm(true))) {
+            level.setBlock(plate, arm(true), CHANGE_ARM);
+        }
     }
 
     void setPowered(boolean powered) {
@@ -142,8 +160,11 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
                 nextTry = level.getGameTime() + TICKS_BETWEEN_TRIES;
             }
         } else if (extension > wanted) {
-            startIn(level, before == Motion.IN);
-            started(level, Motion.IN, before);
+            if (startIn(level, before == Motion.IN)) {
+                started(level, Motion.IN, before);
+            } else {
+                nextTry = level.getGameTime() + TICKS_BETWEEN_TRIES;
+            }
         }
     }
 
@@ -183,11 +204,15 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
         moving = List.of();
         if (finished == Motion.OUT) {
             blocks.forEach(block -> block.land(level));
+            if (!isRemoved()) {
+                showSticky(level);
+            }
             return;
         }
         BlockPos end = inFront(extension);
         extension--;
-        if (level.getBlockState(end).is(ModBlocks.VARIABLE_PISTON_MOVING)) {
+        List<VariablePistonMovingBlockEntity> pulled = blocks.stream().filter(VariablePistonMovingBlockEntity::arrives).toList();
+        if (pulled.isEmpty() && level.getBlockState(end).is(ModBlocks.VARIABLE_PISTON_MOVING)) {
             level.setBlockAndUpdate(end, Blocks.AIR.defaultBlockState());
         }
         if (isRemoved()) {
@@ -198,6 +223,7 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
         } else {
             level.setBlockAndUpdate(worldPosition, getBlockState().setValue(VariablePistonBlock.EXTENDED, false));
         }
+        pulled.forEach(block -> block.land(level));
     }
 
     private void started(ServerLevel level, Motion started, Motion before) {
@@ -214,27 +240,43 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
 
     private BlockState arm(boolean isHead) {
         return ModBlocks.VARIABLE_PISTON_ARM.get().defaultBlockState()
-                .setValue(VariablePistonArmBlock.FACING, facing()).setValue(VariablePistonArmBlock.HEAD, isHead);
+                .setValue(VariablePistonArmBlock.FACING, facing()).setValue(VariablePistonArmBlock.HEAD, isHead)
+                .setValue(VariablePistonArmBlock.STICKY, isHead && settings.sticky());
     }
 
     /** Begins to push the plate out by one block, together with everything in front of it. Returns false if that is impossible. */
     private boolean startOut(ServerLevel level, boolean isContinued) {
         Direction facing = facing();
         BlockPos plate = inFront(extension);
-        // Looking at a block would load its chunk.
-        for (int distance = 1; distance <= PistonStructureResolver.MAX_PUSH_DEPTH + 1; distance++) {
-            if (!level.isLoaded(plate.relative(facing, distance))) {
-                return false;
-            }
+        if (!isLoadedInFrontOf(level, plate)) {
+            return false;
         }
         PistonStructureResolver resolver = new PistonStructureResolver(level, plate, facing, true);
         if (!resolver.resolve()) {
             return false;
         }
+        move(level, resolver, true, isContinued);
+        return true;
+    }
+
+    /** Looking at a block would load its chunk. */
+    private boolean isLoadedInFrontOf(ServerLevel level, BlockPos plate) {
+        for (int distance = 1; distance <= PistonStructureResolver.MAX_PUSH_DEPTH + 1; distance++) {
+            if (!level.isLoaded(plate.relative(facing(), distance))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Begins to move the plate by one block, together with everything that the game has found. */
+    private void move(ServerLevel level, PistonStructureResolver resolver, boolean out, boolean isContinued) {
+        Direction direction = out ? facing() : facing().getOpposite();
+        BlockPos plate = inFront(extension);
         List<BlockPos> destroyed = resolver.getToDestroy().reversed();
         List<BlockState> destroyedStates = destroyed.stream().map(level::getBlockState).toList();
         for (int i = 0; i < destroyed.size(); i++) {
-            destroy(level, destroyed.get(i), destroyedStates.get(i), facing);
+            destroy(level, destroyed.get(i), destroyedStates.get(i), direction);
         }
 
         // From the far end on, so that every block finds an empty place. All are read before the first one moves.
@@ -242,24 +284,29 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
         resolver.getToPush().reversed().forEach(pos -> pushed.put(pos, level.getBlockState(pos)));
         Map<BlockPos, BlockState> vacated = new LinkedHashMap<>(pushed);
         List<BlockPos> nowMoving = new ArrayList<>();
-        int ticks = settings.ticksPerBlock(true);
+        int ticks = settings.ticksPerBlock(out);
         pushed.forEach((pos, state) -> {
-            BlockPos target = pos.relative(facing);
-            startMoving(level, target, state, facing, true, ticks, isContinued);
+            BlockPos target = pos.relative(direction);
+            startMoving(level, target, state, direction, true, ticks, isContinued);
             vacated.remove(target);
             nowMoving.add(target);
         });
-        BlockPos next = plate.relative(facing);
-        startMoving(level, next, arm(true), facing, true, ticks, isContinued);
-        vacated.remove(next);
-        nowMoving.add(next);
-        moving = List.copyOf(nowMoving);
-        if (extension == 0) {
-            level.setBlock(worldPosition, getBlockState().setValue(VariablePistonBlock.EXTENDED, true), CHANGE_ARM);
-        } else {
-            level.setBlock(plate, arm(false), CHANGE_ARM);
+        BlockPos end = out ? plate.relative(direction) : plate;
+        if (out) {
+            startMoving(level, end, arm(true), direction, true, ticks, isContinued);
+            vacated.remove(end);
+            nowMoving.add(end);
+            if (extension == 0) {
+                level.setBlock(worldPosition, getBlockState().setValue(VariablePistonBlock.EXTENDED, true), CHANGE_ARM);
+            } else {
+                level.setBlock(plate, arm(false), CHANGE_ARM);
+            }
+            extension++;
+        } else if (level.getBlockEntity(end) instanceof VariablePistonMovingBlockEntity pulled) {
+            // The first block comes to where the plate still is, so both share that position.
+            pulled.addPlate(arm(true));
         }
-        extension++;
+        moving = List.copyOf(nowMoving);
 
         // Only now, when everything is in its place, the blocks around hear about it.
         BlockState air = Blocks.AIR.defaultBlockState();
@@ -274,8 +321,7 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
             level.updateNeighborsAt(destroyed.get(i), destroyedStates.get(i).getBlock());
         }
         pushed.forEach((pos, state) -> level.updateNeighborsAt(pos, state.getBlock()));
-        level.updateNeighborsAt(next, ModBlocks.VARIABLE_PISTON_ARM.get());
-        return true;
+        level.updateNeighborsAt(end, ModBlocks.VARIABLE_PISTON_ARM.get());
     }
 
     private static void destroy(ServerLevel level, BlockPos pos, BlockState state, Direction direction) {
@@ -285,13 +331,40 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
         state.onDestroyedByPushReaction(level, pos, direction, level.getFluidState(pos));
     }
 
-    /** Begins to pull the plate back by one block. What it has pushed stays where it is. */
-    private void startIn(ServerLevel level, boolean isContinued) {
+    /**
+     * Begins to pull the plate back by one block. A sticky one takes the block in front of it along if it can, and otherwise
+     * leaves it there, like a normal piston. Returns false if it has to wait.
+     */
+    private boolean startIn(ServerLevel level, boolean isContinued) {
         BlockPos end = inFront(extension);
         if (level.getBlockState(end).is(ModBlocks.VARIABLE_PISTON_ARM)) {
+            if (settings.sticky()) {
+                if (!isLoadedInFrontOf(level, end)) {
+                    return false;
+                }
+                if (canPull(level, end.relative(facing()))) {
+                    // The game looks at what is in the way, and that must not be the plate.
+                    level.setBlock(end, Blocks.AIR.defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_INVISIBLE);
+                    PistonStructureResolver resolver =
+                            new PistonStructureResolver(level, end.relative(facing(), -1), facing(), false);
+                    if (resolver.resolve() && !resolver.getToPush().isEmpty()) {
+                        move(level, resolver, false, isContinued);
+                        return true;
+                    }
+                }
+            }
             startMoving(level, end, arm(true), facing().getOpposite(), false, settings.ticksPerBlock(false), isContinued);
         }
         moving = List.of(end);
+        return true;
+    }
+
+    /** The same blocks as for the sticky piston of the game. */
+    private boolean canPull(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return !state.isAir() && PistonBaseBlock.isPushable(state, level, pos, facing().getOpposite(), false, facing())
+                && (state.getPistonPushReaction() == PushReaction.PUSH_PULL || state.is(Blocks.PISTON)
+                        || state.is(Blocks.STICKY_PISTON));
     }
 
     private void startMoving(ServerLevel level, BlockPos pos, BlockState state, Direction direction, boolean arrives, int ticks,
@@ -318,13 +391,16 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
         moving = List.of();
         extension = 0;
         for (BlockPos part : arm) {
+            if (serverLevel.getBlockEntity(part) instanceof VariablePistonMovingBlockEntity block && block.hasPlate()) {
+                continue;
+            }
             BlockState partState = serverLevel.getBlockState(part);
             if (partState.is(ModBlocks.VARIABLE_PISTON_ARM) || partState.is(ModBlocks.VARIABLE_PISTON_MOVING)) {
                 serverLevel.setBlockAndUpdate(part, Blocks.AIR.defaultBlockState());
             }
         }
         for (VariablePistonMovingBlockEntity block : blocks) {
-            if (!arm.contains(block.getBlockPos())) {
+            if (!arm.contains(block.getBlockPos()) || block.hasPlate()) {
                 block.land(serverLevel);
             }
         }
@@ -336,6 +412,7 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
         output.putInt("distance", settings.distance());
         output.putInt("outward", settings.outward());
         output.putInt("inward", settings.inward());
+        output.putBoolean("sticky", settings.sticky());
         output.putInt("extension", extension);
         output.putInt("motion", motion.ordinal());
         output.store("moving", BlockPos.CODEC.listOf(), moving);
@@ -346,7 +423,8 @@ public class VariablePistonBlockEntity extends PowerNodeBlockEntity {
         super.loadAdditional(input);
         PistonSettings standard = PistonSettings.DEFAULT;
         settings = new PistonSettings(input.getIntOr("distance", standard.distance()),
-                input.getIntOr("outward", standard.outward()), input.getIntOr("inward", standard.inward()));
+                input.getIntOr("outward", standard.outward()), input.getIntOr("inward", standard.inward()),
+                input.getBooleanOr("sticky", standard.sticky()));
         extension = Math.clamp(input.getIntOr("extension", 0), 0, PistonSettings.MAX_DISTANCE);
         motion = Motion.values()[Math.clamp(input.getIntOr("motion", 0), 0, Motion.values().length - 1)];
         moving = List.copyOf(input.read("moving", BlockPos.CODEC.listOf()).orElse(List.of()));

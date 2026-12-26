@@ -21,10 +21,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -242,6 +244,133 @@ final class VariablePistonTests {
         }).thenSucceed();
     }
 
+    /** All the way out and back, at different speeds, together with what sticks to a slime block. */
+    static void stickyPullsBlocksBack(GameTestHelper helper) {
+        GameTestSequence sequence = helper.startSequence();
+        for (int distance : new int[] {1, 2, 5}) {
+            sequence.thenExecute(() -> {
+                place(helper, new PistonSettings(distance, FAST, 5, true));
+                helper.setBlock(inFront(1), Blocks.SLIME_BLOCK);
+                helper.setBlock(inFront(1).above(), Blocks.GOLD_BLOCK);
+                helper.setBlock(inFront(2), Blocks.STONE);
+                NetworkTests.source(helper, SOURCE);
+            });
+            waitFor(sequence, helper, distance);
+            sequence.thenExecute(() -> {
+                assertArm(helper, distance);
+                assertSlime(helper, distance);
+                helper.setBlock(SOURCE, Blocks.AIR);
+            });
+            waitFor(sequence, helper, 0);
+            sequence.thenExecuteAfter(2, () -> {
+                assertArm(helper, 0);
+                assertSlime(helper, 0);
+                for (int at = 3; at <= 8; at++) {
+                    helper.assertBlockPresent(Blocks.AIR, inFront(at));
+                    helper.assertBlockPresent(Blocks.AIR, inFront(at).above());
+                }
+            });
+        }
+        sequence.thenSucceed();
+    }
+
+    private static void assertSlime(GameTestHelper helper, int extension) {
+        helper.assertBlockPresent(Blocks.SLIME_BLOCK, inFront(extension + 1));
+        helper.assertBlockPresent(Blocks.GOLD_BLOCK, inFront(extension + 1).above());
+        helper.assertBlockPresent(Blocks.STONE, inFront(extension + 2));
+    }
+
+    /** It goes back without what the Sticky Piston of the game cannot pull either. */
+    static void stickyLeavesWhatItCannotPull(GameTestHelper helper) {
+        GameTestSequence sequence = helper.startSequence();
+        for (Block block : List.of(Blocks.OBSIDIAN, Blocks.GLAZED_TERRACOTTA.pick(DyeColor.WHITE), Blocks.CHEST)) {
+            sequence.thenExecute(() -> {
+                place(helper, new PistonSettings(3, FAST, FAST, true));
+                NetworkTests.source(helper, SOURCE);
+            });
+            waitFor(sequence, helper, 3);
+            sequence.thenExecute(() -> {
+                helper.setBlock(inFront(4), block);
+                helper.setBlock(SOURCE, Blocks.AIR);
+            });
+            waitFor(sequence, helper, 0);
+            sequence.thenExecute(() -> {
+                assertArm(helper, 0);
+                helper.assertBlockPresent(block, inFront(4));
+                helper.setBlock(inFront(4), Blocks.AIR);
+            });
+        }
+        sequence.thenSucceed();
+    }
+
+    /** In the middle of a block on the way back: loading the world, and breaking the piston. */
+    static void stickyLosesNothingOnTheWayBack(GameTestHelper helper) {
+        GameTestSequence sequence = helper.startSequence();
+        for (boolean isBroken : new boolean[] {false, true}) {
+            sequence.thenExecute(() -> {
+                place(helper, new PistonSettings(3, FAST, 3, true));
+                helper.setBlock(inFront(1), Blocks.STONE);
+                NetworkTests.source(helper, SOURCE);
+            });
+            waitFor(sequence, helper, 3);
+            sequence.thenExecute(() -> helper.setBlock(SOURCE, Blocks.AIR))
+                    .thenWaitUntil(() -> helper.assertTrue(piston(helper).isMoving() && piston(helper).extension() == 2, "not there yet"))
+                    .thenExecuteAfter(5, () -> {
+                        helper.assertBlockPresent(ModBlocks.VARIABLE_PISTON_MOVING.get(), inFront(2));
+                        helper.assertBlockPresent(Blocks.AIR, inFront(3));
+                        if (isBroken) {
+                            helper.setBlock(PISTON, Blocks.AIR);
+                            assertNothingMoves(helper);
+                            helper.assertBlockPresent(Blocks.AIR, inFront(1));
+                            helper.assertBlockPresent(Blocks.STONE, inFront(2));
+                        } else {
+                            reload(helper, helper.absolutePos(PISTON));
+                            reload(helper, helper.absolutePos(inFront(2)));
+                        }
+                    });
+            if (!isBroken) {
+                waitFor(sequence, helper, 0);
+                sequence.thenExecute(() -> {
+                    assertArm(helper, 0);
+                    helper.assertBlockPresent(Blocks.STONE, inFront(1));
+                });
+            }
+        }
+        sequence.thenSucceed();
+    }
+
+    /** The plate changes its look right away, retracted and extended, and what is there follows the new setting. */
+    static void switchMakesItSticky(GameTestHelper helper) {
+        place(helper, new PistonSettings(2, FAST, FAST));
+        helper.setBlock(inFront(1), Blocks.STONE);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        VariablePistonMenu menu = (VariablePistonMenu) ModBlocks.VARIABLE_PISTON.get()
+                .dialog(helper.getLevel(), helper.absolutePos(PISTON)).createMenu(1, player.getInventory(), player);
+        helper.assertFalse(menu.clickMenuButton(player, VariablePistonMenu.NOT_STICKY_BUTTON), "it is not sticky at first");
+        helper.assertTrue(menu.clickMenuButton(player, VariablePistonMenu.STICKY_BUTTON), "the switch does nothing");
+        helper.assertValueEqual(menu.settings(), new PistonSettings(2, FAST, FAST, true), "settings in the dialog");
+        helper.assertValueEqual(piston(helper).settings(), new PistonSettings(2, FAST, FAST, true), "settings of the block");
+        helper.assertBlockProperty(PISTON, VariablePistonBlock.STICKY, true);
+        helper.assertTrue(menu.clickMenuButton(player, VariablePistonMenu.button(Setting.DISTANCE, 3)), "the distance");
+        helper.assertTrue(piston(helper).settings().sticky(), "a different setting has changed the switch");
+        NetworkTests.source(helper, SOURCE);
+        GameTestSequence sequence = helper.startSequence();
+        waitFor(sequence, helper, 3);
+        sequence.thenExecute(() -> {
+            helper.assertBlockProperty(inFront(3), VariablePistonArmBlock.STICKY, true);
+            helper.assertBlockProperty(inFront(2), VariablePistonArmBlock.STICKY, false);
+            helper.assertTrue(menu.clickMenuButton(player, VariablePistonMenu.NOT_STICKY_BUTTON), "the switch does not go back");
+            helper.assertBlockProperty(PISTON, VariablePistonBlock.STICKY, false);
+            helper.assertBlockProperty(inFront(3), VariablePistonArmBlock.STICKY, false);
+            helper.setBlock(SOURCE, Blocks.AIR);
+        });
+        waitFor(sequence, helper, 0);
+        sequence.thenExecute(() -> {
+            assertArm(helper, 0);
+            helper.assertBlockPresent(Blocks.STONE, inFront(4));
+        }).thenSucceed();
+    }
+
     static void waitsUntilTheWayIsFree(GameTestHelper helper) {
         place(helper, new PistonSettings(4, FAST, FAST));
         helper.setBlock(inFront(3), Blocks.OBSIDIAN);
@@ -397,7 +526,7 @@ final class VariablePistonTests {
             helper.assertFalse(menu.clickMenuButton(player, VariablePistonMenu.button(setting, 0)), "too little");
             helper.assertFalse(menu.clickMenuButton(player, VariablePistonMenu.button(setting, setting.last() + 1)), "too much");
         }
-        for (int button : new int[] {-1, 300}) {
+        for (int button : new int[] {-1, VariablePistonMenu.STICKY_BUTTON + 1}) {
             helper.assertFalse(menu.clickMenuButton(player, button), "button " + button + " changes something");
         }
         // Somebody else changes it.
@@ -485,10 +614,11 @@ final class VariablePistonTests {
     }
 
     static void keepsItsSettings(GameTestHelper helper) {
-        place(helper, new PistonSettings(4, 2, 6));
+        place(helper, new PistonSettings(4, 2, 6, true));
         var saved = piston(helper).saveWithoutMetadata(helper.getLevel().registryAccess());
         helper.assertValueEqual(List.of(saved.getIntOr("distance", -1), saved.getIntOr("outward", -1), saved.getIntOr("inward", -1)),
                 List.of(4, 2, 6), "saved settings");
+        helper.assertTrue(saved.getBooleanOr("sticky", false), "It has forgotten that it is sticky");
         helper.succeed();
     }
 
