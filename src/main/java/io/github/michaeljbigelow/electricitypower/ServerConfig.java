@@ -85,6 +85,14 @@ public final class ServerConfig {
             .comment("How many watts a vintage radio uses while it is turned on.")
             .defineInRange("vintageRadioLoad", 20, 0, 1_000_000);
 
+    public static final ModConfigSpec.IntValue COMPUTER_LOAD = BUILDER
+            .comment("How many watts a computer uses while it is turned on.")
+            .defineInRange("computerLoad", 40, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue PRINTER_LOAD = BUILDER
+            .comment("How many watts a printer uses while it prints.")
+            .defineInRange("printerLoad", 20, 0, 1_000_000);
+
     public static final ModConfigSpec.IntValue ELECTRIC_FIREPLACE_LOAD = BUILDER
             .comment("How many watts an electric fireplace uses at full power.")
             .defineInRange("electricFireplaceLoad", 50, 0, 1_000_000);

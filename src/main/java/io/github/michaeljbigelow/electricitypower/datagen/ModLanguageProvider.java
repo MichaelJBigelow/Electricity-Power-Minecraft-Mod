@@ -7,11 +7,13 @@ import io.github.michaeljbigelow.electricitypower.block.MotionSensorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.PrinterBlock;
 import io.github.michaeljbigelow.electricitypower.block.VcrBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.client.AutomaticTimerScreen;
 import io.github.michaeljbigelow.electricitypower.client.ChargingStationScreen;
 import io.github.michaeljbigelow.electricitypower.client.CoalGeneratorScreen;
+import io.github.michaeljbigelow.electricitypower.client.ComputerScreen;
 import io.github.michaeljbigelow.electricitypower.client.ConfigToolScreen;
 import io.github.michaeljbigelow.electricitypower.client.DayBar;
 import io.github.michaeljbigelow.electricitypower.client.DaylightSensorScreen;
@@ -22,6 +24,8 @@ import io.github.michaeljbigelow.electricitypower.client.MachineScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
 import io.github.michaeljbigelow.electricitypower.client.MotionSensorScreen;
 import io.github.michaeljbigelow.electricitypower.client.NavigationTabletScreen;
+import io.github.michaeljbigelow.electricitypower.client.PaintProgram;
+import io.github.michaeljbigelow.electricitypower.client.PrinterScreen;
 import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
 import io.github.michaeljbigelow.electricitypower.client.RobotLawnmowerScreen;
 import io.github.michaeljbigelow.electricitypower.client.RobotScreen;
@@ -29,6 +33,10 @@ import io.github.michaeljbigelow.electricitypower.client.RoboticVacuumScreen;
 import io.github.michaeljbigelow.electricitypower.client.TeleporterScreen;
 import io.github.michaeljbigelow.electricitypower.client.TimeSlider;
 import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
+import io.github.michaeljbigelow.electricitypower.client.WeatherProgram;
+import io.github.michaeljbigelow.electricitypower.computer.PaintTip;
+import io.github.michaeljbigelow.electricitypower.computer.PrinterStatus;
+import io.github.michaeljbigelow.electricitypower.computer.WeatherReport;
 import io.github.michaeljbigelow.electricitypower.item.BatteryItem;
 import io.github.michaeljbigelow.electricitypower.item.ConfigToolItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
@@ -95,6 +103,8 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("vintageTvLoad", "Vintage TV load (watts)", "How many watts a Vintage TV uses while it is turned on.");
         addSetting("vcrLoad", "VCR load (watts)", "How many watts a VCR uses while there is a tape in it.");
         addSetting("vintageRadioLoad", "Vintage Radio load (watts)", "How many watts a Vintage Radio uses while it is turned on.");
+        addSetting("computerLoad", "Computer load (watts)", "How many watts a Computer uses while it is turned on.");
+        addSetting("printerLoad", "Printer load (watts)", "How many watts a Printer uses while it prints.");
         addSetting("electricFireplaceLoad", "Electric Fireplace load (watts)",
                 "How many watts an Electric Fireplace uses at full power.");
         addSetting("ceilingFanLoad", "Ceiling Fan load (watts)", "How many watts a Ceiling Fan uses at full power.");
@@ -237,6 +247,7 @@ public class ModLanguageProvider extends LanguageProvider {
             });
         }
         add(MachineScreen.OVERLOADED_KEY, "Overloaded. Needs more power");
+        addComputer();
         addBlock(ModBlocks.WASHING_MACHINE, "Washing Machine");
         add(WashingMachineScreen.START_KEY, "Start");
         add(WashingMachineScreen.NO_POWER_KEY, "No power. Outlet faces its back");
@@ -409,6 +420,69 @@ public class ModLanguageProvider extends LanguageProvider {
         add(block.getDescriptionId() + ChannelMachineBlock.NO_POWER_SUFFIX,
                 "No power. The front of an outlet has to face the back of the " + name);
         add(block.getDescriptionId() + ChannelMachineBlock.OVERLOADED_SUFFIX, "Overloaded. The " + name + " needs more power");
+    }
+
+    private void addComputer() {
+        addBlock(ModBlocks.COMPUTER, "Computer");
+        add(ComputerScreen.DESKTOP_KEY, "POWER OS 1.0");
+        add(ComputerScreen.POWER_KEY, "Power");
+        add(ComputerScreen.TURN_ON_KEY, "Turn the Computer on");
+        add(ComputerScreen.TURN_OFF_KEY, "Turn the Computer off");
+        add(ComputerScreen.OFF_KEY, "Press the power button");
+        add(ComputerScreen.NO_POWER_KEY, "No power. Outlet faces its back");
+        add(ComputerScreen.CLOSE_KEY, "Close");
+        add(WeatherProgram.TITLE_KEY, "Weather");
+        for (WeatherReport report : WeatherReport.values()) {
+            add(report.nameKey(), switch (report) {
+                case CLEAR -> "Clear";
+                case CLOUDY -> "Cloudy";
+                case RAIN -> "Rain";
+                case SNOW -> "Snow";
+                case THUNDERSTORM -> "Thunderstorm";
+                case NONE -> "No weather";
+            });
+            add(report.nameKey() + WeatherProgram.TEXT_SUFFIX, switch (report) {
+                case CLEAR -> "No rain or snow today.";
+                case CLOUDY -> "It rains elsewhere, but this place stays dry.";
+                case RAIN -> "It is raining. Crops like that.";
+                case SNOW -> "It is snowing. Stay warm.";
+                case THUNDERSTORM -> "Lightning can strike. Stay inside!";
+                case NONE -> "It never rains here.";
+            });
+        }
+        add(PaintProgram.TITLE_KEY, "Paint");
+        add(PaintProgram.CANVAS_KEY, "Canvas");
+        add(PaintProgram.CLEAR_KEY, "Clear");
+        add(PaintProgram.PRINT_KEY, "Print");
+        add(PaintProgram.PRINT_LEFT_KEY, "Print left");
+        add(PaintProgram.PRINT_RIGHT_KEY, "Print right");
+        add(PaintProgram.PRINTER_KEY, "Printer: %s");
+        add(PaintProgram.PRINTERS_KEY, "L: %s  R: %s");
+        for (PaintTip tip : PaintTip.values()) {
+            add(tip.nameKey(), switch (tip) {
+                case SMALL -> "Small tip";
+                case MEDIUM -> "Medium tip";
+                case LARGE -> "Large tip";
+            });
+        }
+        for (PrinterStatus status : PrinterStatus.values()) {
+            add(status.nameKey(), switch (status) {
+                case NONE -> "No Printer beside it";
+                case READY -> "Ready";
+                case PRINTING -> "Printing";
+                case NO_PAPER -> "No maps";
+                case NO_POWER -> "No power";
+                case OVERLOADED -> "Overloaded";
+            });
+        }
+        addBlock(ModBlocks.PRINTER, "Printer");
+        String printer = ModBlocks.PRINTER.get().getDescriptionId();
+        add(printer + PrinterBlock.LOADED_SUFFIX, "Empty Maps in the Printer: %s of %s");
+        add(printer + PrinterBlock.FULL_SUFFIX, "The Printer is full");
+        add(PrinterScreen.NO_POWER_KEY, "No power. Outlet faces its back");
+        add(PrinterScreen.NO_PAPER_KEY, "Add empty maps");
+        add(PrinterScreen.READY_KEY, "Ready to print");
+        add(PrinterScreen.PRINTING_KEY, "Printing...");
     }
 
     private void addVcr() {

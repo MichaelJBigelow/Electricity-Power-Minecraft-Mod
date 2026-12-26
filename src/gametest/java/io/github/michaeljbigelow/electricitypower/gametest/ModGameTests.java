@@ -499,6 +499,28 @@ public final class ModGameTests {
         add(tests, "radio_runs_on_one_small_wind_turbine", VintageRadioTests::runsOnOneSmallWindTurbine);
         add(tests, "radio_front_faces_the_player", VintageRadioTests::frontFacesThePlayer);
         add(tests, "radio_has_recipe", VintageRadioTests::hasRecipe);
+        add(tests, "computer_takes_power_only_at_the_back", ComputerTests::takesPowerOnlyAtTheBack);
+        add(tests, "computer_power_button_turns_it_on_and_off", ComputerTests::powerButtonTurnsItOnAndOff);
+        add(tests, "computer_keeps_the_painting_when_saved", ComputerTests::keepsThePaintingWhenSaved);
+        add(tests, "computer_canvas_is_as_big_as_a_map", ComputerTests::canvasIsAsBigAsAMap);
+        add(tests, "computer_closes_when_the_block_is_gone", ComputerTests::closesWhenTheBlockIsGone);
+        add(tests, "computer_finds_the_other_players", ComputerTests::findsTheOtherPlayers);
+        addAlone(tests, "computer_knows_the_weather", 100, ComputerTests::knowsTheWeather);
+        add(tests, "computer_and_printer_front_faces_the_player", ComputerTests::frontFacesThePlayer);
+        add(tests, "computer_and_printer_have_recipes", ComputerTests::haveRecipes);
+        add(tests, "printer_takes_power_only_at_the_back", PrinterTests::takesPowerOnlyAtTheBack);
+        add(tests, "printer_right_click_puts_in_up_to_one_stack", PrinterTests::rightClickPutsInUpToOneStack);
+        add(tests, "printer_creative_players_keep_their_maps", PrinterTests::creativePlayersKeepTheirMaps);
+        add(tests, "printer_other_items_open_the_dialog", PrinterTests::otherItemsOpenTheDialog);
+        add(tests, "printer_only_slot_takes_only_empty_maps", PrinterTests::onlySlotTakesOnlyEmptyMaps);
+        add(tests, "printer_has_to_be_on_the_left_or_right", PrinterTests::hasToBeOnTheLeftOrRight);
+        add(tests, "printer_prints_the_painting_on_a_map", 200, PrinterTests::printsThePaintingOnAMap);
+        add(tests, "printer_works_for_two_computers", 300, PrinterTests::worksForTwoComputers);
+        add(tests, "printer_goes_on_after_a_power_cut", 300, PrinterTests::goesOnAfterAPowerCut);
+        add(tests, "printer_only_prints_for_a_running_computer", PrinterTests::onlyPrintsForARunningComputer);
+        add(tests, "printer_map_comes_out_at_the_top_if_the_front_is_blocked", 200,
+                PrinterTests::mapComesOutAtTheTopIfTheFrontIsBlocked);
+        add(tests, "printer_drops_the_maps_when_it_breaks", PrinterTests::dropsTheMapsWhenItBreaks);
         return tests;
     }
 

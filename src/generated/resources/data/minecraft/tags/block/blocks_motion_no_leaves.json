@@ -36,6 +36,8 @@
     "electricitypower:vintage_tv",
     "electricitypower:vcr",
     "electricitypower:vintage_radio",
+    "electricitypower:computer",
+    "electricitypower:printer",
     "electricitypower:electric_fireplace",
     "electricitypower:teleporter",
     "electricitypower:creative_power_source",

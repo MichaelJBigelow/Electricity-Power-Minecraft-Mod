@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower;
 
 import com.mojang.logging.LogUtils;
+import io.github.michaeljbigelow.electricitypower.computer.PaintPayload;
 import io.github.michaeljbigelow.electricitypower.registry.ModAttachments;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
@@ -42,6 +43,7 @@ public class ElectricityPower {
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         modEventBus.addListener(RenameTeleporterPayload::register);
         modEventBus.addListener(CancelWirePayload::register);
+        modEventBus.addListener(PaintPayload::register);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }
 

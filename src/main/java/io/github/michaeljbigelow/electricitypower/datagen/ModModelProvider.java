@@ -111,6 +111,8 @@ public class ModModelProvider extends ModelProvider {
         VintageTvModels.create(blockModels);
         VcrModels.create(blockModels);
         VintageRadioModels.create(blockModels);
+        ComputerModels.create(blockModels);
+        PrinterModels.create(blockModels);
         ElectricFireplaceModels.create(blockModels);
         createSolarPanel(blockModels);
         createPowerBank(blockModels);
