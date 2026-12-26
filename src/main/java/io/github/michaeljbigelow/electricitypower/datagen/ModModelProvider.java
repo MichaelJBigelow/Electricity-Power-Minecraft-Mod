@@ -103,6 +103,7 @@ public class ModModelProvider extends ModelProvider {
         createRecessedLight(blockModels);
         createUvLight(blockModels);
         createTeleporter(blockModels);
+        VariablePistonModels.create(blockModels);
         WindTurbineModels.create(blockModels);
         PowerMeterModels.create(blockModels);
         createFacingMachine(blockModels, ModBlocks.WASHING_MACHINE.get(), "_side", "_back", "_top");

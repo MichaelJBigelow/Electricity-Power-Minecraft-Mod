@@ -34,6 +34,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The Config Tool: which sides it can change, and what the blocks do afterwards. */
 final class ConfigToolTests {
@@ -78,7 +81,9 @@ final class ConfigToolTests {
                         helper.assertTrue(options.contains(FaceSetting.DISABLED), state + " cannot be disabled at " + side);
                         helper.assertTrue(options.contains(FaceSetting.of(descriptor, Faces.face(side))),
                                 state + " cannot go back to its default at " + side);
-                        helper.assertTrue(state.isFaceSturdy(helper.getLevel(), helper.absolutePos(POS), side),
+                        // An extended piston has no plate, but it still has the middle of each side, where the marker is.
+                        helper.assertTrue(state.isFaceSturdy(helper.getLevel(), helper.absolutePos(POS), side)
+                                        || block == ModBlocks.VARIABLE_PISTON.get() && hasMiddle(helper, state, side),
                                 state + " can be changed at " + side + ", where there is no full side");
                     }
                 }
@@ -101,6 +106,11 @@ final class ConfigToolTests {
                     block + " is not a full block");
         }
         helper.succeed();
+    }
+
+    private static boolean hasMiddle(GameTestHelper helper, BlockState state, Direction side) {
+        VoxelShape face = state.getCollisionShape(helper.getLevel(), helper.absolutePos(POS)).getFaceShape(side);
+        return !Shapes.joinIsNotEmpty(face, Block.box(5, 5, 5, 11, 11, 11), BooleanOp.ONLY_SECOND);
     }
 
     /** Each setting at one side of a wired block, with a source at the opposite side and then at the side itself. */

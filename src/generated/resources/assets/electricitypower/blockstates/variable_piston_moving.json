@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "electricitypower:block/variable_piston_moving"
+    }
+  }
+}

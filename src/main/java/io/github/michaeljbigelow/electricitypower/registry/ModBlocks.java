@@ -38,6 +38,9 @@ import io.github.michaeljbigelow.electricitypower.block.StraightWiringBlock;
 import io.github.michaeljbigelow.electricitypower.block.SwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.TeleporterBlock;
 import io.github.michaeljbigelow.electricitypower.block.UvLightBlock;
+import io.github.michaeljbigelow.electricitypower.block.VariablePistonArmBlock;
+import io.github.michaeljbigelow.electricitypower.block.VariablePistonBlock;
+import io.github.michaeljbigelow.electricitypower.block.VariablePistonMovingBlock;
 import io.github.michaeljbigelow.electricitypower.block.VcrBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageRadioBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
@@ -211,12 +214,17 @@ public final class ModBlocks {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(BlockSoundSets.METAL)
                     .lightLevel(TeleporterBlock::lightLevel));
 
+    public static final DeferredBlock<VariablePistonBlock> VARIABLE_PISTON = BLOCKS.registerBlock("variable_piston",
+            VariablePistonBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F)
+                    .sound(BlockSoundSets.METAL).isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> !state.getValue(VariablePistonBlock.EXTENDED)));
+
     /** Endless power for testing. It has no recipe. */
     public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(
             "creative_power_source", CreativePowerSourceBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_ORANGE).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL));
 
-    /** Blocks that players cannot get and do not see. They have no item, no recipe and no loot. */
+    /** Blocks that players cannot get. They have no item, no recipe and no loot. */
     public static final DeferredRegister.Blocks TECHNICAL_BLOCKS = DeferredRegister.createBlocks(ElectricityPower.MOD_ID);
 
     /** The light of a flashlight. */
@@ -224,6 +232,18 @@ public final class ModBlocks {
             BeamLightBlock::new, () -> BlockBehaviour.Properties.of().replaceable().instabreak().noCollision().noOcclusion()
                     .noLootTable().randomTicks().pushReaction(PushReaction.POPPED)
                     .lightLevel(state -> state.getValue(BeamLightBlock.LEVEL)));
+
+    /** The rod and the plate of a Variable Piston that has extended. */
+    public static final DeferredBlock<VariablePistonArmBlock> VARIABLE_PISTON_ARM = TECHNICAL_BLOCKS.registerBlock(
+            "variable_piston_arm", VariablePistonArmBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                    .strength(1.5F).sound(BlockSoundSets.METAL).noLootTable().pushReaction(PushReaction.IMMOVEABLE));
+
+    /** What a Variable Piston moves at the moment. */
+    public static final DeferredBlock<VariablePistonMovingBlock> VARIABLE_PISTON_MOVING = TECHNICAL_BLOCKS.registerBlock(
+            "variable_piston_moving", VariablePistonMovingBlock::new, () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).strength(-1.0F, 3_600_000.0F).dynamicShape().noLootTable().noOcclusion()
+                    .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false).pushReaction(PushReaction.IMMOVEABLE));
 
     /**
      * Every block that makes power or reacts to it has to be listed here, unless it has a block entity type of its own.

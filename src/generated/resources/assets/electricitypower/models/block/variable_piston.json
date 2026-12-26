@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "electricitypower:block/variable_piston_bottom",
+    "side": "electricitypower:block/variable_piston_side",
+    "top": "electricitypower:block/variable_piston_top"
+  }
+}

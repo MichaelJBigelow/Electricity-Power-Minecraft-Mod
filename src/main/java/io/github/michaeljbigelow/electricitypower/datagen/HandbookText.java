@@ -40,7 +40,7 @@ final class HandbookText {
                 Lamp, Floor Lamp, TV, VCR, Radio, Computer, Printer, Washing Machine, Microwave Oven
 
                 Directly at a wire:
-                Exterior Wall Lamp, Recessed Light and UV Light, Chandelier and Ceiling Fan (top), Electric Fireplace (back or bottom), Charging Station (bottom), Teleporter (all sides but the top)
+                Exterior Wall Lamp, Recessed Light and UV Light, Chandelier and Ceiling Fan (top), Electric Fireplace (back or bottom), Charging Station (bottom), Teleporter and Variable Piston (all sides but the top)
 
                 Everything connected by wires is one circuit and shares its power.""");
         titled("watts", "Watts and overload", """
@@ -292,6 +292,14 @@ final class HandbookText {
                 It uses %s W. The circle is blue if that is enough, and otherwise red. You can arrive at one without power, but not leave.
 
                 Power gets in on all sides but the top.""");
+        topic("variable_piston", """
+                It pushes like a Piston, but up to 5 blocks far, and as fast or as slowly as you like. With power, it extends. Without, it goes back. What it pushed stays there.
+
+                Sneak and right-click it to choose how far it extends and how fast it is in each direction.
+
+                It uses %s W. Power gets in on all sides but the one that pushes.
+
+                It pushes 12 blocks at most. If something is in the way, it waits.""");
         topic("robot_lawnmower", """
                 Place it on your lawn. It cuts the grass on the 20 x 20 blocks around that place. What the plants drop goes into its collector, and so do items on its way.
 

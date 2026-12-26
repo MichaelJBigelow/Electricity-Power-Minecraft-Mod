@@ -782,6 +782,58 @@ def teleporter_top():
     return image
 
 
+def variable_piston_side():
+    """The upper quarter is the plate. When the piston extends, the model only shows the rest on the block that stays."""
+    image = plate(STEEL, seed=221)
+    fill(image, 0, 0, 15, 3, COPPER["base"][0])
+    rng = random.Random(222)
+    for x in range(16):
+        for y in range(1, 3):
+            put(image, x, y, rng.choice(COPPER["base"]))
+    fill(image, 0, 0, 15, 0, COPPER["light"])
+    fill(image, 0, 3, 15, 3, COPPER["dark"])
+    fill(image, 0, 4, 15, 4, STEEL["dark"])
+    for x in (1, 14):
+        for y in (6, 13):
+            put(image, x, y, STEEL["dark"])
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
+def variable_piston_top():
+    """The plate that pushes."""
+    image = plate(COPPER, seed=223)
+    rivets(image, COPPER["dark"], inset=2)
+    for i in range(4, 12):
+        for x, y, color in ((i, 4, "dark"), (4, i, "dark"), (i, 11, "light"), (11, i, "light")):
+            put(image, x, y, COPPER[color])
+    return image
+
+
+def variable_piston_bottom():
+    image = plate(STEEL, seed=224)
+    rivets(image, STEEL["dark"], inset=1)
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
+def variable_piston_inside():
+    """Behind the plate, with a dark ring where the rod comes out."""
+    image = plate(STEEL, seed=225)
+    fill(image, 4, 4, 11, 11, STEEL["dark"])
+    return image
+
+
+def variable_piston_rod():
+    """The models use the middle. Rings show how far it has moved."""
+    image = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        shade = STEEL["dark"] if x <= 5 or x >= 10 else STEEL["light"] if x in (6, 7) else STEEL["base"][3]
+        for y in range(16):
+            put(image, x, y, SLATE["base"][0] if y % 8 == 3 else shade)
+    return image
+
+
 def teleporter_circle(powered):
     """A ring of light with a soft glow around it. With power it is blue, and without it is red and much fainter."""
     core, halo, strength = ((176, 226, 255), (52, 138, 255), 1.0) if powered else ((255, 104, 84), (206, 34, 24), 0.55)
@@ -3056,6 +3108,11 @@ BLOCK_TEXTURES = {
     "recessed_light_top": recessed_light_top,
     "recessed_light_bottom": lambda: recessed_light_bottom(lit=False),
     "recessed_light_bottom_on": lambda: recessed_light_bottom(lit=True),
+    "variable_piston_side": variable_piston_side,
+    "variable_piston_top": variable_piston_top,
+    "variable_piston_bottom": variable_piston_bottom,
+    "variable_piston_inside": variable_piston_inside,
+    "variable_piston_rod": variable_piston_rod,
     "teleporter_side": teleporter_side,
     "teleporter_bottom": teleporter_bottom,
     "teleporter_top": teleporter_top,
@@ -3069,7 +3126,7 @@ BLOCK_TEXTURES |= {f"{name}_blank": lambda draw=BLOCK_TEXTURES[name]: without_ma
     "charging_station_bottom", "coal_generator_side", "coal_generator_top", "portable_reactor_side",
     "portable_reactor_top", "redstone_relay_end", "booster_front", "booster_back",
     "gate_front", "gate_side", "uv_light_top", "recessed_light_side", "recessed_light_top",
-    "teleporter_side", "teleporter_bottom")}
+    "teleporter_side", "teleporter_bottom", "variable_piston_side", "variable_piston_bottom")}
 BLOCK_TEXTURES["creative_power_source_blank"] = lambda: creative_power_source(connected=False)
 
 
@@ -3147,6 +3204,7 @@ DIALOG_TEXTURES = {
     "electric_fireplace": panel,
     "doorbell": panel,
     "teleporter": teleporter_dialog,
+    "variable_piston": lambda: panel(height=152),
     "printer": lambda: dialog(slots=[(80, 22)], bar=(69, 46, 106, 51)),
 }
 

@@ -163,7 +163,8 @@ final class PowerMeterTests {
                 settings.powerBankCapacity(), settings.vintageTvLoad(), settings.vcrLoad(), settings.vintageRadioLoad(),
                 settings.computerLoad(), settings.printerLoad(),
                 settings.electricFireplaceLoad(), settings.ceilingFanLoad(), settings.chandelierLoad(),
-                settings.doorbellLoad(), settings.teleporterLoad(), settings.motionSensorLoadPerBlock());
+                settings.doorbellLoad(), settings.teleporterLoad(), settings.motionSensorLoadPerBlock(),
+                settings.variablePistonLoad());
     }
 
     /** For each pair of sides: power gets from one to the other, unless one of them is the front. */

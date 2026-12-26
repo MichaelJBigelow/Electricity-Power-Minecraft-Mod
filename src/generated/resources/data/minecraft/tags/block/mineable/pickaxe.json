@@ -34,6 +34,8 @@
     "electricitypower:computer",
     "electricitypower:printer",
     "electricitypower:teleporter",
+    "electricitypower:variable_piston",
+    "electricitypower:variable_piston_arm",
     "electricitypower:creative_power_source",
     "electricitypower:wired_amethyst_block",
     "electricitypower:wired_amethyst_block_corner",

@@ -8,6 +8,7 @@ import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PrinterBlock;
+import io.github.michaeljbigelow.electricitypower.block.VariablePistonBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.VcrBlock;
 import io.github.michaeljbigelow.electricitypower.block.VintageTvBlock;
 import io.github.michaeljbigelow.electricitypower.client.AutomaticTimerScreen;
@@ -32,6 +33,7 @@ import io.github.michaeljbigelow.electricitypower.client.RobotScreen;
 import io.github.michaeljbigelow.electricitypower.client.RoboticVacuumScreen;
 import io.github.michaeljbigelow.electricitypower.client.TeleporterScreen;
 import io.github.michaeljbigelow.electricitypower.client.TimeSlider;
+import io.github.michaeljbigelow.electricitypower.client.VariablePistonScreen;
 import io.github.michaeljbigelow.electricitypower.client.WashingMachineScreen;
 import io.github.michaeljbigelow.electricitypower.client.WeatherProgram;
 import io.github.michaeljbigelow.electricitypower.computer.PaintTip;
@@ -41,6 +43,7 @@ import io.github.michaeljbigelow.electricitypower.item.BatteryItem;
 import io.github.michaeljbigelow.electricitypower.item.ConfigToolItem;
 import io.github.michaeljbigelow.electricitypower.item.PaintbrushItem;
 import io.github.michaeljbigelow.electricitypower.item.WireToolItem;
+import io.github.michaeljbigelow.electricitypower.piston.PistonSettings;
 import io.github.michaeljbigelow.electricitypower.power.core.FaceSetting;
 import io.github.michaeljbigelow.electricitypower.radio.RadioProgram;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlocks;
@@ -113,6 +116,8 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("teleporterLoad", "Teleporter load (watts)", "How many watts a Teleporter uses, whether somebody travels or not.");
         addSetting("motionSensorLoadPerBlock", "Motion Sensor load per block (watts)",
                 "How many watts a Motion Sensor uses for each block of its range: forward, up and down together.");
+        addSetting("variablePistonLoad", "Variable Piston load (watts)",
+                "How many watts a Variable Piston uses, whether it moves or not.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -316,6 +321,26 @@ public class ModLanguageProvider extends LanguageProvider {
         add(TeleporterTrips.NO_DESTINATION_KEY, "This Teleporter has no destination. Sneak and right-click it to choose one");
         add(TeleporterTrips.MISSING_KEY, "There is no Teleporter at %s anymore");
         add(TeleporterTrips.BLOCKED_KEY, "There is no room to stand on the destination");
+        addBlock(ModBlocks.VARIABLE_PISTON, "Variable Piston");
+        addBlock(ModBlocks.VARIABLE_PISTON_ARM, "Variable Piston Arm");
+        addBlock(ModBlocks.VARIABLE_PISTON_MOVING, "Moving Block");
+        add(VariablePistonScreen.settingKey(PistonSettings.Setting.DISTANCE), "Extends by");
+        add(VariablePistonScreen.settingKey(PistonSettings.Setting.OUTWARD), "Speed on the way out");
+        add(VariablePistonScreen.settingKey(PistonSettings.Setting.INWARD), "Speed on the way in");
+        add(VariablePistonScreen.ONE_BLOCK_KEY, "1 block");
+        add(VariablePistonScreen.BLOCKS_KEY, "%s blocks");
+        add(VariablePistonScreen.SPEED_KEY, "%s blocks/s");
+        add(VariablePistonScreen.LESS_KEY, "Less");
+        add(VariablePistonScreen.MORE_KEY, "More");
+        add(VariablePistonScreen.LOAD_KEY, "Uses %s W");
+        for (VariablePistonBlockEntity.Status status : VariablePistonBlockEntity.Status.values()) {
+            add(VariablePistonScreen.statusKey(status), switch (status) {
+                case NO_POWER -> "No power";
+                case OVERLOADED -> "The circuit is overloaded";
+                case BLOCKED -> "Something is in the way";
+                case POWERED -> "Has power";
+            });
+        }
         addItem(ModItems.FLASHLIGHT, "Flashlight");
         addBlock(ModBlocks.BEAM_LIGHT, "Flashlight Beam");
         add(BatteryItem.EMPTY_KEY, "The battery is empty");

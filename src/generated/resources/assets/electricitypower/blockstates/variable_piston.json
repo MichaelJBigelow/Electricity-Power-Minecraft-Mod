@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "extended=false,facing=down": {
+      "model": "electricitypower:block/variable_piston",
+      "x": 180
+    },
+    "extended=false,facing=east": {
+      "model": "electricitypower:block/variable_piston",
+      "x": 90,
+      "y": 90
+    },
+    "extended=false,facing=north": {
+      "model": "electricitypower:block/variable_piston",
+      "x": 90
+    },
+    "extended=false,facing=south": {
+      "model": "electricitypower:block/variable_piston",
+      "x": 90,
+      "y": 180
+    },
+    "extended=false,facing=up": {
+      "model": "electricitypower:block/variable_piston"
+    },
+    "extended=false,facing=west": {
+      "model": "electricitypower:block/variable_piston",
+      "x": 90,
+      "y": 270
+    },
+    "extended=true,facing=down": {
+      "model": "electricitypower:block/variable_piston_extended",
+      "x": 180
+    },
+    "extended=true,facing=east": {
+      "model": "electricitypower:block/variable_piston_extended",
+      "x": 90,
+      "y": 90
+    },
+    "extended=true,facing=north": {
+      "model": "electricitypower:block/variable_piston_extended",
+      "x": 90
+    },
+    "extended=true,facing=south": {
+      "model": "electricitypower:block/variable_piston_extended",
+      "x": 90,
+      "y": 180
+    },
+    "extended=true,facing=up": {
+      "model": "electricitypower:block/variable_piston_extended"
+    },
+    "extended=true,facing=west": {
+      "model": "electricitypower:block/variable_piston_extended",
+      "x": 90,
+      "y": 270
+    }
+  }
+}
