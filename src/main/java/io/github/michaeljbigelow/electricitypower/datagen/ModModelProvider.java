@@ -7,6 +7,7 @@ import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.DoorbellBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
+import io.github.michaeljbigelow.electricitypower.block.MotionSensorBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.RedstoneRelayBlock;
@@ -63,6 +64,7 @@ public class ModModelProvider extends ModelProvider {
         createDimmerSwitch(blockModels);
         createWithFront(blockModels, ModBlocks.AUTOMATIC_TIMER.get(), AutomaticTimerBlock.ON);
         DaylightSensorModels.create(blockModels);
+        createMotionSensor(blockModels);
         Block booster = ModBlocks.BOOSTER.get();
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(booster, BlockModelGenerators.plainVariant(
                 ModelTemplates.COMMAND_BLOCK.create(booster, TextureMapping.commandBlock(booster), blockModels.modelOutput)))
@@ -409,6 +411,25 @@ public class ModModelProvider extends ModelProvider {
                 .with(BlockModelGenerators.createBooleanModelDispatch(on,
                         withFront(blockModels, block, "_on"), withFront(blockModels, block, "")))
                 .with(BlockModelGenerators.ROTATION_FACING));
+    }
+
+    /** Unlike a switch, it has another marker at the back, which is always an input. */
+    private static void createMotionSensor(BlockModelGenerators blockModels) {
+        Block sensor = ModBlocks.MOTION_SENSOR.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(sensor)
+                .with(BlockModelGenerators.createBooleanModelDispatch(MotionSensorBlock.ON,
+                        motionSensor(blockModels, sensor, "_on"), motionSensor(blockModels, sensor, "")))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+    }
+
+    private static MultiVariant motionSensor(BlockModelGenerators blockModels, Block sensor, String suffix) {
+        Material side = TextureMapping.getBlockTexture(sensor, "_side");
+        TextureMapping textures = new TextureMapping().put(TextureSlot.PARTICLE, side)
+                .put(TextureSlot.NORTH, TextureMapping.getBlockTexture(sensor, "_front" + suffix))
+                .put(TextureSlot.SOUTH, TextureMapping.getBlockTexture(sensor, "_back"))
+                .put(TextureSlot.EAST, side).put(TextureSlot.WEST, side).put(TextureSlot.UP, side).put(TextureSlot.DOWN, side);
+        return BlockModelGenerators.plainVariant(
+                ModelTemplates.CUBE.createWithSuffix(sensor, suffix, textures, blockModels.modelOutput));
     }
 
     /** The knob at the front points at the tick mark that was chosen. The icon shows it turned all the way up. */

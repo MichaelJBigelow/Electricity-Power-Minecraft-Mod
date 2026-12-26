@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,on=false": {
+      "model": "electricitypower:block/motion_sensor",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "electricitypower:block/motion_sensor_on",
+      "y": 90
+    },
+    "facing=north,on=false": {
+      "model": "electricitypower:block/motion_sensor"
+    },
+    "facing=north,on=true": {
+      "model": "electricitypower:block/motion_sensor_on"
+    },
+    "facing=south,on=false": {
+      "model": "electricitypower:block/motion_sensor",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "electricitypower:block/motion_sensor_on",
+      "y": 180
+    },
+    "facing=west,on=false": {
+      "model": "electricitypower:block/motion_sensor",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "electricitypower:block/motion_sensor_on",
+      "y": 270
+    }
+  }
+}

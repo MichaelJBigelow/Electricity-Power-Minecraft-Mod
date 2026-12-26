@@ -22,6 +22,7 @@ import io.github.michaeljbigelow.electricitypower.block.LampBlock;
 import io.github.michaeljbigelow.electricitypower.block.LargeWindTurbineBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlock;
+import io.github.michaeljbigelow.electricitypower.block.MotionSensorBlock;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PortableReactorBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
@@ -77,6 +78,9 @@ public final class ModBlocks {
     public static final DeferredBlock<DaylightSensorBlock> DAYLIGHT_SENSOR = BLOCKS.registerBlock(
             "daylight_sensor", DaylightSensorBlock::new, () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE).noOcclusion());
+
+    public static final DeferredBlock<MotionSensorBlock> MOTION_SENSOR = BLOCKS.registerBlock("motion_sensor", MotionSensorBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F).sound(BlockSoundSets.STONE));
 
     public static final DeferredBlock<BoosterBlock> BOOSTER = BLOCKS.registerBlock("booster", BoosterBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F).sound(BlockSoundSets.METAL));

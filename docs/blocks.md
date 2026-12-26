@@ -40,7 +40,7 @@ Power also flows back through a junction. If two lines meet there, each of them 
 
 On full blocks, a square marker shows the sides where power gets through. Its **outline** tells the direction, and that is always the same:
 
-- **no outline**: both directions, for example on a Switch, an Automatic Timer, a Daylight Sensor, a Power Meter, a Power Bank, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
+- **no outline**: both directions, for example on a Switch, an Automatic Timer, a Daylight Sensor, the four sides of a Motion Sensor, a Power Meter, a Power Bank, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
 - **black outline**: input
 - **white outline**: output
 
@@ -117,8 +117,8 @@ With the **Config Tool**, you choose for each side of a block whether power goes
 - While you hold the tool, a right-click does not use the block itself: it does not turn a Switch on or off, for example. While you sneak, the tool does nothing.
 - **Click** a side to go to its next setting: Disabled, Input, Output, Both. A **right-click** goes back. The block changes right away, and its [marker](#markers) as well.
 - The front of a block is what the block itself has as its front. On blocks without one, it is the side facing you.
-- **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, the bottom of a light, or the top of a Teleporter.
-- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, Doorbells, Coal Generators, Portable Reactors, Power Banks, UV Lights, [Recessed Lights](#recessed-light), [Teleporters](#teleporter) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
+- **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, the bottom of a light, the top of a Teleporter, or the front and the back of a Motion Sensor. If power gets through a locked side, it still says how, for example Input.
+- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, [Motion Sensors](#motion-sensor), Doorbells, Coal Generators, Portable Reactors, Power Banks, UV Lights, [Recessed Lights](#recessed-light), [Teleporters](#teleporter) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
 - A generator can only have outputs. On a logic gate, a Booster and a Redstone Converter, each side keeps its job, but you can disable it. On a Redstone Relay, only the two copper ends can be changed.
 - If a block that only uses power, like a UV Light, gets an **output**, it passes on what arrives. It then counts like a wire for the [range](power-network.md#7-range).
 
@@ -182,7 +182,7 @@ J
 
 ### In the code
 
-`Dial` in the `menu` package knows the angle of each tick mark and finds the closest one. The dialog only sends the number of a tick mark, and `DimmerSwitchMenu` on the server ignores everything else.
+`Dial` in the `menu` package knows the angle of each tick mark and finds the closest one. `DialWidget` draws it, also for the [Motion Sensor](#motion-sensor). The dialog only sends the number of a tick mark, and `DimmerSwitchMenu` on the server ignores everything else.
 
 ## Automatic Timer
 
@@ -228,6 +228,38 @@ It is made of a block of glass, two wires, a piece of lapis lazuli and three iro
 W L W        G = glass, W = Wire, L = lapis lazuli, # = iron ingot
 # # #
 ```
+
+## Motion Sensor
+
+It lets power through when something moves in front of it, for example to turn on a light when somebody comes.
+
+![The dialog of the Motion Sensor, with a dial for the time and a slider for each direction](images/motion-sensor.png)
+
+- The **back** needs power, or the sensor does not work. While it is on, that power leaves through the **left, right, top and bottom**. These four sides also let power through between each other, in both directions, like a [Switch](#switch). While it is off, nothing gets through.
+- With the [Config Tool](#choosing-the-sides-with-the-config-tool), you can change the four sides. The back is always an input, and nothing connects at the front.
+- It detects players, mobs and objects, such as items, minecarts and arrows. It ignores what stands still, and players in spectator mode.
+- Right-click it to open the dialog. The **dial** sets how long it stays on after the last movement: 2, 5, 10, 15, 20, 30 or 45 seconds, or 1, 2 or 5 minutes.
+- The three **sliders** set how far it sees: 1 to 16 blocks forward, and up to 8 blocks up and down, counted from its own height. To the left and to the right, it sees 45 degrees. It never sees anything behind its front.
+- It uses 1 W for each block of its range, forward, up and down together. That is 10 W when you place it, and 32 W at most. It always uses that much, also while nothing moves.
+- It needs a **line of sight**. Walls, closed doors and other blocks are in the way, as far as their shape goes. It sees through glass, grass, flowers and water, but not through leaves.
+- Its front faces you when you place it. The lens turns reddish and the light below it green while power gets through.
+- Without power at the back, it turns off right away. In an [overloaded](power-network.md#9-supply-and-load) circuit, it does not detect anything, and turns off when its time is over. If the overload comes from what it turns on, it turns on and off again and again.
+
+It is made of a spider eye, redstone dust and a Wire Junction:
+
+```text
+E
+R        E = spider eye, R = redstone dust, J = Wire Junction
+J
+```
+
+### In the code
+
+`SensorSettings` in the `sensor` package has the limits, and works out the space that the sensor watches. `MotionDetector` compares where everything in it is with where it was before. `MotionSensorBlockEntity` asks it five times per second.
+
+Only for something that has moved, the detector looks for blocks in between. It tries up to seven points of it and stops at the first one that it can see. Something that is almost completely hidden, for example behind a narrow gap, can therefore be missed.
+
+The range is also in the block state, as `reach`, because the network only gets the state to work out the load.
 
 ## Booster
 

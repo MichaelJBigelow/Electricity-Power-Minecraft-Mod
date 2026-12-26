@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "electricitypower:block/motion_sensor_side",
+    "east": "electricitypower:block/motion_sensor_side",
+    "north": "electricitypower:block/motion_sensor_front_on",
+    "particle": "electricitypower:block/motion_sensor_side",
+    "south": "electricitypower:block/motion_sensor_back",
+    "up": "electricitypower:block/motion_sensor_side",
+    "west": "electricitypower:block/motion_sensor_side"
+  }
+}

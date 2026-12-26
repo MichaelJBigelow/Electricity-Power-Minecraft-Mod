@@ -10,6 +10,7 @@ import io.github.michaeljbigelow.electricitypower.menu.DimmerSwitchMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DoorbellMenu;
 import io.github.michaeljbigelow.electricitypower.menu.ElectricFireplaceMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
+import io.github.michaeljbigelow.electricitypower.menu.MotionSensorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.NavigationTabletMenu;
 import io.github.michaeljbigelow.electricitypower.menu.PaintbrushMenu;
 import io.github.michaeljbigelow.electricitypower.menu.RedstoneConverterMenu;
@@ -47,6 +48,9 @@ public final class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<DaylightSensorMenu>> DAYLIGHT_SENSOR =
             register("daylight_sensor", DaylightSensorMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<MotionSensorMenu>> MOTION_SENSOR =
+            register("motion_sensor", MotionSensorMenu::new);
 
     public static final DeferredHolder<MenuType<?>, MenuType<ElectricFireplaceMenu>> ELECTRIC_FIREPLACE =
             register("electric_fireplace", ElectricFireplaceMenu::new);

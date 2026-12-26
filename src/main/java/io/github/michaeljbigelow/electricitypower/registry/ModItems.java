@@ -38,6 +38,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DIMMER_SWITCH = ITEMS.registerSimpleBlockItem(ModBlocks.DIMMER_SWITCH);
     public static final DeferredItem<BlockItem> AUTOMATIC_TIMER = ITEMS.registerSimpleBlockItem(ModBlocks.AUTOMATIC_TIMER);
     public static final DeferredItem<BlockItem> DAYLIGHT_SENSOR = ITEMS.registerSimpleBlockItem(ModBlocks.DAYLIGHT_SENSOR);
+    public static final DeferredItem<BlockItem> MOTION_SENSOR = ITEMS.registerSimpleBlockItem(ModBlocks.MOTION_SENSOR);
     public static final DeferredItem<BlockItem> BOOSTER = ITEMS.registerSimpleBlockItem(ModBlocks.BOOSTER);
     public static final DeferredItem<BlockItem> POWER_METER = ITEMS.registerSimpleBlockItem(ModBlocks.POWER_METER);
     public static final DeferredItem<BlockItem> NOT_GATE = ITEMS.registerSimpleBlockItem(ModBlocks.NOT_GATE);

@@ -29,13 +29,14 @@ import io.github.michaeljbigelow.electricitypower.ServerConfig;
  * @param chandelierLoad the watts that a chandelier uses
  * @param doorbellLoad the watts that a doorbell uses, whether it rings or not
  * @param teleporterLoad the watts that a teleporter uses, whether somebody travels or not
+ * @param motionSensorLoadPerBlock the watts that a motion sensor uses for each block of its range
  */
 public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSupply, int lampLoad,
         int smallWindTurbineSupply, int largeWindTurbineSupply, int portableReactorSupply, int washingMachineLoad,
         int microwaveLoad, int chargingStationLoad, int uvLightLoad, int recessedLightLoad,
         int exteriorWallLampLoad, int solarPanelSupply, int powerBankSupply, int powerBankCapacity, int vintageTvLoad,
         int vcrLoad, int vintageRadioLoad, int electricFireplaceLoad, int ceilingFanLoad, int chandelierLoad,
-        int doorbellLoad, int teleporterLoad) {
+        int doorbellLoad, int teleporterLoad, int motionSensorLoadPerBlock) {
     /** The settings of somebody who has not changed anything. */
     public static PowerSettings defaults() {
         return new PowerSettings(ServerConfig.MAX_WIRE_RANGE.getDefault(), ServerConfig.ENABLE_POWER_LIMITS.getDefault(),
@@ -50,7 +51,8 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 ServerConfig.VCR_LOAD.getDefault(), ServerConfig.VINTAGE_RADIO_LOAD.getDefault(),
                 ServerConfig.ELECTRIC_FIREPLACE_LOAD.getDefault(),
                 ServerConfig.CEILING_FAN_LOAD.getDefault(), ServerConfig.CHANDELIER_LOAD.getDefault(),
-                ServerConfig.DOORBELL_LOAD.getDefault(), ServerConfig.TELEPORTER_LOAD.getDefault());
+                ServerConfig.DOORBELL_LOAD.getDefault(), ServerConfig.TELEPORTER_LOAD.getDefault(),
+                ServerConfig.MOTION_SENSOR_LOAD_PER_BLOCK.getDefault());
     }
 
     /** The current settings of the server. A client knows them too while it is in a world. */
@@ -67,7 +69,8 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 ServerConfig.VCR_LOAD.get(), ServerConfig.VINTAGE_RADIO_LOAD.get(),
                 ServerConfig.ELECTRIC_FIREPLACE_LOAD.get(),
                 ServerConfig.CEILING_FAN_LOAD.get(), ServerConfig.CHANDELIER_LOAD.get(),
-                ServerConfig.DOORBELL_LOAD.get(), ServerConfig.TELEPORTER_LOAD.get());
+                ServerConfig.DOORBELL_LOAD.get(), ServerConfig.TELEPORTER_LOAD.get(),
+                ServerConfig.MOTION_SENSOR_LOAD_PER_BLOCK.get());
     }
 
     public PowerSettings withMaxRange(int maxRange) {
@@ -75,7 +78,8 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 largeWindTurbineSupply, portableReactorSupply, washingMachineLoad, microwaveLoad,
                 chargingStationLoad, uvLightLoad, recessedLightLoad, exteriorWallLampLoad,
                 solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vcrLoad, vintageRadioLoad,
-                electricFireplaceLoad, ceilingFanLoad, chandelierLoad, doorbellLoad, teleporterLoad);
+                electricFireplaceLoad, ceilingFanLoad, chandelierLoad, doorbellLoad, teleporterLoad,
+                motionSensorLoadPerBlock);
     }
 
     public PowerSettings withoutLimits() {
@@ -83,6 +87,7 @@ public record PowerSettings(int maxRange, boolean limits, int coalGeneratorSuppl
                 largeWindTurbineSupply, portableReactorSupply, washingMachineLoad, microwaveLoad,
                 chargingStationLoad, uvLightLoad, recessedLightLoad, exteriorWallLampLoad,
                 solarPanelSupply, powerBankSupply, powerBankCapacity, vintageTvLoad, vcrLoad, vintageRadioLoad,
-                electricFireplaceLoad, ceilingFanLoad, chandelierLoad, doorbellLoad, teleporterLoad);
+                electricFireplaceLoad, ceilingFanLoad, chandelierLoad, doorbellLoad, teleporterLoad,
+                motionSensorLoadPerBlock);
     }
 }

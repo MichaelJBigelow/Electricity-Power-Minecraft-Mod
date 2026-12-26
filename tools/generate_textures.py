@@ -1736,6 +1736,43 @@ def daylight_sensor_cell():
     return image
 
 
+def motion_sensor_front(on):
+    """The dome of a motion detector with the facets of its lens, and below it the light, which is green while power gets
+    through. It has 2 pixels for each one of a normal texture."""
+    image = plate(PLASTIC, seed=29).resize((32, 32), Image.Resampling.NEAREST)
+    middle_x, middle_y = 15.5, 13.5
+    for y in range(32):
+        for x in range(32):
+            dx, dy = x - middle_x, y - middle_y
+            distance = math.hypot(dx, dy)
+            if distance > 10.5:
+                continue
+            if distance > 9.3:
+                put(image, x, y, PLASTIC["light"] if dx + dy > 0 else PLASTIC["dark"])
+                continue
+            # Lighter where the light from the top left falls on the dome
+            shade = 1 - 0.32 * math.hypot(dx + 3, dy + 4) / 12
+            color = (252, 214, 206) if on else (226, 232, 238)
+            # The facets: rows, and columns that are shifted in every other row
+            row = (y - 4) // 4
+            if (y - 4) % 4 == 3 or (x + 2 * (row % 2)) % 5 == 0:
+                shade *= 0.8
+            put(image, x, y, tuple(round(tone * shade) for tone in color))
+    fill(image, 10, 7, 12, 7, WHITE)
+    fill(image, 9, 8, 9, 10, WHITE)
+    fill(image, 13, 26, 18, 29, PLASTIC["dark"])
+    fill(image, 14, 27, 17, 28, (72, 208, 84) if on else (112, 48, 44))
+    return image
+
+
+def motion_sensor_back():
+    """The only side where the sensor gets its own power, so it is an input."""
+    image = plate(PLASTIC, seed=30)
+    rivets(image, PLASTIC["dark"])
+    image.alpha_composite(marker(COPPER, BLACK))
+    return image
+
+
 MANTEL = {"base": [(232, 226, 212), (236, 230, 217), (228, 222, 207)], "light": (250, 246, 236), "dark": (176, 166, 146)}
 SLATE = {"base": [(52, 54, 60), (57, 59, 65), (47, 49, 55)], "light": (78, 81, 88), "dark": (32, 33, 38)}
 
@@ -2231,14 +2268,24 @@ def paintbrush_dialog():
 def dimmer_switch_dialog():
     """A round plate behind the dial. DimmerSwitchScreen draws the tick marks, the labels and the knob."""
     image = panel()
-    middle_x, middle_y = 88, 85
-    for y in range(166):
-        for x in range(176):
+    dial_plate(image, 88, 85)
+    return image
+
+
+def motion_sensor_dialog():
+    """MotionSensorScreen draws the rest."""
+    image = panel(width=256)
+    dial_plate(image, 74, 85)
+    return image
+
+
+def dial_plate(image, middle_x, middle_y):
+    for y in range(middle_y - 65, middle_y + 65):
+        for x in range(middle_x - 65, middle_x + 65):
             distance = math.hypot(x + 0.5 - middle_x, y + 0.5 - middle_y)
             if distance <= 64:
                 rim = GUI_LIGHT if x + y > middle_x + middle_y else (139, 139, 139)
                 put(image, x, y, rim if distance > 63 else (222, 220, 212))
-    return image
 
 
 def dimmer_knob():
@@ -2579,6 +2626,10 @@ BLOCK_TEXTURES = {
     "daylight_sensor_top": daylight_sensor_top,
     "daylight_sensor_dome": daylight_sensor_dome,
     "daylight_sensor_cell": daylight_sensor_cell,
+    "motion_sensor_side": switch_side,
+    "motion_sensor_back": motion_sensor_back,
+    "motion_sensor_front": lambda: motion_sensor_front(on=False),
+    "motion_sensor_front_on": lambda: motion_sensor_front(on=True),
     "electric_fireplace_wood": fireplace_wood,
     "electric_fireplace_front": fireplace_front,
     "electric_fireplace_back": lambda: fireplace_input(seed=153),
@@ -2609,7 +2660,7 @@ BLOCK_TEXTURES = {
 
 # Every picture with a marker that belongs to a face which the Config Tool can change. FaceWiringModel finds them by the name.
 BLOCK_TEXTURES |= {f"{name}_blank": lambda draw=BLOCK_TEXTURES[name]: without_marker(draw) for name in (
-    "switch_side", "dimmer_switch_side", "automatic_timer_side", "outlet_side", "doorbell_end", "power_bank_side",
+    "switch_side", "dimmer_switch_side", "automatic_timer_side", "motion_sensor_side", "outlet_side", "doorbell_end", "power_bank_side",
     "charging_station_bottom", "coal_generator_side", "coal_generator_top", "portable_reactor_side",
     "portable_reactor_top", "redstone_relay_end", "booster_front", "booster_back",
     "gate_front", "gate_side", "uv_light_top", "recessed_light_side", "recessed_light_top",
@@ -2687,6 +2738,7 @@ DIALOG_TEXTURES = {
     "robot_lawnmower_collector": lambda: dialog(slots=[(8 + 18 * column, 34) for column in range(9)], extra_height=18),
     "robot_lawnmower_plants": mower_plants_dialog,
     "daylight_sensor": panel,
+    "motion_sensor": motion_sensor_dialog,
     "electric_fireplace": panel,
     "doorbell": panel,
     "teleporter": teleporter_dialog,

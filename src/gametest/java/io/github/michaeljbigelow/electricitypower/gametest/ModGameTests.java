@@ -172,6 +172,22 @@ public final class ModGameTests {
         add(tests, "daylight_sensor_right_click_opens_the_dialog", DaylightSensorTests::rightClickOpensTheDialog);
         add(tests, "daylight_sensor_turns_to_the_wire", DaylightSensorTests::turnsToTheWire);
         add(tests, "daylight_sensor_has_recipe", DaylightSensorTests::hasRecipe);
+        // These look further than their own area.
+        addAlone(tests, "motion_sensor_stays_on_until_the_time_is_over", 300, MotionSensorTests::staysOnUntilTheTimeIsOver);
+        addAlone(tests, "motion_sensor_detects_players_and_objects", 300, MotionSensorTests::detectsPlayersAndObjects);
+        addAlone(tests, "motion_sensor_cannot_see_through_walls", 300, MotionSensorTests::cannotSeeThroughWalls);
+        addAlone(tests, "motion_sensor_sees_only_what_is_in_front", 300, MotionSensorTests::seesOnlyWhatIsInFront);
+        addAlone(tests, "motion_sensor_range_has_limits", 600, MotionSensorTests::rangeHasLimits);
+        addAlone(tests, "motion_sensor_works_only_with_power_at_the_back", 200, MotionSensorTests::worksOnlyWithPowerAtTheBack);
+        addAlone(tests, "motion_sensor_needs_more_power_for_a_bigger_range", 200, MotionSensorTests::needsMorePowerForABiggerRange);
+        addAlone(tests, "motion_sensor_detects_nothing_during_an_overload", 200, MotionSensorTests::detectsNothingDuringAnOverload);
+        addAlone(tests, "motion_sensor_config_tool_changes_only_the_four_sides", 200,
+                MotionSensorTests::configToolChangesOnlyTheFourSides);
+        add(tests, "motion_sensor_dialog_changes_the_settings", MotionSensorTests::dialogChangesTheSettings);
+        add(tests, "motion_sensor_keeps_its_settings", MotionSensorTests::keepsItsSettings);
+        add(tests, "motion_sensor_right_click_opens_the_dialog", MotionSensorTests::rightClickOpensTheDialog);
+        add(tests, "motion_sensor_front_faces_the_player", MotionSensorTests::frontFacesThePlayer);
+        add(tests, "motion_sensor_has_recipe", MotionSensorTests::hasRecipe);
         add(tests, "floor_lamp_only_the_lower_half_plugs_in", 200, FloorLampTests::onlyTheLowerHalfPlugsIn);
         add(tests, "floor_lamp_can_be_dimmed", 200, FloorLampTests::canBeDimmed);
         add(tests, "floor_lamp_new_lamp_shines", FloorLampTests::newLampShines);

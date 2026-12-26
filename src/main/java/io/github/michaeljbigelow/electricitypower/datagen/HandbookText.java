@@ -174,6 +174,12 @@ final class HandbookText {
                 Lets power through while it sees sunlight. Right-click it to turn that around, so that power flows at night.
 
                 Wires connect only on its left and right. It needs a free sky above it. Glass is fine.""");
+        topic("motion_sensor", """
+                Lets power through when something moves in front of it: a player, a mob or an object. It cannot see through walls, but through glass.
+
+                It needs power at its back. While it is on, power flows through the other four sides. Nothing connects at the front.
+
+                Right-click it to choose how long it stays on, and how far it sees: up to %s blocks forward, and %s up and down. It uses %s W for each of these blocks.""");
         topic("power_meter", """
                 Shows how many watts flow through it to everything behind it.
 
