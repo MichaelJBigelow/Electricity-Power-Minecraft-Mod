@@ -810,6 +810,24 @@ def variable_piston_top():
     return image
 
 
+def variable_piston_top_sticky():
+    """The same plate with slime on it."""
+    image = variable_piston_top()
+    rng = random.Random(226)
+    slime = [(112, 178, 92), (104, 168, 85), (121, 188, 100)]
+    for y in range(3, 13):
+        for x in range(3, 13):
+            if min(x, 15 - x) == 3 and min(y, 15 - y) == 3:
+                continue
+            put(image, x, y, rng.choice(slime))
+    for x, y in ((5, 4), (6, 4), (4, 5), (9, 7), (6, 9)):
+        put(image, x, y, (160, 219, 138))
+    # Drops at the edge
+    for x, y in ((2, 6), (2, 7), (8, 2), (13, 9), (10, 13), (6, 13), (12, 12)):
+        put(image, x, y, (88, 148, 72))
+    return image
+
+
 def variable_piston_bottom():
     image = plate(STEEL, seed=224)
     rivets(image, STEEL["dark"], inset=1)
@@ -3110,6 +3128,7 @@ BLOCK_TEXTURES = {
     "recessed_light_bottom_on": lambda: recessed_light_bottom(lit=True),
     "variable_piston_side": variable_piston_side,
     "variable_piston_top": variable_piston_top,
+    "variable_piston_top_sticky": variable_piston_top_sticky,
     "variable_piston_bottom": variable_piston_bottom,
     "variable_piston_inside": variable_piston_inside,
     "variable_piston_rod": variable_piston_rod,
@@ -3204,7 +3223,7 @@ DIALOG_TEXTURES = {
     "electric_fireplace": panel,
     "doorbell": panel,
     "teleporter": teleporter_dialog,
-    "variable_piston": lambda: panel(height=152),
+    "variable_piston": lambda: panel(height=182),
     "printer": lambda: dialog(slots=[(80, 22)], bar=(69, 46, 106, 51)),
 }
 

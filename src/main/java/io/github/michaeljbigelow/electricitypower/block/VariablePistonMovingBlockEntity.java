@@ -43,6 +43,8 @@ public class VariablePistonMovingBlockEntity extends BlockEntity {
 
     private BlockPos piston = BlockPos.ZERO;
     private BlockState movedState = Blocks.AIR.defaultBlockState();
+    /** The plate of a sticky piston that leaves this position while the block that it pulls arrives. Otherwise air. */
+    private BlockState plate = Blocks.AIR.defaultBlockState();
     private Direction direction = Direction.NORTH;
     /** Whether the block ends up at this position. Otherwise it starts here and leaves. */
     private boolean arrives = true;
@@ -62,6 +64,7 @@ public class VariablePistonMovingBlockEntity extends BlockEntity {
             boolean isContinued) {
         this.piston = piston.immutable();
         this.movedState = movedState;
+        plate = Blocks.AIR.defaultBlockState();
         this.direction = direction;
         this.arrives = arrives;
         this.ticksPerBlock = ticksPerBlock;
@@ -70,8 +73,31 @@ public class VariablePistonMovingBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** Takes the plate along that pulls this block. */
+    void addPlate(BlockState plate) {
+        this.plate = plate;
+        setChanged();
+    }
+
+    boolean hasPlate() {
+        return !plate.isAir();
+    }
+
+    boolean arrives() {
+        return arrives;
+    }
+
     public BlockState movedState() {
         return movedState;
+    }
+
+    /** The plate that pulls the block, or air. It is always one block ahead of it. */
+    public BlockState plate() {
+        return plate;
+    }
+
+    public Direction direction() {
+        return direction;
     }
 
     boolean isMovedBy(BlockPos pos) {
@@ -103,7 +129,7 @@ public class VariablePistonMovingBlockEntity extends BlockEntity {
     }
 
     private void pushEntities(Level level) {
-        VoxelShape shape = movedState.getCollisionShape(level, worldPosition);
+        VoxelShape shape = shapeWithPlate(level);
         if (shape.isEmpty()) {
             return;
         }
@@ -125,7 +151,8 @@ public class VariablePistonMovingBlockEntity extends BlockEntity {
             if (needed <= 0) {
                 continue;
             }
-            if (movedState.isSlimeBlock() && entity.canSimulateMovement()) {
+            // The plate is in front of a block that is pulled.
+            if (movedState.isSlimeBlock() && !hasPlate() && entity.canSimulateMovement()) {
                 entity.setDeltaMovement(entity.getDeltaMovement().with(direction.getAxis(), direction.getAxisDirection().getStep()));
             }
             push(entity, Math.min(needed, distance) + GAP);
@@ -172,7 +199,13 @@ public class VariablePistonMovingBlockEntity extends BlockEntity {
             return Shapes.empty();
         }
         Vec3 offset = offset((double) ticks);
-        return movedState.getCollisionShape(level, worldPosition).move(offset.x, offset.y, offset.z);
+        return shapeWithPlate(level).move(offset.x, offset.y, offset.z);
+    }
+
+    private VoxelShape shapeWithPlate(BlockGetter level) {
+        VoxelShape shape = movedState.getCollisionShape(level, worldPosition);
+        return hasPlate() ? Shapes.or(shape, plate.getCollisionShape(level, worldPosition)
+                .move(direction.getStepX(), direction.getStepY(), direction.getStepZ())) : shape;
     }
 
     /** Turns into the block that has moved here. It drops if it cannot stay. */
@@ -216,6 +249,7 @@ public class VariablePistonMovingBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.store("piston", BlockPos.CODEC, piston);
         output.store("block_state", BlockState.CODEC, movedState);
+        output.store("plate", BlockState.CODEC, plate);
         output.store("direction", Direction.CODEC, direction);
         output.putBoolean("arrives", arrives);
         output.putInt("ticks_per_block", ticksPerBlock);
@@ -228,6 +262,7 @@ public class VariablePistonMovingBlockEntity extends BlockEntity {
         super.loadAdditional(input);
         piston = input.read("piston", BlockPos.CODEC).orElse(BlockPos.ZERO);
         movedState = input.read("block_state", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState());
+        plate = input.read("plate", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState());
         direction = input.read("direction", Direction.CODEC).orElse(Direction.NORTH);
         arrives = input.getBooleanOr("arrives", true);
         ticksPerBlock = Math.max(1, input.getIntOr("ticks_per_block", 1));

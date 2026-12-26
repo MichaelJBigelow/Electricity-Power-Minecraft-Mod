@@ -39,6 +39,8 @@ public class VariablePistonArmBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     /** Whether this is the end with the plate. */
     public static final BooleanProperty HEAD = BooleanProperty.create("head");
+    /** Whether the plate looks sticky. A rod never does. */
+    public static final BooleanProperty STICKY = VariablePistonBlock.STICKY;
 
     private static final Map<Direction, VoxelShape> SHAPES_HEAD =
             Shapes.rotateAll(Shapes.or(Block.boxZ(16, 0, 4), Block.boxZ(4, 4, 16)));
@@ -47,12 +49,13 @@ public class VariablePistonArmBlock extends Block {
 
     public VariablePistonArmBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HEAD, true));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HEAD, true)
+                .setValue(STICKY, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, HEAD);
+        builder.add(FACING, HEAD, STICKY);
     }
 
     /** Where the piston is that an arm belongs to, or null if there is none. */

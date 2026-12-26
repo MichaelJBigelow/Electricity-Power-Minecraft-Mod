@@ -293,9 +293,11 @@ final class HandbookText {
 
                 Power gets in on all sides but the top.""");
         topic("variable_piston", """
-                It pushes like a Piston, but up to 5 blocks far, and as fast or as slowly as you like. With power, it extends. Without, it goes back. What it pushed stays there.
+                It pushes like a Piston, but up to 5 blocks far, and as fast or as slowly as you like. With power, it extends. Without, it goes back.
 
                 Sneak and right-click it to choose how far it extends and how fast it is in each direction.
+
+                The dialog also has a switch that makes it sticky. Then it is green in front and pulls the block back that is there. Otherwise, what it pushed stays there.
 
                 It uses %s W. Power gets in on all sides but the one that pushes.
 

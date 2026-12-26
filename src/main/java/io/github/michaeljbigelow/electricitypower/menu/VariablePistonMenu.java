@@ -17,15 +17,19 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gameevent.GameEvent;
 
-/** The dialog of the Variable Piston. It has no slots, only one button for each value of each {@link Setting}. */
+/** The dialog of the Variable Piston. It has no slots, only one button for each value of each {@link Setting}, and two for the switch. */
 public class VariablePistonMenu extends AbstractContainerMenu {
     private static final Setting[] SETTINGS = Setting.values();
     /** More than the biggest value of a setting. */
     private static final int BUTTONS_PER_SETTING = 100;
 
+    public static final int NOT_STICKY_BUTTON = SETTINGS.length * BUTTONS_PER_SETTING;
+    public static final int STICKY_BUTTON = NOT_STICKY_BUTTON + 1;
+
     private final ContainerLevelAccess access;
     // The server copies these to the client.
     private final Map<Setting, DataSlot> values = new EnumMap<>(Setting.class);
+    private final DataSlot sticky = addDataSlot(DataSlot.standalone());
     private final DataSlot status = addDataSlot(DataSlot.standalone());
 
     /** On the client, which does not know the settings. */
@@ -50,7 +54,7 @@ public class VariablePistonMenu extends AbstractContainerMenu {
 
     public PistonSettings settings() {
         return new PistonSettings(values.get(Setting.DISTANCE).get(), values.get(Setting.OUTWARD).get(),
-                values.get(Setting.INWARD).get());
+                values.get(Setting.INWARD).get(), sticky.get() != 0);
     }
 
     public Status status() {
@@ -59,6 +63,7 @@ public class VariablePistonMenu extends AbstractContainerMenu {
 
     private void show(PistonSettings settings) {
         values.forEach((setting, slot) -> slot.set(settings.get(setting)));
+        sticky.set(settings.sticky() ? 1 : 0);
     }
 
     /** Somebody else may change the settings while the dialog is open. */
@@ -80,16 +85,21 @@ public class VariablePistonMenu extends AbstractContainerMenu {
     /** The client calls this as well, so that the dialog does not have to wait for the server. */
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
-        if (buttonId < 0 || buttonId >= SETTINGS.length * BUTTONS_PER_SETTING) {
+        if (buttonId == NOT_STICKY_BUTTON || buttonId == STICKY_BUTTON) {
+            return change(player, settings().withSticky(buttonId == STICKY_BUTTON));
+        }
+        if (buttonId < 0 || buttonId > STICKY_BUTTON) {
             return false;
         }
         Setting setting = SETTINGS[buttonId / BUTTONS_PER_SETTING];
         int value = buttonId % BUTTONS_PER_SETTING;
-        PistonSettings old = settings();
-        if (!setting.allows(value) || old.get(setting) == value) {
+        return setting.allows(value) && change(player, settings().with(setting, value));
+    }
+
+    private boolean change(Player player, PistonSettings changed) {
+        if (changed.equals(settings())) {
             return false;
         }
-        PistonSettings changed = old.with(setting, value);
         boolean accepted = access.evaluate((level, pos) -> {
             if (!(level.getBlockEntity(pos) instanceof VariablePistonBlockEntity piston)) {
                 return false;

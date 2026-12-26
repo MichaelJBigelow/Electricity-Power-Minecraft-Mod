@@ -332,6 +332,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(VariablePistonScreen.SPEED_KEY, "%s blocks/s");
         add(VariablePistonScreen.LESS_KEY, "Less");
         add(VariablePistonScreen.MORE_KEY, "More");
+        add(VariablePistonScreen.STICKY_KEY, "Sticky");
         add(VariablePistonScreen.LOAD_KEY, "Uses %s W");
         for (VariablePistonBlockEntity.Status status : VariablePistonBlockEntity.Status.values()) {
             add(VariablePistonScreen.statusKey(status), switch (status) {
