@@ -96,6 +96,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("###")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.MOTION_SENSOR)
+                .define('E', Items.SPIDER_EYE)
+                .define('R', Items.REDSTONE)
+                .define('J', ModItems.WIRE_JUNCTION)
+                .pattern("E")
+                .pattern("R")
+                .pattern("J")
+                .unlockedBy(getHasName(ModItems.WIRE_JUNCTION), has(ModItems.WIRE_JUNCTION.get()))
+                .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.BOOSTER)
                 .define('R', Items.REDSTONE)
                 .define('W', ModItems.WIRE)

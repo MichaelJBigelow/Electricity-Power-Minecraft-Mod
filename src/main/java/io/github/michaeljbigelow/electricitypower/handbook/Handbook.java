@@ -7,6 +7,7 @@ import io.github.michaeljbigelow.electricitypower.registry.ModItems;
 import io.github.michaeljbigelow.electricitypower.registry.WiredBlocks;
 import io.github.michaeljbigelow.electricitypower.robot.RobotLawnmower;
 import io.github.michaeljbigelow.electricitypower.robot.RoboticVacuum;
+import io.github.michaeljbigelow.electricitypower.sensor.SensorSettings.Setting;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -113,6 +114,8 @@ public final class Handbook {
                     topic("dimmer_switch", ModItems.DIMMER_SWITCH),
                     topic("automatic_timer", ModItems.AUTOMATIC_TIMER),
                     topic("daylight_sensor", ModItems.DAYLIGHT_SENSOR),
+                    topic("motion_sensor", ModItems.MOTION_SENSOR).with(settings -> List.of(
+                            Setting.FORWARD.last(), Setting.UP.last(), settings.motionSensorLoadPerBlock())),
                     topic("power_meter", ModItems.POWER_METER)),
             chapter("lights",
                     topic("lamp", ModItems.LAMP).with(settings -> List.of(settings.lampLoad())),

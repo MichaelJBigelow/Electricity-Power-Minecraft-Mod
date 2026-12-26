@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "E": "minecraft:spider_eye",
+    "J": "electricitypower:wire_junction",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "E",
+    "R",
+    "J"
+  ],
+  "result": {
+    "id": "electricitypower:motion_sensor"
+  }
+}

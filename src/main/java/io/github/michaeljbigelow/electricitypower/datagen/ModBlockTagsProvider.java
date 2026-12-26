@@ -28,6 +28,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.DIMMER_SWITCH.unwrapKey().orElseThrow(),
                 ModBlocks.AUTOMATIC_TIMER.unwrapKey().orElseThrow(),
                 ModBlocks.DAYLIGHT_SENSOR.unwrapKey().orElseThrow(),
+                ModBlocks.MOTION_SENSOR.unwrapKey().orElseThrow(),
                 ModBlocks.BOOSTER.unwrapKey().orElseThrow(),
                 ModBlocks.POWER_METER.unwrapKey().orElseThrow(),
                 ModBlocks.NOT_GATE.unwrapKey().orElseThrow(),

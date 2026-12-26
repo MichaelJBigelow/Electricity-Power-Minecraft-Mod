@@ -3,6 +3,7 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 import io.github.michaeljbigelow.electricitypower.block.ChannelMachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.DoorbellChime;
 import io.github.michaeljbigelow.electricitypower.block.FireplaceStyle;
+import io.github.michaeljbigelow.electricitypower.block.MotionSensorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlockEntity;
@@ -19,6 +20,7 @@ import io.github.michaeljbigelow.electricitypower.client.DoorbellScreen;
 import io.github.michaeljbigelow.electricitypower.client.ElectricFireplaceScreen;
 import io.github.michaeljbigelow.electricitypower.client.MachineScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
+import io.github.michaeljbigelow.electricitypower.client.MotionSensorScreen;
 import io.github.michaeljbigelow.electricitypower.client.NavigationTabletScreen;
 import io.github.michaeljbigelow.electricitypower.client.RedstoneConverterScreen;
 import io.github.michaeljbigelow.electricitypower.client.RobotLawnmowerScreen;
@@ -43,6 +45,7 @@ import io.github.michaeljbigelow.electricitypower.robot.Robot;
 import io.github.michaeljbigelow.electricitypower.robot.RobotMode;
 import io.github.michaeljbigelow.electricitypower.robot.RobotStatus;
 import io.github.michaeljbigelow.electricitypower.robot.RoboticVacuum;
+import io.github.michaeljbigelow.electricitypower.sensor.SensorSettings;
 import io.github.michaeljbigelow.electricitypower.teleporter.TeleporterTexts;
 import io.github.michaeljbigelow.electricitypower.teleporter.TeleporterTrips;
 import io.github.michaeljbigelow.electricitypower.tv.TvVideo;
@@ -98,6 +101,8 @@ public class ModLanguageProvider extends LanguageProvider {
         addSetting("chandelierLoad", "Chandelier load (watts)", "How many watts a Chandelier uses.");
         addSetting("doorbellLoad", "Doorbell load (watts)", "How many watts a Doorbell uses, whether it rings or not.");
         addSetting("teleporterLoad", "Teleporter load (watts)", "How many watts a Teleporter uses, whether somebody travels or not.");
+        addSetting("motionSensorLoadPerBlock", "Motion Sensor load per block (watts)",
+                "How many watts a Motion Sensor uses for each block of its range: forward, up and down together.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -129,6 +134,31 @@ public class ModLanguageProvider extends LanguageProvider {
         add(DaylightSensorScreen.NOT_DETECTED_KEY, "No sunlight detected");
         add(DaylightSensorScreen.OPEN_KEY, "Power can flow");
         add(DaylightSensorScreen.CLOSED_KEY, "Power cannot flow");
+        addBlock(ModBlocks.MOTION_SENSOR, "Motion Sensor");
+        add(MotionSensorScreen.SECONDS_KEY, "Stays on: %s seconds");
+        add(MotionSensorScreen.ONE_MINUTE_KEY, "Stays on: 1 minute");
+        add(MotionSensorScreen.MINUTES_KEY, "Stays on: %s minutes");
+        add(MotionSensorScreen.ONE_BLOCK_KEY, "1 block");
+        add(MotionSensorScreen.BLOCKS_KEY, "%s blocks");
+        for (SensorSettings.Setting setting : SensorSettings.Setting.values()) {
+            add(MotionSensorScreen.settingKey(setting), switch (setting) {
+                case TIME -> "Time";
+                case FORWARD -> "Forward";
+                case UP -> "Up";
+                case DOWN -> "Down";
+            });
+        }
+        add(MotionSensorScreen.LESS_KEY, "%s: 1 block less");
+        add(MotionSensorScreen.MORE_KEY, "%s: 1 block more");
+        add(MotionSensorScreen.LOAD_KEY, "Uses %s W");
+        for (MotionSensorBlockEntity.Status status : MotionSensorBlockEntity.Status.values()) {
+            add(MotionSensorScreen.statusKey(status), switch (status) {
+                case NO_POWER -> "No power at the back";
+                case OVERLOADED -> "Not enough power";
+                case WATCHING -> "No motion";
+                case ON -> "Motion detected";
+            });
+        }
         addBlock(ModBlocks.BOOSTER, "Booster");
         addBlock(ModBlocks.POWER_METER, "Power Meter");
         for (PowerMeterBlockEntity.Status status : PowerMeterBlockEntity.Status.values()) {

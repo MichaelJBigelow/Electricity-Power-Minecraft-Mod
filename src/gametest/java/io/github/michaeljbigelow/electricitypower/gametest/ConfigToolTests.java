@@ -85,7 +85,7 @@ final class ConfigToolTests {
                 helper.assertValueEqual(node.isConfigurable(state), canChange, "whether something can be changed about " + state);
                 if (front != null && (block instanceof OutletBlock || block == ModBlocks.DOORBELL.get()
                         || block == ModBlocks.COAL_GENERATOR.get() || block == ModBlocks.PORTABLE_REACTOR.get()
-                        || block == ModBlocks.POWER_BANK.get())) {
+                        || block == ModBlocks.POWER_BANK.get() || block == ModBlocks.MOTION_SENSOR.get())) {
                     helper.assertTrue(node.faceOptions(state, front).isEmpty(), "the front of " + state + " is not locked");
                 }
             }
@@ -224,7 +224,8 @@ final class ConfigToolTests {
 
     static void opensOnARightClick(GameTestHelper helper) {
         // Some of them do something else on a right-click without the tool.
-        for (Block block : List.of(ModBlocks.OUTLET.get(), ModBlocks.SWITCH.get(), ModBlocks.AUTOMATIC_TIMER.get(), ModBlocks.DOORBELL.get(), ModBlocks.RECESSED_LIGHT.get(),
+        for (Block block : List.of(ModBlocks.OUTLET.get(), ModBlocks.SWITCH.get(), ModBlocks.AUTOMATIC_TIMER.get(),
+                ModBlocks.MOTION_SENSOR.get(), ModBlocks.DOORBELL.get(), ModBlocks.RECESSED_LIGHT.get(),
                 ModBlocks.TELEPORTER.get(), ModBlocks.PORTABLE_REACTOR.get())) {
             helper.assertTrue(opensDialog(helper, block, false, GameType.SURVIVAL), "no dialog for " + block);
             helper.assertFalse(opensDialog(helper, block, true, GameType.SURVIVAL), "a dialog while sneaking for " + block);

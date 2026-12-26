@@ -168,8 +168,10 @@ public class ConfigToolScreen extends AbstractContainerScreen<ConfigToolMenu> {
             }
         }
 
+        /** A locked side that has something to do with power says what, such as the back of a Motion Sensor. */
         private Component settingName() {
-            return Component.translatable(active ? settingKey(menu.setting(direction)) : LOCKED_KEY);
+            FaceSetting setting = menu.setting(direction);
+            return Component.translatable(active || setting != FaceSetting.DISABLED ? settingKey(setting) : LOCKED_KEY);
         }
 
         private void choose(int step) {

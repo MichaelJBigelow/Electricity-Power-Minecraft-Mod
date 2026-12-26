@@ -6,6 +6,7 @@
     "electricitypower:dimmer_switch",
     "electricitypower:automatic_timer",
     "electricitypower:daylight_sensor",
+    "electricitypower:motion_sensor",
     "electricitypower:booster",
     "electricitypower:power_meter",
     "electricitypower:not_gate",
