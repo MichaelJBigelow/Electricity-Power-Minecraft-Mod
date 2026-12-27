@@ -10,6 +10,7 @@ import io.github.michaeljbigelow.electricitypower.menu.DaylightSensorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DimmerSwitchMenu;
 import io.github.michaeljbigelow.electricitypower.menu.DoorbellMenu;
 import io.github.michaeljbigelow.electricitypower.menu.ElectricFireplaceMenu;
+import io.github.michaeljbigelow.electricitypower.menu.EnergyConverterMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MicrowaveMenu;
 import io.github.michaeljbigelow.electricitypower.menu.MotionSensorMenu;
 import io.github.michaeljbigelow.electricitypower.menu.NavigationTabletMenu;
@@ -83,6 +84,8 @@ public final class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<TeleporterMenu>> TELEPORTER =
             MENU_TYPES.register("teleporter", () -> IMenuTypeExtension.create(TeleporterMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<EnergyConverterMenu>> ENERGY_CONVERTER =
+            register("energy_converter", EnergyConverterMenu::new);
     public static final DeferredHolder<MenuType<?>, MenuType<VariablePistonMenu>> VARIABLE_PISTON =
             register("variable_piston", VariablePistonMenu::new);
 

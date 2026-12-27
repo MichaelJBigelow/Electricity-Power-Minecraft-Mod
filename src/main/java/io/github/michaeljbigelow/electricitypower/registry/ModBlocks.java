@@ -16,6 +16,7 @@ import io.github.michaeljbigelow.electricitypower.block.DimmableLight;
 import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.DoorbellBlock;
 import io.github.michaeljbigelow.electricitypower.block.ElectricFireplaceBlock;
+import io.github.michaeljbigelow.electricitypower.block.EnergyConverterBlock;
 import io.github.michaeljbigelow.electricitypower.block.ExteriorWallLampBlock;
 import io.github.michaeljbigelow.electricitypower.block.FloorLampBlock;
 import io.github.michaeljbigelow.electricitypower.block.JunctionWiringBlock;
@@ -218,6 +219,10 @@ public final class ModBlocks {
             VariablePistonBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F)
                     .sound(BlockSoundSets.METAL).isRedstoneConductor((state, level, pos) -> false)
                     .isSuffocating((state, level, pos) -> !state.getValue(VariablePistonBlock.EXTENDED)));
+
+    public static final DeferredBlock<EnergyConverterBlock> ENERGY_CONVERTER = BLOCKS.registerBlock("energy_converter",
+            EnergyConverterBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5F)
+                    .requiresCorrectToolForDrops().sound(BlockSoundSets.METAL));
 
     /** Endless power for testing. It has no recipe. */
     public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(

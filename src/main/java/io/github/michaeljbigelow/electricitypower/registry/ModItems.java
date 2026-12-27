@@ -77,6 +77,7 @@ public final class ModItems {
             () -> new Item.Properties().useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> SOLAR_PANEL = ITEMS.registerSimpleBlockItem(ModBlocks.SOLAR_PANEL);
     public static final DeferredItem<BlockItem> POWER_BANK = ITEMS.registerSimpleBlockItem(ModBlocks.POWER_BANK);
+    public static final DeferredItem<BlockItem> ENERGY_CONVERTER = ITEMS.registerSimpleBlockItem(ModBlocks.ENERGY_CONVERTER);
     public static final DeferredItem<BlockItem> WASHING_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.WASHING_MACHINE);
     public static final DeferredItem<Item> WASHING_DETERGENT = ITEMS.registerSimpleItem("washing_detergent");
     public static final DeferredItem<BlockItem> MICROWAVE = ITEMS.registerSimpleBlockItem(ModBlocks.MICROWAVE);

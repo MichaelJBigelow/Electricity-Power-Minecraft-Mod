@@ -7,6 +7,7 @@ import io.github.michaeljbigelow.electricitypower.block.ChargingStationBlockEnti
 import io.github.michaeljbigelow.electricitypower.block.CoalGeneratorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.ComputerBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.DoorbellBlockEntity;
+import io.github.michaeljbigelow.electricitypower.block.EnergyConverterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.MicrowaveBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.MotionSensorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.PowerBankBlockEntity;
@@ -79,6 +80,10 @@ public final class ModBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerBankBlockEntity>> POWER_BANK =
             BLOCK_ENTITY_TYPES.register("power_bank",
                     () -> new BlockEntityType<>(PowerBankBlockEntity::new, Set.of(ModBlocks.POWER_BANK.get())));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyConverterBlockEntity>> ENERGY_CONVERTER =
+            BLOCK_ENTITY_TYPES.register("energy_converter", () -> new BlockEntityType<>(
+                    EnergyConverterBlockEntity::new, Set.of(ModBlocks.ENERGY_CONVERTER.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VintageTvBlockEntity>> VINTAGE_TV =
             BLOCK_ENTITY_TYPES.register("vintage_tv",

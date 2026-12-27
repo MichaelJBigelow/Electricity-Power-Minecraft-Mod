@@ -308,6 +308,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("#W#")
                 .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
                 .save(output);
+        shaped(RecipeCategory.REDSTONE, ModItems.ENERGY_CONVERTER)
+                .define('#', Items.IRON_INGOT)
+                .define('W', ModItems.WIRE)
+                .define('C', Items.COPPER_INGOT)
+                .define('G', Items.GOLD_INGOT)
+                .define('R', Items.REDSTONE)
+                .pattern("#W#")
+                .pattern("CGC")
+                .pattern("#R#")
+                .unlockedBy(getHasName(ModItems.WIRE), has(ModItems.WIRE.get()))
+                .save(output);
         shaped(RecipeCategory.REDSTONE, ModItems.POWER_BANK)
                 .define('#', Items.IRON_INGOT)
                 .define('W', ModItems.WIRE)

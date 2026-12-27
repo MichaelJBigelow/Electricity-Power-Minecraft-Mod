@@ -95,6 +95,8 @@ public final class Handbook {
                             .with(settings -> List.of(PortableReactorBlock.SUIT_RANGE, HazmatSuit.DURABILITY / 60)),
                     topic("power_bank", ModItems.POWER_BANK)
                             .with(settings -> List.of(settings.powerBankSupply(), settings.powerBankCapacity())),
+                    topic("energy_converter", ModItems.ENERGY_CONVERTER)
+                            .with(settings -> List.of(settings.fePerWatt(), settings.energyConverterLimit())),
                     topic("creative_power_source", ModItems.CREATIVE_POWER_SOURCE)),
             chapter("wiring",
                     titled("wires", ModItems.WIRE, ModItems.WIRE_CORNER, ModItems.WIRE_JUNCTION),

@@ -1,6 +1,7 @@
 package io.github.michaeljbigelow.electricitypower;
 
 import com.mojang.logging.LogUtils;
+import io.github.michaeljbigelow.electricitypower.block.EnergyConverterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.computer.PaintPayload;
 import io.github.michaeljbigelow.electricitypower.registry.ModAttachments;
 import io.github.michaeljbigelow.electricitypower.registry.ModBlockEntityTypes;
@@ -44,6 +45,7 @@ public class ElectricityPower {
         modEventBus.addListener(RenameTeleporterPayload::register);
         modEventBus.addListener(CancelWirePayload::register);
         modEventBus.addListener(PaintPayload::register);
+        modEventBus.addListener(EnergyConverterBlockEntity::register);
         container.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }
 

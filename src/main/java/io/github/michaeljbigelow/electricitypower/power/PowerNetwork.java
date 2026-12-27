@@ -1,6 +1,5 @@
 package io.github.michaeljbigelow.electricitypower.power;
 
-import io.github.michaeljbigelow.electricitypower.block.PowerBankBlock;
 import io.github.michaeljbigelow.electricitypower.block.PowerMeterBlock;
 import io.github.michaeljbigelow.electricitypower.power.core.Circuit;
 import io.github.michaeljbigelow.electricitypower.power.core.Evaluation;
@@ -189,9 +188,9 @@ public final class PowerNetwork {
                 meters.add(pos);
             }
         });
-        boolean hasBanks = tracked.values().stream()
-                .anyMatch(blockEntity -> blockEntity.getBlockState().getBlock() instanceof PowerBankBlock);
-        measured = settings.limits() || !meters.isEmpty() || hasBanks;
+        boolean hasStorages = tracked.values().stream().map(BlockEntity::getBlockState)
+                .anyMatch(state -> state.getBlock() instanceof PowerNode node && node.describeNode(state).isStorage());
+        measured = settings.limits() || !meters.isEmpty() || hasStorages;
         evaluation = PowerEvaluator.evaluate(lookup, tracked.keySet(), settings.maxRange(), measured ? lookup : null, meters);
         applianceLoads = lookup.applianceLoads();
         lastEvaluationNanos = System.nanoTime() - start;
@@ -333,7 +332,7 @@ public final class PowerNetwork {
     }
 
     /**
-     * The watts that a Power Bank charges with right now, or that it supplies if the number is negative. 0 for every other
+     * The watts that a Power Bank or an Energy Converter takes in right now, or that it supplies if the number is negative. 0 for every other
      * block, and in an overloaded circuit.
      */
     public double storedWatts(BlockPos pos) {

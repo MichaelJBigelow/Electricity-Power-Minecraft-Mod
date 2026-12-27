@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=down,makes_fe=false": {
+      "model": "electricitypower:block/energy_converter_input",
+      "x": 90
+    },
+    "facing=down,makes_fe=true": {
+      "model": "electricitypower:block/energy_converter_output",
+      "x": 90
+    },
+    "facing=east,makes_fe=false": {
+      "model": "electricitypower:block/energy_converter_input",
+      "y": 90
+    },
+    "facing=east,makes_fe=true": {
+      "model": "electricitypower:block/energy_converter_output",
+      "y": 90
+    },
+    "facing=north,makes_fe=false": {
+      "model": "electricitypower:block/energy_converter_input"
+    },
+    "facing=north,makes_fe=true": {
+      "model": "electricitypower:block/energy_converter_output"
+    },
+    "facing=south,makes_fe=false": {
+      "model": "electricitypower:block/energy_converter_input",
+      "y": 180
+    },
+    "facing=south,makes_fe=true": {
+      "model": "electricitypower:block/energy_converter_output",
+      "y": 180
+    },
+    "facing=up,makes_fe=false": {
+      "model": "electricitypower:block/energy_converter_input",
+      "x": 270
+    },
+    "facing=up,makes_fe=true": {
+      "model": "electricitypower:block/energy_converter_output",
+      "x": 270
+    },
+    "facing=west,makes_fe=false": {
+      "model": "electricitypower:block/energy_converter_input",
+      "y": 270
+    },
+    "facing=west,makes_fe=true": {
+      "model": "electricitypower:block/energy_converter_output",
+      "y": 270
+    }
+  }
+}
