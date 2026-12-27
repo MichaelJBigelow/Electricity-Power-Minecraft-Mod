@@ -2,6 +2,7 @@ package io.github.michaeljbigelow.electricitypower.datagen;
 
 import io.github.michaeljbigelow.electricitypower.block.ChannelMachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.DoorbellChime;
+import io.github.michaeljbigelow.electricitypower.block.EnergyConverterBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.FireplaceStyle;
 import io.github.michaeljbigelow.electricitypower.block.MotionSensorBlockEntity;
 import io.github.michaeljbigelow.electricitypower.block.OutletBlock;
@@ -21,6 +22,7 @@ import io.github.michaeljbigelow.electricitypower.client.DaylightSensorScreen;
 import io.github.michaeljbigelow.electricitypower.client.DimmerSwitchScreen;
 import io.github.michaeljbigelow.electricitypower.client.DoorbellScreen;
 import io.github.michaeljbigelow.electricitypower.client.ElectricFireplaceScreen;
+import io.github.michaeljbigelow.electricitypower.client.EnergyConverterScreen;
 import io.github.michaeljbigelow.electricitypower.client.MachineScreen;
 import io.github.michaeljbigelow.electricitypower.client.MicrowaveScreen;
 import io.github.michaeljbigelow.electricitypower.client.MotionSensorScreen;
@@ -118,6 +120,9 @@ public class ModLanguageProvider extends LanguageProvider {
                 "How many watts a Motion Sensor uses for each block of its range: forward, up and down together.");
         addSetting("variablePistonLoad", "Variable Piston load (watts)",
                 "How many watts a Variable Piston uses, whether it moves or not.");
+        addSetting("energyConverterLimit", "Energy Converter limit (watts)",
+                "How many watts an Energy Converter converts at most, in either direction.");
+        addSetting("fePerWatt", "FE per watt", "How much FE, the energy of other mods, one watt is worth in each game tick.");
         addSetting("washTicksPerDurability", "Washing time (ticks)",
                 "How many game ticks a Washing Machine needs to repair one point of durability. A second has 20 ticks.");
 
@@ -321,6 +326,24 @@ public class ModLanguageProvider extends LanguageProvider {
         add(TeleporterTrips.NO_DESTINATION_KEY, "This Teleporter has no destination. Sneak and right-click it to choose one");
         add(TeleporterTrips.MISSING_KEY, "There is no Teleporter at %s anymore");
         add(TeleporterTrips.BLOCKED_KEY, "There is no room to stand on the destination");
+        addBlock(ModBlocks.ENERGY_CONVERTER, "Energy Converter");
+        add(EnergyConverterScreen.DIRECTION_KEY, "Converts");
+        add(EnergyConverterScreen.MAKE_FE_KEY, "Watts to FE");
+        add(EnergyConverterScreen.MAKE_WATTS_KEY, "FE to watts");
+        add(EnergyConverterScreen.WATTS_TO_FE_KEY, "%s W become %s FE/t");
+        add(EnergyConverterScreen.FE_TO_WATTS_KEY, "%s FE/t become %s W");
+        add(EnergyConverterScreen.STORED_KEY, "Stored FE: %s%%");
+        add(EnergyConverterScreen.RATE_KEY, "1 W = %s FE per tick");
+        for (EnergyConverterBlockEntity.Status status : EnergyConverterBlockEntity.Status.values()) {
+            add(status.key(), switch (status) {
+                case CONVERTING -> "Converting";
+                case OVERLOADED -> "Circuit overloaded";
+                case NO_WATTS -> "No power left over";
+                case FULL -> "Full of FE";
+                case NO_FE -> "Needs FE";
+                case STANDBY -> "Ready, but no power needed";
+            });
+        }
         addBlock(ModBlocks.VARIABLE_PISTON, "Variable Piston");
         addBlock(ModBlocks.VARIABLE_PISTON_ARM, "Variable Piston Arm");
         addBlock(ModBlocks.VARIABLE_PISTON_MOVING, "Moving Block");

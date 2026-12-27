@@ -41,6 +41,7 @@
     "electricitypower:electric_fireplace",
     "electricitypower:teleporter",
     "electricitypower:variable_piston",
+    "electricitypower:energy_converter",
     "electricitypower:creative_power_source",
     "#electricitypower:wired_blocks",
     "electricitypower:variable_piston_arm",

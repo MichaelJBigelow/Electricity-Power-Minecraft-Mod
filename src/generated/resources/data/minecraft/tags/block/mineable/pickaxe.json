@@ -27,6 +27,7 @@
     "electricitypower:large_wind_turbine",
     "electricitypower:solar_panel",
     "electricitypower:power_bank",
+    "electricitypower:energy_converter",
     "electricitypower:washing_machine",
     "electricitypower:microwave",
     "electricitypower:charging_station",

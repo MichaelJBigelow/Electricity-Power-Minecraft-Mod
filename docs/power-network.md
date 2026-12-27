@@ -14,7 +14,7 @@ Every electric block is a **node**. A node has a set of **input faces**, where p
 - **conducting**: when power arrives at any input, it leaves through all outputs. A wire does this, and so does an [outlet](#outlets).
 - **boosting**: the node restarts the range counter (rule 7). Only a conducting node can boost.
 
-A **storage**, which is what a [Power Bank](blocks.md#power-bank) is, always conducts and boosts. While it has power, it emits as well.
+A **storage**, which is what a [Power Bank](blocks.md#power-bank) and an [Energy Converter](blocks.md#energy-converter) are, always conducts and boosts. While it has power, it emits as well.
 
 A [Recessed Light](blocks.md#recessed-light) conducts too, and uses power itself.
 
@@ -69,7 +69,7 @@ Power is worked out from scratch every time, starting at the emitting nodes. A n
 
 This also holds if there is a booster in the ring: nodes that only feed each other are dead. If several emitting nodes reach the same wire, it stays energized until the last one is gone.
 
-The only thing that remembers anything is a Power Bank. It counts how much power it has, and for the network it is an emitting node until nothing is left.
+The only things that remember anything are a Power Bank and an Energy Converter. They count how much power or FE they have, and for the network they are emitting nodes until nothing is left.
 
 ### 5. Chunks that are not loaded
 
@@ -111,7 +111,7 @@ Power has an amount, measured in **watts**. A **circuit** is everything with pow
 - The **load** is what the appliances in front of its outlets use together. A Lamp or a [Floor Lamp](blocks.md#floor-lamp) uses 10 W. It counts whether it shines or not, and only once per circuit, even if several outlets of it face the lamp. A lamp between outlets of two circuits counts in both. An [Exterior Wall Lamp](blocks.md#exterior-wall-lamp) a [Recessed Light](blocks.md#recessed-light) and a [UV Light](blocks.md#uv-light) use 10 W too, but take them directly from a block next to them. An [Electric Fireplace](blocks.md#electric-fireplace) does the same with 50 W, a [Chandelier](blocks.md#chandelier) with 10 W, a [Ceiling Fan](blocks.md#ceiling-fan) with 20 W, a [Doorbell](blocks.md#doorbell) with 5 W, a [Teleporter](blocks.md#teleporter) with 200 W and a [Variable Piston](blocks.md#variable-piston) with 50 W. A [Motion Sensor](blocks.md#motion-sensor) uses 1 W for each block of its range, on or off, and always from the circuit at its back.
 - A light that is [dimmed](#11-dimmed-power) counts with fewer watts.
 - A [machine](blocks.md#machines) counts while it has something to do, also if it waits because of an overload. Otherwise it would turn on and off all the time. It only counts at the outlets that it can be plugged into. The Charging Station is not plugged in and counts in the circuit of the block below it. It pauses during an overload, like everything at the outlets.
-- What a Power Bank charges with is not part of the load, so a bank never overloads a circuit.
+- What a Power Bank charges with is not part of the load, so a bank never overloads a circuit. The same is true of what an Energy Converter turns into FE.
 - Wires, junctions, switches, Dimmer Switches, Automatic Timers, Daylight Sensors, Power Meters, boosters, logic gates, Redstone Converters and Redstone Relays use nothing.
 
 If the load is bigger than the supply, the circuit is **overloaded**. All its outlets then turn off and show a red light, its Exterior Wall Lamps, UV Lights, Chandeliers and Electric Fireplaces go dark, its Ceiling Fans stop, its Teleporters do not take anybody anywhere, its Variable Pistons go back in, and its Motion Sensors do not detect anything. The wires keep their power, also behind an outlet, and the generators keep burning.
@@ -150,6 +150,8 @@ Generator 20 W, lamps 50 W, two banks:      Each bank gives 15 W.
 No generator, lamps 50 W, one bank:         The bank gives 50 W.
 ```
 
+An Energy Converter that turns watts into FE counts as a bank that only charges, and one that turns FE into watts as a bank that only supplies. Both do so with 1000 W at most.
+
 This is the same without the setting `enablePowerLimits`, except that nothing is ever overloaded.
 
 These settings are in the same file as the range (rule 7):
@@ -164,6 +166,8 @@ These settings are in the same file as the range (rule 7):
 | `solarPanelSupply` | 40 | What a Solar Panel supplies while the sun shines on it, in watts |
 | `powerBankSupply` | 100 | What a Power Bank supplies at most, and also the most that it charges with, in watts |
 | `powerBankCapacity` | 1000 | How much a Power Bank stores, in watt-minutes. 1000 are 100 W for 10 minutes |
+| `energyConverterLimit` | 1000 | What an Energy Converter converts at most, in either direction, in watts |
+| `fePerWatt` | 1 | How much FE, the energy of other mods, one watt is worth in each game tick |
 | `lampLoad` | 10 | What a Lamp or a Floor Lamp uses, in watts |
 | `washingMachineLoad` | 50 | What a Washing Machine uses while it washes, in watts |
 | `microwaveLoad` | 50 | What a Microwave Oven uses while it cooks, in watts |
@@ -232,7 +236,7 @@ A dimmer does not split a circuit: supply and load are added up on both sides of
 
 ### 12. Not part of these rules
 
-Wires and Power Banks do not lose any power, and a generator burns its fuel at the same speed no matter how big the load is. The mod also does not exchange power with other mods.
+Wires and Power Banks do not lose any power, and a generator burns its fuel at the same speed no matter how big the load is. Other mods use a different system, FE, where blocks store an amount of energy and pass it on. Only an [Energy Converter](blocks.md#energy-converter) connects the two.
 
 ## The code
 
@@ -268,7 +272,7 @@ These classes are in the package `power`, next to `power.core`:
 | `PowerNetwork` | The network of one dimension. `PowerNetwork.get(level)` has the queries `isEnergized(pos)`, `poweredInputs(pos)`, `poweredOutputs(pos)`, `powerLevel(pos)`, `hops(pos)`, `circuit(pos)`, `flow(pos)`, `storedWatts(pos)`, `canSupplyAppliances(pos)` and `isOverloaded(pos)`, and `markDirty()` |
 | `Faces` | Converts between `Direction` and `Face` |
 
-At the end of a tick, a `PowerNetwork` that was marked dirty is worked out again from the loaded emitters. Then every listener whose powered inputs are different from last time is told once, and so is every listener whose power level is different, or whose circuit has become overloaded or is no longer. If it changes its block, that is worked out in the next tick. Nothing is saved: after loading a world, everything is worked out again from the blocks. Only a Power Bank saves something, which is the power in it.
+At the end of a tick, a `PowerNetwork` that was marked dirty is worked out again from the loaded emitters. Then every listener whose powered inputs are different from last time is told once, and so is every listener whose power level is different, or whose circuit has become overloaded or is no longer. If it changes its block, that is worked out in the next tick. Nothing is saved: after loading a world, everything is worked out again from the blocks. Only a Power Bank and an Energy Converter save something, which is the power or the FE in them.
 
 A chunk that loads or unloads marks the network dirty only if power reached it, or would have.
 
@@ -276,7 +280,7 @@ A chunk that loads or unloads marks the network dirty only if power reached it, 
 
 Wires do not show whether they have power. As an operator you can use:
 
-- `/electricitypower probe <pos>` shows whether the block at a position is energized, its inputs and outputs, the level of its power, and the supply and load of its circuit. For a Power Meter, it also shows the flow, and for a Power Bank the watts that it charges with. A negative number means that it supplies them.
+- `/electricitypower probe <pos>` shows whether the block at a position is energized, its inputs and outputs, the level of its power, and the supply and load of its circuit. For a Power Meter, it also shows the flow, and for a Power Bank or an Energy Converter the watts that it takes in. A negative number means that it supplies them.
 - `/electricitypower network` shows the totals of the dimension you are in and how long it took to work them out.
 
 ## How to add a new kind of block to the network
@@ -306,7 +310,7 @@ Wires do not show whether they have power. As an operator you can use:
 
 6. If the block emits power, override `supply(state, settings)` to say how many watts it adds. It may depend on the block state, as in `WindTurbineBlock`. Without that, it is unlimited. A block that takes the power it emits from another circuit, such as a logic gate, adds 0 and uses `NodeDescriptor.relay(inputs, supplyInputs, outputs)`. `RedstoneConverterBlock` also adds 0, but it is an emitter, because its input is redstone and not a circuit.
 
-A block that stores power overrides `supply(state, settings)` with the most that it can give, and `intake(state, settings)` with the most that it can take in, or 0 if it is full. Both only depend on the block state. In every tick, its block entity asks `PowerNetwork.storedWatts(pos)` how many watts go in or out. `PowerBankBlock` and `PowerBankBlockEntity` are the example.
+A block that stores power overrides `supply(state, settings)` with the most that it can give, and `intake(state, settings)` with the most that it can take in, or 0 if it is full. Both only depend on the block state. In every tick, its block entity asks `PowerNetwork.storedWatts(pos)` how many watts go in or out. `PowerBankBlock` and `PowerBankBlockEntity` are the example. `EnergyConverterBlock` is one that only takes in or only gives.
 
 A block that uses power directly from a wire is a receiver. Override `load(state, settings)` to say how many watts it uses. A light extends `WiredLightBlock`, like `ExteriorWallLampBlock`, `RecessedLightBlock`, `UvLightBlock` and `ElectricFireplaceBlock`. If it hangs from the ceiling, it extends `CeilingBlock`, like `ChandelierBlock` and `CeilingFanBlock`. `DoorbellBlock`, `TeleporterBlock` and `VariablePistonBlock` are examples that are not lights, `MotionSensorBlock` is one that also passes power on, and `ChargingStationBlock` is another one. That one has a block entity with items, so instead of extending `PowerNodeBlockEntity`, that one calls `PowerNetwork.track` and `untrack` itself.
 

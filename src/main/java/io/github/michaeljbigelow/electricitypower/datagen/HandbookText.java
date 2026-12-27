@@ -98,6 +98,14 @@ final class HandbookText {
                 It charges and supplies up to %s W, and holds %s watt-minutes.
 
                 Connect it anywhere in a circuit, on any side but the front. If you break it, the stored power is lost.""");
+        topic("energy_converter", """
+                Exchanges power with other mods that use FE, the energy of NeoForge. 1 W is worth %s FE per tick.
+
+                The side with "FE" is for other mods. Wires go to the other five.
+
+                Right-click it to choose the direction. It either makes FE of the power that nobody uses, or it makes power when the generators are too weak.
+
+                It converts up to %s W. If you break it, the FE in it is lost.""");
         topic("creative_power_source", """
                 Supplies as much power as you want, on all sides. It is only for creative mode and has no recipe.""");
 

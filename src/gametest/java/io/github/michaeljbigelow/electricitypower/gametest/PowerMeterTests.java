@@ -164,7 +164,7 @@ final class PowerMeterTests {
                 settings.computerLoad(), settings.printerLoad(),
                 settings.electricFireplaceLoad(), settings.ceilingFanLoad(), settings.chandelierLoad(),
                 settings.doorbellLoad(), settings.teleporterLoad(), settings.motionSensorLoadPerBlock(),
-                settings.variablePistonLoad());
+                settings.variablePistonLoad(), settings.energyConverterLimit(), settings.fePerWatt());
     }
 
     /** For each pair of sides: power gets from one to the other, unless one of them is the front. */

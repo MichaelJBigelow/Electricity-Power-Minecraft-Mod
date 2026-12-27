@@ -90,7 +90,8 @@ final class ConfigToolTests {
                 helper.assertValueEqual(node.isConfigurable(state), canChange, "whether something can be changed about " + state);
                 if (front != null && (block instanceof OutletBlock || block == ModBlocks.DOORBELL.get()
                         || block == ModBlocks.COAL_GENERATOR.get() || block == ModBlocks.PORTABLE_REACTOR.get()
-                        || block == ModBlocks.POWER_BANK.get() || block == ModBlocks.MOTION_SENSOR.get())) {
+                        || block == ModBlocks.POWER_BANK.get() || block == ModBlocks.ENERGY_CONVERTER.get()
+                        || block == ModBlocks.MOTION_SENSOR.get())) {
                     helper.assertTrue(node.faceOptions(state, front).isEmpty(), "the front of " + state + " is not locked");
                 }
             }

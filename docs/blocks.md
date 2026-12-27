@@ -40,7 +40,7 @@ Power also flows back through a junction. If two lines meet there, each of them 
 
 On full blocks, a square marker shows the sides where power gets through. Its **outline** tells the direction, and that is always the same:
 
-- **no outline**: both directions, for example on a Switch, an Automatic Timer, a Daylight Sensor, the four sides of a Motion Sensor, a Power Meter, a Power Bank, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
+- **no outline**: both directions, for example on a Switch, an Automatic Timer, a Daylight Sensor, the four sides of a Motion Sensor, a Power Meter, a Power Bank, an Energy Converter, a Redstone Relay or a [wired copy](wired-blocks.md) of a vanilla block
 - **black outline**: input
 - **white outline**: output
 
@@ -118,7 +118,7 @@ With the **Config Tool**, you choose for each side of a block whether power goes
 - **Click** a side to go to its next setting: Disabled, Input, Output, Both. A **right-click** goes back. The block changes right away, and its [marker](#markers) as well.
 - The front of a block is what the block itself has as its front. On blocks without one, it is the side facing you.
 - **Gray** sides are locked, because the block needs them for something else: the socket of an Outlet, the lever of a Switch, the bottom of a light, the top of a Teleporter, the plate of a Variable Piston, or the front and the back of a Motion Sensor. If power gets through a locked side, it still says how, for example Input.
-- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, [Motion Sensors](#motion-sensor), Doorbells, Coal Generators, Portable Reactors, Power Banks, UV Lights, [Recessed Lights](#recessed-light), [Teleporters](#teleporter), [Variable Pistons](#variable-piston) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
+- It works on every block that fills its whole space, such as Outlets, Switches, Dimmer Switches, Automatic Timers, [Motion Sensors](#motion-sensor), Doorbells, Coal Generators, Portable Reactors, Power Banks, Energy Converters, UV Lights, [Recessed Lights](#recessed-light), [Teleporters](#teleporter), [Variable Pistons](#variable-piston) and the [wired copies](wired-blocks.md) of vanilla blocks. On a Charging Station, which is only half as high, it only works on the bottom.
 - A generator can only have outputs. On a logic gate, a Booster and a Redstone Converter, each side keeps its job, but you can disable it. On a Redstone Relay, only the two copper ends can be changed.
 - If a block that only uses power, like a UV Light, gets an **output**, it passes on what arrives. It then counts like a wire for the [range](power-network.md#7-range).
 
@@ -275,7 +275,7 @@ Power crosses 64 wires at most. A **Booster** in the line lets it travel the ful
 - It needs no fuel and no supply of its own.
 - It works anywhere within the range, also directly behind the 64th wire.
 - Every block that power passes through counts as one wire: corners, junctions, switches, Power Meters, Redstone Relays and outlets too.
-- Generators, Power Banks, logic gates and Redstone Converters start a new line, so the count begins there as well.
+- Generators, Power Banks, Energy Converters, logic gates and Redstone Converters start a new line, so the count begins there as well.
 
 If a line goes dead for no obvious reason, `/electricitypower probe <position>` shows how far the power has travelled there. The maximum range is a setting, see [the rule about the range](power-network.md#7-range).
 
@@ -754,6 +754,43 @@ C R C        # = iron ingot, W = Wire, C = copper ingot, R = block of redstone
 ### In the code
 
 The block state only has the number of bars, from 0 to 10, because the network is worked out again whenever it changes. 0 means that the bank emits nothing, and 10 that it takes nothing in. `PowerBankBlockEntity` has the exact amount. `PowerBankRenderer` writes the number and the text on the front, with the help of `DisplayWriter`, which the Power Meter uses too.
+
+## Energy Converter
+
+It exchanges power with other mods. Most of them use the energy system of NeoForge, which is called **FE** (Forge Energy). An Energy Converter turns watts into FE, or FE into watts.
+
+![A generator lights a lamp in another circuit through two Energy Converters, and the dialog](images/energy-converter.png)
+
+- The side with the letters **FE** is for other mods. It faces you when you place the converter, and can point in all six directions. Wires and wired blocks go to the **other five sides**, and power also passes through them like in a [Wire Junction](#wiring).
+- **Right-click** it to open a dialog with a switch for the direction. At first, it turns watts into FE.
+- **1 W is worth 1 FE per tick.** A Coal Generator with 100 W makes 100 FE per tick, for example. Nothing is lost on the way.
+- It converts up to 1000 W.
+
+| Direction | What it does | Marker for FE |
+|---|---|---|
+| Watts to FE | Takes the power that the generators have left over, and gives the FE to the block in front of it, for example a machine or a cable. | white outline |
+| FE to watts | Waits until a block in front of it gives it FE. It supplies what the generators are short of, and uses only as much FE as that. | black outline |
+
+It works like a [Power Bank](#power-bank) in its circuit. So the lamps and machines always come first, and it never overloads a circuit. It also means that
+
+- it makes no FE of the power in a Power Bank, only of that of generators, and
+- FE does not charge Power Banks. Store it in a battery of the other mod instead.
+
+It stores the FE of one second, which is 20,000. If nothing takes the FE, it fills up, stops, and goes on when it is half empty. An empty one first needs 5 % before it supplies watts. **If you break it, the FE in it is lost.**
+
+The settings `fePerWatt` and `energyConverterLimit` are in the [list of settings](power-network.md#stored-power).
+
+It is made of four iron ingots, two copper ingots, a gold ingot, a wire and redstone dust:
+
+```text
+# W #
+C G C        # = iron ingot, W = Wire, C = copper ingot, G = gold ingot, R = redstone dust
+# R #
+```
+
+### In the code
+
+For the network, `EnergyConverterBlock` is a storage. `EnergyConverterBlockEntity` turns the watts of each tick into FE or back, and offers its FE to other mods as the capability `Capabilities.Energy.BLOCK`, but only at the front. While it makes FE, others can only take some out, and while it makes watts, they can only put some in. The block state says whether it is ready, because the network is only worked out again when the state changes.
 
 ## Machines
 

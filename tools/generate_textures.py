@@ -1390,6 +1390,34 @@ def power_bank_side():
     return image
 
 
+def energy_converter_side():
+    """Watts get in and out on all sides but the front. Two copper coils are above and below the marker."""
+    image = plate(STEEL, seed=231)
+    for y in (2, 12):
+        fill(image, 3, y, 12, y + 1, (44, 46, 51))
+        for x in range(3, 13, 2):
+            fill(image, x, y, x, y + 1, COPPER["base"][1])
+    image.alpha_composite(marker(COPPER))
+    return image
+
+
+def energy_converter_front(outline):
+    """The side for other mods: the letters FE above a violet marker."""
+    image = plate(STEEL, seed=232)
+    rivets(image, STEEL["dark"], inset=1)
+    fill(image, 3, 1, 12, 14, STEEL["dark"])
+    fill(image, 4, 2, 11, 13, (26, 24, 34))
+    for left, rows in ((5, ("###", "#..", "##.", "#..")), (9, ("###", "#..", "##.", "###"))):
+        for dy, row in enumerate(rows):
+            for dx, pixel in enumerate(row):
+                if pixel == "#":
+                    put(image, left + dx, 3 + dy, (206, 168, 250))
+    fill(image, 5, 8, 10, 13, outline)
+    fill(image, 6, 9, 9, 12, (138, 78, 214))
+    fill(image, 6, 9, 9, 9, (184, 136, 244))
+    return image
+
+
 def power_bank_front(bars):
     """The display. PowerBankRenderer writes on its upper part, and every tenth of the charge is a bar below that."""
     image = plate(STEEL, seed=95)
@@ -3121,6 +3149,9 @@ BLOCK_TEXTURES = {
     "solar_panel_side": solar_panel_side,
     "solar_panel_bottom": solar_panel_bottom,
     "power_bank_side": power_bank_side,
+    "energy_converter_side": energy_converter_side,
+    "energy_converter_front_input": lambda: energy_converter_front(BLACK),
+    "energy_converter_front_output": lambda: energy_converter_front(WHITE),
     **{f"power_bank_front_{bars}": lambda bars=bars: power_bank_front(bars) for bars in range(11)},
     "recessed_light_side": recessed_light_side,
     "recessed_light_top": recessed_light_top,
@@ -3142,6 +3173,7 @@ BLOCK_TEXTURES = {
 # Every picture with a marker that belongs to a face which the Config Tool can change. FaceWiringModel finds them by the name.
 BLOCK_TEXTURES |= {f"{name}_blank": lambda draw=BLOCK_TEXTURES[name]: without_marker(draw) for name in (
     "switch_side", "dimmer_switch_side", "automatic_timer_side", "motion_sensor_side", "outlet_side", "doorbell_end", "power_bank_side",
+    "energy_converter_side",
     "charging_station_bottom", "coal_generator_side", "coal_generator_top", "portable_reactor_side",
     "portable_reactor_top", "redstone_relay_end", "booster_front", "booster_back",
     "gate_front", "gate_side", "uv_light_top", "recessed_light_side", "recessed_light_top",
@@ -3219,6 +3251,7 @@ DIALOG_TEXTURES = {
     "robot_lawnmower_collector": lambda: dialog(slots=[(8 + 18 * column, 34) for column in range(9)], extra_height=18),
     "robot_lawnmower_plants": mower_plants_dialog,
     "daylight_sensor": panel,
+    "energy_converter": panel,
     "motion_sensor": motion_sensor_dialog,
     "electric_fireplace": panel,
     "doorbell": panel,

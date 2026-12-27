@@ -5,6 +5,7 @@ import io.github.michaeljbigelow.electricitypower.block.AutomaticTimerBlock;
 import io.github.michaeljbigelow.electricitypower.block.DimmableLight;
 import io.github.michaeljbigelow.electricitypower.block.DimmerSwitchBlock;
 import io.github.michaeljbigelow.electricitypower.block.DoorbellBlock;
+import io.github.michaeljbigelow.electricitypower.block.EnergyConverterBlock;
 import io.github.michaeljbigelow.electricitypower.block.LogicGateBlock;
 import io.github.michaeljbigelow.electricitypower.block.MachineBlock;
 import io.github.michaeljbigelow.electricitypower.block.MotionSensorBlock;
@@ -117,6 +118,7 @@ public class ModModelProvider extends ModelProvider {
         ElectricFireplaceModels.create(blockModels);
         createSolarPanel(blockModels);
         createPowerBank(blockModels);
+        createEnergyConverter(blockModels);
         // Never seen. The particles are only a reserve.
         blockModels.createAirLikeBlock(ModBlocks.BEAM_LIGHT.get(), TextureMapping.getBlockTexture(ModBlocks.LAMP.get(), "_on"));
 
@@ -383,6 +385,16 @@ public class ModModelProvider extends ModelProvider {
                         .generate(bars -> withFront(blockModels, bank, "_" + bars)))
                 .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         blockModels.registerSimpleItemModel(bank, ModelLocationUtils.getModelLocation(bank, "_" + PowerBankBlock.FULL));
+    }
+
+    /** The marker for FE at the front has the outline of an input or of an output. */
+    private static void createEnergyConverter(BlockModelGenerators blockModels) {
+        Block converter = ModBlocks.ENERGY_CONVERTER.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(converter)
+                .with(BlockModelGenerators.createBooleanModelDispatch(EnergyConverterBlock.MAKES_FE,
+                        withFront(blockModels, converter, "_output"), withFront(blockModels, converter, "_input")))
+                .with(BlockModelGenerators.ROTATION_FACING));
+        blockModels.registerSimpleItemModel(converter, ModelLocationUtils.getModelLocation(converter, "_output"));
     }
 
     static PropertyDispatch<MultiVariant> whileRunning(MultiVariant running, MultiVariant idle) {
