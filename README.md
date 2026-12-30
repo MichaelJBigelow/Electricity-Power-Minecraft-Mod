@@ -27,7 +27,7 @@ You need a Java 25 JDK for this, but not IntelliJ. The first start takes several
 | Mac | `Electricity Power.app` |
 | Windows | `Electricity Power.cmd` |
 
-Both do the same as `./gradlew runClient` and have to stay in this folder. To start the game from somewhere else, drag the app to the Dock on a Mac, or make a shortcut to the `.cmd` file on Windows. If the game does not start, they offer to open the log, which is `run/launcher.log`.
+Both do the same as `./gradlew --no-configuration-cache runClient` and have to stay in this folder. To start the game from somewhere else, drag the app to the Dock on a Mac, or make a shortcut to the `.cmd` file on Windows. If the game does not start, they offer to open the log, which is `run/launcher.log`.
 
 ## Commands
 

@@ -21,7 +21,9 @@ fi
 
 osascript -e 'display notification "Building the mod and starting Minecraft. This can take a minute." with title "Electricity Power"'
 
-./gradlew --console=plain runClient > "$log" 2>&1
+# The configuration cache keeps the full paths of the Java versions that Gradle has downloaded. When Gradle
+# replaces them with newer ones, the game does not start any more, so do without the cache here.
+./gradlew --console=plain --no-configuration-cache runClient > "$log" 2>&1
 result=$?
 
 if (( result != 0 )); then
