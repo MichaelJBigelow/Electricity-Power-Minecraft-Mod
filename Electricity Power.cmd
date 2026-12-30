@@ -62,7 +62,9 @@ exit /b 0
 
 :play
 set "failed="
-call .\gradlew.bat --console=plain runClient > "run\launcher.log" 2>&1 || set "failed=1"
+rem The configuration cache keeps the full paths of the Java versions that Gradle has downloaded. When Gradle
+rem replaces them with newer ones, the game does not start any more, so do without the cache here.
+call .\gradlew.bat --console=plain --no-configuration-cache runClient > "run\launcher.log" 2>&1 || set "failed=1"
 echo Launcher: finished>> "run\launcher.log"
 if defined failed start "Electricity Power" "%ComSpec%" /d /s /c ""%%launcher%%" :failed"
 exit /b 0
